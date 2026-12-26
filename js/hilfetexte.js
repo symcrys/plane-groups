@@ -40,6 +40,7 @@ export const TIPS = {
   'e-zurueck': 'Vorige Einheit.',
   'e-vor': 'Nächste Einheit.',
   'e-frei': 'Die Einheit schliessen; Zeichnung und Einstellungen bleiben.',
+  'menue-knopf': 'Skript, Quiz, Einheiten, Üben und Hilfe.',
   'e-weiter': 'Zum nächsten Teil der Einheit.',
   'vollbild-an': 'Nur die Zeichnungen, so gross wie möglich.',
   'vollbild-zu': 'Zurück zur ganzen App (auch mit Esc).',

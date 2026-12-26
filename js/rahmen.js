@@ -28,6 +28,42 @@ export function rahmenEinrichten(neuZeichnen) {
     });
   }
 
+  // Telefon: „Menü“ zeigt die Wege und Menüs des Kopfs; wird eines davon geöffnet oder etwas gewählt, klappt es zu
+  const kopf = /** @type {HTMLElement} */ (document.querySelector('.kopf'));
+  /** @param {boolean} an */
+  const hauptmenue = (an) => {
+    kopf.classList.toggle('offen', an);
+    knopf('menue-knopf').setAttribute('aria-expanded', String(an));
+  };
+  knopf('menue-knopf').addEventListener('click', () => {
+    const an = !kopf.classList.contains('offen');
+    if (an) schliessen(null, true);
+    hauptmenue(an);
+  });
+  document.addEventListener('pointerdown', (e) => { if (!kopf.contains(/** @type {Node} */ (e.target))) hauptmenue(false); });
+  for (const m of kopf.querySelectorAll('details.ausklapp')) {
+    m.addEventListener('toggle', () => { if (/** @type {HTMLDetailsElement} */ (m).open) hauptmenue(false); });
+  }
+
+  // Telefon: Zu den Blättern, die auf die Zeichnung wirken, rückt die Zeichnung nach oben und bleibt neben dem Blatt sichtbar
+  for (const m of elemente('#m-ueben, #m-darstellung, #m-gitter')) {
+    m.addEventListener('toggle', () => {
+      if (/** @type {HTMLDetailsElement} */ (m).open && matchMedia('(max-width: 719px), (max-height: 500px)').matches) document.querySelector('.figs')?.scrollIntoView({ block: 'start' });
+    });
+  }
+
+  // Ist die Wahl der Gruppe ein Band zum Wischen (Telefon), bleibt die gewählte Gruppe im Blick
+  for (const band of elemente('#picker, #e-picker')) {
+    const zeigen = () => {
+      const k = /** @type {HTMLElement | null} */ (band.querySelector('[aria-pressed="true"]'));
+      if (!k || band.scrollWidth <= band.clientWidth) return;
+      const links = k.getBoundingClientRect().left - band.getBoundingClientRect().left;
+      if (links < 0 || links + k.offsetWidth > band.clientWidth - 24) band.scrollLeft += links - (band.clientWidth - k.offsetWidth) / 2;
+    };
+    new MutationObserver(zeigen).observe(band, { subtree: true, childList: true, attributeFilter: ['aria-pressed'] });
+    new ResizeObserver(zeigen).observe(band);
+  }
+
   const grossKnoepfe = elemente('[data-gross]');
   /** @param {string | null} tafel */
   const gross = (tafel) => {
@@ -52,6 +88,7 @@ export function rahmenEinrichten(neuZeichnen) {
   // Escape: erst das offene Menü, dann das Vollbild
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    if (kopf.classList.contains('offen')) { hauptmenue(false); knopf('menue-knopf').focus(); return; }
     const offen = menues().find((m) => m.open);
     if (offen) { offen.open = false; /** @type {HTMLElement | null} */ (offen.querySelector('summary'))?.focus(); return; }
     if (document.body.classList.contains('vollbild')) vollbild(false);

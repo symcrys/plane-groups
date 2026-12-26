@@ -414,12 +414,80 @@ body.in-einheit .e-panel { display: flex; flex-direction: column; gap: 6px; padd
   body.in-einheit .e-panel { height: max(400px, calc(100dvh - 790px)); }
 }
 body.vollbild.in-einheit .e-daten, body.vollbild.in-einheit .e-panel { display: none; }
+
+/* Telefon (hochkant schmal, quer niedrig): Kopf in einer Zeile mit „Menü“, Menüs als Blätter, Wahl der Gruppe als
+   Band zum Wischen. iPad und Laptop bleiben, wie sie sind. */
+#menue-knopf { display: none; }
+@media (max-width: 719px), (max-height: 500px) {
+  :root { --kopf: 49px; }
+  .kopf { position: relative; flex-wrap: nowrap; padding: 4px 10px; gap: 8px; }
+  .kopf img { width: 28px; height: 28px; }
+  .kopf h1 { font-size: 16px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #menue-knopf { display: inline-flex; flex: none; margin-left: auto; }
+  #menue-knopf[aria-expanded="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+  /* geschlossen: nur ein geöffnetes Blatt bleibt sichtbar, sein Knopf nicht */
+  .kopf .headtools { display: contents; }
+  .kopf:not(.offen) .headtools > :not(details[open]) { display: none; }
+  .kopf:not(.offen) .headtools > details > summary { display: none; }
+  .kopf.offen .headtools { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; position: absolute; z-index: 30;
+    top: calc(100% + 4px); right: 8px; width: 220px; padding: 8px; background: var(--karte); border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
+  .kopf.offen .headtools a.linkcopy, .kopf.offen .headtools .ausklapp > summary { display: flex; width: 100%; box-sizing: border-box;
+    justify-content: flex-start; min-height: var(--ziel, 40px); }
+  .kopf.offen .headtools .helpbtn { display: flex; align-items: center; width: 100%; height: auto; min-height: var(--ziel, 40px); border-radius: 7px; justify-content: flex-start;
+    padding: 0 11px; box-sizing: border-box; }
+  .kopf.offen .headtools .helpbtn::after { content: ' · Hilfe'; margin-left: 2px; font: 500 13px var(--font-ui); }
+  .menue { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 60dvh; z-index: 40;
+    border-radius: 14px 14px 0 0; border-width: 1px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .menue.frei { overflow: auto; }
+  #m-erklaerung > .menue { width: auto; }
+  #m-einheiten > .menue { width: auto; top: var(--kopf); max-height: none; border-radius: 0; }
+  #m-ueben > .menue { top: auto; left: 0; width: auto; max-height: 55dvh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
+  #ctl-gruppe, #ctl-entwurf { flex-wrap: nowrap; }
+  #picker, #e-picker { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-right: 20px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+  #picker::-webkit-scrollbar, #e-picker::-webkit-scrollbar { display: none; }
+  #picker .pgb, #e-picker .pgb { flex: 0 0 54px; }
+}
+@media (max-width: 719px) {
+  .werk { padding-inline: 10px; }
+  .modi .tabs button { padding-inline: 2px; font-size: 12.5px; white-space: nowrap; }
+  .modi .rechts { width: 100%; margin-left: 0; }
+  .modi .rechts .chips { flex: 1 0 100%; flex-wrap: nowrap; }
+  .modi .rechts .chip.check { flex: 1 1 auto; justify-content: center; padding-inline: 4px; white-space: nowrap; }
+  .modi .rechts > .ausklapp, .modi .rechts > .knopf { flex: 1 1 0; }
+  .modi .rechts > .ausklapp > summary { width: 100%; box-sizing: border-box; }
+  #ctl-struktur { flex-wrap: nowrap; }
+  #s-vorgabe { flex: 1; min-width: 0; }
+  #s-zuruecksetzen { flex: none; min-width: var(--ziel, 36px); font-size: 0; }
+  #s-zuruecksetzen::after { content: '↺'; font-size: 18px; }
+  /* Die Knöpfe der linken Tafel stehen neben dem Umschalter statt in einer eigenen Zeile */
+  .figs > .figswitch { margin: 0 0 6px; justify-self: start; }
+  .figs > .p-a > .panel-head { position: absolute; right: 0; bottom: calc(100% + 6px); padding: 0; border: 0; }
+  .figs > .p-b > .panel-head { display: none; }
+  #m-teilen { display: none; } /* auf dem Telefon entfallen Export und „Link kopieren“ (Leitfaden Abschn. 5.1) */
+}
+@media (max-width: 719px) and (max-height: 500px) {
+  .modi .rechts .chips { flex: 0 0 auto; }
+  .modi .rechts > .ausklapp, .modi .rechts > .knopf { flex: 1 0 auto; }
+}
+@media (max-width: 719px) and (orientation: portrait) {
+  body:has(#m-ueben[open], #m-darstellung[open]) .bild { width: min(100%, 36svh); }
+}
+/* quer: Menüs als Blatt rechts, damit die Zeichnung sichtbar bleibt; die Zeichnung füllt die Höhe und heftet nicht an */
+@media (max-height: 500px) and (orientation: landscape) {
+  .menue, #m-einheiten > .menue, #m-ueben > .menue { top: 0; left: auto; right: 0; bottom: 0; width: min(340px, 60%); max-height: none;
+    border-radius: 0; border-width: 0 0 0 1px; }
+  .figs { position: static; }
+  .bild { width: 100%; max-height: calc(100dvh - 20px); }
+}
 </style>
 </head>
 <body data-fig="a">
 <header class="kopf">
   <img src="icons/favicon.svg" alt="" width="32" height="32">
   <h1>Symmetrie in der Ebene</h1>
+  <button type="button" class="knopf" id="menue-knopf" aria-expanded="false">☰ Menü</button>
   <div class="headtools">
     <a class="linkcopy" href="skript.html">Skript</a>
     <a class="linkcopy" href="quiz.html">Quiz</a>

@@ -14,6 +14,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ### Geändert
 
 - **Neues Layout** der freien App: eine Ansicht je Schirm, Menüs „Darstellung“ und „Teilen“, Vollbild.
+- **Telefon:** Kopf in einer Zeile mit „Menü“, die Gruppen als Band zum Wischen, Menüs als Blätter, die die Zeichnung
+  sichtbar lassen; quer füllt die Zeichnung die Höhe.
 - **Rechenkern** auf symcrys v0.20.0 (über v0.19.0): Aus symcrys kommen jetzt auch der Punkt auf einer Wyckoff-Lage (#198), der Text und die Bedingungen der asymmetrischen Einheit (#195) und die Schreibweise der Operationen nach den International Tables (#196), bisher Abschrift und eigene Rechnung der App. An der App ändert sich nichts.
 - **Herkunft der Elemente:** Ob eine Operation zu einer Spiegel- oder einer Gleitspiegellinie gehört, kommt aus symcrys statt aus einer eigenen Rechnung (#194). Die Anzeige bleibt gleich.
 - **Regeln nach dem Projektstandard** (crystallography-common#172): `AGENTS.md` und `GUIDE.md` statt der bisherigen `CLAUDE.md`, Literatur in `docs/literatur.md`. An der App ändert sich nichts.
