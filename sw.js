@@ -87,6 +87,7 @@ const FILES = [
   'js/vorgaben.js',
   'js/herkunft-text.js',
   'js/kern.js',
+  'js/rahmen.js',
   'js/zeichnung.js',
   'js/zoom.js',
   'js/zustand.js',

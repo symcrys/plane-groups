@@ -16,6 +16,7 @@ import { herkunft, elementSchluessel, klassenSchluessel } from './herkunft.js';
 import { erklaerungHTML, elementName } from './herkunft-text.js';
 import { startzustand, hashVon, hashAnwenden, FREI, GITTER_START, GITTER_BEREICH, wieVorgabe, ausSpeicher, speicherStand, introGesehen } from './zustand.js';
 import { strukturUI } from './struktur-ui.js';
+import { rahmenEinrichten } from './rahmen.js';
 import { aeHTML, koordHTML, opHTML, lageHTML, symbolHTML, zahlText, koordText, dezimal, richtungenLegende } from './text.js';
 import { stereoLink, stereoHinweis } from './verweise.js';
 import { schrittHTML } from './schritte.js';
@@ -393,7 +394,7 @@ function aeBedingungen(g) {
 /** Fokus in den Kenndaten merken (über die Daten-Attribute des Knopfs), damit er ein Neuzeichnen übersteht. */
 function fokusMerken() {
   const a = document.activeElement;
-  if (!a || !$('info').contains(a)) return null;
+  if (!a || !$('inhalt').contains(a)) return null;
   for (const attr of ['data-phase', 'data-abspielen', 'data-erkl-zu', 'data-erkl', 'data-wy']) {
     if (a.hasAttribute(attr)) return `[${attr}${a.getAttribute(attr) ? `="${CSS.escape(/** @type {string} */ (a.getAttribute(attr)))}"` : ''}]`;
   }
@@ -402,7 +403,7 @@ function fokusMerken() {
 /** @param {string | null} sel */
 function fokusWiederherstellen(sel) {
   if (!sel) return;
-  const el = /** @type {HTMLElement | null} */ ($('info').querySelector(sel));
+  const el = /** @type {HTMLElement | null} */ ($('inhalt').querySelector(sel));
   if (el) el.focus({ preventScroll: true });
 }
 
@@ -435,16 +436,22 @@ function kenndaten() {
   const koordinaten = g.wyckoff[0].koord; // allgemeine Lage: die Operationen in Koordinatenschreibweise
   /** @param {string[]} texte @param {string} [z0] @param {number} [versatz] */
   const opsZeilen = (texte, z0, versatz = 0) => koordinaten.map((k, i) => `<tr${i + versatz === aktuell ? ' class="aktiv"' : ''}><td class="num">(${i + 1})</td><td>${koordHTML(k)}${z0 ? ` + (${z0})` : ''}</td><td>${opHTML(texte[i])}</td></tr>`).join('');
-  const opsTab = `<div class="tabwrap"><table class="itatab"><thead><tr><th>Nr.</th><th>Koordinaten</th><th>Symmetrieoperation</th></tr></thead><tbody>
-    ${zentriert ? '<tr class="zent"><td colspan="3">für (0, 0)+</td></tr>' : ''}${opsZeilen(g.opsText)}
-    ${zentriert ? `<tr class="zent"><td colspan="3">für (½, ½)+</td></tr>${opsZeilen(/** @type {string[]} */ (g.zentrText), '½, ½', koordinaten.length)}` : ''}</tbody></table></div>`;
+  /** @param {string} zeilen */
+  const opsTabelle = (zeilen) => `<div class="tabwrap"><table class="itatab"><thead><tr><th>Nr.</th><th>Koordinaten</th><th>Operation</th></tr></thead><tbody>${zeilen}</tbody></table></div>`;
+  const ops = opsZeilen(g.opsText);
+  // lange Listen stehen in zwei Spalten: bei zentrierter Zelle je Block eine, sonst je die Hälfte
+  const zeilen = ops.split('</tr>').filter(Boolean).map((r) => `${r}</tr>`);
+  const spalten = zentriert
+    ? [`<tr class="zent"><td colspan="3">für (0, 0)+</td></tr>${ops}`, `<tr class="zent"><td colspan="3">für (½, ½)+</td></tr>${opsZeilen(/** @type {string[]} */ (g.zentrText), '½, ½', koordinaten.length)}`]
+    : zeilen.length > 4 ? [zeilen.slice(0, Math.ceil(zeilen.length / 2)).join(''), zeilen.slice(Math.ceil(zeilen.length / 2)).join('')] : [ops];
+  const opsTab = spalten.length > 1 ? `<div class="paar">${spalten.map(opsTabelle).join('')}</div>` : opsTabelle(spalten[0]);
   // Wyckoff-Lagen
   const wyZeilen = g.wyckoff.map((w) => {
     return `<tr${w.b === l.buchstabe && z.objekt ? ' class="aktiv"' : ''}><td class="num">${w.n} <span class="wy">${w.b}</span></td><td>${lageHTML(w.sym)}</td>
       <td><div class="koords">${w.koord.map(koordHTML).join('')}</div></td>
       <td><button class="setzen" type="button" data-wy="${w.b}" ${z.objekt ? '' : 'disabled'} data-tip="Objekt auf diese Lage setzen.">setzen</button></td></tr>`;
   }).join('');
-  const wyTab = `<div class="tabwrap"><table class="itatab"><thead><tr><th>Zähligkeit, Wyckoff-Buchstabe</th><th>Lagesymmetrie</th><th>Koordinaten${zentriert ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyZeilen}</tbody></table></div>`;
+  const wyTab = `<div class="tabwrap"><table class="itatab"><thead><tr><th>Lage</th><th>Lagesymmetrie</th><th>Koordinaten${zentriert ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyZeilen}</tbody></table></div>`;
   const pgLink = `<a href="${stereoLink(d).replace(/&/g, '&amp;')}" target="_blank" rel="noopener" data-tip="${stereoHinweis(d)}">${symbolHTML(d.punktgruppe)}</a>`;
   const fokus = fokusMerken();
   $('info').innerHTML = `
@@ -466,14 +473,14 @@ function kenndaten() {
       <div><dt>Ursprung</dt><dd>${ursprungHTML(d.ursprung)}</dd></div>
       <div class="wide"><dt>Asymmetrische Einheit</dt><dd>${aeBedingungen(g)}</dd></div>
     </dl>
-    <div><h3>Symmetrieoperationen</h3>${opsTab}
-        <p class="note">Erzeugende: ${g.erzeugendeNr.length ? g.erzeugendeNr.map((i) => `(${i})`).join(', ') : 'nur'} ${g.erzeugendeNr.length ? 'und die' : 'die'} Gittertranslationen <i>t</i>(1, 0), <i>t</i>(0, 1)${zentriert ? ' sowie <i>t</i>(½, ½)' : ''}.</p></div>
-    <h3>Lagen (Wyckoff-Lagen)</h3>${wyTab}
     <details class="explain"><summary>Erläuterungen</summary>
       <p class="note">Aufbau wie eine Seite in den International Tables for Crystallography, Vol. A, Part 6. Koordinaten in Bruchteilen von <i>a</i> und <i>b</i>; <span class="ov"><i>x</i></span> steht für −<i>x</i>. Die Lagesymmetrie ist orientiert: Die erste Stelle nennt die Drehung, die zweite und dritte die Spiegellinien, deren Normale in der jeweiligen Blickrichtung liegt; ein Punkt heisst „keine“.</p>
       <p class="note">Punktgruppe ${pgLink} (${pg.ordnung} Operationen): die Operationen ohne ihren Translationsanteil. Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen im Raum: Drehachsen stehen senkrecht auf der Ebene, Spiegelebenen enthalten ihre Normale. ${['1', 'm'].includes(d.punktgruppe) ? 'Der Link öffnet in der App „Stereographische Projektion“ das Symmetriegerüst dieser Punktgruppe mit Blick entlang c.' : 'Der Link öffnet in der App „Stereographische Projektion“ das Pedion, eine einzelne Kristallfläche, mit Blick senkrecht auf die Fläche: Ihr Muster hat genau die Punktgruppe der Ebene.'}</p>
       <p class="note">In Klammern hinter der Punktgruppe steht ihr Symbol nach Schoenflies (für die Ebenengruppen selbst geben die International Tables keines an). Die Signatur nach Conway (Orbifold-Symbol, Conway, Burgiel und Goodman-Strauss, <i>The Symmetries of Things</i>) beschreibt dieselbe Symmetrie mit vier Merkmalen: * steht für Spiegellinien, Ziffern vor dem * für Drehpunkte, die auf keiner Spiegellinie liegen, Ziffern nach einem * für Schnittpunkte von Spiegellinien (Zahl der Linien), × dafür, dass man eine spiegelbildliche Kopie erreicht, ohne eine Spiegellinie zu überqueren, und o dafür, dass es nur Translationen gibt.</p>
     </details>`;
+  $('karte-ops').innerHTML = `<h2>Symmetrieoperationen</h2>${opsTab}
+    <p class="note">Erzeugende: ${g.erzeugendeNr.length ? g.erzeugendeNr.map((i) => `(${i})`).join(', ') : 'nur'} ${g.erzeugendeNr.length ? 'und die' : 'die'} Gittertranslationen <i>t</i>(1, 0), <i>t</i>(0, 1)${zentriert ? ' sowie <i>t</i>(½, ½)' : ''}.</p>`;
+  $('karte-lagen').innerHTML = `<h2>Lagen (Wyckoff-Lagen)</h2>${wyTab}`;
   fokusWiederherstellen(fokus);
 }
 
@@ -732,7 +739,8 @@ function init() {
   $('reset-gitter').addEventListener('click', () => { const s = systemJetzt(); z.gitter[s] = { ...GITTER_START[s] }; aktualisieren(); });
   // Alle Einträge „ebenen-…“ im Speicher ausser denen des Quiz löschen, ohne Hash neu laden (Leitfaden Abschn. 5.2)
   $('reset-alles').addEventListener('click', () => alleEinstellungenZuruecksetzen('ebenen'));
-  $('info').addEventListener('click', (e) => {
+  // Kenndaten und die Karten darunter
+  $('inhalt').addEventListener('click', (e) => {
     const ziel = /** @type {Element} */ (e.target);
     /** Knopf oder Link der Kenndaten, in dem der Klick lag. @param {string} sel */
     const naechstes = (sel) => /** @type {HTMLElement | null} */ (ziel.closest(sel));
@@ -802,7 +810,7 @@ function init() {
   /** Gibt es Erste Schritte für den Modus? („Muster entwerfen“ bekommt sie mit 4c.) */
   const hatIntro = () => ERSTE_SCHRITTE.some((a) => a.modus === z.modus);
   /** @param {boolean} an */
-  const intro = (an) => { $('intro').hidden = !an; if (!an) einstieg.liste(); };
+  const intro = (an) => { $('intro').hidden = !an; if (!an) einstieg.liste(); else if (window.matchMedia('(min-width: 720px)').matches) abschnitt('m-ueben').open = true; };
   const introZu = () => {
     intro(false);
     gesehen.add(z.modus);
@@ -818,7 +826,7 @@ function init() {
   const skriptUrl = (/** @type {string} */ anker) => `skript.html#${anker}`;
   const aktionen = {
     hinzufuegen: () => { sUI.werkzeugSetzen('hinzufuegen'); tafelZeigen('a'); aktualisieren(); },
-    experimente: () => { const d = abschnitt('sec-experimente'); d.open = true; d.scrollIntoView({ block: 'nearest' }); },
+    experimente: () => { abschnitt('m-ueben').open = true; const d = abschnitt('sec-experimente'); d.open = true; d.scrollIntoView({ block: 'nearest' }); },
   };
   const einstieg = ablaufKarte($('ablauf'), ERSTE_SCHRITTE, { anwenden, adresse, aktionen, skriptUrl, liste: false, beiAbschluss: () => introZu() });
   // Reihenfolge nach den Kapiteln des Skripts (EXPERIMENTE in js/hilfe-daten.js, gleich auf der Hilfeseite), gegliedert nach KAPITEL
@@ -842,6 +850,7 @@ function init() {
     const url = location.origin + location.pathname + location.search + hashVon(z);
     navigator.clipboard?.writeText(url);
   });
+  rahmenEinrichten(aktualisieren);
   initHelp({ tips: TIPS, sections: SECTIONS, labels: LABELS, hilfeModus: () => z.modus });
   for (const b of elemente('.figswitch button')) { const t = FIG_TIPPS[/** @type {'a' | 'b'} */ (b.dataset.fig)]; if (t) setTip(b, t); }
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aktualisieren);

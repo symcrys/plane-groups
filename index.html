@@ -45,89 +45,197 @@
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#eceff2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1318" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151c23" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="lib/common/fonts/fonts.css">
 <link rel="stylesheet" href="lib/common/css/base.css">
 <link rel="stylesheet" href="lib/common/css/app.css">
 <style>
-/* Nur in dieser App: Grösse der Darstellung in den Tafeln, Tabellen der Kenndaten. Die gemeinsamen Bausteine,
-   auch die Anordnung der Tafeln, stehen in lib/common/css/app.css. */
-.bild { display: block; width: 100%; height: auto; aspect-ratio: 1; user-select: none; -webkit-user-select: none; }
-#bild-a { touch-action: manipulation; cursor: crosshair; }
-@media (max-width: 719px) {
-  .bild { width: min(100%, 38svh); margin-inline: auto; }
+/* Gemeinsames Design der Familie (Richtung „Gemeinsamer Kern“): Grund, Flächen und Bedienfarbe dieser Seite. Die
+   Fachfarben und die Farben der Zeichnungen (--accent an :root) bleiben die aus lib/common. */
+:root { --bg: #f3f5f7; --surface: #eef1f4; --karte: #ffffff; --ctl: #12304d; --ctl-ink: #ffffff; --link: #12304d; --kopf: 53px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0e1318; --surface: #1d262f; --karte: #151c23; --ctl: #e5ebf1; --ctl-ink: #0e1318; --link: #8cc4ff; }
 }
-/* Tafeln nebeneinander: beide teilen die Zeilen Kopf, Zeichnung, Leiste bzw. Fusszeile, Legende (Subgrid), damit die
-   Zeichnungen auf gleicher Höhe beginnen, auch wenn der Kopf von Tafel A zweizeilig ist (Thomas, 13.11.2026) */
-@media (min-width: 1000px) {
-  .figs { display: grid; grid-column: 2 / 4; grid-row: 1; grid-template-columns: subgrid; grid-template-rows: repeat(4, auto); }
-  .figs > .panel { grid-row: 1 / span 4; display: grid; grid-template-rows: subgrid; }
-  .figs > .p-a { grid-column: 1; }
-  .figs > .p-b { grid-column: 2; }
-  /* Kopfzeilen und Knöpfe oben, auch im höheren Kopf und neben einem zweizeiligen Titel, damit sie in beiden Tafeln
-     auf derselben Höhe stehen (Thomas, 13.11.2026) */
-  .figs > .panel > .panel-head { grid-row: 1; align-content: flex-start; align-items: flex-start; }
-  .figs > .panel > .bild { grid-row: 2; }
-  .figs > .panel > .erklleiste, .figs > .panel > .panel-foot { grid-row: 3; align-self: start; }
-  .figs > .panel > .legend { grid-row: 4; }
-  /* ohne Erklärleiste reicht die Legende von Tafel A bis unter die Zeichnung (sonst ein leerer Streifen in Höhe der
-     Fusszeile von Tafel B) */
-  .figs > .p-a:not(:has(> .erklleiste:not([hidden]))) > .legend { grid-row: 3 / span 2; }
+:root[data-theme="dark"] { --bg: #0e1318; --surface: #1d262f; --karte: #151c23; --ctl: #e5ebf1; --ctl-ink: #0e1318; --link: #8cc4ff; }
+body { --accent: var(--ctl); margin: 0; padding: 0; font-size: 14px; }
+a { color: var(--link); }
+h1, h2, h3 { text-wrap: balance; }
+
+/* Kopf: Zeichen, Name, Wege zu Skript und Quiz, Menüs */
+.kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: var(--kopf); padding: 4px 14px;
+  background: var(--karte); border-bottom: 1px solid var(--line); }
+.kopf img { display: block; width: 32px; height: 32px; }
+.kopf h1 { font: 600 18px/1.1 var(--font-display); margin: 0; }
+.kopf .headtools { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* Knöpfe und Menüs */
+.knopf, .ausklapp > summary, .kopf a.linkcopy {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--ziel, 32px); padding: 4px 11px;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--karte); color: var(--ink); cursor: pointer;
+  font: 500 13px var(--font-ui); text-decoration: none; white-space: nowrap;
 }
-.tabs button:disabled { opacity: 0.5; cursor: not-allowed; }
-.lg .sym-icon { flex: none; }
-/* Motivauswahl: ein Raster mit etwa 6 Knöpfen je Zeile, darüber je Eigensymmetrie eine kleine Überschrift (#130);
-   kleine Bilder in den Farben der gewählten Atomsorte (--mf) */
-.motivwahl { --mf: var(--ink); display: grid; gap: 4px; }
-.motivwahl .motivzeile { margin: 4px 0 0; font-size: 0.74rem; color: var(--muted); }
-.motivwahl .motivzeile:first-child { margin-top: 0; }
-.motivwahl .btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; }
-/* Kopf von Tafel A (#130, #162): Titel, Einrasten, Zoom und Export in einer Zeile; in den Modi mit Basis darunter
-   die Werkzeugleiste (Werkzeuge, Handlungen) als Symbole. Auf dem Telefon Umschalter und Schalter, darunter die Leiste. */
-.p-a .panel-head { justify-content: flex-start; }
-/* Titel und Untertitel: der Untertitel bricht unter den Titel um, bevor er unter Schalter und Export läuft oder der
-   Export in eine eigene Zeile rutscht (wie stereography#140; plane-groups#162) */
-@media (min-width: 720px) { /* auf dem Telefon blendet app.css Titel und Export aus */
-  .panel-head .t { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; }
-  .panel-head .t small { margin-left: 0; }
+.ausklapp { position: relative; }
+.ausklapp > summary { list-style: none; -webkit-user-select: none; user-select: none; }
+.ausklapp > summary::-webkit-details-marker { display: none; }
+.ausklapp > summary::after { content: '▾'; content: '▾' / ''; font-size: 0.75em; }
+.ausklapp[open] > summary { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.menue {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 300px; max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 140px); overflow: auto; overscroll-behavior: contain; padding: 10px 12px; text-align: left;
+  background: var(--karte); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
 }
-.p-a .panel-head .t { margin-right: auto; flex: 1 1 120px; min-width: 0; }
-.p-a .leiste { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.tools button.sym svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 719px) {
-  .p-a .figswitch { margin-right: auto; }
-  .p-a .leiste { gap: 4px 10px; }
-}
-.pgb.motivb { display: inline-flex; align-items: center; justify-content: center; padding: 2px; min-width: 40px; min-height: 40px; }
+.menue.frei { overflow: visible; }
+.menue .stack { gap: 10px; }
+.menue .sect + .sect, .menue .sect ~ .sect { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
+/* „Üben“: Seitenblatt rechts, bleibt offen, während man die Zeichnung bedient */
+#m-ueben > .menue { position: fixed; top: var(--kopf); right: 0; bottom: 0; width: 360px; max-height: none; border-radius: 0; border-width: 0 0 0 1px; }
+#m-ueben .intro { margin: 0 0 12px; padding: 10px 12px; }
+.blatt-zu { display: flex; justify-content: flex-end; margin: -2px 0 6px; }
+
+/* Arbeitsfläche */
+.werk { display: flex; flex-direction: column; gap: 8px; padding: 8px 14px 10px; max-width: 1600px; margin-inline: auto; box-sizing: border-box; width: 100%; }
+.zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.modi .rechts { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.tabs button[aria-selected="true"] { background: var(--ctl); color: var(--ctl-ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip.check { display: inline-flex; gap: 0; min-height: var(--ziel, 32px); padding: 4px 11px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--karte); font: 500 13px var(--font-ui); -webkit-user-select: none; user-select: none; }
+.chip.check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip.check:has(input:checked) { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.chip.check:has(input:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
+.seg button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+
+/* Wahl der Gruppe bzw. der Vorgabe */
+.wahl { position: relative; flex-wrap: nowrap; }
+.wahl > h2 { display: flex; align-items: center; margin: 0; font: 600 11px var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.wahl > .helpbox, .wahl > h2 + .helpbox { position: absolute; top: calc(100% + 4px); left: 0; z-index: 25; width: min(560px, 100%); max-height: 60vh; overflow: auto; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); background: var(--karte); }
+#picker, #e-picker { display: flex; flex: 1; flex-wrap: wrap; gap: 4px; min-width: 0; }
+#picker .sysrow, #picker .btns, #e-picker .sysrow, #e-picker .btns { display: contents; }
+#picker .sys, #e-picker .sys { display: none; }
+#picker .pgb, #e-picker .pgb { flex: 1 1 44px; min-width: 0; padding: 4px 2px; }
+#picker .sysrow + .sysrow .pgb:first-child, #e-picker .sysrow + .sysrow .pgb:first-child { margin-left: 6px; }
+#e-picker .pgb:disabled { opacity: 0.4; cursor: not-allowed; }
+#s-vorgabe { width: auto; min-width: min(340px, 100%); max-width: 100%; }
+
+.p-a, .p-b, .info { grid-area: auto; } /* app.css setzt benannte Bereiche seiner eigenen Anordnung */
+.feld { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.links { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.figs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; }
+.figs > .legend { grid-column: 1 / -1; border: 0; padding: 0 2px; gap: 2px 12px; font-size: 12px; color: var(--muted); }
+.figs > .figswitch { grid-column: 1 / -1; justify-self: center; }
+body.gross-a .p-b, body.gross-b .p-a { display: none; }
+body.gross-a .figs > .panel, body.gross-b .figs > .panel { grid-column: 1 / -1; }
+.figs > .panel { position: relative; display: flex; flex-direction: column; background: var(--paper); border-radius: 12px; overflow: visible; }
+.panel-head { min-height: 0; padding: 4px 6px 4px 10px; gap: 6px; flex-wrap: nowrap; background: transparent; border-bottom: 1px solid var(--line); }
+.panel-head .t { font-size: 13px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.panel-head .t small { font-size: 12px; }
+.panel-head .kopfknoepfe { display: flex; gap: 4px; margin-left: auto; }
+.panel-head .knopf, .panel-head .ausklapp > summary { min-height: var(--ziel, 28px); padding: 2px 9px; font-size: 12px; }
+.panel-head button.sym { min-width: var(--ziel, 30px); padding: 2px 4px; }
+.panel-head button.sym svg, .zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.panel-head [aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.bild { display: block; width: 100%; height: auto; aspect-ratio: 1; user-select: none; -webkit-user-select: none; border-radius: 0 0 12px 12px; }
+#bild-a { touch-action: none; cursor: crosshair; }
+#bild-b { touch-action: none; }
+#bild-a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+body.modus-struktur #bild-a, body.modus-entwurf #bild-a { cursor: grab; }
+body.modus-struktur.hinzufuegen #bild-a, body.modus-entwurf.hinzufuegen #bild-a { cursor: copy; }
+body.modus-entwurf.zeichnen #bild-a, body.modus-entwurf.radieren #bild-a { cursor: crosshair; }
+body.herkunft #bild-a { cursor: pointer; }
+body.leertaste #bild-a { cursor: grab; }
+body.verschiebt #bild-a { cursor: grabbing; }
+/* Zoom ohne Knöpfe: zwei Finger bzw. Mausrad. „Einpassen“ erscheint nur, wenn gezoomt ist; die übrigen Knöpfe
+   bleiben für die Tastatur und zeigen sich, sobald einer den Fokus hat. */
+.zoomtools { position: absolute; right: 6px; bottom: 6px; z-index: 2; gap: 4px; align-items: center; flex-wrap: nowrap; }
+.zoomtools button { background: var(--karte); }
+.zoomtools:not(:focus-within) > :is(.sym, output):not([id$="-passen"]) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.zoomtools:not(:focus-within) > [id$="-passen"]:disabled { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.zoomwert { font: 0.72rem var(--font-mono); color: var(--muted); min-width: 3.4em; text-align: center; background: var(--karte); }
+
+/* Erklärungen in Tafel A: Auswahl als Menü im Kopf, Leiste zum Durchschalten auf der Zeichnung */
+.erklwahl .seg { display: grid; gap: 4px; }
+.erklwahl .seg button { font-family: var(--font-ui); font-size: 0.85rem; text-align: left; }
+#m-erklaerung > .menue { width: 250px; }
+.erklleiste { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 4px 6px; font-size: 0.82rem;
+  background: color-mix(in srgb, var(--karte) 92%, transparent); border: 1px solid var(--line); border-radius: 10px; }
+.erklleiste button { border: 1px solid var(--line); background: var(--karte); color: var(--ink); border-radius: 6px; padding: 3px 9px; font: inherit; cursor: pointer; min-height: var(--ziel, 30px); min-width: var(--ziel, 34px); }
+.erklleiste button:disabled { opacity: 0.45; cursor: not-allowed; }
+.erklleiste .erkl-x { border: 0; background: transparent; color: var(--muted); font-size: 1.1rem; }
+.erkl-stand { flex: 1; min-width: 0; text-align: center; }
+.erkl-was { display: none; }
+.erklleiste:not([hidden]) ~ .zoomtools { bottom: 56px; }
+
+/* Karten unter den Zeichnungen */
+.card { background: var(--karte); border-radius: 12px; padding: 8px 12px; min-width: 0; }
+.card h2, .card > h3, .info h3 { margin: 0 0 4px; font: 600 11px var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.karten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.karten > .card { overflow: auto; }
+.paar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-items: start; }
+
+/* Tabellen (Operationen und Wyckoff-Lagen wie in ITA) */
+.koord { font-family: var(--font-display); font-size: 1.02em; white-space: nowrap; }
+.koord i, .wy { font-style: italic; }
+.itatab { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 0 0 6px; }
+.itatab th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11px; padding: 1px 8px 2px 0; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+.itatab td { padding: 2px 8px 2px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.itatab td:first-child, .itatab th:first-child { padding-left: 6px; }
+.itatab td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.itatab .koords { display: flex; flex-wrap: wrap; gap: 1px 10px; }
+.itatab tr.aktiv td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.itatab tr.aktiv td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.itatab .setzen { border: 1px solid var(--line); background: var(--karte); color: var(--ink); border-radius: 6px; padding: 0 8px; font: inherit; font-size: 12px; cursor: pointer; min-height: var(--ziel, 22px); }
+.itatab tr.aktiv .setzen { border-color: var(--accent); }
+.itatab .zent td { color: var(--muted); font-size: 11.5px; padding-top: 4px; }
+.tabwrap { overflow-x: auto; }
+
+/* Werkzeuge und Karten der Modi mit Basis */
+.werkzeuge { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
+.wz { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; flex: 1 1 0; max-width: 100px; min-width: 56px; min-height: 42px; padding: 2px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--karte); color: var(--ink); font: 500 11px var(--font-ui); white-space: nowrap; cursor: pointer; }
+.wz svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wz[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.wz:disabled { opacity: 0.45; cursor: not-allowed; }
+.trenner { width: 1px; background: var(--line); margin: 4px; }
+.bau { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 8px; }
+.bau > .card { overflow: auto; }
+.bau > .card { padding: 4px 10px; }
+.bau .stack { gap: 4px; }
+.bau .farbwahl button { min-height: 32px; padding: 3px 8px; }
+.bau .range > input { height: 26px; }
+.bau .check { min-height: 32px; }
+.bau .sect > summary { min-height: var(--ziel, 24px); pointer-events: none; }
+.bau .sect > summary .infobtn { pointer-events: auto; }
+.bau .sect > summary::after { display: none; }
+.bau .sect[open] > summary { margin-bottom: 4px; }
+.bau .group-title { display: none; }
+.bau .range { grid-template-columns: 56px minmax(0, 1fr) 48px; }
+.bau .range > label { grid-area: 1 / 1; }
+.bau .range > input { grid-area: 1 / 2; }
+.bau .range > output { grid-area: 1 / 3; }
+.zusatz { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.motivwahl { --mf: var(--ink); display: flex; flex-wrap: wrap; gap: 3px; }
+.motivwahl .motivzeile { display: none; }
+.motivwahl .btns { display: contents; }
+.motivwahl .pgb.motivb { display: inline-flex; align-items: center; justify-content: center; padding: 1px; min-width: 36px; min-height: 36px; }
 .pgb.motivb[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, var(--paper)); color: inherit; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .motivsym { display: block; }
-.koord { font-family: var(--font-display); font-size: 1.02em; white-space: nowrap; }
-.koord i { font-style: italic; }
-.wy { font-style: italic; }
-/* Tabellen der Kenndaten: Operationen und Wyckoff-Lagen wie in ITA */
-.itatab { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 2px 0 12px; }
-.itatab th { text-align: left; font-weight: 500; color: var(--muted); font-size: 0.8rem; padding: 3px 10px 3px 0; border-bottom: 1px solid var(--line); vertical-align: bottom; }
-.itatab td { padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.itatab td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.itatab .koords { display: flex; flex-wrap: wrap; gap: 2px 14px; }
-.itatab tr.aktiv td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.itatab tr.aktiv td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-.itatab .setzen { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 2px 8px; font: inherit; font-size: 0.82rem; cursor: pointer; }
-.itatab .setzen:hover { border-color: var(--muted); }
-.itatab tr.aktiv .setzen { border-color: var(--accent); color: var(--accent); }
-.itatab .zent td { color: var(--muted); font-size: 0.82rem; padding-top: 8px; }
-.itatab .setzen { min-height: var(--ziel); }
-.tabwrap { overflow-x: auto; }
-body.herkunft #bild-a { cursor: pointer; }
-/* „Herkunft der Elemente“ in den Kenndaten */
-.erklaerbox { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; font-size: 0.92rem; }
-.erklaerbox h3 { margin: 0 0 6px; color: var(--accent); text-transform: none; letter-spacing: 0; font-size: 1rem; }
+.farbwahl button { min-width: 40px; }
+.farbwahl .sw { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: middle; }
+.farbwahl button[aria-pressed="true"] { background: var(--paper); color: var(--ink); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.hintline:empty { display: none; }
+.check[hidden] { display: none; }
+
+/* Kenndaten */
+.info { overflow: auto; padding: 10px 12px; }
+.info .facts { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.erklaerbox { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--accent); border-radius: 8px; font-size: 0.92rem; }
+.info .erklaerbox h3 { margin: 0 0 6px; color: var(--accent); font: 600 1rem var(--font-display); text-transform: none; letter-spacing: 0; }
 .erklaerbox p { margin: 6px 0 0; }
 .erklaerbox .gleichung { font-size: 1.02rem; margin: 6px 0; }
 .erklaerbox .ab { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 4px; color: var(--paper); font-weight: 600; text-align: center; }
 .erklaerbox .ab.a { background: var(--fc4); } .erklaerbox .ab.b { background: var(--fc3); } .erklaerbox .ab.c { background: var(--accent); } .erklaerbox .ab.v { background: var(--fc3); } .erklaerbox .ab.t { background: var(--fc4); font-style: italic; }
-.aeteile .aeteil { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 1px 7px; font: inherit; cursor: pointer; }
+.aeteile .aeteil { border: 1px solid var(--line); background: var(--karte); color: var(--ink); border-radius: 6px; padding: 1px 7px; font: inherit; cursor: pointer; }
 .aeteile .aeteil[aria-pressed="true"] { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 18%, var(--paper)); }
 .aeteile .sep { color: var(--muted); }
 .aehinweis { display: block; margin-top: 4px; }
@@ -136,280 +244,331 @@ body.herkunft #bild-a { cursor: pointer; }
 .erklaerbox ul.wege { margin: 0.4em 0; padding-left: 0; list-style: none; } .erklaerbox ul.wege li { margin: 0.3em 0; }
 .erklaerbox .regel { padding: 6px 10px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .erklaerbox ol { margin: 6px 0 0; padding-left: 1.4em; }
+.erklaerbox ol li { margin: 2px 0; }
 .elemliste { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .elemliste .linkbtn { font-size: 0.86rem; }
-.erklaerbox ol li { margin: 2px 0; }
 .phasen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-.phasen button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 3px 10px; font: inherit; font-size: 0.85rem; cursor: pointer; }
-.phasen button:hover { border-color: var(--muted); }
+.phasen button { border: 1px solid var(--line); background: var(--karte); color: var(--ink); border-radius: 6px; padding: 3px 10px; font: inherit; font-size: 0.85rem; cursor: pointer; min-height: var(--ziel); }
 .phasen button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .phasen .linkbtn { margin-left: auto; }
-.phasen button { min-height: var(--ziel); }
-.lagebox { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 8px; font-size: 0.92rem; }
+.lagebox { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.92rem; }
 .lagebox strong { color: var(--accent); }
-.lagebox p { margin: 6px 0 0; }
-/* Modus „Gitter und Basis“ */
-/* Modi: „Ebenengruppen“ (nur-eg), „Gitter und Basis“ (nur-struktur), „Muster entwerfen“ (nur-entwurf); nur-bau: die beiden
-   Modi, in denen man Motive setzt (Basis, Gitter, Werkzeuge) */
+.lagebox p { margin: 4px 0 0; }
+.info .weiter { margin: -6px 0 12px; }
+.info #s-weiter:disabled { opacity: 0.5; cursor: not-allowed; }
+.lg .sym-icon { flex: none; }
+/* Tabelle der Basis in den schmalen Kenndaten: jede Zeile ein Block mit beschrifteten Feldern */
+.info .bloecke, .info .bloecke tbody { display: block; width: 100%; }
+.info .bloecke thead { display: none; }
+.info .bloecke tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; border-top: 1px solid var(--line); padding: 5px 0; }
+.info .bloecke tbody td { display: block; padding: 0; border: 0; }
+.info .bloecke tbody td:first-child { grid-column: 1 / -1; font-weight: 600; }
+.info .bloecke tbody td[data-titel]::before { display: block; content: attr(data-titel); font-size: 10px; color: var(--muted); }
+
+footer { padding: 0 14px 10px; font-size: 12px; }
+.zurueck { display: none; }
+/* Modi: „Ebenengruppen“ (nur-eg), „Gitter und Basis“ (nur-struktur), „Muster entwerfen“ (nur-entwurf); nur-bau: die
+   beiden Modi, in denen man Motive setzt */
 body.modus-struktur .nur-eg, body.modus-entwurf .nur-eg { display: none !important; }
 body:not(.modus-struktur) .nur-struktur { display: none !important; }
 body:not(.modus-entwurf) .nur-entwurf { display: none !important; }
 body:not(.modus-struktur):not(.modus-entwurf) .nur-bau { display: none !important; }
-body.modus-struktur #bild-a, body.modus-entwurf #bild-a { cursor: grab; touch-action: manipulation; }
-body.modus-struktur.hinzufuegen #bild-a, body.modus-entwurf.hinzufuegen #bild-a { cursor: copy; }
-body.modus-entwurf.zeichnen #bild-a, body.modus-entwurf.radieren #bild-a { cursor: crosshair; touch-action: none; }
-/* Zoom der Tafeln (#162, zoom.js): −, Wert, +, Einpassen im Kopf; Verschieben mit Leertaste oder ins Leere */
-.zoomtools { align-items: center; gap: 2px; flex-wrap: nowrap; }
-.zoomwert { font: 0.72rem var(--font-mono); color: var(--muted); min-width: 3.4em; text-align: center; }
-#bild-a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-#bild-b { touch-action: manipulation; }
-body.leertaste #bild-a { cursor: grab; }
-body.verschiebt #bild-a { cursor: grabbing; }
-/* Reihenfolge im Kopf wie in Tafel B: Titel, Schalter, Zoom, Export ganz rechts (Thomas, 13.11.2026). Schalter, Zoom und
-   Export bilden eine Gruppe: Ist der Kopf zu schmal, bricht sie als Ganzes um und bleibt rechtsbündig; ohne `order` stimmt
-   die Tab-Reihenfolge mit der Anzeige überein (Leitfaden 5.4) */
-.kopfknoepfe { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: nowrap; }
-.p-a .panel-head .leiste { order: 2; }
-.p-b .panel-head .t { margin-right: auto; flex: 1 1 80px; min-width: 0; }
-@media (max-width: 1100px) and (min-width: 720px) { .zoomwert { display: none; } }
-/* Telefon: Zoom mit zwei Fingern, die Knöpfe (für die Tastatur) entfallen wie der Export */
-@media (max-width: 719px) { .zoomtools { display: none; } }
-/* Erklärungen in Tafel A (#162, Leitfaden Abschn. 5.1): Auswahl im Kopf, Leiste zum Durchschalten unter der Zeichnung */
-.p-a .erklwahl { align-items: center; gap: 6px 10px; font-size: 0.8rem; }
-.erkl-titel { color: var(--muted); }
-.erklwahl .seg button { font-size: 0.8rem; }
-.erklwahl .check { min-height: 0; font-size: 0.85rem; }
-.erklleiste { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--surface); font-size: 0.85rem; }
-.erklleiste[hidden] { display: none; }
-.erklleiste button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
-.erklleiste button:disabled { opacity: 0.45; cursor: not-allowed; }
-.erklleiste .erkl-x { border: 0; background: transparent; color: var(--muted); font-size: 1.1rem; padding: 2px 6px; }
-.erkl-stand { flex: 1; min-width: 0; text-align: center; }
-/* schmale Tafeln (iPad): nur „Schritt n von N“, der Rest steht in den Kenndaten */
-@media (max-width: 1100px) and (min-width: 720px) { .erkl-was { display: none; } }
-.erklleiste button { min-height: var(--ziel); min-width: var(--ziel, 36px); }
-/* Hinweise zum Zustand nur, wenn es einen gibt; Eigenschaften, die das Motiv nicht hat, fehlen (#130) */
-.hintline:empty { display: none; }
-/* Übergang in „Muster entwerfen“ in den Kenndaten, bei der bestimmten Gruppe (#162) */
-.info .weiter { margin: -6px 0 12px; }
-.info #s-weiter:disabled { opacity: 0.5; cursor: not-allowed; }
-.check[hidden] { display: none; }
-.farbwahl button { min-width: 40px; }
-.farbwahl .sw { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: middle; }
-.farbwahl button[aria-pressed="true"] { background: var(--paper); color: var(--ink); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* iPad quer und Laptop: alles auf einen Schirm; nur die Karten und Kenndaten scrollen in sich */
+@media (min-width: 1000px) and (min-height: 620px) {
+  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  body > main { flex: 1; min-height: 0; display: flex; }
+  .werk { height: 100%; }
+  .feld { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); }
+  .figs { flex: none; }
+  .bild { max-height: max(230px, calc(100dvh - 380px)); }
+  body.modus-struktur .bild, body.modus-entwurf .bild { max-height: max(220px, calc(100dvh - 508px)); }
+  body.gross-a .bild, body.gross-b .bild { max-height: calc(100dvh - 240px); }
+  .karten, .bau { flex: 1; min-height: 0; }
+  body.gross-a .karten, body.gross-b .karten, body.gross-a .bau, body.gross-b .bau { display: none; }
+  footer { display: none; }
+}
+@media (min-width: 1180px) and (min-height: 620px) { .feld { grid-template-columns: minmax(0, 1fr) 340px; } }
+@media (min-width: 1000px) and (min-height: 620px) and (max-width: 1100px) { .wz span { display: none; } }
+/* Hochkant und schmal: die Seite scrollt */
+@media not all and (min-width: 1000px) and (min-height: 620px) {
+  .menue { max-height: 70dvh; }
+}
+@media (max-width: 719px) {
+  .figs { display: block; position: sticky; top: 0; z-index: 5; background: var(--bg); box-shadow: 0 8px 10px -10px rgb(0 0 0 / 0.35); }
+  .figs > .figswitch { display: flex; justify-content: center; width: max-content; margin: 0 auto 4px; }
+  body[data-fig="a"] .figs > .p-b, body[data-fig="b"] .figs > .p-a { display: none; }
+  .bild { width: min(100%, 46svh); margin-inline: auto; }
+  .karten, .bau, .paar { grid-template-columns: minmax(0, 1fr); }
+  .wahl { flex-wrap: wrap; }
+  .wz { min-width: 48px; }
+  .wz span { display: none; }
+  .gross { display: none; }
+  #m-ueben > .menue { width: 100%; }
+}
+@media (min-width: 720px) { .figs > .figswitch { display: none; } }
+
+/* Vollbild: nur die Zeichnungen, mit Wahl der Gruppe und in den Modi mit Basis den Werkzeugen */
+body.vollbild > .kopf, body.vollbild .modi, body.vollbild .karten, body.vollbild .bau, body.vollbild .info, body.vollbild footer { display: none !important; }
+body.vollbild .zurueck { display: inline-flex; }
+body.vollbild { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+body.vollbild > main { flex: 1; min-height: 0; display: flex; }
+body.vollbild .werk { height: 100%; flex-direction: row; flex-wrap: wrap; align-content: flex-start; max-width: none; padding: 8px; }
+body.vollbild .wahl { flex: 1 1 0; }
+body.vollbild .feld { flex: 1 0 100%; min-height: 0; height: calc(100% - 52px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+body.vollbild .links { min-height: 0; }
+body.vollbild .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
+body.vollbild .figs > .panel { min-height: 0; grid-row: 1; }
+body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspect-ratio: auto; }
+@media (orientation: portrait) and (min-width: 720px) {
+  body.vollbild:not(.gross-a):not(.gross-b) .figs { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  body.vollbild:not(.gross-a):not(.gross-b) .figs > .p-b { grid-row: 2; }
+}
 </style>
 </head>
 <body data-fig="a">
-<header class="top">
-  <div class="brand">
-    <h1>Symmetrie in der Ebene</h1>
-    <p>Die 17 Ebenengruppen: Symmetrieelemente, Lagen und Muster</p>
-  </div>
-  <div class="tabs" role="tablist" aria-label="Modus">
-    <button id="tab-eg" role="tab" aria-selected="true">Ebenengruppen</button>
-    <button id="tab-struktur" role="tab" aria-selected="false">Gitter und Basis</button>
-    <button id="tab-entwurf" role="tab" aria-selected="false">Muster entwerfen</button>
-  </div>
+<header class="kopf">
+  <img src="icons/favicon.svg" alt="" width="32" height="32">
+  <h1>Symmetrie in der Ebene</h1>
   <div class="headtools">
     <a class="linkcopy" href="skript.html">Skript</a>
     <a class="linkcopy" href="quiz.html">Quiz</a>
-    <button class="linkcopy" id="copy-link" type="button">Link kopieren</button>
+    <details class="ausklapp bleibt" id="m-ueben">
+      <summary>Üben</summary>
+      <div class="menue">
+        <div class="blatt-zu"><button type="button" class="knopf" data-schliessen="m-ueben">Schliessen</button></div>
+        <section class="card intro" id="intro" aria-labelledby="intro-title" hidden>
+          <div class="intro-head"><h2 id="intro-title">Erste Schritte</h2><button class="intro-x" id="intro-close" type="button" aria-label="Erste Schritte schliessen">×</button></div>
+          <div id="ablauf"></div>
+          <p class="intro-foot"><span class="only-fine">Tooltips und das ⓘ neben den Überschriften erklären die Bedienelemente.</span><span class="only-coarse">Das ⓘ neben den Überschriften erklärt die Bedienelemente.</span></p>
+        </section>
+        <details class="sect" id="sec-experimente" open>
+          <summary>Experimente<span class="sumhint">Erst vermuten, dann ausprobieren</span></summary>
+          <div id="experimente"></div>
+        </details>
+      </div>
+    </details>
+    <details class="ausklapp" id="m-teilen">
+      <summary>Teilen</summary>
+      <div class="menue frei stack">
+        <button class="knopf" id="copy-link" type="button">Link kopieren</button>
+        <div class="tools export"><button type="button" class="exportknopf knopf" id="export-a">Zeichnung als Bild</button></div>
+        <div class="tools export"><button type="button" class="exportknopf knopf" id="export-b">Muster als Bild</button></div>
+      </div>
+    </details>
     <a class="helpbtn" id="help-open" href="hilfe.html" aria-label="Hilfe" title="Hilfe: was man mit der App machen kann und wie">?</a>
   </div>
 </header>
 
 <main>
-<div class="layout" id="inhalt" role="tabpanel">
-  <aside class="side" aria-label="Bedienung">
-    <section class="card intro" id="intro" aria-labelledby="intro-title" hidden>
-      <div class="intro-head"><h2 id="intro-title">Erste Schritte</h2><button class="intro-x" id="intro-close" type="button" aria-label="Erste Schritte schliessen">×</button></div>
-      <div id="ablauf"></div>
-      <p class="intro-foot"><span class="only-fine">Tooltips und das ⓘ neben den Überschriften erklären die Bedienelemente.</span><span class="only-coarse">Das ⓘ neben den Überschriften erklärt die Bedienelemente.</span></p>
-    </section>
-
-    <div class="card">
-      <details class="sect" id="sec-experimente">
-        <summary>Experimente<span class="sumhint">Erst vermuten, dann ausprobieren</span></summary>
-        <div id="experimente"></div>
-      </details>
+<div class="werk" id="inhalt" role="tabpanel">
+  <div class="zeile modi">
+    <div class="tabs" role="tablist" aria-label="Modus">
+      <button id="tab-eg" role="tab" aria-selected="true">Ebenengruppen</button>
+      <button id="tab-struktur" role="tab" aria-selected="false">Gitter und Basis</button>
+      <button id="tab-entwurf" role="tab" aria-selected="false">Muster entwerfen</button>
     </div>
-
-    <div class="card nur-struktur">
-      <section id="ctl-struktur" class="stack">
-        <h2>Gitter und Basis</h2>
-        <label class="group-title" for="s-vorgabe">Vorgabe</label>
-        <select id="s-vorgabe"></select>
-        <button class="resetbtn" id="s-zuruecksetzen" type="button">Vorgabe wiederherstellen</button>
-        <p class="group-title">Anzeigen</p>
-        <label class="check"><input type="checkbox" id="s-elemente">Symmetrieelemente</label>
-        <label class="check"><input type="checkbox" id="s-zelle">Konventionelle Zelle</label>
-        <label class="check"><input type="checkbox" id="s-ae">Asymmetrische Einheit</label>
-        <label class="check"><input type="checkbox" id="s-bindungen">Bindungen (nächste Nachbarn)</label>
-      </section>
-    </div>
-
-    <div class="card nur-entwurf">
-      <section id="ctl-entwurf" class="stack">
-        <h2>Ebenengruppe</h2>
-        <div id="e-picker" class="picker" role="group" aria-label="Ebenengruppe des Entwurfs wählen"></div>
-        <p class="hintline" id="e-picker-hint"></p>
-        <p class="group-title">Anzeigen</p>
-        <label class="check"><input type="checkbox" id="e-elemente">Symmetrieelemente</label>
-        <label class="check"><input type="checkbox" id="e-ae">Asymmetrische Einheit</label>
-        <label class="check"><input type="checkbox" id="e-bindungen">Bindungen (nächste Nachbarn)</label>
-      </section>
-    </div>
-
-    <div class="card nur-bau">
-      <details class="sect" id="sec-basis" open>
-        <summary>Basis<span class="sumhint">Motive wählen, setzen, drehen, spiegeln</span></summary>
-        <div class="stack">
-          <p class="group-title" id="s-basis-titel">Neues Motiv</p>
-          <div id="s-motiv" class="picker motivwahl" role="group" aria-label="Motiv"></div>
-          <div class="seg farbwahl" id="s-farbe" role="group" aria-label="Atomsorte (Farbe)"></div>
-          <div class="range">
-            <label for="s-winkel">Drehung</label><output id="s-winkel-out"></output>
-            <input type="range" id="s-winkel" min="0" max="359" step="1">
-          </div>
-          <label class="check" id="row-spiegel"><input type="checkbox" id="s-spiegel">Gespiegelt</label>
-          <label class="check" id="row-fuge"><input type="checkbox" id="s-fuge">Mit Fuge</label>
-          <div class="range">
-            <label for="s-groesse">Grösse</label><output id="s-groesse-out"></output>
-            <input type="range" id="s-groesse" min="0" max="250" step="1">
-          </div>
-        </div>
-      </details>
-      <details class="sect" id="sec-sgitter">
-        <summary>Gitter<span class="sumhint">Achsenverhältnis, Winkel</span></summary>
-        <div class="stack">
-          <div class="range">
-            <label for="s-ba"><i>b</i>/<i>a</i></label><output id="s-ba-out"></output>
-            <input type="range" id="s-ba" min="0.5" max="2" step="0.01">
-          </div>
-          <div class="range">
-            <label for="s-gamma">γ</label><output id="s-gamma-out"></output>
-            <input type="range" id="s-gamma" min="60" max="150" step="0.5">
-          </div>
-          <div class="seg seg-text nur-struktur" id="s-metrik" role="group" aria-label="Metrik setzen">
-            <button type="button" data-metrik="1,90"><i>b</i> = <i>a</i>, γ = 90°</button>
-            <button type="button" data-metrik="1,120"><i>b</i> = <i>a</i>, γ = 120°</button>
-          </div>
-          <p class="hintline" id="s-gitter-hint"></p>
-        </div>
-      </details>
-    </div>
-
-    <div class="card nur-eg">
-      <section id="ctl-gruppe" class="stack">
-        <h2>Ebenengruppe</h2>
-        <div id="picker" class="picker" role="group" aria-label="Ebenengruppe wählen"></div>
-        <p class="group-title">Anzeigen</p>
-        <label class="check"><input type="checkbox" id="opt-elemente">Symmetrieelemente</label>
-        <label class="check"><input type="checkbox" id="opt-objekt">Objekt in allgemeiner Lage</label>
-        <label class="check"><input type="checkbox" id="opt-ae">Asymmetrische Einheit</label>
-        <details class="subsect" id="sub-weitere">
-          <summary>Weitere Optionen <span class="subhint">Zellen, Form des Objekts, Bilder rund um die Zelle</span></summary>
-          <div class="stack">
-            <label class="check"><input type="checkbox" id="opt-zellen">2 × 2 Zellen</label>
-            <div class="seg seg-text" id="seg-form" role="group" aria-label="Form des Objekts">
-              <button type="button" data-form="fahne" aria-pressed="true">Fähnchen</button>
-              <button type="button" data-form="komma" aria-pressed="false">Kreis mit Komma</button>
+    <div class="rechts">
+      <div class="chips nur-eg">
+        <label class="chip check"><input type="checkbox" id="opt-elemente">Elemente</label>
+        <label class="chip check"><input type="checkbox" id="opt-objekt">Objekt</label>
+        <label class="chip check"><input type="checkbox" id="opt-ae">Asym. Einheit</label>
+      </div>
+      <div class="chips nur-struktur">
+        <label class="chip check"><input type="checkbox" id="s-elemente">Elemente</label>
+        <label class="chip check"><input type="checkbox" id="s-zelle">Zelle</label>
+        <label class="chip check"><input type="checkbox" id="s-ae">Asym. Einheit</label>
+        <label class="chip check"><input type="checkbox" id="s-bindungen">Bindungen</label>
+      </div>
+      <div class="chips nur-entwurf">
+        <label class="chip check"><input type="checkbox" id="e-elemente">Elemente</label>
+        <label class="chip check"><input type="checkbox" id="e-ae">Asym. Einheit</label>
+        <label class="chip check"><input type="checkbox" id="e-bindungen">Bindungen</label>
+      </div>
+      <details class="ausklapp" id="m-darstellung">
+        <summary>Darstellung</summary>
+        <div class="menue">
+          <details class="sect" id="sec-view" open>
+            <summary>Darstellung<span class="sumhint">Farben, Muster, Füllen</span></summary>
+            <div class="stack">
+              <label class="check"><input type="checkbox" id="v-farben">Nach Blickrichtung färben</label>
+              <label class="check"><input type="checkbox" id="v-muster-el">Symmetrieelemente im Muster</label>
+              <label class="check"><input type="checkbox" id="v-tapete">Muster als Tapete</label>
+              <label class="check" id="row-fuell"><input type="checkbox" id="opt-fuell"><span>Asymmetrische Einheit füllen<span class="why"></span></span></label>
+              <label class="check nur-eg"><input type="checkbox" id="opt-zellen">2 × 2 Zellen</label>
+              <div class="seg seg-text nur-eg" id="seg-form" role="group" aria-label="Form des Objekts">
+                <button type="button" data-form="fahne" aria-pressed="true">Fähnchen</button>
+                <button type="button" data-form="komma" aria-pressed="false">Kreis mit Komma</button>
+              </div>
+              <label class="check nur-eg" id="row-orbit"><input type="checkbox" id="opt-orbit"><span>Bilder rund um die Zelle<span class="why"></span></span></label>
             </div>
-            <label class="check" id="row-orbit"><input type="checkbox" id="opt-orbit"><span>Bilder rund um die Zelle<span class="why"></span></span></label>
-          </div>
-        </details>
-      </section>
-    </div>
-
-    <div class="card nur-eg">
-      <details class="sect" id="sec-objekt">
-        <summary>Objekt<span class="sumhint">Lage x, y, Grösse</span></summary>
-        <div class="stack">
-          <div class="range">
-            <label for="obj-x"><i>x</i></label><output id="obj-x-out"></output>
-            <input type="range" id="obj-x" min="0" max="1" step="0.001">
-          </div>
-          <div class="range">
-            <label for="obj-y"><i>y</i></label><output id="obj-y-out"></output>
-            <input type="range" id="obj-y" min="0" max="1" step="0.001">
-          </div>
-          <div class="range">
-            <label for="obj-groesse">Grösse</label><output id="obj-groesse-out"></output>
-            <input type="range" id="obj-groesse" min="0.5" max="3" step="0.05">
-          </div>
-          <p class="hintline" id="obj-why"></p>
-          <button class="resetbtn" id="reset-objekt" type="button">Objekt zurücksetzen</button>
+          </details>
+          <details class="sect nur-eg" id="sec-objekt">
+            <summary>Objekt<span class="sumhint">Lage x, y, Grösse</span></summary>
+            <div class="stack">
+              <div class="range">
+                <label for="obj-x"><i>x</i></label><output id="obj-x-out"></output>
+                <input type="range" id="obj-x" min="0" max="1" step="0.001">
+              </div>
+              <div class="range">
+                <label for="obj-y"><i>y</i></label><output id="obj-y-out"></output>
+                <input type="range" id="obj-y" min="0" max="1" step="0.001">
+              </div>
+              <div class="range">
+                <label for="obj-groesse">Grösse</label><output id="obj-groesse-out"></output>
+                <input type="range" id="obj-groesse" min="0.5" max="3" step="0.05">
+              </div>
+              <p class="hintline" id="obj-why"></p>
+              <button class="resetbtn" id="reset-objekt" type="button">Objekt zurücksetzen</button>
+            </div>
+          </details>
+          <button class="resetbtn" id="reset-alles" type="button">Alle Einstellungen zurücksetzen</button>
         </div>
       </details>
-      <details class="sect" id="sec-gitter">
-        <summary>Gitter<span class="sumhint">Achsenverhältnis, Winkel</span></summary>
-        <div class="stack">
-          <div class="range">
-            <label for="lat-ba"><i>b</i>/<i>a</i></label><output id="lat-ba-out"></output>
-            <input type="range" id="lat-ba" min="0.5" max="2" step="0.01">
-          </div>
-          <div class="range">
-            <label for="lat-gamma">γ</label><output id="lat-gamma-out"></output>
-            <input type="range" id="lat-gamma" min="60" max="150" step="0.5">
-          </div>
-          <p class="hintline" id="lat-why"></p>
-          <button class="resetbtn" id="reset-gitter" type="button">Gitter zurücksetzen</button>
+      <details class="ausklapp nur-eg" id="m-gitter">
+        <summary>Gitter</summary>
+        <div class="menue">
+          <details class="sect" id="sec-gitter" open>
+            <summary>Gitter<span class="sumhint">Achsenverhältnis, Winkel</span></summary>
+            <div class="stack">
+              <div class="range">
+                <label for="lat-ba"><i>b</i>/<i>a</i></label><output id="lat-ba-out"></output>
+                <input type="range" id="lat-ba" min="0.5" max="2" step="0.01">
+              </div>
+              <div class="range">
+                <label for="lat-gamma">γ</label><output id="lat-gamma-out"></output>
+                <input type="range" id="lat-gamma" min="60" max="150" step="0.5">
+              </div>
+              <p class="hintline" id="lat-why"></p>
+              <button class="resetbtn" id="reset-gitter" type="button">Gitter zurücksetzen</button>
+            </div>
+          </details>
         </div>
       </details>
+      <button type="button" class="knopf" id="vollbild-an" aria-label="Vollbild: nur die Zeichnungen">Vollbild</button>
     </div>
-    <div class="card">
-      <details class="sect" id="sec-view">
-        <summary>Darstellung<span class="sumhint">Farben, Muster, Füllen</span></summary>
-        <div class="stack">
-          <label class="check"><input type="checkbox" id="v-farben">Nach Blickrichtung färben</label>
-          <label class="check"><input type="checkbox" id="v-muster-el">Symmetrieelemente im Muster</label>
-          <label class="check"><input type="checkbox" id="v-tapete">Muster als Tapete</label>
-          <label class="check" id="row-fuell"><input type="checkbox" id="opt-fuell"><span>Asymmetrische Einheit füllen<span class="why"></span></span></label>
-        </div>
-      </details>
-    </div>
-    <button class="resetbtn" id="reset-alles" type="button">Alle Einstellungen zurücksetzen</button>
-  </aside>
-
-  <div class="figs">
-    <figure class="panel p-a">
-      <div class="panel-head">
-        <div class="figswitch" role="group" aria-label="Ansicht"><button type="button" data-fig="a" aria-pressed="true"><span class="nur-eg">Symmetriegerüst</span><span class="nur-struktur">Struktur</span><span class="nur-entwurf">Entwurf</span></button><button type="button" data-fig="b" aria-pressed="false">Muster</button></div>
-        <span class="t"><span class="nur-eg">Symmetriegerüst</span><span class="nur-struktur">Struktur</span><span class="nur-entwurf">Entwurf</span><small id="sub-a"></small></span>
-        <div class="kopfknoepfe"><div class="tools" role="group" aria-label="Schalter"><button type="button" class="sym" id="werkzeug-einrasten" aria-pressed="true" aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg></button></div><div class="tools zoomtools" role="group" aria-label="Zoom der Zeichnung"><button type="button" class="sym" id="zoom-a-aus" aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomwert" id="zoom-a-wert">100 %</output><button type="button" class="sym" id="zoom-a-ein" aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-a-passen" aria-label="Ganze Zeichnung zeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-        <div class="tools export"><button type="button" class="exportknopf" id="export-a">Export</button></div></div>
-        <div class="leiste nur-eg erklwahl" role="group" aria-labelledby="erkl-titel">
-          <span class="erkl-titel" id="erkl-titel">Erklärung</span>
-          <div class="seg seg-text"><button type="button" id="erkl-schritt" aria-pressed="false">Schritt für Schritt</button><button type="button" id="erkl-aufbau" aria-pressed="false">Aufbau aus Erzeugenden</button><button type="button" id="erkl-herkunft" aria-pressed="false">Herkunft der Elemente</button></div>
-        </div>
-        <div class="leiste nur-bau">
-          <div class="tools" role="group" aria-label="Werkzeug"><button type="button" class="sym" id="s-werkzeug-verschieben" aria-pressed="true" aria-label="Wählen und ziehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 7.5-5.4 1.3L9.8 18z"/></svg></button><button type="button" class="sym" id="s-werkzeug-hinzufuegen" aria-pressed="false" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="sym nur-entwurf" id="s-werkzeug-zeichnen" aria-pressed="false" aria-label="Zeichnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg></button><button type="button" class="sym nur-entwurf" id="s-werkzeug-radieren" aria-pressed="false" aria-label="Radieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 20H20"/><path d="M4.6 15.4l9.8-9.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 19H8z"/><path d="M9.5 10.5l4.5 4.5"/></svg></button></div>
-          <div class="tools" role="group" aria-label="Bearbeiten"><button type="button" class="sym" id="rueckgaengig" aria-label="Rückgängig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="sym" id="s-entfernen" aria-label="Gewähltes Motiv entfernen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6"/></svg></button><button type="button" class="sym" id="motive-loeschen" aria-label="Alle Motive löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M12 11l-2.2 5h4.4z"/></svg></button><button type="button" class="sym nur-entwurf" id="striche-loeschen" aria-label="Alle Striche löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M9.3 14c1-2 1.8 2 2.7 0s1.8-2 2.7 0"/></svg></button></div>
-        </div>
-      </div>
-      <svg class="bild" id="bild-a" viewBox="0 0 520 520" role="group" tabindex="0" aria-label="Symmetriegerüst der Elementarzelle; mit Zoom verschieben die Pfeiltasten den Ausschnitt, + und − zoomen"></svg>
-      <div class="erklleiste nur-eg" id="erkl-leiste" hidden>
-        <button type="button" id="erkl-zurueck" aria-label="Schritt zurück">◀</button>
-        <span class="erkl-stand" id="erkl-stand" aria-live="polite"></span>
-        <button type="button" id="erkl-vor" aria-label="Schritt weiter">▶</button>
-        <button type="button" id="erkl-abspielen">Abspielen</button>
-        <button type="button" class="erkl-x" id="erkl-schliessen" aria-label="Erklärung schliessen">×</button>
-      </div>
-      <div class="legend" id="legend"></div>
-    </figure>
-    <figure class="panel p-b">
-      <div class="panel-head">
-        <div class="figswitch" role="group" aria-label="Ansicht"><button type="button" data-fig="a" aria-pressed="true"><span class="nur-eg">Symmetriegerüst</span><span class="nur-struktur">Struktur</span><span class="nur-entwurf">Entwurf</span></button><button type="button" data-fig="b" aria-pressed="false">Muster</button></div>
-        <span class="t">Muster<small>Ausschnitt</small></span>
-        <div class="tools zoomtools" role="group" aria-label="Zoom des Musters"><button type="button" class="sym" id="zoom-b-aus" aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomwert" id="zoom-b-wert">100 %</output><button type="button" class="sym" id="zoom-b-ein" aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-b-passen" aria-label="Startgrösse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-        <div class="tools export"><button type="button" class="exportknopf" id="export-b">Export</button></div>
-      </div>
-      <svg class="bild" id="bild-b" viewBox="0 0 520 520" role="img" aria-label="Muster der Ebenengruppe"></svg>
-      <div class="panel-foot"><span class="nur-eg">Ausschnitt des unendlichen Musters; hervorgehoben ist die Elementarzelle.</span><span class="nur-struktur">Ausschnitt der Struktur; hervorgehoben ist die konventionelle Zelle.</span><span class="nur-entwurf">Ausschnitt des Entwurfs; hervorgehoben ist die Elementarzelle.</span></div>
-    </figure>
   </div>
 
-  <section class="info card" id="info" aria-live="polite"></section>
+  <button type="button" class="knopf zurueck" id="vollbild-zu">‹ Zurück</button>
+  <div class="zeile wahl nur-eg" id="ctl-gruppe">
+    <h2>Gruppe</h2>
+    <div id="picker" role="group" aria-label="Ebenengruppe wählen"></div>
+  </div>
+  <div class="zeile wahl nur-entwurf" id="ctl-entwurf">
+    <h2>Gruppe</h2>
+    <div id="e-picker" role="group" aria-label="Ebenengruppe des Entwurfs wählen"></div>
+  </div>
+  <div class="zeile wahl nur-struktur" id="ctl-struktur">
+    <h2>Vorgabe</h2>
+    <select id="s-vorgabe" aria-label="Vorgabe"></select>
+    <button class="knopf" id="s-zuruecksetzen" type="button">Vorgabe wiederherstellen</button>
+  </div>
+
+  <div class="feld">
+    <div class="links">
+      <div class="figs">
+        <div class="figswitch" role="group" aria-label="Ansicht"><button type="button" data-fig="a" aria-pressed="true"><span class="nur-eg">Symmetriegerüst</span><span class="nur-struktur">Struktur</span><span class="nur-entwurf">Entwurf</span></button><button type="button" data-fig="b" aria-pressed="false">Muster</button></div>
+        <figure class="panel card p-a" style="padding:0">
+          <div class="panel-head">
+            <span class="t"><span class="nur-eg">Symmetriegerüst</span><span class="nur-struktur">Struktur</span><span class="nur-entwurf">Entwurf</span><small id="sub-a"></small></span>
+            <div class="kopfknoepfe">
+              <details class="ausklapp nur-eg" id="m-erklaerung">
+                <summary>Erklärung</summary>
+                <div class="menue frei erklwahl" role="group" aria-label="Erklärung">
+                  <div class="seg seg-text"><button type="button" id="erkl-schritt" aria-pressed="false">Schritt für Schritt</button><button type="button" id="erkl-aufbau" aria-pressed="false">Aufbau aus Erzeugenden</button><button type="button" id="erkl-herkunft" aria-pressed="false">Herkunft der Elemente</button></div>
+                </div>
+              </details>
+              <button type="button" class="knopf sym" id="werkzeug-einrasten" aria-pressed="true" aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg></button>
+              <button type="button" class="knopf sym gross" data-gross="a" aria-pressed="false" aria-label="Linke Zeichnung allein zeigen">⤢</button>
+            </div>
+          </div>
+          <svg class="bild" id="bild-a" viewBox="0 0 520 520" role="group" tabindex="0" aria-label="Symmetriegerüst der Elementarzelle; mit Zoom verschieben die Pfeiltasten den Ausschnitt, + und − zoomen"></svg>
+          <div class="erklleiste nur-eg" id="erkl-leiste" hidden>
+            <button type="button" id="erkl-zurueck" aria-label="Schritt zurück">◀</button>
+            <span class="erkl-stand" id="erkl-stand" aria-live="polite"></span>
+            <button type="button" id="erkl-vor" aria-label="Schritt weiter">▶</button>
+            <button type="button" id="erkl-abspielen">Abspielen</button>
+            <button type="button" class="erkl-x" id="erkl-schliessen" aria-label="Erklärung schliessen">×</button>
+          </div>
+          <div class="tools zoomtools" role="group" aria-label="Zoom der Zeichnung"><button type="button" class="sym" id="zoom-a-aus" aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomwert" id="zoom-a-wert">100 %</output><button type="button" class="sym" id="zoom-a-ein" aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-a-passen" aria-label="Ganze Zeichnung zeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+        </figure>
+        <figure class="panel card p-b" style="padding:0">
+          <div class="panel-head">
+            <span class="t">Muster<small>Ausschnitt</small></span>
+            <div class="kopfknoepfe"><button type="button" class="knopf sym gross" data-gross="b" aria-pressed="false" aria-label="Muster allein zeigen">⤢</button></div>
+          </div>
+          <svg class="bild" id="bild-b" viewBox="0 0 520 520" role="img" aria-label="Muster der Ebenengruppe"></svg>
+          <div class="tools zoomtools" role="group" aria-label="Zoom des Musters"><button type="button" class="sym" id="zoom-b-aus" aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomwert" id="zoom-b-wert">100 %</output><button type="button" class="sym" id="zoom-b-ein" aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-b-passen" aria-label="Startgrösse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+        </figure>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="karten nur-eg">
+        <section class="card" id="karte-ops" aria-label="Symmetrieoperationen"></section>
+        <section class="card" id="karte-lagen" aria-label="Wyckoff-Lagen"></section>
+      </div>
+
+      <div class="werkzeuge nur-bau" role="group" aria-label="Werkzeuge">
+        <button type="button" class="wz" id="s-werkzeug-verschieben" aria-pressed="true" aria-label="Wählen und ziehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 7.5-5.4 1.3L9.8 18z"/></svg><span>Wählen</span></button>
+        <button type="button" class="wz" id="s-werkzeug-hinzufuegen" aria-pressed="false" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Hinzufügen</span></button>
+        <button type="button" class="wz nur-entwurf" id="s-werkzeug-zeichnen" aria-pressed="false" aria-label="Zeichnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg><span>Zeichnen</span></button>
+        <button type="button" class="wz nur-entwurf" id="s-werkzeug-radieren" aria-pressed="false" aria-label="Radieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 20H20"/><path d="M4.6 15.4l9.8-9.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 19H8z"/><path d="M9.5 10.5l4.5 4.5"/></svg><span>Radieren</span></button>
+        <i class="trenner" aria-hidden="true"></i>
+        <button type="button" class="wz" id="rueckgaengig" aria-label="Rückgängig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>Rückgängig</span></button>
+        <button type="button" class="wz" id="s-entfernen" aria-label="Gewähltes Motiv entfernen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span>Entfernen</span></button>
+        <button type="button" class="wz" id="motive-loeschen" aria-label="Alle Motive löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M12 11l-2.2 5h4.4z"/></svg><span>Alle Motive</span></button>
+        <button type="button" class="wz nur-entwurf" id="striche-loeschen" aria-label="Alle Striche löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M9.3 14c1-2 1.8 2 2.7 0s1.8-2 2.7 0"/></svg><span>Alle Striche</span></button>
+      </div>
+
+      <div class="bau nur-bau">
+        <div class="card">
+          <details class="sect" id="sec-basis" open>
+            <summary>Basis</summary>
+            <div class="stack">
+              <p class="group-title" id="s-basis-titel">Neues Motiv</p>
+              <div id="s-motiv" class="picker motivwahl" role="group" aria-label="Motiv"></div>
+              <div class="zusatz">
+                <div class="seg farbwahl" id="s-farbe" role="group" aria-label="Atomsorte (Farbe)"></div>
+                <label class="check" id="row-spiegel"><input type="checkbox" id="s-spiegel">Gespiegelt</label>
+                <label class="check" id="row-fuge"><input type="checkbox" id="s-fuge">Mit Fuge</label>
+              </div>
+              <div class="range">
+                <label for="s-winkel">Drehung</label><output id="s-winkel-out"></output>
+                <input type="range" id="s-winkel" min="0" max="359" step="1">
+              </div>
+              <div class="range">
+                <label for="s-groesse">Grösse</label><output id="s-groesse-out"></output>
+                <input type="range" id="s-groesse" min="0" max="250" step="1">
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="card">
+          <details class="sect" id="sec-sgitter" open>
+            <summary>Gitter</summary>
+            <div class="stack">
+              <div class="range">
+                <label for="s-ba"><i>b</i>/<i>a</i></label><output id="s-ba-out"></output>
+                <input type="range" id="s-ba" min="0.5" max="2" step="0.01">
+              </div>
+              <div class="range">
+                <label for="s-gamma">γ</label><output id="s-gamma-out"></output>
+                <input type="range" id="s-gamma" min="60" max="150" step="0.5">
+              </div>
+              <div class="seg seg-text nur-struktur" id="s-metrik" role="group" aria-label="Metrik setzen">
+                <button type="button" data-metrik="1,90"><i>b</i> = <i>a</i>, γ = 90°</button>
+                <button type="button" data-metrik="1,120"><i>b</i> = <i>a</i>, γ = 120°</button>
+              </div>
+              <p class="hintline" id="s-gitter-hint"></p>
+              <p class="hintline nur-entwurf" id="e-picker-hint"></p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <section class="info card" id="info" aria-live="polite"></section>
+  </div>
 </div>
 </main>
 

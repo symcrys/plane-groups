@@ -479,12 +479,12 @@ export function entwurfHTML(en, farben, umstellung = null) {
     const l = lage(g, e.p, 1e-4);
     const bilder = bilderMitOperation(g, M, e).length;
     const mehr = ueberlagerung(g, M, e);
-    return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIVE[e.motiv].name}${e.spiegel ? ' (gespiegelt)' : ''}</td><td>${lageHTML(MOTIVE[e.motiv].symmetrie)}</td>
-      <td>${koordText(e.p.map(mod1))}</td><td class="num">${l.zaehligkeit} <span class="wy">${l.buchstabe}</span></td><td>${lageHTML(l.symbol)}</td>
-      <td class="num">${bilder}${mehr > 1 ? `, davon ${mehr} überlagert` : ''}</td></tr>`;
+    return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIVE[e.motiv].name}${e.spiegel ? ' (gespiegelt)' : ''}</td><td data-titel="Eigene Symmetrie">${lageHTML(MOTIVE[e.motiv].symmetrie)}</td>
+      <td data-titel="Lage (x, y)">${koordText(e.p.map(mod1))}</td><td class="num" data-titel="Wyckoff-Lage">${l.zaehligkeit} <span class="wy">${l.buchstabe}</span></td><td data-titel="Lagesymmetrie">${lageHTML(l.symbol)}</td>
+      <td class="num" data-titel="Bilder je Zelle">${bilder}${mehr > 1 ? `, davon ${mehr} überlagert` : ''}</td></tr>`;
   }).join('');
   teile.push(`<h3>Motive</h3>
-    <div class="tabwrap"><table class="itatab"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>x</i>, <i>y</i>)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th><th>Bilder je Zelle</th></tr></thead><tbody>${zeilen}</tbody></table></div>`);
+    <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>x</i>, <i>y</i>)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th><th>Bilder je Zelle</th></tr></thead><tbody>${zeilen}</tbody></table></div>`);
   const unpassend = en.basis.filter((e) => passtNichtZurLage(g, M, e));
   if (unpassend.length) {
     const liste = unpassend.map((e) => `<li>${MOTIVE[e.motiv].name}${e.spiegel ? ', gespiegelt' : ''}: ${ueberlagerung(g, M, e)} verschiedene Bilder an derselben Stelle</li>`).join('');
@@ -512,9 +512,9 @@ export function strukturHTML(st, r, vorher, farben, weiter = { knopf: '', hinwei
     ? `<div class="erklaerbox"><strong>Geändert: ${symbolHTML(vorher)} → ${symbolHTML(r.symbol)}</strong> (Operationen je Zelle ${gruppe(vorher).ordnung} → ${r.ordnung})</div>` : '';
   const zeilen = st.basis.map((e, k) => {
     const l = lagen[k];
-    return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIVE[e.motiv].name}${e.spiegel ? ' (gespiegelt)' : ''}</td><td>${lageHTML(MOTIVE[e.motiv].symmetrie)}</td>
-      <td>${koordText(e.p.map(mod1))}</td><td>${koordText(l.x)}</td>
-      <td class="num">${l.zaehligkeit} <span class="wy">${l.buchstabe}</span></td><td>${lageHTML(l.symbol)}</td></tr>`;
+    return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIVE[e.motiv].name}${e.spiegel ? ' (gespiegelt)' : ''}</td><td data-titel="Eigene Symmetrie">${lageHTML(MOTIVE[e.motiv].symmetrie)}</td>
+      <td data-titel="Lage (a, b)">${koordText(e.p.map(mod1))}</td><td data-titel="Lage (a′, b′)">${koordText(l.x)}</td>
+      <td class="num" data-titel="Wyckoff-Lage">${l.zaehligkeit} <span class="wy">${l.buchstabe}</span></td><td data-titel="Lagesymmetrie">${lageHTML(l.symbol)}</td></tr>`;
   }).join('');
   return `
     <div class="info-head">
@@ -531,6 +531,6 @@ export function strukturHTML(st, r, vorher, farben, weiter = { knopf: '', hinwei
       <div class="wide"><dt>Ursprung nach ITA</dt><dd>bei ${koordText(r.ursprung)} der gegebenen Zelle</dd></div>
     </dl>
     <h3>Basis</h3>
-    <div class="tabwrap"><table class="itatab"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>a</i>, <i>b</i>)</th><th>Lage (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+    <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>a</i>, <i>b</i>)</th><th>Lage (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th></tr></thead><tbody>${zeilen}</tbody></table></div>
     <p class="note">Die Lagesymmetrie einer Motivmitte ist höchstens so hoch wie die eigene Symmetrie des Motivs. Ist sie kleiner, nutzt die Struktur nicht die ganze Symmetrie des Motivs.</p>`;
 }
