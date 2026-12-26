@@ -28,10 +28,11 @@ export const HILFE = {
   ueberblick: {
     id: 'aufbau', titel: 'Aufbau der App', ausschnitt: 'body',
     eintraege: [
-      { zeige: 'header.top', name: 'Kopfzeile', text: 'Die drei Modi, Skript, Quiz, „Link kopieren“ und die Hilfe („?“).' },
-      { zeige: '#inhalt > .side', name: 'Seitenleiste', text: 'Was dargestellt wird: Gruppe, Objekt bzw. Basis, Gitter, Darstellung; oben die Experimente.' },
-      { zeige: '#inhalt .p-a', name: 'Tafel A', text: 'Eine Elementarzelle; hier bedient man mit den Werkzeugen im Kopf der Tafel.' },
-      { zeige: '#inhalt .p-b', name: 'Tafel B', text: 'Ausschnitt des Musters, das daraus entsteht.' },
+      { zeige: 'header.kopf', name: 'Kopfzeile', text: 'Skript, Quiz, „Üben“, „Teilen“ und die Hilfe („?“).' },
+      { zeige: '.leisten', name: 'Leisten oben', text: 'Modus, Anzeigen, Menüs und die Wahl der Gruppe bzw. Vorgabe.' },
+      { zeige: '#inhalt .p-a', name: 'Linke Zeichnung', text: 'Eine Elementarzelle; hier bedient man.' },
+      { zeige: '#inhalt .p-b', name: 'Muster', text: 'Ausschnitt des Musters, das daraus entsteht.' },
+      { zeige: '#inhalt .karten', name: 'Operationen und Lagen', text: 'Unter den Zeichnungen; in den anderen Modi stehen dort Werkzeuge, Basis und Gitter.' },
       { zeige: '#info', name: 'Kenndaten', text: 'Was die Darstellung zeigt, wie eine Seite der International Tables.' },
     ],
   },

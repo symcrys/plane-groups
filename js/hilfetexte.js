@@ -37,6 +37,8 @@ export const TIPS = {
   's-gamma': 'Winkel zwischen a und b.',
   's-metrik': 'Quadratische oder hexagonale Metrik setzen.',
   'copy-link': 'Link auf diese Ansicht kopieren.',
+  'vollbild-an': 'Nur die Zeichnungen, so gross wie möglich.',
+  'vollbild-zu': 'Zurück zur ganzen App (auch mit Esc).',
   'opt-elemente': 'Drehpunkte, Spiegel- und Gleitspiegellinien mit den Symbolen der ITA.',
   'opt-objekt': 'Objekt ohne eigene Symmetrie mit allen Bildern; das Ausgangsobjekt ist umkreist.',
   'opt-ae': 'Kleinster Teil der Zelle, aus dem die Operationen die ganze Zelle erzeugen.',

@@ -97,6 +97,7 @@ h1, h2, h3 { text-wrap: balance; }
 .werk { display: flex; flex-direction: column; gap: 8px; padding: 8px 14px 10px; max-width: 1600px; margin-inline: auto; box-sizing: border-box; width: 100%; }
 .zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .modi .rechts { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.modi .tabs { order: 0; } /* app.css stellt die Reiter auf dem Telefon hinter die Kopfknöpfe */
 .tabs button[aria-selected="true"] { background: var(--ctl); color: var(--ctl-ink); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip.check { display: inline-flex; gap: 0; min-height: var(--ziel, 32px); padding: 4px 11px; border: 1px solid var(--line); border-radius: 7px;
@@ -113,7 +114,7 @@ h1, h2, h3 { text-wrap: balance; }
 #picker, #e-picker { display: flex; flex: 1; flex-wrap: wrap; gap: 4px; min-width: 0; }
 #picker .sysrow, #picker .btns, #e-picker .sysrow, #e-picker .btns { display: contents; }
 #picker .sys, #e-picker .sys { display: none; }
-#picker .pgb, #e-picker .pgb { flex: 1 1 44px; min-width: 0; padding: 4px 2px; }
+#picker .pgb, #e-picker .pgb { flex: 1 1 44px; max-width: 76px; min-width: 0; padding: 4px 2px; }
 #picker .sysrow + .sysrow .pgb:first-child, #e-picker .sysrow + .sysrow .pgb:first-child { margin-left: 6px; }
 #e-picker .pgb:disabled { opacity: 0.4; cursor: not-allowed; }
 #s-vorgabe { width: auto; min-width: min(340px, 100%); max-width: 100%; }
@@ -153,12 +154,17 @@ body.verschiebt #bild-a { cursor: grabbing; }
 .zoomtools:not(:focus-within) > [id$="-passen"]:disabled { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .zoomwert { font: 0.72rem var(--font-mono); color: var(--muted); min-width: 3.4em; text-align: center; background: var(--karte); }
 
-/* Erklärungen in Tafel A: Auswahl als Menü im Kopf, Leiste zum Durchschalten auf der Zeichnung */
+/* Erklärungen in Tafel A: Auswahl als Menü im Kopf, Leiste zum Durchschalten unter der Zeichnung */
 .erklwahl .seg { display: grid; gap: 4px; }
 .erklwahl .seg button { font-family: var(--font-ui); font-size: 0.85rem; text-align: left; }
 #m-erklaerung > .menue { width: 250px; }
-.erklleiste { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 4px 6px; font-size: 0.82rem;
-  background: color-mix(in srgb, var(--karte) 92%, transparent); border: 1px solid var(--line); border-radius: 10px; }
+.erklleiste { margin: 0 8px 8px; display: flex; align-items: center; gap: 6px; padding: 4px 6px; font-size: 0.82rem;
+  background: var(--karte); border: 1px solid var(--line); border-radius: 10px; }
+.erklleiste[hidden] { display: none; }
+/* nebeneinander: die Leiste nimmt Höhe von der Zeichnung, nicht von den Karten darunter */
+@media (min-width: 720px) {
+  body:not(.gross-a) .p-a:has(> .erklleiste:not([hidden])) > .bild { aspect-ratio: auto; flex: 1 1 0; height: 0; min-height: 180px; }
+}
 .erklleiste button { border: 1px solid var(--line); background: var(--karte); color: var(--ink); border-radius: 6px; padding: 3px 9px; font: inherit; cursor: pointer; min-height: var(--ziel, 30px); min-width: var(--ziel, 34px); }
 .erklleiste button:disabled { opacity: 0.45; cursor: not-allowed; }
 .erklleiste .erkl-x { border: 0; background: transparent; color: var(--muted); font-size: 1.1rem; }
@@ -190,6 +196,8 @@ body.verschiebt #bild-a { cursor: grabbing; }
 .tabwrap { overflow-x: auto; }
 
 /* Werkzeuge und Karten der Modi mit Basis */
+.leisten.card { display: flex; flex-wrap: wrap; gap: 8px; background: transparent; border: 0; border-radius: 0; padding: 0; }
+.leisten > .zeile { flex: 1 0 100%; }
 .werkzeuge { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
 .wz { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; flex: 1 1 0; max-width: 100px; min-width: 56px; min-height: 42px; padding: 2px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--karte); color: var(--ink); font: 500 11px var(--font-ui); white-space: nowrap; cursor: pointer; }
@@ -301,21 +309,25 @@ body:not(.modus-struktur):not(.modus-entwurf) .nur-bau { display: none !importan
   .bild { width: min(100%, 46svh); margin-inline: auto; }
   .karten, .bau, .paar { grid-template-columns: minmax(0, 1fr); }
   .wahl { flex-wrap: wrap; }
+  .modi .tabs { width: 100%; }
+  .modi .tabs button { flex: 1; }
   .wz { min-width: 48px; }
   .wz span { display: none; }
   .gross { display: none; }
   #m-ueben > .menue { width: 100%; }
 }
 @media (min-width: 720px) { .figs > .figswitch { display: none; } }
+@media (min-width: 1000px) and (max-width: 1100px) { .panel-head .t small { display: none; } }
 
 /* Vollbild: nur die Zeichnungen, mit Wahl der Gruppe und in den Modi mit Basis den Werkzeugen */
 body.vollbild > .kopf, body.vollbild .modi, body.vollbild .karten, body.vollbild .bau, body.vollbild .info, body.vollbild footer { display: none !important; }
 body.vollbild .zurueck { display: inline-flex; }
 body.vollbild { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
 body.vollbild > main { flex: 1; min-height: 0; display: flex; }
-body.vollbild .werk { height: 100%; flex-direction: row; flex-wrap: wrap; align-content: flex-start; max-width: none; padding: 8px; }
+body.vollbild .werk { height: 100%; max-width: none; padding: 8px; }
+body.vollbild .leisten.card { flex-wrap: nowrap; align-items: center; }
 body.vollbild .wahl { flex: 1 1 0; }
-body.vollbild .feld { flex: 1 0 100%; min-height: 0; height: calc(100% - 52px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+body.vollbild .feld { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 body.vollbild .links { min-height: 0; }
 body.vollbild .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
 body.vollbild .figs > .panel { min-height: 0; grid-row: 1; }
@@ -335,7 +347,7 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
     <a class="linkcopy" href="quiz.html">Quiz</a>
     <details class="ausklapp bleibt" id="m-ueben">
       <summary>Üben</summary>
-      <div class="menue">
+      <div class="menue card">
         <div class="blatt-zu"><button type="button" class="knopf" data-schliessen="m-ueben">Schliessen</button></div>
         <section class="card intro" id="intro" aria-labelledby="intro-title" hidden>
           <div class="intro-head"><h2 id="intro-title">Erste Schritte</h2><button class="intro-x" id="intro-close" type="button" aria-label="Erste Schritte schliessen">×</button></div>
@@ -350,7 +362,7 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
     </details>
     <details class="ausklapp" id="m-teilen">
       <summary>Teilen</summary>
-      <div class="menue frei stack">
+      <div class="menue card frei stack">
         <button class="knopf" id="copy-link" type="button">Link kopieren</button>
         <div class="tools export"><button type="button" class="exportknopf knopf" id="export-a">Zeichnung als Bild</button></div>
         <div class="tools export"><button type="button" class="exportknopf knopf" id="export-b">Muster als Bild</button></div>
@@ -362,6 +374,7 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
 
 <main>
 <div class="werk" id="inhalt" role="tabpanel">
+  <div class="leisten card">
   <div class="zeile modi">
     <div class="tabs" role="tablist" aria-label="Modus">
       <button id="tab-eg" role="tab" aria-selected="true">Ebenengruppen</button>
@@ -387,7 +400,7 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
       </div>
       <details class="ausklapp" id="m-darstellung">
         <summary>Darstellung</summary>
-        <div class="menue">
+        <div class="menue card">
           <details class="sect" id="sec-view" open>
             <summary>Darstellung<span class="sumhint">Farben, Muster, Füllen</span></summary>
             <div class="stack">
@@ -427,7 +440,7 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
       </details>
       <details class="ausklapp nur-eg" id="m-gitter">
         <summary>Gitter</summary>
-        <div class="menue">
+        <div class="menue card">
           <details class="sect" id="sec-gitter" open>
             <summary>Gitter<span class="sumhint">Achsenverhältnis, Winkel</span></summary>
             <div class="stack">
@@ -463,6 +476,7 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
     <select id="s-vorgabe" aria-label="Vorgabe"></select>
     <button class="knopf" id="s-zuruecksetzen" type="button">Vorgabe wiederherstellen</button>
   </div>
+  </div>
 
   <div class="feld">
     <div class="links">
@@ -474,7 +488,7 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
             <div class="kopfknoepfe">
               <details class="ausklapp nur-eg" id="m-erklaerung">
                 <summary>Erklärung</summary>
-                <div class="menue frei erklwahl" role="group" aria-label="Erklärung">
+                <div class="menue card frei erklwahl" role="group" aria-label="Erklärung">
                   <div class="seg seg-text"><button type="button" id="erkl-schritt" aria-pressed="false">Schritt für Schritt</button><button type="button" id="erkl-aufbau" aria-pressed="false">Aufbau aus Erzeugenden</button><button type="button" id="erkl-herkunft" aria-pressed="false">Herkunft der Elemente</button></div>
                 </div>
               </details>

@@ -33,12 +33,12 @@ const FARBNAMEN = ['Sorte 1', 'Sorte 2', 'Sorte 3', 'Sorte 4'];
 const VERLAUF_GRENZE = 50;
 
 /**
- * ctx: { z, farben(), aktualisieren(), svgPunkt(e), coarse }.
+ * ctx: { z, farben(), aktualisieren(), svgPunkt(e), coarse, feldB() }.
  * Rückgabe: Funktionen, die main.js aufruft.
  * @param {{ z: Zustand, farben: () => Farben, aktualisieren: () => void,
- *   svgPunkt: (e: { clientX: number, clientY: number }) => Vec2, coarse: { matches: boolean } }} ctx
+ *   svgPunkt: (e: { clientX: number, clientY: number }) => Vec2, coarse: { matches: boolean }, feldB: () => number }} ctx
  */
-export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse }) {
+export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse, feldB }) {
   let werkzeug = 'verschieben'; // oder 'hinzufuegen', im Entwurf auch 'zeichnen', 'radieren'
   /** Strich, der gerade gezeichnet wird (Teil von z.entwurf.striche), und Stelle des Radierers (Bildpunkte), solange gedrückt. */
   /** @type {import('./motive.js').Strich | null} */
@@ -401,7 +401,9 @@ export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse }) {
     if (!istEntwurf() && r?.symbol !== letztes) { vorher = letztes ?? null; letztes = r?.symbol; }
     grafik('bild-a').innerHTML = a.svg + (radierStelle ? `<circle cx="${radierStelle[0]}" cy="${radierStelle[1]}" r="${RADIER_PX}" fill="none" stroke="${f.muted}" stroke-width="1.5" stroke-dasharray="3 2"/>` : '');
     if (nurA) return;
-    grafik('bild-b').innerHTML = strukturTafelB(gz, f, r, z.zoomB, optionenB()).svg;
+    const b = strukturTafelB(gz, f, r, z.zoomB, { ...optionenB(), feld: feldB() });
+    grafik('bild-b').setAttribute('viewBox', b.viewBox);
+    grafik('bild-b').innerHTML = b.svg;
     legende(f, r);
     $('info').innerHTML = istEntwurf() ? entwurfHTML(en(), f, umstellung) : strukturHTML(gz, r, vorher, f, weiterHTML());
     if (!istEntwurf()) weiterZeigen();

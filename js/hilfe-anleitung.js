@@ -35,10 +35,10 @@ export const KONZEPTE = [
   {
     id: 'erklaerungen',
     titel: 'Erklärungen im Symmetriegerüst',
-    text: `<p>Im Modus „Ebenengruppen“ stehen über dem Symmetriegerüst drei Erklärungen: <b>Schritt für Schritt</b> bildet
+    text: `<p>Im Modus „Ebenengruppen“ stehen über dem Symmetriegerüst unter „Erklärung“ drei Erklärungen: <b>Schritt für Schritt</b> bildet
       das Objekt mit jeder Operation einzeln ab, <b>Aufbau aus Erzeugenden</b> lässt die Symmetrieelemente nacheinander
       entstehen, <b>Herkunft der Elemente</b> zeigt zu einem angetippten Element, aus welchen zwei Operationen es folgt.
-      Es wirkt immer nur eine; ein zweiter Klick wählt sie ab. Die Leiste unter der Zeichnung schaltet ihre Schritte
+      Es wirkt immer nur eine; ein zweiter Klick wählt sie ab. Die Leiste auf der Zeichnung schaltet ihre Schritte
       durch (◀ ▶), spielt sie ab oder schliesst die Erklärung (×). Während einer Erklärung ruhen Zoom und Füllen.</p>`,
   },
   {
@@ -68,46 +68,78 @@ export const KONZEPTE = [
 ];
 
 /** Einträge, die in mehreren Modi gleich sind. */
-const EXPERIMENTE_E = { id: 'experimente', zeige: '#sec-experimente > summary', name: 'Experimente', text: 'Kleine Versuche zum Modus: erst vermuten, dann ausprobieren.' };
+const EXPERIMENTE_E = { id: 'experimente', zeige: '#sec-experimente > summary', name: 'Experimente', text: 'Kleine Versuche zum Modus: erst vermuten, dann ausprobieren. Das Blatt bleibt offen, während man die Zeichnung bedient.' };
 const DARSTELLUNG_E = { id: 'darstellung', zeige: '#sec-view > summary', name: 'Darstellung', text: 'Gleich in allen Modi: nach Blickrichtung färben, Symmetrieelemente im Muster, Muster als Tapete, asymmetrische Einheit füllen.' };
 const RESET_E = { zeige: '#reset-alles', name: 'Alle Einstellungen zurücksetzen', text: 'Startzustand der App; Quiz und Experimente bleiben.' };
-const ZOOM_A = { zeige: '.p-a .zoomtools', name: 'Zoom', text: 'Verkleinern, Vergrössern, ganze Zeichnung (auch Mausrad oder zwei Finger). Mit Zoom verschieben Leertaste + Ziehen, zwei Finger oder die Pfeiltasten den Ausschnitt.' };
+const MODI_E = { zeige: '#inhalt .tabs', name: 'Modi', text: 'Ebenengruppen, Gitter und Basis, Muster entwerfen. Jeder Modus behält seinen Stand.' };
+const DARSTELLUNG_M = { zeige: '#m-darstellung > summary', name: 'Menü „Darstellung“', text: 'Färbung, Muster und weitere Einstellungen.' };
+const VOLLBILD_E = { zeige: '#vollbild-an', name: 'Vollbild', text: 'Nur die Zeichnungen, mit der Wahl darüber; „Zurück“ oder Esc beendet es.' };
+const GROSS_A = { zeige: '.p-a [data-gross]', name: 'Allein zeigen', text: '⤢ zeigt diese Zeichnung allein und gross, ein zweiter Klick wieder beide.' };
+const ZOOM = { name: 'Zoom', text: 'Mit zwei Fingern oder dem Mausrad. Mit Zoom verschieben zwei Finger, Leertaste + Ziehen oder die Pfeiltasten den Ausschnitt; „Ganze Zeichnung“ bzw. „Startgrösse“ erscheint dann unten rechts. Für die Tastatur erscheinen dort auch + und −, sobald einer den Fokus hat.' };
 const EINRASTEN = { zeige: '#werkzeug-einrasten', name: 'Einrasten', text: 'Schalter: beim Ziehen auf besondere Stellen springen (siehe Bedienkonzepte).' };
-const EXPORT_A = { zeige: '#export-a', name: 'Export', text: 'Zeichnung kopieren oder als SVG- bzw. PNG-Datei speichern.' };
 const LEGENDE = { zeige: '#legend', name: 'Legende', text: 'Zeichen und Farben der Zeichnung und was ein Klick oder Tippen tut; was die Zeichen fachlich bedeuten, erklärt das <a href="skript.html#diagramme">Skript, Abschn. 5.3</a>.' };
 const ENTWURF = '#m=entwurf&g=p4mm&basis=fahne,0,1/10,1/5,0';
-/** Tafel B ist in allen Modi gleich; je Modus ein Bereich, damit sie nach Tafel A steht. @type {HilfeEintrag[]} */
+
+/** Blätter und Menüs, je Modus ein Bereich. @param {'eg' | 'struktur' | 'entwurf'} modus @returns {HilfeBereich[]} */
+const menues = (modus) => [
+  { id: 'ueben', modus, titel: 'Blatt „Üben“', ausschnitt: '#m-ueben > .menue', eintraege: [EXPERIMENTE_E] },
+  {
+    id: 'menue-darstellung', modus, titel: 'Menü „Darstellung“', ausschnitt: '#m-darstellung > .menue',
+    eintraege: [
+      DARSTELLUNG_E,
+      ...(modus === 'eg' ? [
+        { zeige: '#opt-zellen', name: 'Zellen und Objekt', text: '2 × 2 Zellen, Form des Objekts (Fähnchen oder Kreis mit Komma) und Bilder rund um die Zelle wie in den International Tables.' },
+        { id: 'objekt', zeige: '#sec-objekt > summary', name: 'Objekt', text: 'Lage x, y in Bruchteilen der Zelle und Grösse des Objekts.' },
+      ] : []),
+      RESET_E,
+    ],
+  },
+  {
+    id: 'teilen', modus, titel: 'Menü „Teilen“', ausschnitt: '#m-teilen > .menue',
+    eintraege: [
+      { zeige: '#copy-link', name: 'Link kopieren', text: 'Link auf diese Ansicht. Der Stand wird im Browser auch von selbst gespeichert.' },
+      { zeige: '#export-a', name: 'Zeichnung als Bild', text: 'Die linke Zeichnung kopieren oder als SVG- bzw. PNG-Datei speichern.' },
+      { zeige: '#export-b', name: 'Muster als Bild', text: 'Das Muster kopieren oder als SVG- bzw. PNG-Datei speichern.' },
+    ],
+  },
+];
+/** Das Muster ist in allen Modi gleich; je Modus ein Bereich, damit er nach der Zeichnung steht. @type {HilfeEintrag[]} */
 const TAFEL_B = [
-  { zeige: '.p-b .zoomtools', name: 'Zoom', text: 'Verkleinern, Vergrössern, Startgrösse (auch Mausrad oder zwei Finger); das Muster zoomt um die Mitte der Zelle.' },
-  { zeige: '#export-b', name: 'Export', text: 'Muster kopieren oder als SVG- bzw. PNG-Datei speichern.' },
+  { zeige: '.p-b [data-gross]', name: 'Allein zeigen', text: '⤢ zeigt das Muster allein und gross, ein zweiter Klick wieder beide.' },
   { zeige: '#bild-b', name: 'Muster', text: 'Ausschnitt des unendlichen Musters; hervorgehoben ist die Elementarzelle bzw. in „Gitter und Basis“ die konventionelle Zelle.' },
+  ZOOM,
 ];
 
 /** Bereiche zum Nachschlagen (je Modus). @type {HilfeBereich[]} */
 export const BEREICHE = [
   // Ebenengruppen
   {
-    id: 'seitenleiste', modus: 'eg', titel: 'Seitenleiste',
+    id: 'leisten', modus: 'eg', titel: 'Leisten oben', ausschnitt: '.leisten',
     eintraege: [
-      EXPERIMENTE_E,
-      { id: 'gruppe', zeige: '#ctl-gruppe > h2', name: 'Ebenengruppe', text: 'Ein Knopf je Gruppe, geordnet nach Kristallsystem; darunter Symmetrieelemente, Objekt und asymmetrische Einheit ein- und ausblenden.' },
-      { zeige: '#sub-weitere > summary', name: 'Weitere Optionen', text: '2 × 2 Zellen, Form des Objekts (Fähnchen oder Kreis mit Komma) und Bilder rund um die Zelle wie in den International Tables.' },
-      { id: 'objekt', zeige: '#sec-objekt > summary', name: 'Objekt', text: 'Lage x, y in Bruchteilen der Zelle und Grösse des Objekts.' },
-      { id: 'gitter', zeige: '#sec-gitter > summary', name: 'Gitter', text: 'b/a und γ, soweit das Kristallsystem sie freigibt; die Gruppe bleibt erhalten.' },
-      DARSTELLUNG_E, RESET_E,
+      MODI_E,
+      { id: 'gruppe', zeige: '#ctl-gruppe > h2', name: 'Ebenengruppe', text: 'Ein Knopf je Gruppe, geordnet nach Kristallsystem.' },
+      { zeige: '#inhalt .chips.nur-eg', name: 'Anzeigen', text: 'Symmetrieelemente, Objekt und asymmetrische Einheit ein- und ausblenden.' },
+      DARSTELLUNG_M,
+      { zeige: '#m-gitter > summary', name: 'Menü „Gitter“', text: 'Achsenverhältnis und Winkel.' },
+      VOLLBILD_E,
     ],
+  },
+  ...menues('eg'),
+  {
+    id: 'menue-gitter', modus: 'eg', titel: 'Menü „Gitter“', ausschnitt: '#m-gitter > .menue',
+    eintraege: [{ id: 'gitter', zeige: '#sec-gitter > summary', name: 'Gitter', text: 'b/a und γ, soweit das Kristallsystem sie freigibt; die Gruppe bleibt erhalten.' }],
   },
   {
-    id: 'tafel-a', modus: 'eg', titel: 'Tafel Symmetriegerüst', ausschnitt: '.p-a', adresse: '#m=eg&schritt=2',
+    id: 'tafel-a', modus: 'eg', titel: 'Symmetriegerüst', ausschnitt: '.figs', adresse: '#m=eg&schritt=2',
     eintraege: [
-      EINRASTEN, ZOOM_A, EXPORT_A,
-      { zeige: '.p-a .erklwahl', name: 'Erklärung', text: '„Schritt für Schritt“, „Aufbau aus Erzeugenden“, „Herkunft der Elemente“; höchstens eine ist gewählt (siehe Bedienkonzepte).' },
+      { zeige: '#m-erklaerung > summary', name: 'Erklärung', text: '„Schritt für Schritt“, „Aufbau aus Erzeugenden“, „Herkunft der Elemente“; höchstens eine ist gewählt (siehe Bedienkonzepte).' },
+      EINRASTEN, GROSS_A,
       { zeige: '#bild-a', name: 'Symmetriegerüst', text: 'Eine Elementarzelle mit allen Symmetrieelementen und dem Objekt mit seinen Bildern. Das Objekt lässt sich ziehen; eine Stelle antippen setzt es dorthin.' },
       { zeige: '#erkl-leiste', name: 'Leiste der Erklärung', text: 'Schritt zurück und weiter, die Nummer des Schritts, „Abspielen“ und Schliessen; nur, solange eine Erklärung gewählt ist.' },
-      LEGENDE,
+      LEGENDE, ZOOM,
     ],
   },
-  { id: 'tafel-b', modus: 'eg', titel: 'Tafel Muster', ausschnitt: '.p-b', eintraege: TAFEL_B },
+  { id: 'tafel-b', modus: 'eg', titel: 'Muster', ausschnitt: '.p-b', eintraege: TAFEL_B },
   {
     id: 'kenndaten', modus: 'eg', titel: 'Kenndaten', ausschnitt: '#info',
     text: '<p>Aufgebaut wie eine Seite der International Tables (siehe <a href="skript.html#ita-seite">Skript, Abschn. 6.4</a>).</p>',
@@ -116,33 +148,50 @@ export const BEREICHE = [
       { zeige: '#info .lagebox', name: 'Lage des Objekts', text: 'Wyckoff-Lage, Lagesymmetrie und wie oft das Objekt je Zelle erscheint.' },
       { zeige: '#info .facts', name: 'Eckdaten', text: 'Bravais-Gitter, Punktgruppe (Link in die App „Stereographische Projektion“), Signatur nach Conway, Operationen je Zelle, Ursprung, asymmetrische Einheit.' },
       { zeige: '#info .aeteile', name: 'Bedingungen der asymmetrischen Einheit', text: 'Eine Bedingung antippen: Das Symmetriegerüst zeigt, wo sie erfüllt ist; alle zusammen ergeben die asymmetrische Einheit.' },
-      { zeige: '#info > div > .tabwrap', name: 'Symmetrieoperationen', text: 'Koordinaten und Symmetrieoperation jeder Operation wie in den International Tables.' },
-      { zeige: '#info > .tabwrap', name: 'Lagen', text: 'Die Wyckoff-Lagen; „setzen“ legt das Objekt auf eine Lage.' },
       { zeige: '#info .explain > summary', name: 'Erläuterungen', text: 'Ausführlichere Erklärungen zu den Angaben, eingeklappt.' },
+    ],
+  },
+  {
+    id: 'karten', modus: 'eg', titel: 'Operationen und Lagen', ausschnitt: '.karten',
+    eintraege: [
+      { zeige: '#karte-ops', name: 'Symmetrieoperationen', text: 'Koordinaten und Symmetrieoperation jeder Operation wie in den International Tables.' },
+      { zeige: '#karte-lagen', name: 'Lagen', text: 'Die Wyckoff-Lagen; „setzen“ legt das Objekt auf eine Lage.' },
     ],
   },
   // Gitter und Basis
   {
-    id: 'seitenleiste', modus: 'struktur', titel: 'Seitenleiste',
+    id: 'leisten', modus: 'struktur', titel: 'Leisten oben', ausschnitt: '.leisten',
     eintraege: [
-      EXPERIMENTE_E,
-      { id: 'struktur', zeige: '#ctl-struktur > h2', name: 'Gitter und Basis', text: 'Eine Vorgabe laden und wiederherstellen; Symmetrieelemente, konventionelle Zelle, asymmetrische Einheit und Bindungen ein- und ausblenden.' },
-      { id: 'basis', zeige: '#sec-basis > summary', name: 'Basis', text: 'Form und Farbe des Motivs, Drehung, Gespiegelt (nur bei chiralen Motiven), Grösse; gilt für das gewählte Motiv, ohne Wahl für das nächste neue.' },
-      { id: 'sgitter', zeige: '#sec-sgitter > summary', name: 'Gitter', text: 'b/a und γ der gegebenen Zelle, ohne Bindung an ein Kristallsystem; zwei Knöpfe setzen quadratische bzw. hexagonale Metrik.' },
-      DARSTELLUNG_E, RESET_E,
+      MODI_E,
+      { id: 'struktur', zeige: '#ctl-struktur > h2', name: 'Vorgabe', text: 'Eine fertige Struktur laden und wiederherstellen.' },
+      { zeige: '#inhalt .chips.nur-struktur', name: 'Anzeigen', text: 'Symmetrieelemente, konventionelle Zelle, asymmetrische Einheit und Bindungen ein- und ausblenden.' },
+      DARSTELLUNG_M, VOLLBILD_E,
+    ],
+  },
+  ...menues('struktur'),
+  {
+    id: 'tafel-a', modus: 'struktur', titel: 'Struktur', ausschnitt: '.figs',
+    eintraege: [
+      EINRASTEN, GROSS_A,
+      { zeige: '#bild-a', name: 'Struktur', text: 'Gegebene Zelle (a, b) und konventionelle Zelle (a′, b′) mit den Symmetrieelementen der bestimmten Gruppe.' },
+      LEGENDE, ZOOM,
     ],
   },
   {
-    id: 'tafel-a', modus: 'struktur', titel: 'Tafel Struktur', ausschnitt: '.p-a',
+    id: 'werkzeuge', modus: 'struktur', titel: 'Werkzeuge', ausschnitt: '.werkzeuge',
     eintraege: [
-      EINRASTEN, ZOOM_A, EXPORT_A,
-      { zeige: '.p-a [aria-label="Werkzeug"]', name: 'Werkzeuge', text: '<b>Wählen und ziehen</b> (Pfeil): Motiv antippen wählt es, Ziehen verschiebt es, Ziehen ins Leere verschiebt bei Zoom den Ausschnitt. <b>Hinzufügen</b> (+): eine Stelle antippen setzt ein neues Motiv mit den Einstellungen der Basis.' },
-      { zeige: '.p-a [aria-label="Bearbeiten"]', name: 'Bearbeiten', text: '<b>Rückgängig</b> nimmt die letzte Änderung an den Motiven zurück, <b>Gewähltes Motiv entfernen</b> und <b>Alle Motive löschen</b> (Papierkorb) leeren die Basis teilweise oder ganz.' },
-      { zeige: '#bild-a', name: 'Struktur', text: 'Gegebene Zelle (a, b) und konventionelle Zelle (a′, b′) mit den Symmetrieelementen der bestimmten Gruppe.' },
-      LEGENDE,
+      { zeige: '#s-werkzeug-verschieben', name: 'Werkzeuge', text: '<b>Wählen und ziehen</b>: Motiv antippen wählt es, Ziehen verschiebt es, Ziehen ins Leere verschiebt bei Zoom den Ausschnitt. <b>Hinzufügen</b>: eine Stelle antippen setzt ein neues Motiv mit den Einstellungen der Basis.' },
+      { zeige: '#rueckgaengig', name: 'Bearbeiten', text: '<b>Rückgängig</b> nimmt die letzte Änderung an den Motiven zurück, <b>Entfernen</b> und <b>Alle Motive</b> leeren die Basis teilweise oder ganz.' },
     ],
   },
-  { id: 'tafel-b', modus: 'struktur', titel: 'Tafel Muster', ausschnitt: '.p-b', eintraege: TAFEL_B },
+  {
+    id: 'bau', modus: 'struktur', titel: 'Basis und Gitter', ausschnitt: '.bau',
+    eintraege: [
+      { id: 'basis', zeige: '#sec-basis > summary', name: 'Basis', text: 'Form und Farbe des Motivs, Drehung, Gespiegelt (nur bei chiralen Motiven), Grösse; gilt für das gewählte Motiv, ohne Wahl für das nächste neue.' },
+      { id: 'sgitter', zeige: '#sec-sgitter > summary', name: 'Gitter', text: 'b/a und γ der gegebenen Zelle, ohne Bindung an ein Kristallsystem; zwei Knöpfe setzen quadratische bzw. hexagonale Metrik.' },
+    ],
+  },
+  { id: 'tafel-b', modus: 'struktur', titel: 'Muster', ausschnitt: '.p-b', eintraege: TAFEL_B },
   {
     id: 'kenndaten', modus: 'struktur', titel: 'Kenndaten', ausschnitt: '#info',
     eintraege: [
@@ -154,26 +203,38 @@ export const BEREICHE = [
   },
   // Muster entwerfen
   {
-    id: 'seitenleiste', modus: 'entwurf', titel: 'Seitenleiste', adresse: ENTWURF,
+    id: 'leisten', modus: 'entwurf', titel: 'Leisten oben', ausschnitt: '.leisten', adresse: ENTWURF,
     eintraege: [
-      EXPERIMENTE_E,
-      { id: 'entwurfgruppe', zeige: '#ctl-entwurf > h2', name: 'Ebenengruppe', text: 'Die Gruppe des Entwurfs; Symmetrieelemente, asymmetrische Einheit und Bindungen ein- und ausblenden.' },
-      { id: 'basis', zeige: '#sec-basis > summary', name: 'Basis', text: 'Wie in „Gitter und Basis“; die Einstellungen gelten für die ganze Bahn des gewählten Motivs.' },
-      { id: 'sgitter', zeige: '#sec-sgitter > summary', name: 'Gitter', text: 'b/a und γ, soweit das Kristallsystem der Gruppe sie freigibt.' },
-      DARSTELLUNG_E, RESET_E,
+      MODI_E,
+      { id: 'entwurfgruppe', zeige: '#ctl-entwurf > h2', name: 'Ebenengruppe', text: 'Die Gruppe des Entwurfs.' },
+      { zeige: '#inhalt .chips.nur-entwurf', name: 'Anzeigen', text: 'Symmetrieelemente, asymmetrische Einheit und Bindungen ein- und ausblenden.' },
+      DARSTELLUNG_M, VOLLBILD_E,
+    ],
+  },
+  ...menues('entwurf'),
+  {
+    id: 'tafel-a', modus: 'entwurf', titel: 'Entwurf', ausschnitt: '.figs', adresse: ENTWURF,
+    eintraege: [
+      EINRASTEN, GROSS_A,
+      { zeige: '#bild-a', name: 'Entwurf', text: 'Elementarzelle mit den Symmetrieelementen der gewählten Gruppe, den Motiven und Strichen.' },
+      LEGENDE, ZOOM,
     ],
   },
   {
-    id: 'tafel-a', modus: 'entwurf', titel: 'Tafel Entwurf', ausschnitt: '.p-a', adresse: ENTWURF,
+    id: 'werkzeuge', modus: 'entwurf', titel: 'Werkzeuge', ausschnitt: '.werkzeuge', adresse: ENTWURF,
     eintraege: [
-      EINRASTEN, ZOOM_A, EXPORT_A,
-      { zeige: '.p-a [aria-label="Werkzeug"]', name: 'Werkzeuge', text: '<b>Wählen und ziehen</b> (Pfeil): ein Bild antippen wählt seine Bahn, Ziehen verschiebt sie. <b>Hinzufügen</b> (+): eine Stelle antippen setzt ein neues Motiv mit allen Bildern. <b>Zeichnen</b> (Stift): Ziehen zeichnet einen Strich in der Farbe der Atomsorte, mit allen Operationen der Gruppe. <b>Radieren</b>: Ziehen entfernt die überfahrenen Stücke der Striche, an allen Kopien zugleich.' },
-      { zeige: '.p-a [aria-label="Bearbeiten"]', name: 'Bearbeiten', text: '<b>Rückgängig</b> nimmt die letzte Änderung an Motiven oder Strichen zurück, <b>Gewählte Bahn entfernen</b> das gewählte Motiv mit allen Bildern; die beiden Papierkörbe löschen alle Motive bzw. alle Striche, das jeweils andere bleibt. Striche stehen nur im Speicher des Browsers, nicht im Link.' },
-      { zeige: '#bild-a', name: 'Entwurf', text: 'Elementarzelle mit den Symmetrieelementen der gewählten Gruppe, den Motiven und Strichen.' },
-      LEGENDE,
+      { zeige: '#s-werkzeug-verschieben', name: 'Werkzeuge', text: '<b>Wählen und ziehen</b>: ein Bild antippen wählt seine Bahn, Ziehen verschiebt sie. <b>Hinzufügen</b>: eine Stelle antippen setzt ein neues Motiv mit allen Bildern. <b>Zeichnen</b>: Ziehen zeichnet einen Strich in der Farbe der Atomsorte, mit allen Operationen der Gruppe. <b>Radieren</b>: Ziehen entfernt die überfahrenen Stücke der Striche, an allen Kopien zugleich.' },
+      { zeige: '#rueckgaengig', name: 'Bearbeiten', text: '<b>Rückgängig</b> nimmt die letzte Änderung an Motiven oder Strichen zurück, <b>Entfernen</b> das gewählte Motiv mit allen Bildern; <b>Alle Motive</b> bzw. <b>Alle Striche</b> löschen, das jeweils andere bleibt. Striche stehen nur im Speicher des Browsers, nicht im Link.' },
     ],
   },
-  { id: 'tafel-b', modus: 'entwurf', titel: 'Tafel Muster', ausschnitt: '.p-b', adresse: ENTWURF, eintraege: TAFEL_B },
+  {
+    id: 'bau', modus: 'entwurf', titel: 'Basis und Gitter', ausschnitt: '.bau', adresse: ENTWURF,
+    eintraege: [
+      { id: 'basis', zeige: '#sec-basis > summary', name: 'Basis', text: 'Wie in „Gitter und Basis“; die Einstellungen gelten für die ganze Bahn des gewählten Motivs.' },
+      { id: 'sgitter', zeige: '#sec-sgitter > summary', name: 'Gitter', text: 'b/a und γ, soweit das Kristallsystem der Gruppe sie freigibt.' },
+    ],
+  },
+  { id: 'tafel-b', modus: 'entwurf', titel: 'Muster', ausschnitt: '.p-b', adresse: ENTWURF, eintraege: TAFEL_B },
   {
     id: 'kenndaten', modus: 'entwurf', titel: 'Kenndaten', ausschnitt: '#info', adresse: ENTWURF,
     eintraege: [
@@ -193,7 +254,7 @@ export const ANLEITUNGEN = [
     id: 'erklaeren', modus: 'eg', titel: 'Eine Gruppe Schritt für Schritt erklären lassen',
     schritte: [
       { frage: '<b>„Schritt für Schritt“ wählen.</b> Schritt 1 zeigt das Objekt selbst (Identität); jeder weitere bildet es mit der nächsten Operation der Liste ab, zuletzt mit den Gittertranslationen.', handlung: { text: 'In <i>p</i>4<i>mm</i> starten', hash: '#m=eg&g=p4mm&schritt=1' }, zeige: '#erkl-schritt' },
-      { frage: '<b>Durchschalten.</b> ◀ und ▶ unter der Zeichnung gehen einen Schritt zurück oder weiter, „Abspielen“ läuft alle ab. Die Kenndaten markieren die Zeile der Operation.', handlung: { text: 'Schritt 4 zeigen', hash: '#m=eg&g=p4mm&schritt=4' }, zeige: '#erkl-leiste' },
+      { frage: '<b>Durchschalten.</b> ◀ und ▶ auf der Zeichnung gehen einen Schritt zurück oder weiter, „Abspielen“ läuft alle ab. Die Kenndaten markieren die Zeile der Operation.', handlung: { text: 'Schritt 4 zeigen', hash: '#m=eg&g=p4mm&schritt=4' }, zeige: '#erkl-leiste' },
       { frage: '<b>„Herkunft der Elemente“.</b> Ein Symmetrieelement antippen: Die App zeigt, aus welchen zwei Operationen es folgt, und das Fähnchen läuft die Schritte ab.', handlung: { text: 'Herkunft eines Drehpunkts', hash: '#m=eg&g=p4mm&herkunft=1&erkl=4;1/2,1/2' }, zeige: '#erkl-herkunft' },
       { frage: '<b>Beenden.</b> × in der Leiste schliesst die Erklärung, ebenso ein zweiter Klick auf den gewählten Knopf.', zeige: '#erkl-leiste' },
     ],
@@ -263,7 +324,7 @@ export const FRAGEN = [
   },
   {
     id: 'zurueck', frage: 'Wie komme ich zur Ausgangsansicht zurück?',
-    antwort: '<p>„Ganze Zeichnung zeigen“ bzw. „Startgrösse“ im Kopf einer Tafel setzt den Zoom zurück. „Objekt zurücksetzen“, „Gitter zurücksetzen“ und „Vorgabe wiederherstellen“ wirken auf ihren Abschnitt, „Alle Einstellungen zurücksetzen“ ganz unten in der Seitenleiste auf die ganze App.</p>',
+    antwort: '<p>„Ganze Zeichnung zeigen“ bzw. „Startgrösse“ unten rechts in einer Zeichnung setzt den Zoom zurück. „Objekt zurücksetzen“, „Gitter zurücksetzen“ und „Vorgabe wiederherstellen“ wirken auf ihren Abschnitt, „Alle Einstellungen zurücksetzen“ im Menü „Darstellung“ auf die ganze App.</p>',
   },
 ];
 

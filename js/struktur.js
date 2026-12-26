@@ -5,7 +5,7 @@
 // Symmetrieelementen und asymmetrischer Einheit der gefundenen Gruppe, Tafel B einen grösseren
 // Ausschnitt.
 
-import { metrik, kart, bruchVon, ansicht, elementeImBereich, elementeSVG, aeFuellung, kopien, zoomAusschnitt, ornamentSVG, ornamentMitte, ORNAMENT_EINHEIT, f2, pt } from './zeichnung.js';
+import { metrik, kart, bruchVon, ansicht, elementeImBereich, elementeSVG, aeFuellung, kopien, zoomAusschnitt, ornamentSVG, ornamentMitte, ORNAMENT_EINHEIT, f2, pt, feldRahmen } from './zeichnung.js';
 import { gruppe, lage, mod1 } from './symmetrie.js';
 import { bestimme } from './bestimmung.js';
 import { MOTIVE, motivKart, lokalKart, strukturPunkte } from './motive.js';
@@ -98,7 +98,8 @@ export function inKonventionell(r, p) {
  * @param {Bestimmung} r @param {Ansicht} A @returns {[number, number]}
  */
 function konvBereich(r, A) {
-  const alle = /** @type {Vec2[]} */ ([[0, 0], [A.groesse, 0], [0, A.groesse], [A.groesse, A.groesse]]).flatMap((q) => konvRoh(r, A.vonBild(q)));
+  const [dx, dy] = A.ueber ?? [0, 0];
+  const alle = /** @type {Vec2[]} */ ([[-dx, -dy], [A.groesse + dx, -dy], [-dx, A.groesse + dy], [A.groesse + dx, A.groesse + dy]]).flatMap((q) => konvRoh(r, A.vonBild(q)));
   return [Math.floor(Math.min(...alle)) - 1, Math.ceil(Math.max(...alle)) + 1];
 }
 
@@ -359,21 +360,24 @@ export function strukturTafelA(st, anzeige, farben, auswahl = null, fest = null,
  * „Symmetrieelemente im Muster“ der App); richtungsfarben: die Elemente in den Farben ihrer Blickrichtung; fuell: die
  * asymmetrische Einheit der bestimmten Gruppe mit allen Bildern gefüllt, einfarbig (Tapete) in einer Farbe.
  * @param {Struktur} st @param {Farben} farben @param {Bestimmung | null} r @param {number} [zoom]
- * @param {{ zelle?: boolean, elemente?: boolean, richtungsfarben?: boolean, fuell?: boolean, einfarbig?: boolean }} [optionen]
- * @returns {{ svg: string, ansicht: Ansicht }}
+ * @param {{ zelle?: boolean, elemente?: boolean, richtungsfarben?: boolean, fuell?: boolean, einfarbig?: boolean, feld?: number }} [optionen]
+ * @returns {{ svg: string, ansicht: Ansicht, viewBox: string }}
  */
-export function strukturTafelB(st, farben, r, zoom = 1, { zelle: mitZelle = true, elemente = false, richtungsfarben = false, fuell = false, einfarbig = false } = {}) {
+export function strukturTafelB(st, farben, r, zoom = 1, { zelle: mitZelle = true, elemente = false, richtungsfarben = false, fuell = false, einfarbig = false, feld = 1 } = {}) {
   const M = metrik(st);
   const mitte = kart(M, [0.5, 0.5]);
   const w = (4.4 * Math.max(1, st.ba)) / zoom;
   /** @type {[number, number, number, number]} */
   const box = [mitte[0] - w / 2, mitte[1] - w / 2, mitte[0] + w / 2, mitte[1] + w / 2];
-  const A = ansicht(M, box, 520, 10);
-  // Ecken des Ausschnitts (kartesisch) in Bruchkoordinaten
-  const ecken = /** @type {Kartesisch<Vec2>[]} */ ([[box[0], box[1]], [box[2], box[1]], [box[0], box[3]], [box[2], box[3]]]).map((c) => bruchVon(M, c));
+  const { ueber, viewBox, rahmen } = feldRahmen(feld);
+  const [dx, dy] = ueber;
+  const A = { ...ansicht(M, box, 520, 10), ueber };
+  // Ecken des Ausschnitts (kartesisch) in Bruchkoordinaten, mit dem Überstand des Felds
+  const [ux, uy] = [dx / A.s, dy / A.s];
+  const ecken = /** @type {Kartesisch<Vec2>[]} */ ([[box[0] - ux, box[1] - uy], [box[2] + ux, box[1] - uy], [box[0] - ux, box[3] + uy], [box[2] + ux, box[3] + uy]]).map((c) => bruchVon(M, c));
   const lo = Math.floor(Math.min(...ecken.flat())) - 1; const hi = Math.ceil(Math.max(...ecken.flat())) + 1;
-  const teile = [`<defs><clipPath id="ausschnitt-s"><rect x="10" y="10" width="500" height="500" rx="6"/></clipPath></defs>`,
-    `<rect width="520" height="520" fill="${farben.paper}"/>`, '<g clip-path="url(#ausschnitt-s)">'];
+  const teile = [`<defs><clipPath id="ausschnitt-s"><rect ${rahmen} rx="6"/></clipPath></defs>`,
+    `<rect x="${-dx}" y="${-dy}" width="${520 + 2 * dx}" height="${520 + 2 * dy}" fill="${farben.paper}"/>`, '<g clip-path="url(#ausschnitt-s)">'];
   if (r && mitZelle) {
     const Ak = konvAnsicht(A, r);
     const zelle = /** @type {Vec2[]} */ ([[0, 0], [1, 0], [1, 1], [0, 1]]).map((p) => pt(Ak.zuBild(p))).join(' ');
@@ -396,7 +400,7 @@ export function strukturTafelB(st, farben, r, zoom = 1, { zelle: mitZelle = true
     const n = Math.ceil(hi - lo) + 2;
     // nur, was ins Bild reicht (mit Rand für die Symbole)
     /** @param {Vec2} q */
-    const imBild = (q) => { const b = Ak.zuBild(q); return b[0] > -40 && b[0] < 560 && b[1] > -40 && b[1] < 560; };
+    const imBild = (q) => { const b = Ak.zuBild(q); return b[0] > -40 - dx && b[0] < 560 + dx && b[1] > -40 - dy && b[1] < 560 + dy; };
     for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
       for (const d of e.drehpunkte) {
         /** @type {Vec2} */
@@ -411,8 +415,8 @@ export function strukturTafelB(st, farben, r, zoom = 1, { zelle: mitZelle = true
     teile.push(elementeSVG(g, alle, Ak, farben, richtungsfarben));
   }
   teile.push('</g>');
-  teile.push(`<rect x="10" y="10" width="500" height="500" rx="6" fill="none" stroke="${farben.line}" stroke-width="1"/>`);
-  return { svg: teile.join(''), ansicht: A };
+  teile.push(`<rect ${rahmen} rx="6" fill="none" stroke="${farben.line}" stroke-width="1"/>`);
+  return { svg: teile.join(''), ansicht: A, viewBox };
 }
 
 /**

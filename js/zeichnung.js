@@ -47,7 +47,7 @@ export const gitter = (ba, gamma) => ({ ba, gamma: grad(gamma) });
 /** Gittervektoren in Bildschirmrichtungen (a = 1). @typedef {{ a: Kartesisch<Vec2>, b: Kartesisch<Vec2> }} Metrik */
 /**
  * Ansicht: Massstab s, Bildgrösse; zuBild: Bruchkoordinaten → Bildpunkt, vonBild umgekehrt.
- * @typedef {{ s: number, groesse: number, zuBild: (p: Vec2) => Vec2, vonBild: (q: Vec2) => Vec2 }} Ansicht
+ * @typedef {{ s: number, groesse: number, zuBild: (p: Vec2) => Vec2, vonBild: (q: Vec2) => Vec2, ueber?: Vec2 }} Ansicht
  */
 
 // ---------------------------------------------------------------------------------------------
@@ -101,6 +101,24 @@ export function ansicht(M, box, groesse = 520, rand = 46) {
     s, groesse,
     zuBild: (p) => { const c = kart(M, p); return [ox + s * c[0], oy + s * c[1]]; },
     vonBild: (q) => bruchVon(M, /** @type {Kartesisch<Vec2>} */ ([(q[0] - ox) / s, (q[1] - oy) / s])),
+  };
+}
+
+/**
+ * Tafel B in einem nicht quadratischen Feld (Vollbild, vergrösserte Zeichnung): Die Ansicht bleibt wie im Quadrat,
+ * das Bild steht auf zwei Seiten um `ueber` Bildpunkte über, und das Muster läuft dort weiter.
+ * @param {number} feld Breite / Höhe des Felds
+ * @returns {{ ueber: Vec2, viewBox: string, rahmen: string }} rahmen: x, y, width, height des Ausschnitts (Attribute)
+ */
+export function feldRahmen(feld) {
+  const f = Math.min(2.5, Math.max(0.4, feld));
+  /** @type {Vec2} */
+  const ueber = [f > 1 ? 260 * (f - 1) : 0, f < 1 ? 260 * (1 / f - 1) : 0];
+  const [dx, dy] = ueber;
+  return {
+    ueber,
+    viewBox: `${f2(-dx)} ${f2(-dy)} ${f2(520 + 2 * dx)} ${f2(520 + 2 * dy)}`,
+    rahmen: `x="${f2(10 - dx)}" y="${f2(10 - dy)}" width="${f2(500 + 2 * dx)}" height="${f2(500 + 2 * dy)}"`,
   };
 }
 
@@ -427,7 +445,8 @@ function objekteSVG(g, M, A, p, lo, hi, form, farben, massstab, rand = undefined
   const pad = REICHWEITE * massstab;
   for (const b of bilder(g, p, lo, hi, rand)) {
     const q = A.zuBild(b.punkt);
-    if (nurSichtbar && (q[0] < -pad || q[0] > A.groesse + pad || q[1] < -pad || q[1] > A.groesse + pad)) continue;
+    const [dx, dy] = A.ueber ?? [0, 0];
+    if (nurSichtbar && (q[0] < -pad - dx || q[0] > A.groesse + pad + dx || q[1] < -pad - dy || q[1] > A.groesse + pad + dy)) continue;
     const Mc = kartMatrix(M, b.R);
     const farbe = farbeVon ? farbeVon(b) : b.eigentlich ? farben.upper : farben.accent2;
     out.push(objektSVG(form, q, Mc, b.eigentlich, farbe, farben.paper, massstab));
@@ -618,7 +637,8 @@ export function radieren(striche, g, M, p, r) {
 function imBild(A, pts) {
   let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
   for (const p of pts) { const q = A.zuBild(p); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
-  return x1 >= -10 && x0 <= A.groesse + 10 && y1 >= -10 && y0 <= A.groesse + 10;
+  const [dx, dy] = A.ueber ?? [0, 0];
+  return x1 >= -10 - dx && x0 <= A.groesse + 10 + dx && y1 >= -10 - dy && y0 <= A.groesse + 10 + dy;
 }
 
 /**
@@ -1150,10 +1170,11 @@ function kopieSVG(g, M, A, d, phase, farben, form, n) {
 /**
  * Tafel B: Muster. Ein quadratischer Ausschnitt des unendlichen Musters, die Elementarzelle
  * hervorgehoben, Symmetrieelemente wahlweise.
- * @param {string} id @param {Zustand} z @param {Farben} farben @param {{ k?: number }} [optionen]
- * @returns {{ svg: string, ansicht: Ansicht }}
+ * @param {string} id @param {Zustand} z @param {Farben} farben
+ * @param {{ k?: number, feld?: number }} [optionen] feld: Breite / Höhe, siehe feldRahmen
+ * @returns {{ svg: string, ansicht: Ansicht, viewBox: string }}
  */
-export function tafelB(id, z, farben, { k = 1 } = {}) {
+export function tafelB(id, z, farben, { k = 1, feld = 1 } = {}) {
   const g = gruppeVon(id);
   const sys = g.daten.system;
   const M = metrik(z.gitter[sys]);
@@ -1166,16 +1187,18 @@ export function tafelB(id, z, farben, { k = 1 } = {}) {
   const w = (MUSTER_BREITE * Math.max(1, z.gitter[sys].ba)) / zoom;
   /** @type {Box} */
   const box = [mitte[0] - w / 2, mitte[1] - w / 2, mitte[0] + w / 2, mitte[1] + w / 2];
-  const A = ansicht(M, box, 520, 10);
+  const { ueber, viewBox, rahmen } = feldRahmen(feld);
+  const A = { ...ansicht(M, box, 520, 10), ueber };
   const massObjekt = objektMassstab(M, A, z.objGroesse ?? 1, k);
   // Bruchkoordinaten der Ecken des Ausschnitts: ganzzahliger Bereich, der ihn abdeckt, erweitert um
   // die Grösse des Objekts (ein Objekt mit Fuss ausserhalb kann ins Bild ragen)
   const r = (REICHWEITE * massObjekt) / A.s;
   const ext = [bruchVon(M, /** @type {Kartesisch<Vec2>} */ ([r, 0])), bruchVon(M, /** @type {Kartesisch<Vec2>} */ ([0, r]))].reduce((m, v) => Math.max(m, Math.abs(v[0]), Math.abs(v[1])), 0) * 2;
-  const ecken = /** @type {Kartesisch<Vec2>[]} */ ([[box[0], box[1]], [box[2], box[1]], [box[0], box[3]], [box[2], box[3]]]).map((c) => bruchVon(M, c));
+  const [ux, uy] = [ueber[0] / A.s, ueber[1] / A.s];
+  const ecken = /** @type {Kartesisch<Vec2>[]} */ ([[box[0] - ux, box[1] - uy], [box[2] + ux, box[1] - uy], [box[0] - ux, box[3] + uy], [box[2] + ux, box[3] + uy]]).map((c) => bruchVon(M, c));
   const lo = Math.floor(Math.min(...ecken.flat()) - ext) - 1; const hi = Math.ceil(Math.max(...ecken.flat()) + ext) + 1;
-  const teile = [`<defs><clipPath id="ausschnitt"><rect x="10" y="10" width="500" height="500" rx="6"/></clipPath></defs>`,
-    `<rect width="520" height="520" fill="${farben.paper}"/>`, '<g clip-path="url(#ausschnitt)">'];
+  const teile = [`<defs><clipPath id="ausschnitt"><rect ${rahmen} rx="6"/></clipPath></defs>`,
+    `<rect x="${f2(-ueber[0])}" y="${f2(-ueber[1])}" width="${f2(520 + 2 * ueber[0])}" height="${f2(520 + 2 * ueber[1])}" fill="${farben.paper}"/>`, '<g clip-path="url(#ausschnitt)">'];
   if (!tapete) teile.push(`<polygon points="${zellPoly(A, 0, 0)}" fill="${farben.crystal}" fill-opacity="0.35" stroke="${farben.accent}" stroke-width="2"/>`);
   if (z.musterElemente && !tapete) {
     const e = elementeImBereich(g, 1);
@@ -1191,6 +1214,6 @@ export function tafelB(id, z, farben, { k = 1 } = {}) {
   teile.push(zeichnungSVG(g, A, z, lo, hi, farben, einfarbig, true));
   if (z.objekt) teile.push(objekteSVG(g, M, A, z.punkt, lo, hi, z.form, farben, massObjekt, undefined, tapete ? () => /** @type {string} */ (einfarbig) : null, true));
   teile.push('</g>');
-  teile.push(`<rect x="10" y="10" width="500" height="500" rx="6" fill="none" stroke="${farben.line}" stroke-width="1"/>`);
-  return { svg: teile.join(''), ansicht: A };
+  teile.push(`<rect ${rahmen} rx="6" fill="none" stroke="${farben.line}" stroke-width="1"/>`);
+  return { svg: teile.join(''), ansicht: A, viewBox };
 }

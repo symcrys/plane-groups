@@ -296,7 +296,15 @@ function tafelAJetzt(f) {
 }
 /** Zoom und Verschieben der Tafeln (zoom.js), eingerichtet in init(). @type {ReturnType<typeof zoomEinrichten> | null} */
 let zoom = null;
-const sUI = strukturUI({ z, farben, aktualisieren: () => aktualisieren(), svgPunkt: (e) => svgPunkt(e), coarse });
+/** Breite / Höhe des Felds von Tafel B: im Vollbild und vergrössert nicht quadratisch, das Muster füllt es. */
+let feldB = 1;
+const sUI = strukturUI({ z, farben, aktualisieren: () => aktualisieren(), svgPunkt: (e) => svgPunkt(e), coarse, feldB: () => feldB });
+new ResizeObserver(([eintrag]) => {
+  const { width, height } = eintrag.contentRect;
+  if (!width || !height) return;
+  const feld = Math.round((width / height) * 100) / 100;
+  if (feld !== feldB) { feldB = feld; aktualisieren(); }
+}).observe(grafik('bild-b'));
 /** @type {Erklaerung | null} */
 let erklaerung = null;
 let phase = 3;
@@ -313,7 +321,9 @@ function zeichnen() {
   // sonst noch als laufende Erklärung zählt (Füllen und Zoom ruhen)
   if (z.erkl && herkunftAktiv() && !erklaerung) { z.erkl = null; aktualisieren(); }
   grafik('bild-a').innerHTML = a.svg;
-  grafik('bild-b').innerHTML = tafelB(z.gruppe, z, f).svg;
+  const b = tafelB(z.gruppe, z, f, { feld: feldB });
+  grafik('bild-b').setAttribute('viewBox', b.viewBox);
+  grafik('bild-b').innerHTML = b.svg;
   $('sub-a').textContent = z.zellen === 2 ? '2 × 2 Elementarzellen' : 'Elementarzelle';
   legende(f);
   kenndaten();
