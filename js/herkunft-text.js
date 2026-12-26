@@ -139,7 +139,7 @@ export function erklaerungHTML(g, d, M, phase) {
   const stelle = (i, klasse = `st${i}`) => `<span class="st ${klasse}" title="Stelle ${i}">${i}</span>`;
   const kopf = `<h3>Warum ist da ${elementName(d.element, true)}?</h3>`;
   /** @param {[number, string][]} namen */
-  const phasen = (namen) => `<div class="phasen">${namen.map(([p, t]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${t}</button>`).join('')}<button type="button" data-abspielen>Abspielen</button><button class="linkbtn" type="button" data-erkl-zu>Schliessen</button></div>`;
+  const phasen = (namen) => `<div class="phasen">${namen.map(([p, t]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${t}</button>`).join('')}<button type="button" data-abspielen data-tip="Die Schritte nacheinander zeigen.">Abspielen</button><button class="linkbtn" type="button" data-erkl-zu data-tip="Die Erklärung schliessen.">Schliessen</button></div>`;
   if (d.art === 'kopie') {
     const t = vektorText(d.t);
     return `${kopf}

@@ -498,7 +498,7 @@ body.vollbild.in-einheit .e-daten, body.vollbild.in-einheit .e-panel { display: 
     <details class="ausklapp bleibt" id="m-ueben">
       <summary>Üben</summary>
       <div class="menue card">
-        <div class="blatt-zu"><button type="button" class="knopf" data-schliessen="m-ueben">Schliessen</button></div>
+        <div class="blatt-zu"><button type="button" class="knopf" data-schliessen="m-ueben" data-tip="Menü schliessen.">Schliessen</button></div>
         <section class="card intro" id="intro" aria-labelledby="intro-title" hidden>
           <div class="intro-head"><h2 id="intro-title">Erste Schritte</h2><button class="intro-x" id="intro-close" type="button" aria-label="Erste Schritte schliessen">×</button></div>
           <div id="ablauf"></div>
@@ -649,7 +649,7 @@ body.vollbild.in-einheit .e-daten, body.vollbild.in-einheit .e-panel { display: 
                 </div>
               </details>
               <button type="button" class="knopf sym" id="werkzeug-einrasten" aria-pressed="true" aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg></button>
-              <button type="button" class="knopf sym gross" data-gross="a" aria-pressed="false" aria-label="Linke Zeichnung allein zeigen">⤢</button>
+              <button type="button" class="knopf sym gross" data-gross="a" aria-pressed="false" aria-label="Linke Zeichnung allein zeigen" data-tip="Nur diese Zeichnung zeigen; nochmals für beide.">⤢</button>
             </div>
           </div>
           <svg class="bild" id="bild-a" viewBox="0 0 520 520" role="group" tabindex="0" aria-label="Symmetriegerüst der Elementarzelle; mit Zoom verschieben die Pfeiltasten den Ausschnitt, + und − zoomen"></svg>
@@ -665,7 +665,7 @@ body.vollbild.in-einheit .e-daten, body.vollbild.in-einheit .e-panel { display: 
         <figure class="panel card p-b" style="padding:0">
           <div class="panel-head">
             <span class="t">Muster<small>Ausschnitt</small></span>
-            <div class="kopfknoepfe"><button type="button" class="knopf sym gross" data-gross="b" aria-pressed="false" aria-label="Muster allein zeigen">⤢</button></div>
+            <div class="kopfknoepfe"><button type="button" class="knopf sym gross" data-gross="b" aria-pressed="false" aria-label="Muster allein zeigen" data-tip="Nur das Muster zeigen; nochmals für beide.">⤢</button></div>
           </div>
           <svg class="bild" id="bild-b" viewBox="0 0 520 520" role="img" aria-label="Muster der Ebenengruppe"></svg>
           <div class="tools zoomtools" role="group" aria-label="Zoom des Musters"><button type="button" class="sym" id="zoom-b-aus" aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomwert" id="zoom-b-wert">100 %</output><button type="button" class="sym" id="zoom-b-ein" aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-b-passen" aria-label="Startgrösse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>

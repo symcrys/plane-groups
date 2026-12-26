@@ -42,6 +42,7 @@ async function oeffnen(hash) {
 }
 /** Kurzer Text der Seite. @param {string} sel */
 const text = (sel) => page.locator(sel).first().innerText();
+// Die Zoomknöpfe zeigen sich erst mit dem Tastaturfokus; deshalb werden sie mit der Eingabetaste bedient.
 /** Aktuelle Link-Adresse. */
 const adresse = () => page.evaluate(() => decodeURIComponent(location.hash));
 
@@ -176,7 +177,9 @@ try {
   pruefe(await striche() >= 8, 'Rückgängig holt die gelöschten Striche zurück');
   await page.locator('#tab-eg').click(); await page.waitForTimeout(200);
   pruefe(await page.locator('#s-werkzeug-zeichnen').isHidden() && await page.locator('#rueckgaengig').isHidden(), '„Ebenengruppen“ hat kein Zeichnen und kein Rückgängig');
-  pruefe(await page.locator('#werkzeug-einrasten').isVisible() && await page.locator('#zoom-a-ein').isVisible() && await page.locator('#export-a').isVisible(), '„Ebenengruppen“: Einrasten, Zoom und Export in Tafel A');
+  await page.locator('#m-teilen > summary').click();
+  pruefe(await page.locator('#werkzeug-einrasten').isVisible() && await page.locator('#zoom-a-ein').count() === 1 && await page.locator('#export-a').isVisible(), '„Ebenengruppen“: Einrasten und Zoom in Tafel A, Export unter „Teilen“');
+  await page.keyboard.press('Escape');
 
   // 7a. Rückgängig für Motive (#130): Hinzufügen, Ziehen und „Alle Motive löschen“ zurücknehmen; Einrasten als Schalter
   await oeffnen('#m=struktur&v=dreieck1');
@@ -222,6 +225,7 @@ try {
   await page.waitForTimeout(200);
   pruefe(await page.locator('#s-winkel').inputValue() !== '30', `Drehung per Tastatur mit Einrasten (${await page.locator('#s-winkel').inputValue()}°)`);
   // Export als Knopf mit Menü
+  await page.locator('#m-teilen > summary').click();
   await page.locator('#export-b').click(); await page.waitForTimeout(150);
   pruefe(await page.locator('#export-b-menue [role="menuitem"]').count() === 3 && await page.locator('#export-b-menue').isVisible(), 'Export-Menü der Tafel B mit drei Einträgen');
   await page.keyboard.press('Escape');
@@ -260,9 +264,9 @@ try {
   const abstand = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   await oeffnen('#m=eg&g=p4');
   await page.locator('#bild-a').scrollIntoViewIfNeeded();
-  await page.locator('#zoom-a-ein').click(); await page.locator('#zoom-a-ein').click(); await page.waitForTimeout(200);
+  await page.locator('#zoom-a-ein').press('Enter'); await page.locator('#zoom-a-ein').press('Enter'); await page.waitForTimeout(200);
   pruefe((await adresse()).includes('zoomA=1.563') && (await text('#zoom-a-wert')) === '156 %', `Zoom: + zweimal ergibt 156 % (${await adresse()})`);
-  await page.locator('#zoom-a-passen').click(); await page.waitForTimeout(200);
+  await page.locator('#zoom-a-passen').press('Enter'); await page.waitForTimeout(200);
   pruefe(!(await adresse()).includes('zoomA') && await page.locator('#zoom-a-passen').isDisabled(), 'Zoom: Einpassen zeigt wieder die ganze Zeichnung');
   const o0 = await lageIn('.ausgang');
   await page.mouse.move(o0.x, o0.y); await page.mouse.wheel(0, -400); await page.waitForTimeout(300);
@@ -293,14 +297,14 @@ try {
   const e1 = await lageIn('.konv-zelle');
   pruefe(Math.abs(e1.x - e0.x + 50) < 3 && Math.abs(e1.y - e0.y - 30) < 3, `Entwurf: Ziehen ins Leere verschiebt den Ausschnitt (${(e1.x - e0.x).toFixed(0)}, ${(e1.y - e0.y).toFixed(0)})`);
   // Leertaste + Ziehen auch beim Zeichnen, wenn ein Knopf den Fokus hat (Review): verschiebt, zeichnet nicht
-  await page.locator('#s-werkzeug-zeichnen').click(); await page.locator('#zoom-a-ein').click(); await page.waitForTimeout(250);
+  await page.locator('#s-werkzeug-zeichnen').click(); await page.locator('#zoom-a-ein').press('Enter'); await page.waitForTimeout(250);
   const s0 = await striche(); const k0 = await lageIn('.konv-zelle');
   await page.mouse.move(leer.x, leer.y); await page.keyboard.down(' ');
   await page.mouse.down(); await page.mouse.move(leer.x + 40, leer.y - 20, { steps: 4 }); await page.mouse.up(); await page.keyboard.up(' ');
   await page.waitForTimeout(250);
   const k1 = await lageIn('.konv-zelle');
   pruefe(await striche() === s0 && Math.abs(k1.x - k0.x - 40) < 3 && Math.abs(k1.y - k0.y + 20) < 3, `Zeichnen + Leertaste: verschiebt, kein Strich (${(k1.x - k0.x).toFixed(0)}, ${(k1.y - k0.y).toFixed(0)})`);
-  await page.locator('#zoom-b-ein').click(); await page.waitForTimeout(200);
+  await page.locator('#zoom-b-ein').press('Enter'); await page.waitForTimeout(200);
   const b = /** @type {{ x: number, y: number, width: number, height: number }} */ (await page.locator('#bild-b').boundingBox());
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.wheel(0, -200); await page.waitForTimeout(250);
   const zb = Number((await adresse()).match(/zoomB=([\d.]+)/)?.[1]);
@@ -326,19 +330,21 @@ try {
   // 12. Erklärungen in Tafel A (#162): „Schritt für Schritt“, Aufbau und „Herkunft der Elemente“ schliessen sich aus
   // (Thomas, 13.11.2026); bei „Herkunft“ zeigt die Leiste Hinweis bzw. Element, Abspielen und ×
   await oeffnen('#m=eg&g=p4mm&aufbau=2');
-  await page.locator('#erkl-herkunft').click(); await page.waitForTimeout(250);
+  /** Erklärung über das Menü in Tafel A wählen. @param {string} id */
+  const erklaerung = async (id) => { await page.locator('#m-erklaerung > summary').click(); await page.locator(`#${id}`).click(); };
+  await erklaerung('erkl-herkunft'); await page.waitForTimeout(250);
   const ah = await adresse();
   pruefe(ah.includes('herkunft=1') && !ah.includes('aufbau='), 'Herkunft gewählt: Aufbau abgewählt');
   pruefe(await page.locator('#erkl-herkunft').getAttribute('aria-pressed') === 'true' && await page.locator('#erkl-aufbau').getAttribute('aria-pressed') === 'false', 'Herkunft gewählt: nur ihr Knopf gedrückt');
   pruefe(await page.locator('#erkl-leiste').isVisible() && await page.locator('#erkl-vor').isHidden() && await page.locator('#erkl-abspielen').isDisabled(), 'Herkunft ohne Element: Leiste mit Hinweis, ohne ◀ ▶, Abspielen gesperrt');
   await page.locator('#info [data-erkl]').first().click(); await page.waitForTimeout(400);
   pruefe((await adresse()).includes('erkl=') && (await text('#erkl-stand')).startsWith('Herkunft:') && await page.locator('#erkl-abspielen').isEnabled(), 'Element gewählt: Leiste nennt es, Abspielen frei');
-  await page.locator('#erkl-schritt').click(); await page.waitForTimeout(250);
+  await erklaerung('erkl-schritt'); await page.waitForTimeout(250);
   const as = await adresse();
   pruefe(as.includes('schritt=1') && !as.includes('herkunft=') && !as.includes('erkl='), 'Schritt für Schritt gewählt: Herkunft und Element abgewählt');
   await page.locator('#erkl-schliessen').click(); await page.waitForTimeout(250);
-  pruefe(await page.locator('#erkl-leiste').isHidden() && await page.evaluate(() => document.activeElement?.id) === 'erkl-schritt', '×: Leiste weg, Fokus auf der eben geschlossenen Erklärung');
-  await page.locator('#erkl-herkunft').click(); await page.locator('#erkl-herkunft').click(); await page.waitForTimeout(250);
+  pruefe(await page.locator('#erkl-leiste').isHidden() && await page.evaluate(() => !!document.activeElement?.closest('#m-erklaerung')), '×: Leiste weg, Fokus auf dem Menü „Erklärung“');
+  await erklaerung('erkl-herkunft'); await erklaerung('erkl-herkunft'); await page.waitForTimeout(250);
   pruefe(!(await adresse()).includes('herkunft=') && await page.locator('#erkl-leiste').isHidden(), 'Zweiter Klick auf „Herkunft“ wählt ab');
 
   // Tooltips aller sichtbaren Bedienelemente je Modus, auch ohne id (Leitfaden 5.3, fehlendeTooltips)

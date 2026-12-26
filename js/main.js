@@ -799,10 +799,10 @@ function init() {
   $('erkl-zurueck').addEventListener('click', () => erklSchritt(-1));
   $('erkl-vor').addEventListener('click', () => erklSchritt(1));
   $('erkl-abspielen').addEventListener('click', () => { if (z.herkunft) abspielen(); else schritteAbspielen(); });
-  // ×: die Leiste verschwindet, der Fokus geht an die Auswahl der eben geschlossenen Erklärung
+  // ×: die Leiste verschwindet, der Fokus geht an das Menü „Erklärung“ (die Auswahl darin ist zugeklappt)
   $('erkl-schliessen').addEventListener('click', () => {
-    const war = z.herkunft ? 'erkl-herkunft' : z.schritt > 0 ? 'erkl-schritt' : 'erkl-aufbau';
-    erklaerungenAus(); aktualisieren(); knopf(war).focus();
+    erklaerungenAus(); aktualisieren();
+    /** @type {HTMLElement | null} */ (document.querySelector('#m-erklaerung > summary'))?.focus();
   });
   zeigerEinrichten();
   zoom = zoomEinrichten({ z, ansichtA: () => (z.modus === 'eg' ? ansichtA : sUI.ansichtA()), ruht: zoomRuht, aktualisieren, svgPunkt });
