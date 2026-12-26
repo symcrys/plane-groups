@@ -3,6 +3,7 @@
 // tests/zustand.test.mjs abgesichert; in der Entwicklung darf es sich ändern (Leitfaden Abschn. 8). Geschrieben wird nur, was vom Startzustand
 // abweicht; ein Link stellt genau diese Ansicht her.
 
+import { EINHEITEN } from './einheiten.js';
 import { EBENENGRUPPEN } from './ebenengruppen.js';
 import { VORGABEN, vorgabe } from './vorgaben.js';
 import { MOTIVE, chiral, hatFuge } from './motive.js';
@@ -33,6 +34,7 @@ import { gruppe } from './symmetrie.js';
  * @property {boolean} objekt
  * @property {boolean} ae
  * @property {number} zellen
+ * @property {number} einheit 0: freie App, sonst Nummer der gezeigten Einheit
  * @property {string} form
  * @property {boolean} tapete
  * @property {number} zoomB
@@ -178,6 +180,7 @@ export const introGesehen = (wert) => new Set(String(wert ?? '').split(',').filt
 export function startzustand() {
   return {
     modus: 'eg',
+    einheit: 0, // 0: freie App; 1 … EINHEITEN.length: Einheit mit Skript, Experimenten und Fragen (einheit.js)
     gruppe: 'p2mg',
     punkt: [0.12, 0.31], // Objekt in allgemeiner Lage, Bruchkoordinaten
     elemente: true, // Symmetrieelemente in Tafel A
@@ -275,6 +278,7 @@ export function zustandPruefen(z) {
   if (typeof z.herkunft !== 'boolean') z.herkunft = s.herkunft;
   if (!FORMEN.includes(z.form)) z.form = s.form;
   if (z.zellen !== 2) z.zellen = s.zellen;
+  if (!Number.isInteger(z.einheit) || z.einheit < 0 || z.einheit > EINHEITEN.length) z.einheit = s.einheit;
   if (!(typeof z.erkl === 'string' && ERKL_MUSTER.test(z.erkl))) z.erkl = null;
   if (!Number.isInteger(z.aufbau) || z.aufbau < 0 || z.aufbau > 20) z.aufbau = s.aufbau;
   if (!Number.isInteger(z.schritt) || z.schritt < 0 || z.schritt > SCHRITT_GRENZE) z.schritt = s.schritt;
@@ -554,6 +558,7 @@ export function hashVon(z) {
   const s = startzustand();
   const q = new URLSearchParams();
   q.set('m', z.modus);
+  if (z.einheit) q.set('e', String(z.einheit));
   if (z.modus === 'struktur' || z.modus === 'entwurf') {
     if (z.modus === 'struktur') strukturHash(z, q); else entwurfHash(z, q);
     return '#' + q.toString().replace(/%2F/g, '/').replace(/%3B/g, ';').replace(/%2C/g, ',');
@@ -589,6 +594,8 @@ function hashLesen(z, hash) {
   // Striche des Entwurfs stehen nicht im Link und bleiben auch im Entwurf erhalten (unten)
   // ebenso der Ausschnitt von Tafel A (nicht im Link, zoomLesen)
   Object.assign(z, s, { gitter: JSON.parse(JSON.stringify(z.gitter ?? s.gitter)), struktur: z.struktur ?? s.struktur, entwurf: z.entwurf ?? s.entwurf, ausschnitt: z.ausschnitt ?? s.ausschnitt });
+  const e = zahl(q.get('e'), 1, EINHEITEN.length);
+  z.einheit = e !== null && Number.isInteger(e) ? e : s.einheit;
   if (q.get('m') === 'eg') z.modus = 'eg';
   if (q.get('m') === 'struktur') {
     // Modus „Gitter und Basis“: Vorgabe, darauf Gitter und Basis aus dem Link

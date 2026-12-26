@@ -336,6 +336,84 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
   body.vollbild:not(.gross-a):not(.gross-b) .figs { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
   body.vollbild:not(.gross-a):not(.gross-b) .figs > .p-b { grid-row: 2; }
 }
+
+/* Einheit: links die App, darunter ihre Angaben als Reiter; rechts Lesen, Ausprobieren, Prüfen */
+.e-kopf, .e-daten, .e-panel { display: none; }
+body.in-einheit .modi .tabs { display: none; }
+body.in-einheit .e-kopf { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 260px; }
+.e-name { display: grid; min-width: 0; margin-inline: 4px; }
+.e-name h2 { margin: 0; color: var(--ink); text-transform: none; letter-spacing: 0; font: 600 17px/1.2 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.e-name span { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+body.in-einheit .e-daten { display: flex; flex-direction: column; padding: 6px 12px 10px; }
+body.in-einheit .karten:not([data-reiter]) { display: none; }
+body.in-einheit .e-panel { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 8px; min-width: 0; min-height: 0; overflow: hidden; }
+.e-reiter { display: flex; gap: 2px; border-bottom: 1px solid var(--line); flex: none; }
+.e-panel > .e-reiter { padding: 0 8px; }
+.e-reiter button { border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); min-height: var(--ziel, 32px); padding: 4px 10px; font: 500 13px var(--font-ui); cursor: pointer; }
+.e-reiter button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ctl); }
+.e-reiter button[hidden] { display: none; }
+#e-daten-inhalt { min-height: 0; overflow: auto; }
+#e-daten-inhalt > [data-reiter] { display: none !important; }
+#e-daten-inhalt[data-zeigt="kenndaten"] > [data-reiter="kenndaten"], #e-daten-inhalt[data-zeigt="operationen"] > [data-reiter="operationen"], #e-daten-inhalt[data-zeigt="lagen"] > [data-reiter="lagen"] { display: block !important; }
+#e-daten-inhalt[data-zeigt="basis"] > [data-reiter="basis"] { display: grid !important; }
+#e-daten-inhalt > .card { border: 0; padding: 8px 0 0; background: transparent; }
+#e-daten-inhalt > .card > h2 { display: none; }
+#e-daten-inhalt > .bau { padding-top: 8px; }
+.e-skript, .e-inhalt { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.e-skript[hidden], .e-inhalt[hidden] { display: none; }
+.e-skript iframe { flex: 1; min-height: 0; width: 100%; border: 0; order: 2; }
+.e-abschnitte { order: 1; display: flex; flex-wrap: wrap; gap: 4px; padding: 0 10px 6px; }
+.e-abschnitte button, .e-antworten button, .e-links button, .e-kap button { border: 1px solid var(--line); background: var(--karte); color: var(--ink); border-radius: 7px; cursor: pointer; font: inherit; }
+.e-abschnitte button { font-size: 12px; min-height: var(--ziel, 28px); padding: 2px 9px; }
+.e-abschnitte button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+#e-weiter { order: 3; margin: 6px 10px 0; }
+.e-inhalt { display: block; overflow: auto; padding: 4px 14px 10px; }
+.e-leer { color: var(--muted); }
+.e-zaehler, .e-quelle { font-size: 12px; color: var(--muted); margin: 4px 0; }
+.e-text { font-weight: 500; margin-bottom: 8px; }
+.e-bild svg { display: block; width: min(260px, 100%); height: auto; margin: 0 auto 8px; }
+.e-antworten { display: grid; gap: 6px; }
+.e-antworten.bilder { grid-template-columns: 1fr 1fr; }
+.e-antworten button { text-align: left; padding: 8px 10px; min-height: var(--ziel, 36px); }
+.e-antworten button svg { display: block; width: 100%; height: auto; }
+.e-antworten button:disabled { cursor: default; color: var(--ink); }
+.e-antworten button.richtig { border: 2px solid var(--ax2); box-shadow: inset 6px 0 0 var(--ax2); }
+.e-antworten button.falsch { border: 2px dashed var(--accent2); }
+.e-antworten button[aria-pressed="true"]:not(.richtig):not(.falsch) { border: 2px solid var(--ctl); }
+.e-knoepfe { display: flex; gap: 8px; margin: 8px 0; }
+.e-rueck { border-left: 4px solid var(--ctl); border-radius: 6px; background: var(--bg); padding: 6px 12px; font-size: 0.92rem; }
+.e-rueck p { margin: 4px 0; }
+.e-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.e-links button { padding: 4px 9px; min-height: var(--ziel, 30px); }
+#m-einheiten > .menue { width: 380px; }
+.e-kap { display: grid; gap: 4px; margin-bottom: 10px; }
+.e-kap > b { font: 600 11px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.e-kap button { text-align: left; padding: 6px 10px; min-height: var(--ziel, 32px); font-size: 13px; }
+.e-kap button[aria-current="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+@media (min-width: 1000px) {
+  body.in-einheit .feld { grid-template-columns: minmax(0, 1fr) 400px; }
+  body.in-einheit:not(.vollbild) .links { min-height: 0; }
+}
+@media (min-width: 1000px) and (min-height: 620px) {
+  body.in-einheit:not(.vollbild) .e-daten { flex: 1; min-height: 0; }
+  body.in-einheit:not(.vollbild) .bild { max-height: max(200px, min(360px, calc(100dvh - 420px))); }
+  body.in-einheit:not(.vollbild).modus-struktur .bild, body.in-einheit:not(.vollbild).modus-entwurf .bild { max-height: max(200px, min(330px, calc(100dvh - 476px))); }
+}
+@media not all and (min-width: 1000px) and (min-height: 620px) {
+  body.in-einheit .e-panel { height: 80dvh; }
+}
+@media (max-width: 999px) {
+  body.in-einheit .e-kopf { flex-basis: 100%; }
+  .e-name h2 { white-space: normal; }
+  body.in-einheit .e-daten { max-height: 220px; }
+}
+/* Hochformat: Zeichnung, Angaben und Lesen zusammen auf einen Schirm */
+@media (orientation: portrait) and (min-width: 720px) and (max-width: 999px) {
+  body.in-einheit:not(.vollbild) .bild { max-height: 300px; }
+  body.in-einheit .e-daten { max-height: 170px; }
+  body.in-einheit .e-panel { height: max(400px, calc(100dvh - 790px)); }
+}
+body.vollbild.in-einheit .e-daten, body.vollbild.in-einheit .e-panel { display: none; }
 </style>
 </head>
 <body data-fig="a">
@@ -345,6 +423,10 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
   <div class="headtools">
     <a class="linkcopy" href="skript.html">Skript</a>
     <a class="linkcopy" href="quiz.html">Quiz</a>
+    <details class="ausklapp" id="m-einheiten">
+      <summary>Einheiten</summary>
+      <div class="menue card" id="e-liste"></div>
+    </details>
     <details class="ausklapp bleibt" id="m-ueben">
       <summary>Üben</summary>
       <div class="menue card">
@@ -380,6 +462,12 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
       <button id="tab-eg" role="tab" aria-selected="true">Ebenengruppen</button>
       <button id="tab-struktur" role="tab" aria-selected="false">Gitter und Basis</button>
       <button id="tab-entwurf" role="tab" aria-selected="false">Muster entwerfen</button>
+    </div>
+    <div class="e-kopf">
+      <button type="button" class="knopf" id="e-zurueck" aria-label="Vorige Einheit">‹</button>
+      <button type="button" class="knopf" id="e-vor" aria-label="Nächste Einheit">›</button>
+      <div class="e-name"><h2 id="e-titel"></h2><span id="e-meta"></span></div>
+      <button type="button" class="knopf" id="e-frei">Freie App</button>
     </div>
     <div class="rechts">
       <div class="chips nur-eg">
@@ -517,6 +605,13 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
         <div class="legend" id="legend"></div>
       </div>
 
+      <div class="card e-daten" id="e-daten">
+        <div class="e-reiter" id="e-daten-reiter" role="group" aria-label="Angaben zur Zeichnung">
+          <button type="button" data-daten="kenndaten">Kenndaten</button><button type="button" data-daten="operationen">Operationen</button><button type="button" data-daten="lagen">Lagen</button><button type="button" data-daten="basis">Basis und Gitter</button>
+        </div>
+        <div id="e-daten-inhalt"></div>
+      </div>
+
       <div class="karten nur-eg">
         <section class="card" id="karte-ops" aria-label="Symmetrieoperationen"></section>
         <section class="card" id="karte-lagen" aria-label="Wyckoff-Lagen"></section>
@@ -582,6 +677,17 @@ body.vollbild .bild { flex: 1; min-height: 0; height: 0; max-height: none; aspec
     </div>
 
     <section class="info card" id="info" aria-live="polite"></section>
+
+    <section class="card e-panel" aria-label="Lesen, ausprobieren, prüfen">
+      <div class="e-reiter" id="e-reiter" role="group" aria-label="Lesen, ausprobieren, prüfen">
+        <button type="button" data-r="lesen">Lesen</button><button type="button" data-r="probieren">Ausprobieren</button><button type="button" data-r="pruefen">Prüfen</button>
+      </div>
+      <div class="e-skript" id="e-skript">
+        <div class="e-abschnitte" id="e-abschnitte"></div>
+        <button type="button" class="knopf" id="e-weiter"></button>
+      </div>
+      <div class="e-inhalt" id="e-inhalt" hidden></div>
+    </section>
   </div>
 </div>
 </main>

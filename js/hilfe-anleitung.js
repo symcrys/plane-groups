@@ -58,6 +58,15 @@ export const KONZEPTE = [
       Gruppen, mit denen es mehr würden, sind gesperrt.</p>`,
   },
   {
+    id: 'einheiten',
+    titel: 'Einheiten',
+    text: `<p>Unter „Einheiten“ ist der Stoff in 18 Portionen geteilt. In einer Einheit bleibt die Zeichnung wie gewohnt
+      bedienbar; Kenndaten, Operationen, Lagen oder Basis stehen als Reiter darunter. Daneben (im Hochformat darunter)
+      hat jede Einheit <b>Lesen</b> (die Abschnitte des Skripts), <b>Ausprobieren</b> (ihre Experimente, sofern es
+      welche gibt) und <b>Prüfen</b> (ihre Quizfragen, mit demselben Lernstand wie im Quiz). „Freie App“ schliesst die
+      Einheit; die Zeichnung bleibt stehen.</p>`,
+  },
+  {
     id: 'uebergaenge',
     titel: 'Zwischen den Modi',
     text: `<p>Aus „Gitter und Basis“ und „Muster entwerfen“ öffnet „im Modus „Ebenengruppen“ ansehen“ in den Kenndaten die

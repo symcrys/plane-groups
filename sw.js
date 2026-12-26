@@ -103,6 +103,8 @@ const FILES = [
   'js/herkunft-text.js',
   'js/kern.js',
   'js/rahmen.js',
+  'js/einheit.js',
+  'js/einheiten.js',
   'js/zeichnung.js',
   'js/zoom.js',
   'js/zustand.js',

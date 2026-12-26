@@ -326,3 +326,19 @@ test('Regler der Motivgrösse: logarithmisch von 0,02 bis 1, Rücklauf stabil', 
   assert.ok((reglerVonGroesse(0.2) - reglerVonGroesse(0.05)) / GROESSE_SCHRITTE > 0.35);
   assert.equal(reglerVonGroesse(0.045) > 0 && reglerVonGroesse(0.045) < reglerVonGroesse(0.1), true);
 });
+
+test('Rundlauf: die gezeigte Einheit steht im Link und im Speicher, Ungültiges wird zur freien App', () => {
+  const z = startzustand();
+  assert.equal(z.einheit, 0);
+  assert.ok(!/[#&]e=/.test(hashVon(z)));
+  for (const modus of /** @type {const} */ (['eg', 'struktur', 'entwurf'])) {
+    const e = { ...startzustand(), modus, einheit: 7 };
+    assert.match(hashVon(e), /&e=7&|&e=7$/);
+    assert.equal(neuLaden(startzustand(), hashVon(e)).einheit, 7);
+    assert.equal(neuLaden(e).einheit, 7);
+  }
+  // ein Link ohne e öffnet die freie App, auch wenn zuletzt eine Einheit offen war
+  assert.equal(neuLaden({ ...startzustand(), einheit: 7 }, '#m=eg&g=p4').einheit, 0);
+  for (const hash of ['#m=eg&e=0', '#m=eg&e=19', '#m=eg&e=2.5', '#m=eg&e=x']) assert.equal(neuLaden(startzustand(), hash).einheit, 0, hash);
+  for (const einheit of [-1, 19, 1.5, '3', null]) assert.equal(ausSpeicher({ ...speicherStand(z), z: { ...z, einheit } }).einheit, 0);
+});

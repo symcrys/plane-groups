@@ -17,6 +17,7 @@ import { erklaerungHTML, elementName } from './herkunft-text.js';
 import { startzustand, hashVon, hashAnwenden, FREI, GITTER_START, GITTER_BEREICH, wieVorgabe, ausSpeicher, speicherStand, introGesehen } from './zustand.js';
 import { strukturUI } from './struktur-ui.js';
 import { rahmenEinrichten } from './rahmen.js';
+import { einheitEinrichten } from './einheit.js';
 import { aeHTML, koordHTML, opHTML, lageHTML, symbolHTML, zahlText, koordText, dezimal, richtungenLegende } from './text.js';
 import { stereoLink, stereoHinweis } from './verweise.js';
 import { schrittHTML } from './schritte.js';
@@ -680,7 +681,11 @@ function zeigerEinrichten() {
 let geplant = false;
 /** Erste Schritte des aktiven Modus zeigen, wenn er neu ist (gesetzt in init). */
 let introAbgleichen = () => {};
+/** Ansicht der Einheiten (nach dem Start eingerichtet). @type {ReturnType<typeof einheitEinrichten> | null} */
+let einheit = null;
+
 function aktualisieren() {
+  einheit?.abgleichen();
   bedienungAbgleichen();
   sUI.abgleichen();
   introAbgleichen();
@@ -820,7 +825,10 @@ function init() {
   /** Gibt es Erste Schritte für den Modus? („Muster entwerfen“ bekommt sie mit 4c.) */
   const hatIntro = () => ERSTE_SCHRITTE.some((a) => a.modus === z.modus);
   /** @param {boolean} an */
-  const intro = (an) => { $('intro').hidden = !an; if (!an) einstieg.liste(); else if (window.matchMedia('(min-width: 720px)').matches) abschnitt('m-ueben').open = true; };
+  const intro = (an) => {
+    const zeigen = an && !z.einheit; // in einer Einheit führt die Einheit selbst
+    $('intro').hidden = !zeigen; if (!zeigen) einstieg.liste(); else if (window.matchMedia('(min-width: 720px)').matches) abschnitt('m-ueben').open = true;
+  };
   const introZu = () => {
     intro(false);
     gesehen.add(z.modus);
@@ -831,7 +839,8 @@ function init() {
   // Erste Schritte (kurz, zur Bedienung) und Experimente (eigener Abschnitt) mit derselben Mechanik
   // (lib/common/js/ablauf.js): Handlungen setzen den Zustand über die Link-Adresse; am Telefon zeigt die App
   // danach die Tafel mit dem Symmetriegerüst bzw. der Struktur
-  const anwenden = (/** @type {string} */ h) => { hashAnwenden(z, h); tafelZeigen('a'); aktualisieren(); };
+  // Handlungen aus Experimenten, Skript und Fragen: Die gezeigte Einheit bleibt.
+  const anwenden = (/** @type {string} */ h) => { const e = z.einheit; hashAnwenden(z, h); z.einheit = e; tafelZeigen('a'); aktualisieren(); };
   const adresse = () => hashVon(z);
   const skriptUrl = (/** @type {string} */ anker) => `skript.html#${anker}`;
   const aktionen = {
@@ -861,6 +870,7 @@ function init() {
     navigator.clipboard?.writeText(url);
   });
   rahmenEinrichten(aktualisieren);
+  einheit = einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisieren: () => aktualisieren() });
   initHelp({ tips: TIPS, sections: SECTIONS, labels: LABELS, hilfeModus: () => z.modus });
   for (const b of elemente('.figswitch button')) { const t = FIG_TIPPS[/** @type {'a' | 'b'} */ (b.dataset.fig)]; if (t) setTip(b, t); }
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aktualisieren);
