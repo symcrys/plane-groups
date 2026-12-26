@@ -1,6 +1,5 @@
 # Was CodeQL nicht prüft (Begründung im Leitfaden von crystallography-common, Abschn. 9):
-# Tests, die Kopien der gemeinsamen Dateien (werden in ihrem Repository geprüft) und Fremdcode.
+# Tests und Fremdcode.
 paths-ignore:
   - tests
-  - lib/common
-  - tools/common
+  - pakete/gemeinsam/tests

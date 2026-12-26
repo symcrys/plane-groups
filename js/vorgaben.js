@@ -8,7 +8,7 @@
 
 import { metrik, kart, bruchVon, grad, gitter } from './zeichnung.js';
 
-/** @import { Vec2, Kartesisch } from '../lib/common/js/typen.js' */
+/** @import { Vec2, Kartesisch } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Gitter } from './zeichnung.js' */
 /** @import { Basiseintrag } from './motive.js' */
 /**

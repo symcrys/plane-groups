@@ -6,7 +6,7 @@
 
 import { PlaneGroup, Rational, SymOp } from 'symcrys';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { AffineOp, AffineOperationDescription, Coordinates, Setting } from 'symcrys' */
 /** @import { Op, Art } from './symmetrie.js' */
 /** @import { Bedingung } from './asymmetrie.js' */

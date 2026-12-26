@@ -9,10 +9,10 @@ import { metrik, kart } from '../js/zeichnung.js';
 import { gruppe, elemente } from '../js/symmetrie.js';
 import { da } from './hilfen.mjs';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { PG, Punktoperation } from '../js/punktoperationen.js' */
 /** @import { System } from '../js/ebenengruppen.js' */
-/** @import { Generator } from '../lib/common/js/quiz-core.js' */
+/** @import { Generator } from 'kristallographie-gemeinsam/js/quiz-core.js' */
 
 /** @param {number} x */
 const mod180 = (x) => ((x % 180) + 180) % 180;

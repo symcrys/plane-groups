@@ -20,7 +20,7 @@
 import { EBENENGRUPPEN } from './ebenengruppen.js';
 import { gruppe, mod1 } from './symmetrie.js';
 
-/** @import { Vec2, Mat2, Kartesisch } from '../lib/common/js/typen.js' */
+/** @import { Vec2, Mat2, Kartesisch } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Ebenengruppe, System } from './ebenengruppen.js' */
 /** @import { Op } from './symmetrie.js' */
 /** Punkt der Struktur: Lage p in Bruchkoordinaten, art beliebiger Schlüssel. @typedef {{ p: Vec2, art: string }} Strukturpunkt */

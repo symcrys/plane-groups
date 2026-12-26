@@ -11,7 +11,7 @@ import { strukturSymmetrie, istGegeben, entwurfHTML, festeBestimmung } from '../
 import { orientierung, ausOrientierung, motivBahn, ausschreiben, vertreter, gleichesMotiv, umrechnen, darstellbar, bilderMitOperation, bildUnter, vertreterVon, passtNichtZurLage, sichtbareOp, gruppeWechseln, ueberlagerung, uebernahmeVon } from '../js/bahnen.js';
 import { basisText, liesBasis } from '../js/zustand.js';
 
-/** @import { Mat2, Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Mat2, Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 
 /** @import { Basiseintrag, Struktur } from '../js/motive.js' */
 /** @import { Bestimmung } from '../js/bestimmung.js' */
@@ -137,7 +137,7 @@ test('Umrechnen von der primitiven auf die zentrierte Zelle: die Vertreter ergä
   // rechteckiges Gitter b/a = 1,35 mit Atomen in (0, 0) und (½, ½) (c2mm), beschrieben in der primitiven Zelle
   // a_p = (a + b)/2, b_p = (b − a)/2: |a_p| = |b_p|, cos γ = (1,35² − 1)/(1,35² + 1); ein Atom je Zelle (von Hand)
   const gamma = grad((Math.acos((1.35 ** 2 - 1) / (1.35 ** 2 + 1)) * 180) / Math.PI);
-  const st = { ba: 1, gamma, basis: [{ motiv: 'atom', farbe: 0, p: /** @type {import('../lib/common/js/typen.js').Vec2} */ ([0, 0]), winkel: grad(0) }] };
+  const st = { ba: 1, gamma, basis: [{ motiv: 'atom', farbe: 0, p: /** @type {import('kristallographie-gemeinsam/js/typen.js').Vec2} */ ([0, 0]), winkel: grad(0) }] };
   const r = symmetrie(st);
   assert.equal(r.symbol, 'c2mm');
   assert.equal(istGegeben(r), false);

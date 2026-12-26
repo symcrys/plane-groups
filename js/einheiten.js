@@ -33,7 +33,7 @@ const ersteDesKapitels = (kapitel) => EINHEITEN.findIndex((e) => e.kapitel === k
 
 /**
  * Einheit eines Experiments: nach dem ersten Abschnitt, auf den seine Schritte verweisen, sonst nach dem Kapitel.
- * @param {import('../lib/common/js/ablauf.js').Experiment} x
+ * @param {import('kristallographie-gemeinsam/js/ablauf.js').Experiment} x
  */
 export function einheitVonExperiment(x) {
   const schritte = 'schritte' in x ? x.schritte : x.make(x.params()[0]);
@@ -47,11 +47,11 @@ export function einheitVonExperiment(x) {
 /**
  * Fragen je Einheit (Schlüssel wie im Quiz): handgeschriebene nach ihrem Abschnitt, erzeugte nach dem Abschnitt
  * des Generators.
- * @param {readonly import('../lib/common/js/quiz-core.js').Kandidat[]} kandidaten
- * @returns {Map<number, import('../lib/common/js/quiz-core.js').Kandidat[]>}
+ * @param {readonly import('kristallographie-gemeinsam/js/quiz-core.js').Kandidat[]} kandidaten
+ * @returns {Map<number, import('kristallographie-gemeinsam/js/quiz-core.js').Kandidat[]>}
  */
 export function fragenJeEinheit(kandidaten) {
-  /** @type {Map<number, import('../lib/common/js/quiz-core.js').Kandidat[]>} */
+  /** @type {Map<number, import('kristallographie-gemeinsam/js/quiz-core.js').Kandidat[]>} */
   const aus = new Map(EINHEITEN.map((_, i) => [i + 1, []]));
   /** @type {Map<string, string | undefined>} */
   const generator = new Map();

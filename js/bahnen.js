@@ -14,7 +14,7 @@ import { metrik, kart, kartMatrix, grad } from './zeichnung.js';
 import { MOTIVE, motivKart, chiral } from './motive.js';
 import { GITTER_START, gitterZurGruppe } from './zustand.js';
 
-/** @import { Vec2, Mat2, Grad } from '../lib/common/js/typen.js' */
+/** @import { Vec2, Mat2, Grad } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Gruppe, Op } from './symmetrie.js' */
 /** @import { Metrik } from './zeichnung.js' */
 /** @import { Basiseintrag } from './motive.js' */

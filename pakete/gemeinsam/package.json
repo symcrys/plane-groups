@@ -1,0 +1,14 @@
+{
+  "name": "kristallographie-gemeinsam",
+  "private": true,
+  "version": "0.26.0",
+  "description": "Gemeinsamer Code der Kristallographie-Apps: Seitengerüst, Hilfe, Quiz, Skript, Stile, Schriften und Werkzeuge",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./js/*": "./js/*",
+    "./css/*": "./css/*",
+    "./fonts/*": "./fonts/*",
+    "./tools/*": "./tools/*"
+  }
+}

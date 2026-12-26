@@ -14,8 +14,8 @@ import { strukturTafelA, festeBestimmung } from '../js/struktur.js';
 import { ausgeschrieben } from '../js/bahnen.js';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { server } from './common/server.mjs';
-import { fehlendeTooltips } from './common/tooltips-pruefen.mjs';
+import { server } from 'kristallographie-gemeinsam/tools/server.mjs';
+import { fehlendeTooltips } from 'kristallographie-gemeinsam/tools/tooltips-pruefen.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(import.meta.url);

@@ -7,8 +7,8 @@ import { gruppe, lage, bahn, mod1, elemente } from './symmetrie.js';
 import { koordText } from './zustand.js';
 import { symbolHTML, lageHTML } from './text.js';
 
-/** @import { Erzeugt, Schritt } from '../lib/common/js/ablauf.js' */
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Erzeugt, Schritt } from 'kristallographie-gemeinsam/js/ablauf.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 
 /**
  * Ergebnis beim ersten Aufruf berechnen und merken (die Parameter erst bei Bedarf, nicht beim Laden).

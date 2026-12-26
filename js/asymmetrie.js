@@ -1,7 +1,7 @@
 // Asymmetrische Einheit aus ihren Bedingungen (z. B. „0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1/2; x ≤ y“, aus symcrys): der Bereich in der
 // Zelle, in dem eine Bedingung oder mehrere zusammen erfüllt sind. Ohne DOM, damit es sich testen lässt.
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** Halbebene [cx, cy, c0]: cx·x + cy·y + c0 (≥ 0). @typedef {[number, number, number]} Linear */
 
 /**

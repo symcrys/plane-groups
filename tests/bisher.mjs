@@ -10,7 +10,7 @@ import { SYMMETRIERICHTUNGEN } from '../js/ebenengruppen.js';
 import { anwenden, bruch, clipLinie, linieText, mod1 } from '../js/symmetrie.js';
 import { gitterperiode, liesOp } from './hilfen.mjs';
 
-/** @import { Vec2, Mat2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2, Mat2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Gruppe, Op, Art, Drehpunkt, Linie } from '../js/symmetrie.js' */
 /** @import { Abschrift } from './ita2006.mjs' */
 /** @import { Bedingung, Linear } from '../js/asymmetrie.js' */

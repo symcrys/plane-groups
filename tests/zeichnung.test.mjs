@@ -11,7 +11,7 @@ import { startzustand, GITTER_START } from '../js/zustand.js';
 import { da } from './hilfen.mjs';
 import { ita2006 } from './ita2006.mjs';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Farben } from '../js/zeichnung.js' */
 /** @import { Zustand } from '../js/zustand.js' */
 

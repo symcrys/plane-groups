@@ -5,7 +5,7 @@
 // lernziel steht wörtlich in den Lernzielen oder der Zusammenfassung des Kapitels (Test).
 // Bildangaben: Link-Adresse der App (Tafel A) oder „B#…“ (Tafel B, das Muster); siehe quiz-bild.js.
 
-/** @import { Frage } from '../lib/common/js/quiz-core.js' */
+/** @import { Frage } from 'kristallographie-gemeinsam/js/quiz-core.js' */
 
 /** @param {string} s */
 const ov = (s) => `<i><span class="ov">${s}</span></i>`;

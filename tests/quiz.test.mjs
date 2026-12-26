@@ -11,7 +11,7 @@ import { bildInhalt, zerlege, farbenAus, istSkizze } from '../js/quiz-bild.js';
 import { KAPITEL, SPEICHER } from '../js/quiz-kapitel.js';
 import {
   kandidaten, zaehlen, ziehen, stellen, pruefen, rng, GEN_ANTEIL, GEN_GESAMT,
-} from '../lib/common/js/quiz-core.js';
+} from 'kristallographie-gemeinsam/js/quiz-core.js';
 import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
 import { gruppe, elemente, lage } from '../js/symmetrie.js';
 import { startzustand, hashAnwenden } from '../js/zustand.js';
@@ -20,8 +20,8 @@ import { strukturSymmetrie } from '../js/struktur.js';
 import { moodleXML } from '../tools/moodle-export.mjs';
 import { da } from './hilfen.mjs';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
-/** @import { Frage, Generator, Kapitel, Stufe } from '../lib/common/js/quiz-core.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
+/** @import { Frage, Generator, Kapitel, Stufe } from 'kristallographie-gemeinsam/js/quiz-core.js' */
 /** @import { Linie } from '../js/symmetrie.js' */
 /** @import { Bestimmung } from '../js/bestimmung.js' */
 /** @import { Vorgabe } from '../js/vorgaben.js' */
@@ -400,7 +400,7 @@ test('Fragen: nachgerechnete Antworten (Zähligkeit, Freiheitsgrade, Gruppe eine
 });
 
 test('Seite: Links aus dem Quiz ins Skript und in die App öffnen einen neuen Tab', () => {
-  const js = readFileSync(new URL('../lib/common/js/quiz-seite.js', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../pakete/gemeinsam/js/quiz-seite.js', import.meta.url), 'utf8');
   const links = [...js.matchAll(/<a href="\$\{(?:skript|app)\}[^>]*>/g)].map((m) => m[0]);
   assert.ok(links.length >= 2);
   for (const a of links) assert.match(a, /target="_blank" rel="noopener"/, a);
@@ -408,7 +408,7 @@ test('Seite: Links aus dem Quiz ins Skript und in die App öffnen einen neuen Ta
 
 test('Seite: Schalter „Auch ungeprüfte Fragen zeigen“, ?entwurf schaltet ein; ohne Schalter nur geprüfte Fragen', () => {
   const html = readFileSync(new URL('../quiz.html', import.meta.url), 'utf8');
-  const js = readFileSync(new URL('../lib/common/js/quiz-seite.js', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../pakete/gemeinsam/js/quiz-seite.js', import.meta.url), 'utf8');
   assert.match(html, /<input type="checkbox" id="entwurf-schalter">/);
   assert.ok(html.indexOf('id="entwurf-schalter"') > html.indexOf('</form>'));
   assert.match(js, /let entwurf = START\.has\('entwurf'\);/);
@@ -436,7 +436,7 @@ test('Fragen: Die richtige Antwort verrät sich nicht durch ihre Länge', () => 
 
 test('Fragentexte: keine Block-Elemente (sie dürfen nicht in einem Absatz stehen, Prüfliste und Moodle setzen <p>)', () => {
   const block = /<(table|tbody|tr|td|div|p|ul|ol|li|h\d|figure)[\s>]/i;
-  /** @param {Frage | import('../lib/common/js/quiz-core.js').Frageinhalt & { id: string }} q */
+  /** @param {Frage | import('kristallographie-gemeinsam/js/quiz-core.js').Frageinhalt & { id: string }} q */
   const pruefe = (q) => {
     for (const t of /** @type {string[]} */ ([q.frage, q.erklaerung, ...(q.hinweise || []), ...q.antworten.map((a) => (typeof a === 'string' ? a : ''))].filter(Boolean))) {
       assert.ok(!block.test(t), `${q.id}: Block-Element in „${t.slice(0, 60)}…“`);

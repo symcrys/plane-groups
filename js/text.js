@@ -4,7 +4,7 @@
 import { blickrichtung } from './zeichnung.js';
 import { SYMMETRIERICHTUNGEN } from './ebenengruppen.js';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Farben } from './zeichnung.js' */
 /** @import { System } from './ebenengruppen.js' */
 

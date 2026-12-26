@@ -4,9 +4,9 @@
 // Zustand: z.zoomA, z.zoomB (Link und Speicher), z.ausschnitt[modus] (Mitte von Tafel A, nur im Speicher).
 
 import { ZOOM_A_BEREICH, ZOOM_BEREICH } from './zustand.js';
-import { $, knopf, grafik } from '../lib/common/js/seite.js';
+import { $, knopf, grafik } from 'kristallographie-gemeinsam/js/seite.js';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Ansicht } from './zeichnung.js' */
 /** @import { Zustand } from './zustand.js' */
 

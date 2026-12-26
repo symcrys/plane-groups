@@ -85,7 +85,7 @@ for (const id of ALLE) {
       assert.equal(w.koord.length * g.zentr.length, w.n, `${id} ${w.b}: Zahl der Koordinaten`);
       for (let versuch = 0; versuch < 5; versuch++) {
         const q = [0.05 + 0.4 * rnd(), 0.05 + 0.4 * rnd()]; // freie Parameter, nicht speziell
-        const punkte = w.koord.map((k) => { const o = liesOp(k); return /** @type {import('../lib/common/js/typen.js').Vec2} */ ([o.R[0][0] * q[0] + o.R[0][1] * q[1] + o.t[0], o.R[1][0] * q[0] + o.R[1][1] * q[1] + o.t[1]]); });
+        const punkte = w.koord.map((k) => { const o = liesOp(k); return /** @type {import('kristallographie-gemeinsam/js/typen.js').Vec2} */ ([o.R[0][0] * q[0] + o.R[0][1] * q[1] + o.t[0], o.R[1][0] * q[0] + o.R[1][1] * q[1] + o.t[1]]); });
         const p = punkte[0];
         const stab = stabilisator(g, p);
         assert.equal(g.ordnung / stab.length, w.n, `${id} ${w.b}: Zähligkeit`);
@@ -106,7 +106,7 @@ for (const id of ALLE) {
     // Raster mit Schritt 1/24 trifft alle speziellen Lagen (Nenner 2, 3, 4, 6, 8, 12)
     const g = gruppe(id);
     for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) {
-      /** @type {import('../lib/common/js/typen.js').Vec2} */
+      /** @type {import('kristallographie-gemeinsam/js/typen.js').Vec2} */
       const p = [i / 24, j / 24];
       const l = lage(g, p);
       assert.equal(l.zaehligkeit, l.wyckoff.n, `${id} (${p}): Zähligkeit`);
@@ -189,7 +189,7 @@ test('Lage: nahe einer speziellen Lage wird eingerastet, Angaben passen zusammen
 test('punktAufLage: jede Lage von jedem Ausgangspunkt aus erreichbar (Review PR #2)', () => {
   for (const id of ALLE) {
     const g = gruppe(id);
-    /** @type {import('../lib/common/js/typen.js').Vec2[]} */
+    /** @type {import('kristallographie-gemeinsam/js/typen.js').Vec2[]} */
     const starts = [[0.12, 0.31], ...g.wyckoff.map((w) => punktAufLage(g, w.b, [0.12, 0.31]))];
     for (const p of starts) for (const w of g.wyckoff) {
       assert.equal(lage(g, punktAufLage(g, w.b, p)).buchstabe, w.b, `${id}: ${w.b} von (${p})`);

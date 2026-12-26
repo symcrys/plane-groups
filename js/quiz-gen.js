@@ -11,8 +11,8 @@ import { VORGABEN, vorgabe } from './vorgaben.js';
 import { OPERATIONEN, verknuepfe, istGruppe, nichtAbgeschlossen, teilmengen, untergruppen, symbolVon } from './punktoperationen.js';
 import { FLUSSDIAGRAMM } from './bestimmen.js';
 
-/** @import { Vec2, Mat2 } from '../lib/common/js/typen.js' */
-/** @import { Generator, Frageinhalt, Stufe, Status } from '../lib/common/js/quiz-core.js' */
+/** @import { Vec2, Mat2 } from 'kristallographie-gemeinsam/js/typen.js' */
+/** @import { Generator, Frageinhalt, Stufe, Status } from 'kristallographie-gemeinsam/js/quiz-core.js' */
 /** @import { Op } from './symmetrie.js' */
 /** @import { System, Wyckoff } from './ebenengruppen.js' */
 /** @import { Vorgabe } from './vorgaben.js' */

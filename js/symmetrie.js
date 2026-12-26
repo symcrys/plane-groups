@@ -12,7 +12,7 @@ import {
   kernOperationen, kernPunktAufLage, kernSymbol, kernWyckoffLagen,
 } from './kern.js';
 
-/** @import { Vec2, Mat2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2, Mat2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Ebenengruppe, Wyckoff } from './ebenengruppen.js' */
 /** @import { Bedingung } from './asymmetrie.js' */
 /** Operation x' = R·x + t (Bruchkoordinaten). @typedef {{ R: Mat2, t: Vec2 }} Op */

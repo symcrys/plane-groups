@@ -16,11 +16,11 @@ import { bilderMitOperation, bildUnter, vertreterVon, sichtbareOp, gruppeWechsel
 import { strukturTafelA, strukturTafelB, strukturHTML, entwurfHTML, festeBestimmung, motivFarben, strukturSymmetrie, istGegeben, motivSymbol } from './struktur.js';
 import { EBENENGRUPPEN, SYSTEME, ebenengruppe } from './ebenengruppen.js';
 import { symbolHTML, dezimal, richtungenLegende } from './text.js';
-import { $, eingabe, auswahl, knopf, grafik, element, elemente, modusTabs } from '../lib/common/js/seite.js';
-import { setTip } from '../lib/common/js/help.js';
+import { $, eingabe, auswahl, knopf, grafik, element, elemente, modusTabs } from 'kristallographie-gemeinsam/js/seite.js';
+import { setTip } from 'kristallographie-gemeinsam/js/help.js';
 import { TIPS, GITTER_FEST } from './hilfetexte.js';
 
-/** @import { Vec2, Grad } from '../lib/common/js/typen.js' */
+/** @import { Vec2, Grad } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Zustand } from './zustand.js' */
 /** Gitter und Basis, gemeinsam für beide Modi. @typedef {{ ba: number, gamma: Grad, basis: Basiseintrag[] }} Bau */
 /** @import { Ansicht, Farben } from './zeichnung.js' */
@@ -64,7 +64,7 @@ export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse, feldB }
   let gewaehltOp = 0; // im Entwurf: Nummer der Operation des gewählten Bildes in g.alle
   /** @type {Zustand['modus']} */
   let modusAlt = 'eg'; // zuletzt abgeglichener Modus: Wechsel (auch der erste Abgleich nach dem Öffnen eines Links) hebt die Auswahl auf
-  /** @type {{ zelle: import('../lib/common/js/typen.js').Mat2 | null, ursprung: Vec2 | null } | null} */
+  /** @type {{ zelle: import('kristallographie-gemeinsam/js/typen.js').Mat2 | null, ursprung: Vec2 | null } | null} */
   let umstellung = null; // nach dem Übergang mit anderer Zelle oder anderem Ursprung, für die Kenndaten des Entwurfs (bis zur nächsten Wahl einer Gruppe)
   /** @type {Ansicht | null} */
   let ansicht = null; // Ansicht von Tafel A (zuletzt gezeichnet)

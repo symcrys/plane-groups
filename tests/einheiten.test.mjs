@@ -7,7 +7,7 @@ import { EXPERIMENTE } from '../js/hilfe-daten.js';
 import { KAPITEL } from '../js/quiz-kapitel.js';
 import { BANK } from '../js/quiz-bank.js';
 import { GENERATOREN } from '../js/quiz-gen.js';
-import { kandidaten } from '../lib/common/js/quiz-core.js';
+import { kandidaten } from 'kristallographie-gemeinsam/js/quiz-core.js';
 
 const skript = readFileSync(new URL('../skript.html', import.meta.url), 'utf8');
 

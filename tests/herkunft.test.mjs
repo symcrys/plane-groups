@@ -11,7 +11,7 @@ import { translation } from '../js/symmetrie.js';
 import { artBisher } from './bisher.mjs';
 import { da, gitterperiode, liesOp } from './hilfen.mjs';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Op } from '../js/symmetrie.js' */
 /** @import { Ebenengruppe } from '../js/ebenengruppen.js' */
 /** @import { Farben } from '../js/zeichnung.js' */

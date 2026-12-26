@@ -7,8 +7,8 @@
 // `<Modus>-<id>`, Ziel der Verweise aus dem ⓘ (`hilfe` in SECTIONS, js/hilfetexte.js). Was in mehreren Modi gleich ist,
 // steht einmal als Konstante und als Bereich je Modus (Reihenfolge der Seite).
 
-/** @import { HilfeBereich, HilfeEintrag, HilfeFrage, HilfeText } from '../lib/common/js/hilfe-seite.js' */
-/** @import { Ablauf, BildHandlung } from '../lib/common/js/ablauf.js' */
+/** @import { HilfeBereich, HilfeEintrag, HilfeFrage, HilfeText } from 'kristallographie-gemeinsam/js/hilfe-seite.js' */
+/** @import { Ablauf, BildHandlung } from 'kristallographie-gemeinsam/js/ablauf.js' */
 
 /** Zweck der App (Überblick). */
 export const ZWECK = `<p>Die App zeigt, wie sich ein ebenes Muster aus Gitter und Motiv aufbaut und welche Symmetrie es hat. Man kann

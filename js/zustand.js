@@ -10,7 +10,7 @@ import { MOTIVE, chiral, hatFuge } from './motive.js';
 import { grad, STRICH_GRENZE } from './zeichnung.js';
 import { gruppe } from './symmetrie.js';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Gitter } from './zeichnung.js' */
 /** @import { Basiseintrag, Strich } from './motive.js' */
 /** @import { System } from './ebenengruppen.js' */

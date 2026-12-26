@@ -10,10 +10,7 @@
     "moduleResolution": "Bundler",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
-    "skipLibCheck": true,
-    // Die Werkzeuge in tools/common/ beziehen Typen aus ../js/ (so liegen sie in crystallography-common);
-    // hier liegt js/ unter lib/common/.
-    "rootDirs": ["tools", "lib/common"]
+    "skipLibCheck": true
   },
-  "include": ["js/**/*.js", "tools/**/*.mjs", "tests/**/*.mjs"]
+  "include": ["js/**/*", "tools/**/*.mjs", "tests/**/*.mjs", "pakete/gemeinsam/js/**/*.js", "pakete/gemeinsam/tools/**/*.mjs", "pakete/gemeinsam/tests/**/*.mjs"]
 }

@@ -17,7 +17,7 @@ import { metrik, grad } from '../js/zeichnung.js';
 import { GITTER_START } from '../js/zustand.js';
 import { strukturSymmetrie, basisLagen, istGegeben } from '../js/struktur.js';
 
-/** @import { Vec2, Mat2, Kartesisch } from '../lib/common/js/typen.js' */
+/** @import { Vec2, Mat2, Kartesisch } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Bestimmung, Strukturpunkt } from '../js/bestimmung.js' */
 /** @import { Basiseintrag, Struktur } from '../js/motive.js' */
 

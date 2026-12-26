@@ -5,8 +5,8 @@
 // „gitter“, „zellen“, „koord“). Inhaltsverzeichnis, App-Links und Querstriche kommen aus
 // lib/common/js/skript-kern.js.
 
-import { appLink, inhaltsverzeichnis, querstriche, abschnitte } from '../lib/common/js/skript-kern.js';
-import { versionEintragen, offline, elemente } from '../lib/common/js/seite.js';
+import { appLink, inhaltsverzeichnis, querstriche, abschnitte } from 'kristallographie-gemeinsam/js/skript-kern.js';
+import { versionEintragen, offline, elemente } from 'kristallographie-gemeinsam/js/seite.js';
 import { VERSION } from './version.js';
 import { startzustand, hashAnwenden } from './zustand.js';
 import { tafelA, tafelB, metrik, kart, ansicht, f2, pt, grad } from './zeichnung.js';
@@ -17,7 +17,7 @@ import { pfeilspitze, linie, text, SERIF, SANS, dreieck3m, punktgruppe, kachel, 
 import { FLUSSDIAGRAMM, LEITFRAGEN } from './bestimmen.js';
 import { gruppe, anwenden, art, elemente as symmetrieElemente } from './symmetrie.js';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Ansicht, Farben, Box } from './zeichnung.js' */
 /** Farben der Tafeln mit den Formfarben --fc0 … --fc5. @typedef {Farben & { fc: string[] }} SkriptFarben */
 
@@ -297,7 +297,7 @@ function conwaySkizze(fig, f) {
   const vertreter = en.basis[0].p; // Lage des Motivs, dessen Bilder das Muster bilden
   // eine Markierungsfarbe, deutlich verschieden vom Blau der Motive
   const farbe = f.accent2;
-  /** @typedef {import('../lib/common/js/typen.js').Vec2} Vec2 */
+  /** @typedef {import('kristallographie-gemeinsam/js/typen.js').Vec2} Vec2 */
   /** @param {Vec2} p */
   const bild = (p) => A.zuBild(p);
   /** Beschriftung mit Halo in Papierfarbe. @param {Vec2} b Bildpunkt @param {string} t */

@@ -12,7 +12,7 @@ import { SYMMETRIERICHTUNGEN } from './ebenengruppen.js';
 import { herkunft, herleitung, klassenSchluessel, schrittVon, elementVonOp, vorbild } from './herkunft.js';
 import { bereich } from './asymmetrie.js';
 
-/** @import { Vec2, Mat2, Grad, Kartesisch } from '../lib/common/js/typen.js' */
+/** @import { Vec2, Mat2, Grad, Kartesisch } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Gruppe, Op, Drehpunkt, Linie } from './symmetrie.js' */
 /** @import { System } from './ebenengruppen.js' */
 /** @import { Element as OpElement } from './herkunft.js' */

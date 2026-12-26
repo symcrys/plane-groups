@@ -15,7 +15,7 @@ import { koordText, lageHTML, symbolHTML } from './text.js';
 import { schoenfliesHTML } from './symbole.js';
 import { SYSTEME, BRAVAIS } from './ebenengruppen.js';
 
-/** @import { Vec2, Mat2, Kartesisch, Grad } from '../lib/common/js/typen.js' */
+/** @import { Vec2, Mat2, Kartesisch, Grad } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Metrik, Ansicht, Farben } from './zeichnung.js' */
 /** @import { Basiseintrag, Struktur } from './motive.js' */
 /** @import { Bestimmung } from './bestimmung.js' */

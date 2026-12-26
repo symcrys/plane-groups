@@ -1,4 +1,7 @@
-/* Eigene Stile von index.html; in der Seite nach den gemeinsamen eingebunden und überschreiben sie. */
+/* Stile von index.html: zuerst die gemeinsamen, danach die eigenen (sie überschreiben). */
+@import 'kristallographie-gemeinsam/fonts/fonts.css';
+@import 'kristallographie-gemeinsam/css/base.css';
+@import 'kristallographie-gemeinsam/css/app.css';
 /* Gemeinsames Design der Familie (Richtung „Gemeinsamer Kern“): Grund, Flächen und Bedienfarbe dieser Seite. Die
    Fachfarben und die Farben der Zeichnungen (--accent an :root) bleiben die aus lib/common. */
 :root { --bg: #f3f5f7; --surface: #eef1f4; --karte: #ffffff; --ctl: #12304d; --ctl-ink: #ffffff; --link: #12304d; --kopf: 53px; }

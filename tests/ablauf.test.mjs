@@ -3,14 +3,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pruefeAblaeufe } from '../lib/common/js/ablauf.js';
+import { pruefeAblaeufe } from 'kristallographie-gemeinsam/js/ablauf.js';
 import { ABLAEUFE, ERSTE_SCHRITTE } from '../js/hilfetexte.js';
 import { KAPITEL } from '../js/quiz-kapitel.js';
 import { EXPERIMENTE } from '../js/hilfe-daten.js';
 import { ANLEITUNGEN, BEREICHE, FRAGEN, ZWECK, KONZEPTE, ERGAENZUNGEN } from '../js/hilfe-anleitung.js';
 import { startzustand, hashAnwenden, hashVon } from '../js/zustand.js';
 import { ERZEUGTE, ZAEHLIGKEIT, ZAEHLIGKEIT_PARAMS, zaehligkeitDaten, lageteile, ortText, punktImInnern, imInnernMoeglich, KNAPP } from '../js/experimente.js';
-import { variante } from '../lib/common/js/ablauf.js';
+import { variante } from 'kristallographie-gemeinsam/js/ablauf.js';
 import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
 
 const ANKER = [...readFileSync(new URL('../skript.html', import.meta.url), 'utf8').matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
@@ -283,7 +283,7 @@ test('Lernexperiment „anteilig“: Bilder auf dem Rand, Anteile ergeben die Z�
   assert.equal(Number(z(2).gitter.hexagonal.gamma), 120);
   assert.deepEqual(zaehlen(2), [4, 1, 1]);
   // die Vermutungen: richtig ist die Summe der Anteile, nicht die Zahl der Stellen im Bild
-  const s = /** @type {import('../lib/common/js/ablauf.js').Ablauf} */ (ABLAEUFE.find((a) => a.id === 'anteilig')).schritte;
+  const s = /** @type {import('kristallographie-gemeinsam/js/ablauf.js').Ablauf} */ (ABLAEUFE.find((a) => a.id === 'anteilig')).schritte;
   for (const i of [0, 1]) {
     const [stellen, anteil] = zaehlen(i);
     assert.equal(Number(s[i].vermutung?.[/** @type {number} */ (s[i].richtig)]), anteil, `Schritt ${i + 1}`);
@@ -318,7 +318,7 @@ test('Lernexperimente in „Muster entwerfen“: Bilder, Lagen und Gruppe wie di
   const st = startzustand().struktur;
   Object.assign(st, { ba: e1.ba, gamma: e1.gamma, basis: e1.basis });
   assert.equal(strukturSymmetrie(st)?.symbol, 'p2');
-  const sg = /** @type {import('../lib/common/js/ablauf.js').Ablauf} */ (ABLAEUFE.find((a) => a.id === 'entwurf-gitter')).schritte[1];
+  const sg = /** @type {import('kristallographie-gemeinsam/js/ablauf.js').Ablauf} */ (ABLAEUFE.find((a) => a.id === 'entwurf-gitter')).schritte[1];
   assert.match(String(sg.vermutung?.[/** @type {number} */ (sg.richtig)]), /2-zählige Drehpunkte/);
   // pm: Atom auf der Spiegellinie einmal (1b); pg: auf der Gleitspiegellinie zweimal (2a, Lagesymmetrie 1), beide auf x = ½
   assert.deepEqual([entwurf('entwurf-gleitlinie', 0).bilder, entwurf('entwurf-gleitlinie', 0).lage], [1, '1b']);
@@ -337,7 +337,7 @@ test('Lernexperimente in „Muster entwerfen“: Bilder, Lagen und Gruppe wie di
   assert.equal(entwurf('entwurf-ausrichtung', 0).symbol, '.m.');
   // die als richtig markierten Vermutungen nennen diese Zahlen
   /** @param {string} id @param {number} i */
-  const richtig = (id, i) => { const sch = /** @type {import('../lib/common/js/ablauf.js').Ablauf} */ (ABLAEUFE.find((a) => a.id === id)).schritte[i]; return String(sch.vermutung?.[/** @type {number} */ (sch.richtig)]); };
+  const richtig = (id, i) => { const sch = /** @type {import('kristallographie-gemeinsam/js/ablauf.js').Ablauf} */ (ABLAEUFE.find((a) => a.id === id)).schritte[i]; return String(sch.vermutung?.[/** @type {number} */ (sch.richtig)]); };
   assert.equal(Number(richtig('entwurf-gleitlinie', 0)), entwurf('entwurf-gleitlinie', 0).bilder);
   assert.equal(Number(richtig('entwurf-gleitlinie', 1)), pg.bilder);
   assert.equal(Number(richtig('entwurf-zentriert', 0)), cm.bilder);

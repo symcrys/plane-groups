@@ -1,13 +1,18 @@
 // Steuerung der App: Zustand, Bedienelemente, Zeichnen der Tafeln, Kenndaten.
 
-import { initHelp, setTip } from '../lib/common/js/help.js';
+// Schriften für den Bildexport: Der Build setzt die Adresse der gebauten Datei ein
+import sans400 from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
+import sans400kursiv from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
+import sans600 from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
+import serif500 from 'kristallographie-gemeinsam/fonts/source-serif-4-latin-500-normal.woff2?url';
+import { initHelp, setTip } from 'kristallographie-gemeinsam/js/help.js';
 import { zoomEinrichten } from './zoom.js';
-import { ablaufKarte } from '../lib/common/js/ablauf.js';
-import { offline, alleEinstellungenZuruecksetzen, $, eingabe, knopf, abschnitt, element, elemente, grafik, exportMenue, herunterladen, inZwischenablage } from '../lib/common/js/seite.js';
+import { ablaufKarte } from 'kristallographie-gemeinsam/js/ablauf.js';
+import { offline, alleEinstellungenZuruecksetzen, $, eingabe, knopf, abschnitt, element, elemente, grafik, exportMenue, herunterladen, inZwischenablage } from 'kristallographie-gemeinsam/js/seite.js';
 import { TIPS, SECTIONS, LABELS, ERSTE_SCHRITTE, GITTER_FEST, FIG_TIPPS } from './hilfetexte.js';
 import { EXPERIMENTE } from './hilfe-daten.js';
 import { KAPITEL } from './quiz-kapitel.js';
-import { experimentAusAdresse } from '../lib/common/js/hilfe-seite.js';
+import { experimentAusAdresse } from 'kristallographie-gemeinsam/js/hilfe-seite.js';
 import { VERSION } from './version.js';
 import { EBENENGRUPPEN, ebenengruppe, SYSTEME, BRAVAIS, URSPRUNG } from './ebenengruppen.js';
 import { gruppe as gruppeVon, lage, mod1, punktgruppe, punktAufLage } from './symmetrie.js';
@@ -23,7 +28,7 @@ import { stereoLink, stereoHinweis } from './verweise.js';
 import { schrittHTML } from './schritte.js';
 import { schoenfliesHTML, CONWAY, CONWAY_HINWEIS } from './symbole.js';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Gitter, Farben, Ansicht, Box, Erklaerung, SichtbarerDrehpunkt, SichtbareLinie } from './zeichnung.js' */
 /** @import { Gruppe } from './symmetrie.js' */
 /** @import { System } from './ebenengruppen.js' */
@@ -111,11 +116,11 @@ let schriftCss = null;
 /** @returns {Promise<string>} */
 function eingebetteteSchriften() {
   if (!schriftCss) {
-    const dateien = [['IBM Plex Sans', '400', 'normal', 'ibm-plex-sans-latin-400-normal'], ['IBM Plex Sans', '400', 'italic', 'ibm-plex-sans-latin-400-italic'],
-      ['IBM Plex Sans', '600', 'normal', 'ibm-plex-sans-latin-600-normal'], ['Source Serif 4', '500', 'normal', 'source-serif-4-latin-500-normal']];
+    const dateien = [['IBM Plex Sans', '400', 'normal', sans400], ['IBM Plex Sans', '400', 'italic', sans400kursiv],
+      ['IBM Plex Sans', '600', 'normal', sans600], ['Source Serif 4', '500', 'normal', serif500]];
     schriftCss = Promise.all(dateien.map(async ([fam, w, st, datei]) => {
-      const antwort = await fetch(`lib/common/fonts/${datei}.woff2`);
-      if (!antwort.ok) throw new Error(`Schrift ${datei}: ${antwort.status}`);
+      const antwort = await fetch(datei);
+      if (!antwort.ok) throw new Error(`Schrift ${fam} ${w} ${st}: ${antwort.status}`);
       const blob = await antwort.blob();
       const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
       return `@font-face{font-family:'${fam}';font-style:${st};font-weight:${w};src:url(${url}) format('woff2');}`;

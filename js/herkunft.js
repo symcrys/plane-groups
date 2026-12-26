@@ -18,7 +18,7 @@ import {
 } from './symmetrie.js';
 import { kernLinie } from './kern.js';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Op, Gruppe, Drehpunkt, Linie } from './symmetrie.js' */
 /** Drehpunkt als Element einer Operation. @typedef {{ typ: 'dreh', n: number, punkt: Vec2, sinn: '+' | '-' | '' }} DrehElement */
 /**

@@ -10,7 +10,7 @@ import { grad } from '../js/zeichnung.js';
 import { ausgeschrieben } from '../js/bahnen.js';
 import { da } from './hilfen.mjs';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Farben } from '../js/zeichnung.js' */
 /** @import { Zustand } from '../js/zustand.js' */
 

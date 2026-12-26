@@ -1,4 +1,7 @@
-/* Eigene Stile von skript.html; in der Seite nach den gemeinsamen eingebunden und überschreiben sie. */
+/* Stile von skript.html: zuerst die gemeinsamen, danach die eigenen (sie überschreiben). */
+@import 'kristallographie-gemeinsam/fonts/fonts.css';
+@import 'kristallographie-gemeinsam/css/base.css';
+@import 'kristallographie-gemeinsam/css/skript.css';
 /* Nur in diesem Skript: Stile eigener Abbildungen. Alles Gemeinsame steht in lib/common/css/skript.css. */
 .fig-mittel { max-width: 460px; margin-inline: auto; }
 .tab.tafel th { text-transform: none; letter-spacing: 0; font-size: inherit; color: var(--ink); }

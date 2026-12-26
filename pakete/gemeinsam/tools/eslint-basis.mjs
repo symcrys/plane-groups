@@ -16,7 +16,7 @@ import globals from 'globals';
 export default function basis({ ignores = [] } = {}) {
   return [
     // Kopien der gemeinsamen Dateien und von symcrys werden in ihren Repositories geprüft, nicht in der App
-    { ignores: ['**/node_modules/**', 'lib/common/**', 'lib/kern/**', 'tools/common/**', ...ignores] },
+    { ignores: ['**/node_modules/**', ...ignores] },
     js.configs.recommended,
     {
       languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: { ...globals.browser } },

@@ -2,9 +2,9 @@
 // Basis als Reiter; rechts Lesen (das Skript, auf die Abschnitte der Einheit beschränkt), Ausprobieren (die
 // Experimente dazu) und Prüfen (die Fragen dazu, mit demselben Lernstand wie im Quiz).
 
-import { ablaufKarte } from '../lib/common/js/ablauf.js';
-import { kandidaten, stellen, pruefen, fortschrittAus, vermerken, shuffle, vorrang } from '../lib/common/js/quiz-core.js';
-import { $, element } from '../lib/common/js/seite.js';
+import { ablaufKarte } from 'kristallographie-gemeinsam/js/ablauf.js';
+import { kandidaten, stellen, pruefen, fortschrittAus, vermerken, shuffle, vorrang } from 'kristallographie-gemeinsam/js/quiz-core.js';
+import { $, element } from 'kristallographie-gemeinsam/js/seite.js';
 import { EINHEITEN, einheitVonAbschnitt, einheitVonExperiment, fragenJeEinheit } from './einheiten.js';
 import { EXPERIMENTE } from './hilfe-daten.js';
 import { KAPITEL, SPEICHER } from './quiz-kapitel.js';
@@ -235,7 +235,7 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
   }
 
   // ------------------------------------------------------------------ Prüfen: Fragen
-  /** @type {Promise<{ fragen: ReturnType<typeof fragenJeEinheit>, bild: (angabe: string, alt: string | undefined, opt: import('../lib/common/js/quiz-core.js').BildOptionen) => string }> | null} */
+  /** @type {Promise<{ fragen: ReturnType<typeof fragenJeEinheit>, bild: (angabe: string, alt: string | undefined, opt: import('kristallographie-gemeinsam/js/quiz-core.js').BildOptionen) => string }> | null} */
   let quiz = null;
   function quizLaden() {
     quiz ??= Promise.all([import('./quiz-bank.js'), import('./quiz-gen.js'), import('./quiz-bild.js')]).then(([bank, gen, bild]) => ({
@@ -249,7 +249,7 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
     return quiz;
   }
   const standLesen = () => { try { return fortschrittAus(localStorage.getItem(QUIZSTAND)); } catch { return fortschrittAus(null); } };
-  /** Reihenfolge je Einheit: nie beantwortet, zuletzt falsch, dann der Rest. @type {Map<number, { i: number, folge: import('../lib/common/js/quiz-core.js').Kandidat[] }>} */
+  /** Reihenfolge je Einheit: nie beantwortet, zuletzt falsch, dann der Rest. @type {Map<number, { i: number, folge: import('kristallographie-gemeinsam/js/quiz-core.js').Kandidat[] }>} */
   const runden = new Map();
 
   async function frage() {

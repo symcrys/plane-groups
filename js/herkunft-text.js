@@ -8,7 +8,7 @@ import { elementVonOp, elementSchluessel } from './herkunft.js';
 import { kart } from './zeichnung.js';
 import { opHTML, koordHTML, bruchZeichen } from './text.js';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Op, Art, Gruppe } from './symmetrie.js' */
 /**
  * Was elementName() und bestimmt() von einem Element brauchen (Element aus herkunft.js oder eine Angabe

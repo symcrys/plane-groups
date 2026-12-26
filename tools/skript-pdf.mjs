@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { skriptPDF } from './common/skript-pdf.mjs';
+import { skriptPDF } from 'kristallographie-gemeinsam/tools/skript-pdf.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);

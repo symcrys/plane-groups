@@ -13,7 +13,7 @@
 //   ecken       Ecken des Polygons der asymmetrischen Einheit, im Gegenuhrzeigersinn ab der untersten
 //   wyckoff     Buchstabe, Zähligkeit, orientierte Lagesymmetrie, Koordinaten (nur der (0,0)+ Satz)
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Wyckoff } from '../js/ebenengruppen.js' */
 /**
  * @typedef {object} Abschrift

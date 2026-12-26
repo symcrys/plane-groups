@@ -2,28 +2,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { pruefen } from '../tools/common/check.mjs';
-import { pruefeKopf } from '../tools/common/kopf-pruefen.mjs';
+import { pruefeKopf } from 'kristallographie-gemeinsam/tools/kopf-pruefen.mjs';
 import { SPEICHER } from '../js/quiz-kapitel.js';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** @param {string} p */
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('lib/common und tools/common entsprechen ihrem Manifest (Änderungen gehören nach crystallography-common)', () => {
-  assert.deepEqual(pruefen(ROOT), []);
-});
-
-test('jede Seite bindet Schriften, base.css und das Stylesheet ihres Seitentyps aus lib/common ein', () => {
+test('jede Seite bindet genau ihr Stylesheet ein; das beginnt mit Schriften, base.css und dem Stylesheet des Seitentyps', () => {
   // die Hilfeseite sieht aus wie das Skript und lädt hilfe.css danach
-  for (const [seite, ...typen] of [['index.html', 'app'], ['skript.html', 'skript'], ['quiz.html', 'quiz'], ['hilfe.html', 'skript', 'hilfe']]) {
-    const html = read(seite);
+  for (const [seite, ...typen] of [['index', 'app'], ['skript', 'skript'], ['quiz', 'quiz'], ['hilfe', 'skript', 'hilfe']]) {
+    const html = read(`${seite}.html`);
     const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
-    // eigene Stile der Seite stehen danach (überschreiben die gemeinsamen, nicht umgekehrt); der Build behält die Reihenfolge
-    const eigene = seite === 'index.html' || seite === 'skript.html' ? [`css/${seite.replace('.html', '.css')}`] : [];
-    assert.deepEqual(links, ['lib/common/fonts/fonts.css', 'lib/common/css/base.css', ...typen.map((t) => `lib/common/css/${t}.css`), ...eigene], seite);
+    assert.deepEqual(links, [`css/${seite}.css`], seite);
     assert.ok(!html.includes('<style>'), `${seite}: eigene Stile gehören nach css/ (ein <style> in der Seite stünde im Build vor den gemeinsamen)`);
+    const importe = [...read(`css/${seite}.css`).matchAll(/^@import '([^']+)';$/gm)].map((m) => m[1]);
+    const soll = ['fonts/fonts', 'css/base', ...typen.map((t) => `css/${t}`)].map((d) => `kristallographie-gemeinsam/${d}.css`);
+    assert.deepEqual(importe, soll, seite);
   }
 });
 
@@ -42,7 +36,7 @@ test('keine Kopien gemeinsamer Module mehr in js/', () => {
 });
 
 test('Hilfeseite: Modi, abgebildete Bedienelemente und Bilder passen zur App (pruefeHilfe)', async () => {
-  const { pruefeHilfe } = await import('../lib/common/js/hilfe-seite.js');
+  const { pruefeHilfe } = await import('kristallographie-gemeinsam/js/hilfe-seite.js');
   const { HILFE } = await import('../js/hilfe-daten.js');
   const { SECTIONS } = await import('../js/hilfetexte.js');
   const dateien = readdirSync(new URL('../public/hilfe/', import.meta.url));
@@ -55,7 +49,7 @@ test('Hilfeseite: Modi, abgebildete Bedienelemente und Bilder passen zur App (pr
 });
 
 test('Tooltips: jedes Bedienelement mit id hat einen, kurz (pruefeTooltips, Leitfaden Abschn. 5.3)', async () => {
-  const { pruefeTooltips } = await import('../lib/common/js/help.js');
+  const { pruefeTooltips } = await import('kristallographie-gemeinsam/js/help.js');
   const { TIPS } = await import('../js/hilfetexte.js');
   // Ausnahmen: selbsterklärende Links, Schliessen „×“, das Export-Menü (Leitfaden Abschn. 5.3)
   const ohne = ['help-open', 'intro-close', 'export-a', 'export-b', 'erkl-schliessen'];

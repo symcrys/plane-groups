@@ -65,7 +65,7 @@ test('Keine Gleitspiegellinie liegt auf einer Spiegellinie (Skript Abschn. 8.2),
       const a = art({ R: op.R, t: [op.t[0] + i, op.t[1] + j] });
       if (a.art !== 'spiegel' && a.art !== 'gleit') continue;
       // Richtung mit festem Vorzeichen, Linie durch ihren Abstand n·p
-      /** @type {import('../lib/common/js/typen.js').Vec2} */
+      /** @type {import('kristallographie-gemeinsam/js/typen.js').Vec2} */
       const r = a.richtung[0] < -1e-9 || (Math.abs(a.richtung[0]) < 1e-9 && a.richtung[1] < 0) ? [-a.richtung[0], -a.richtung[1]] : a.richtung;
       const c = -r[1] * a.punkt[0] + r[0] * a.punkt[1];
       const mu = (Math.abs(r[0]) > Math.abs(r[1]) ? a.gleit[0] / a.richtung[0] : a.gleit[1] / a.richtung[1]) / gitterperiode(g, r);

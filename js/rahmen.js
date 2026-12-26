@@ -1,6 +1,6 @@
 // Rahmen der Oberfläche: Menüs (details.ausklapp), eine Zeichnung allein zeigen, Vollbild. Ohne Fachlogik.
 
-import { elemente, knopf } from '../lib/common/js/seite.js';
+import { elemente, knopf } from 'kristallographie-gemeinsam/js/seite.js';
 
 /** @returns {HTMLDetailsElement[]} */
 const menues = () => /** @type {HTMLDetailsElement[]} */ (elemente('details.ausklapp'));

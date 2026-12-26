@@ -44,8 +44,8 @@ test('Jede Seite wird gebaut und bei Seitenaufrufen aus ihrem eigenen Cache-Eint
 });
 
 test('Skript als PDF: Werkzeug, Link im Skript, Erzeugen bei Deploy und Release', () => {
-  assert.match(read('tools/common/skript-pdf.mjs'), /outline: true/);
-  assert.match(read('tools/skript-pdf.mjs'), /from '\.\/common\/skript-pdf\.mjs'/);
+  assert.match(read('pakete/gemeinsam/tools/skript-pdf.mjs'), /outline: true/);
+  assert.match(read('tools/skript-pdf.mjs'), /from 'kristallographie-gemeinsam\/tools\/skript-pdf\.mjs'/);
   assert.match(read('skript.html'), /<a class="linkcopy" href="skript\.pdf"/);
   assert.match(read('.github/workflows/deploy.yml'), /npm run build[\s\S]*npm run pdf/);
   const rel = read('.github/workflows/release.yml');

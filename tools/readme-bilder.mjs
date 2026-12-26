@@ -10,7 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { server } from './common/server.mjs';
+import { server } from 'kristallographie-gemeinsam/tools/server.mjs';
 
 /**
  * datei: Pfad unter dem Ordner der App; seite: HTML-Seite (Standard index.html); adresse: Hash bzw. Query und Hash;

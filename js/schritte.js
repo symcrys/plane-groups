@@ -7,7 +7,7 @@ import { opName } from './herkunft-text.js';
 import { koordHTML, koordText } from './text.js';
 import { opNummer } from './zeichnung.js';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Gruppe, Lage } from './symmetrie.js' */
 /** @import { schrittDaten } from './zeichnung.js' */
 

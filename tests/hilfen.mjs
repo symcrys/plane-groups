@@ -44,7 +44,7 @@ export function liesOp(text) {
   return { R: [[z1[0], z1[1]], [z2[0], z2[1]]], t: [z1[2], z2[2]] };
 }
 
-/** Kürzeste Gittertranslation (mit Zentrierung) entlang der ganzzahligen Richtung d. @param {import('../js/symmetrie.js').Gruppe} g @param {import('../lib/common/js/typen.js').Vec2} d */
+/** Kürzeste Gittertranslation (mit Zentrierung) entlang der ganzzahligen Richtung d. @param {import('../js/symmetrie.js').Gruppe} g @param {import('kristallographie-gemeinsam/js/typen.js').Vec2} d */
 export function gitterperiode(g, d) {
   let best = 1;
   for (const z of g.zentr) {

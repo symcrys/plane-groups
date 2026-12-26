@@ -11,7 +11,7 @@ import { metrik, kart, ansicht, bruchVon } from '../js/zeichnung.js';
 import { bestimme } from '../js/bestimmung.js';
 import { grad } from '../js/zeichnung.js';
 
-/** @import { Vec2, Kartesisch } from '../lib/common/js/typen.js' */
+/** @import { Vec2, Kartesisch } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Bestimmung } from '../js/bestimmung.js' */
 /** @import { Basiseintrag, Struktur } from '../js/motive.js' */
 /** @import { Vorgabe } from '../js/vorgaben.js' */

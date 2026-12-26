@@ -11,7 +11,7 @@ import { ausgeschrieben } from './bahnen.js';
 import { dreieck3m, punktgruppe, kachel } from './skizzen.js';
 
 /** @import { Farben } from './zeichnung.js' */
-/** @import { BildOptionen } from '../lib/common/js/quiz-core.js' */
+/** @import { BildOptionen } from 'kristallographie-gemeinsam/js/quiz-core.js' */
 
 /** Skizzen aus dem Skript (viewBox 520 × 400, Kachel 520 × 520): Zeichnung, Höhe ihrer Mitte und Vergrösserung (Standard K_SKIZZE); im Quizbild mittig. @type {Record<string, [(f: Farben) => string, number, number?]>} */
 const SKIZZEN = {

@@ -9,7 +9,7 @@ import { bestimme } from '../js/bestimmung.js';
 import { GITTER_START } from '../js/zustand.js';
 import { metrik } from '../js/zeichnung.js';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @import { Bestimmung, Strukturdaten } from '../js/bestimmung.js' */
 /** @import { Ebenengruppe } from '../js/ebenengruppen.js' */
 /** Struktur, wie die Tests sie aufschreiben (Gittervektoren und Lagen als Zahlenpaare). @typedef {{ a: number[], b: number[], punkte: readonly { p: number[], art: string }[] }} Teststruktur */

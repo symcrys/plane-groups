@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pruefeAbschnittsverweise } from '../lib/common/js/skript-kern.js';
+import { pruefeAbschnittsverweise } from 'kristallographie-gemeinsam/js/skript-kern.js';
 
 const html = readFileSync(new URL('../skript.html', import.meta.url), 'utf8');
 

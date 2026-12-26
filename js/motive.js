@@ -7,7 +7,7 @@
 
 import { metrik, bruchVon, ORNAMENT_EINHEIT, ornamentMitte } from './zeichnung.js';
 
-/** @import { Vec2, Grad, Kartesisch } from '../lib/common/js/typen.js' */
+/** @import { Vec2, Grad, Kartesisch } from 'kristallographie-gemeinsam/js/typen.js' */
 /**
  * Motiv (siehe MOTIVE).
  * @typedef {{ name: string, symmetrie: string, groesse: number, punkte: [number, number, string][], form: 'polygon' | 'stab' | 'kreis' | 'fahne' | 'ornament', deckkraft?: number, ornament?: string, fuge?: [number, number] }} Motiv

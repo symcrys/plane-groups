@@ -8,8 +8,8 @@ import { ZWECK, MODI_ZWECK, KONZEPTE, BEREICHE, ANLEITUNGEN, FRAGEN, ERGAENZUNGE
 import { ERZEUGTE } from './experimente.js';
 import { KAPITEL } from './quiz-kapitel.js';
 
-/** @import { HilfeDaten } from '../lib/common/js/hilfe-seite.js' */
-/** @import { Experiment } from '../lib/common/js/ablauf.js' */
+/** @import { HilfeDaten } from 'kristallographie-gemeinsam/js/hilfe-seite.js' */
+/** @import { Experiment } from 'kristallographie-gemeinsam/js/ablauf.js' */
 
 /** Lage der erzeugten Aufgaben zur Zähligkeit: direkt nach „Allgemeine und spezielle Lage“ (Reihenfolge des Skripts). */
 const nachLage = ABLAEUFE.findIndex((x) => x.id === 'lage') + 1;

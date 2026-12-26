@@ -4,7 +4,7 @@
 // js/symmetrie.js); die Abschrift der App dazu liegt als unabhängige Gegenprobe in tests/ita2006.mjs. Die „Reflection
 // conditions“ der ITA fehlen: Sie gehören zur Beugung (crystallography-common#73).
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
 /** @typedef {'schiefwinklig' | 'rechteckig' | 'quadratisch' | 'hexagonal'} System */
 /** Wyckoff-Lage (aus symcrys): Buchstabe, Zähligkeit, orientierte Lagesymmetrie, Koordinaten. @typedef {{ b: string, n: number, sym: string, koord: string[] }} Wyckoff */
 /**

@@ -8,8 +8,8 @@ import { EBENENGRUPPEN } from '../js/ebenengruppen.js';
 import { startzustand, hashAnwenden } from '../js/zustand.js';
 import { liesOp } from './hilfen.mjs';
 
-/** @import { Vec2 } from '../lib/common/js/typen.js' */
-/** @import { Generator } from '../lib/common/js/quiz-core.js' */
+/** @import { Vec2 } from 'kristallographie-gemeinsam/js/typen.js' */
+/** @import { Generator } from 'kristallographie-gemeinsam/js/quiz-core.js' */
 /** @import { PG } from '../js/punktoperationen.js' */
 
 /** @param {string} h */

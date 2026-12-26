@@ -11,7 +11,7 @@
 // einer Spiegelung der Winkel der Linie, in Grad gegen den Uhrzeigersinn ab der Waagrechten im Bild.
 // Bei Spiegelungen zusätzlich index (Text im Index, Buchstaben kursiv) und zeichen ('⊥', '∥' oder '').
 
-/** @import { Grad } from '../lib/common/js/typen.js' */
+/** @import { Grad } from 'kristallographie-gemeinsam/js/typen.js' */
 /**
  * Operation einer Punktgruppe (siehe oben).
  * @typedef {{ name: string, html: string, art: 'd' | 'm', w: Grad, index?: string | number, zeichen?: string }} Punktoperation

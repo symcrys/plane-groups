@@ -137,7 +137,7 @@ export const LABELS = {
   's-gamma': 'γ',
 };
 
-/** @import { Ablauf } from '../lib/common/js/ablauf.js' */
+/** @import { Ablauf } from 'kristallographie-gemeinsam/js/ablauf.js' */
 /**
  * Erste Schritte (lib/common/js/ablauf.js mit liste: false, Leitfaden Abschn. 5.3): je Modus wenige kurze
  * Schritte zur Bedienung, ohne Vermutung; der letzte öffnet die Experimente. Tafeln mit Namen, nicht „links/rechts“
