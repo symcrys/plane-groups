@@ -9,17 +9,19 @@ Ordner: `https://github.com/manganite/crystallography-common` daneben klonen.
 
 ## Befehle
 
-- Tests: `node --test tests/*.test.ts`
-- Typen und Lint: `npx tsc -p .`, `npx eslint .` (Pakete wie in `.github/workflows/ci.yml`)
-- Bedienung von „Muster entwerfen“ im Browser: `node tools/entwurf-pruefen.ts` (Playwright)
+- Einrichten: `npm ci`; lokal ansehen: `npm run dev`
+- Tests: `npm test`
+- Typen und Lint: `npm run typen`, `npm run lint`
+- Build und Offline-Liste: `npm run build`, `node tools/bau-pruefen.ts`
+- Bedienung im Browser (nach dem Build): `npm run pruefen:browser` (Playwright)
 
 ## Regeln, die immer gelten
 
 - Gespräch und Repository auf Deutsch (Schweizer Schreibung).
 - Nie auf `main` committen; Mergen, Releases und Tags nur auf Thomas' OK. Die Live-Seite ändert sich nur durch
   einen Release-Tag.
-- `lib/common/`, `pakete/gemeinsam/tools/` und `lib/kern/` nie von Hand ändern. symcrys wird nur über `src/kern.ts`
-  angebunden.
+- Gemeinsames der App-Familie gehört nach `pakete/gemeinsam/`, nicht nach `src/`. symcrys (npm-Paket, feste
+  Version) wird nur über `src/kern.ts` angebunden.
 - Link-Adressen sind Schnittstelle; jeder Eintrag im Speicher heisst `ebenen-…` (`GUIDE.md`, „Konventionen“).
 - Jedes neue Feld des Zustands kommt in `zustandPruefen` (`src/zustand.ts`) und `tests/rundlauf.test.ts`.
 - Kein LaTeX in App, Skript und Quiz.
@@ -39,4 +41,4 @@ Ordner: `https://github.com/manganite/crystallography-common` daneben klonen.
 Stufen wie in `../crystallography-common/AGENTS.md`. Gründlich ist hier: Rechnungen und ihre Anbindung an
 symcrys (`src/kern.ts`, `src/symmetrie.ts`, `src/bestimmung.ts`, `src/bahnen.ts`, `src/asymmetrie.ts`,
 `src/herkunft.ts`), Link und Speicher (`src/zustand.ts`), fachliche Aussagen in Skript, Quiz und Hilfe, die
-Regeldateien, `sw.js` und die Workflows.
+Regeldateien, `sw.ts`, `vite.config.ts` und die Workflows.

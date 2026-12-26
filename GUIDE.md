@@ -205,8 +205,8 @@ erscheint mit allen Operationen; die App bestimmt die Symmetrie des Musters nich
 
 ## Rechenkern symcrys
 
-`lib/kern/` ist das npm-Paket von manganite/symcrys (Rust mit WebAssembly), ohne Build-Schritt kopiert (Vite:
-crystallography-common#174). Anbindung in `src/kern.ts`. Probleme und Ideen zu symcrys werden dort als Issue
+`symcrys` ist das npm-Paket von manganite/symcrys (Rust mit WebAssembly) in fester Version; Vite baut die
+`.wasm`-Datei mit ein. Anbindung in `src/kern.ts`. Probleme und Ideen zu symcrys werden dort als Issue
 erfasst; was fehlt, wird keine Rechnung in der App.
 
 - Aus symcrys: Operationen, Zentrierung, Erzeugende, Art beliebiger Operationen und die Linie, zu der eine

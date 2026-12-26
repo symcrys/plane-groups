@@ -98,21 +98,20 @@ Nach dem ersten Aufruf hält ein Service Worker alle Dateien vor; die App funkti
 
 ### Lokal ausführen
 
-Die App ist eine statische Webseite ohne Build-Schritt und ohne Abhängigkeiten.
+Die App ist eine statische Webseite in TypeScript; [Vite](https://vite.dev/) baut sie nach `dist/`. Gebraucht wird Node.js ab Version 22.18.
 
 1. Dateien holen: auf der [Release-Seite](https://github.com/manganite/plane-groups/releases/latest) unter „Assets“ **Source code (zip)** herunterladen und entpacken, oder
    ```bash
    git clone https://github.com/manganite/plane-groups.git
    ```
-2. Im Ordner einen lokalen Webserver starten, zum Beispiel mit Python 3:
+2. Im Ordner die Pakete installieren und den Entwicklungsserver starten:
    ```bash
-   cd plane-groups
-   python3 -m http.server 8000
+   npm ci
+   npm run dev
    ```
-   (unter Windows `py -m http.server 8000`)
-3. Im Browser **http://localhost:8000** öffnen.
+3. Im Browser die angezeigte Adresse öffnen (in der Regel **http://localhost:5173**).
 
-Ein Doppelklick auf `index.html` genügt nicht: Browser laden die JavaScript-Module der App nicht von `file://`-Adressen.
+Die gebaute Fassung, wie sie ausgeliefert wird: `npm run build`, dann `npm run preview`. Ein Doppelklick auf `index.html` genügt nicht.
 
 
 ## Link-Adressen
@@ -192,7 +191,7 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 | `src/zoom.ts` | Zoom und Verschieben der Tafeln (Mausrad, zwei Finger, Knöpfe, Leertaste, Pfeiltasten) |
 | `src/ebenengruppen.ts` | Die 17 Ebenengruppen nach ITA Part 6: die Angaben, die symcrys nicht hat (Nummer, Namen, Kristallsystem, Gitter, Seite, Ursprung) |
 | `src/symmetrie.ts` | Ebenengruppen, wie die App mit ihnen rechnet: Operationen und ihre Verknüpfung, Symmetrieelemente in der Zelle, Lagen; die Kristallographie dahinter kommt aus symcrys (`src/kern.ts`) |
-| `src/kern.ts` | Ebenengruppen aus dem Rechenkern symcrys (`lib/kern/`) in der Form der App |
+| `src/kern.ts` | Ebenengruppen aus dem Rechenkern [symcrys](https://github.com/manganite/symcrys) (npm-Paket, Version in `package.json`) in der Form der App |
 | `src/asymmetrie.ts` | Asymmetrische Einheit: der Bereich, den ihre Bedingungen (aus symcrys) zulassen |
 | `src/zeichnung.ts` | SVG-Zeichnungen: Symmetriegerüst (Tafel A) und Muster (Tafel B), ohne DOM |
 | `src/text.ts`, `src/symbole.ts` | Schreibweise der Kenndaten wie in ITA; Schoenflies-Symbole und Signaturen nach Conway |
@@ -202,67 +201,57 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 | `src/bestimmen.ts` | Leitfragen und Flussdiagramm nach Sanderson (Skript Kap. 8), geprüft gegen die Symmetrieelemente aller 17 Gruppen |
 | `src/verweise.ts` | Links in die App „Stereographische Projektion“ (Punktgruppe einer Ebenengruppe) |
 | `src/hilfetexte.ts` | Texte der Tooltips und ⓘ-Erklärungen, Erste Schritte und Experimente |
-| `hilfe.html`, `src/hilfe.ts`, `src/hilfe-daten.ts`, `hilfe/` | Hilfeseite: Erste Schritte als Anleitungen mit Bildern, Experimente als Liste (Reihenfolge `EXPERIMENTE` auch für die App); Bilder mit `npm run hilfe-bilder` |
+| `hilfe.html`, `src/hilfe.ts`, `src/hilfe-daten.ts`, `public/hilfe/` | Hilfeseite: Erste Schritte als Anleitungen mit Bildern, Experimente als Liste (Reihenfolge `EXPERIMENTE` auch für die App); Bilder mit `npm run hilfe-bilder` |
 | `tools/readme-bilder.ts`, `docs/screenshot.png`, `docs/readme/` | Bilder dieses README: Bildschirmfoto und Bilder zu den Funktionen, je eine Ansicht der App (`BILDER`); neu mit `node tools/readme-bilder.ts` |
 | `skript.html`, `src/skript.ts`, `src/skizzen.ts` | Skript; Abbildungen aus Link-Adressen der App, Skizzen für Skript und Quiz |
-| `quiz.html`, `src/quiz.ts`, `src/quiz-kapitel.ts` | Quiz: Ablauf aus `lib/common/`, Kapitel und Speicher dieser App |
+| `quiz.html`, `src/quiz.ts`, `src/quiz-kapitel.ts` | Quiz: Ablauf aus `pakete/gemeinsam/`, Kapitel und Speicher dieser App |
 | `src/quiz-bank.ts`, `src/quiz-gen.ts`, `src/quiz-bild.ts` | Handgeschriebene Fragen (mit Quelle und Prüfstatus), Generatoren für erzeugte Fragen, Bilder aus der App |
 | `tools/moodle-export.ts`, `tools/skript-pdf.ts` | Moodle-Export und PDF des Skripts |
 | `tools/entwurf-pruefen.ts` | Browserlauf für „Muster entwerfen“ (Bedienung mit der Maus) |
 | `tools/quiz-quelle.ts` | Fragen und Bilder für die gemeinsame Fragenliste der App-Familie (crystallography-common, `fragenliste/`) |
-| `src/version.ts`, `sw.js` | Versionsnummer, Service Worker für den Offline-Betrieb |
-| `manifest.webmanifest`, `icons/` | Favicon, Homescreen-Icons und Vorschaubild geteilter Links (`vorschau.png`, Open Graph) |
-| `lib/kern/` | Rechenkern [symcrys](https://github.com/manganite/symcrys) als Kopie mit fester Version (`lib/kern/MANIFEST.json`): die Ebenengruppen nach ITA (2016). Nicht von Hand ändern; `src/kern.ts` bringt sie in die Form der App. |
-| `lib/common/`, `pakete/gemeinsam/tools/` | Gemeinsame Grundlage aus [crystallography-common](https://github.com/manganite/crystallography-common) als Kopie mit fester Version (`lib/common/MANIFEST.json`): Stile, Schriften, Hilfen, Quiz, Skript-Bausteine, Formatierung, Werkzeuge. Nicht von Hand ändern. |
-| `tests/` | Automatische Tests (Node, ohne Abhängigkeiten); gemeinsame Helfer der Tests in `tests/hilfen.ts` |
-| `tsconfig.json` | Typprüfung mit TypeScript (JSDoc-Typen, kein Build-Schritt) |
+| `src/version.ts`, `sw.ts` | Versionsnummer, Service Worker für den Offline-Betrieb (die Liste der Dateien schreibt der Build) |
+| `public/` | Dateien, die unverändert ausgeliefert werden: Web-Manifest, Icons und Vorschaubild geteilter Links (`vorschau.png`, Open Graph), Bilder der Hilfeseite, Lizenztexte, Kopfzeilen für Cloudflare |
+| `pakete/gemeinsam/` | Gemeinsame Grundlage der App-Familie als eigenes Paket (`kristallographie-gemeinsam`, npm-Workspace): Stile, Schriften, Hilfen, Quiz, Skript-Bausteine, Formatierung, Werkzeuge, Tests |
+| `tests/` | Automatische Tests (Node, ohne Test-Bibliothek); gemeinsame Helfer in `tests/hilfen.ts` |
+| `vite.config.ts`, `tsconfig.json`, `eslint.config.mjs` | Build, Typprüfung (TypeScript, strict), ESLint |
 | `docs/` | Konzepte der App (`konzept-2d-app.md`, `konzept-muster-entwerfen.md`), Bilder für README und GitHub, Testadresse über Cloudflare (`cloudflare.md`) |
-| `wrangler.jsonc`, `tools/seite-bauen.sh` | Zusammenstellen und Ausliefern der statischen Dateien |
+| `wrangler.jsonc` | Ausliefern von `dist/` über Cloudflare |
 
 ### Gemeinsame Grundlage
 
-Die App gehört zu einer Familie von Lern-Apps mit gleichem Aussehen, gleicher Bedienung und gleich aufgebautem Skript und Quiz. Was sich teilen lässt, liegt in [crystallography-common](https://github.com/manganite/crystallography-common), dort steht auch der [Leitfaden](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md). Eine neue Version übernimmt man von einem Release-Tag:
+Die App gehört zu einer Familie von Lern-Apps mit gleichem Aussehen, gleicher Bedienung und gleich aufgebautem Skript und Quiz; der [Leitfaden](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md) steht in [crystallography-common](https://github.com/manganite/crystallography-common). Was sich teilen lässt, liegt hier im Paket `pakete/gemeinsam/`, übernommen aus crystallography-common v0.26.0 (Commit 8b0f1ee) und seither nach TypeScript umgeschrieben. Die App bindet es als `kristallographie-gemeinsam/…` ein.
 
-```bash
-node pakete/gemeinsam/tools/sync.mjs ../crystallography-common
-```
-
-Ebenso der Rechenkern [symcrys](https://github.com/manganite/symcrys) nach `lib/kern/`, aus dem Paket eines Release (Ablauf im README von crystallography-common, „Rechenkern symcrys“):
-
-```bash
-node pakete/gemeinsam/tools/sync.mjs --kern ../symcrys-X.Y.Z.tgz
-```
-
-`tests/common.test.ts` prüft, dass beide Kopien ihrem Manifest entsprechen. Änderungen an gemeinsamen Dateien gehören nach crystallography-common, an Berechnungen nach symcrys, nicht in die Kopie.
+Der Rechenkern [symcrys](https://github.com/manganite/symcrys) kommt als npm-Paket in fester Version; eine neue Version: `npm install symcrys@X.Y.Z --save-exact`. Änderungen an Berechnungen gehören nach symcrys.
 
 ### Tests
 
 ```bash
-node --test tests/*.test.ts
+npm test
 ```
 
-Geprüft werden die Daten aller 17 Ebenengruppen gegen die Rechnung (ITA Part 6), die Zeichnungen (Metrik, Zuordnung der Linien zu den Blickrichtungen), Schoenflies-Symbole und Signaturen, „Schritt für Schritt“, die Herkunft der Elemente aus den Erzeugenden, „Zeichnen“ im Modus „Muster entwerfen“, der Modus „Gitter und Basis“ (Strukturen aus allen 17 Gruppen werden wiedererkannt, auch mit verschobenem Ursprung und anderem Massstab; Toleranzen knapp neben speziellen Metriken und Lagen), die Link-Adressen (hin und zurück), die Quizfragen (Aufbau, Bezug zum Skript, Bilder, Antworten nach Büchern nachgerechnet, Moodle-Export) sowie die Release-Konsistenz (Version, Changelog, Offline-Liste), die Kopien der gemeinsamen Dateien und des Rechenkerns, die Ebenengruppen aus symcrys gegen die Abschrift der ITA (2006, `tests/ita2006.ts`) und die frühere Rechnung der App (`tests/bisher.ts`) und dass App, Skript und README keine Verweise auf Lehrveranstaltungen enthalten. Dieselben Tests laufen bei jedem Pull Request in GitHub Actions, zusammen mit Typprüfung, ESLint und der PDF-Fassung des Skripts.
+Geprüft werden die Daten aller 17 Ebenengruppen gegen die Rechnung (ITA Part 6), die Zeichnungen (Metrik, Zuordnung der Linien zu den Blickrichtungen), Schoenflies-Symbole und Signaturen, „Schritt für Schritt“, die Herkunft der Elemente aus den Erzeugenden, „Zeichnen“ im Modus „Muster entwerfen“, der Modus „Gitter und Basis“ (Strukturen aus allen 17 Gruppen werden wiedererkannt, auch mit verschobenem Ursprung und anderem Massstab; Toleranzen knapp neben speziellen Metriken und Lagen), die Link-Adressen (hin und zurück), die Quizfragen (Aufbau, Bezug zum Skript, Bilder, Antworten nach Büchern nachgerechnet, Moodle-Export) sowie die Release-Konsistenz (Version, Changelog, Seiten des Builds), das gemeinsame Paket, die Ebenengruppen aus symcrys gegen die Abschrift der ITA (2006, `tests/ita2006.ts`) und die frühere Rechnung der App (`tests/bisher.ts`) und dass App, Skript und README keine Verweise auf Lehrveranstaltungen enthalten. Dieselben Tests laufen bei jedem Pull Request in GitHub Actions, zusammen mit Typprüfung, ESLint, Build, Prüfung der Offline-Liste, der PDF-Fassung des Skripts und der Bedienung im Browser.
 
-Typprüfung und ESLint (die Typen stehen als JSDoc-Kommentare im Code, die Regeln für ESLint in `pakete/gemeinsam/tools/eslint-basis.mjs`; Versionen wie in den Jobs `typen` und `lint` in `.github/workflows/ci.yml`, alle Pakete in einem Befehl, sonst entfernt npm die zuvor installierten):
+Weitere Befehle (Versionen der Werkzeuge in `package.json`):
 
 ```bash
-npm install --no-save typescript@7.0.2 @types/node@22.20.5 playwright@1.52.0 eslint@10.14.0 @eslint/js@10.0.1 globals@17.14.0
-npx tsc -p .
-npx eslint .
+npm run typen            # Typprüfung (tsc)
+npm run lint             # ESLint, Regeln in pakete/gemeinsam/tools/eslint-basis.mjs
+npm run build            # baut nach dist/
+node tools/bau-pruefen.ts   # Offline-Liste deckt die gebaute App ab
 ```
 
-Strikt geprüft werden alle Dateien in `js/`, `tools/` und `tests/`. Mit den installierten Paketen zeigt auch VS Code die Meldungen der Typprüfung in geöffneten Dateien (die von ESLint mit der Erweiterung „ESLint“).
-
-- Skript als PDF: `node tools/skript-pdf.ts [Ausgabedatei]` (braucht Playwright mit Chromium)
+- Skript als PDF: `npm run pdf` (nach dem Build; braucht Playwright mit Chromium)
+- Bilder der Hilfeseite: `npm run hilfe-bilder`
+- Browser-Tests der gemeinsamen Bausteine: `npm run test:browser`
 - Quiz für Moodle: `node tools/moodle-export.ts quiz.xml` (mit `--entwurf` auch die ungeprüften Fragen)
-- Bedienung von „Muster entwerfen“ im Browser prüfen: `node tools/entwurf-pruefen.ts` (Klicks und Ziehen mit der Maus, Link, Kenndaten, Konsole; braucht Playwright mit Chromium). Läuft auch in der CI (Job `pdf`, der Chromium schon hat); lokal nach Änderungen an `src/struktur-ui.ts` oder `src/bahnen.ts`.
+- Bedienung im Browser prüfen: `npm run build`, dann `npm run pruefen:browser` (Klicks und Ziehen mit der Maus, Link, Kenndaten, Konsole; braucht Playwright mit Chromium). Läuft auch in der CI.
 - Prüfung und Rückmeldungen zum Quiz: in der gemeinsamen Fragenliste der App-Familie (crystallography-common, `fragenliste/`). Eine Frage wird erst „geprüft“, wenn sie dort fachlich freigegeben ist.
 
 ### Versionen und Releases
 
 Die App folgt [Semantic Versioning](https://semver.org/lang/de/); Änderungen stehen im [CHANGELOG](CHANGELOG.md). Jede Änderung geht über einen Branch und einen Pull Request nach `main` (`main` ist geschützt; die CI muss grün sein). Die Live-Seite ändert sich nur mit einem Release:
 
-1. Release-PR: Version in `src/version.ts`, `sw.js` und `CITATION.cff` (mit `date-released`) erhöhen (welche Stelle steigt: Leitfaden der Familie, Abschnitt 9); in `CHANGELOG.md` die Einträge unter `## [Unreleased]` unter eine neue Überschrift `## [x.y.z] - JJJJ-MM-TT` verschieben und die Links am Ende ergänzen.
+1. Release-PR: Version in `src/version.ts`, `package.json` (danach `npm install`, damit `package-lock.json` folgt) und `CITATION.cff` (mit `date-released`) erhöhen (welche Stelle steigt: Leitfaden der Familie, Abschnitt 9); in `CHANGELOG.md` die Einträge unter `## [Unreleased]` unter eine neue Überschrift `## [x.y.z] - JJJJ-MM-TT` verschieben und die Links am Ende ergänzen.
 2. Nach dem Merge den Tag auf den neuesten Stand von `main` setzen:
    ```bash
    git fetch && git log --oneline -1 origin/main     # ist das der Release-PR?
@@ -305,4 +294,4 @@ Wer die App in Lehre oder Publikationen nennt, findet die Angaben in [`CITATION.
 
 ## Lizenz
 
-Die App steht unter der MIT-Lizenz ([`LICENSE`](LICENSE)). Die Schriften in `lib/common/fonts/` stehen unter der SIL Open Font License 1.1 (Lizenztexte liegen bei).
+Die App steht unter der MIT-Lizenz ([`LICENSE`](LICENSE)). Die Schriften in `pakete/gemeinsam/fonts/` stehen unter der SIL Open Font License 1.1 (Lizenztexte liegen bei).
