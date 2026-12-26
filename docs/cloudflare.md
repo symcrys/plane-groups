@@ -12,13 +12,15 @@ Voraussetzung: Die App liegt in einem Repository der GitHub-Organisation, und du
    - Name des Workers: `ebenengruppen` (muss zu `wrangler.jsonc` passen)
    - Build command: `sh tools/seite-bauen.sh`
    - Deploy command: die Vorgabe `npx wrangler deploy` lassen
-4. **Save and Deploy**. Die Adresse (`….workers.dev`) steht danach beim Worker.
+4. **Save and Deploy**.
 5. Auf dem iPad in Safari öffnen, **Teilen**, **Zum Home-Bildschirm**. Offline prüfen: einmal mit Netz öffnen, dann
    im Flugmodus.
 
 Zu beachten:
 
-- Wer die Adresse kennt, kann die App öffnen (Zugriffsschutz wäre Cloudflare Access).
+- Die Adresse ist `test.symcrys.org` (in `wrangler.jsonc`); die `workers.dev`-Adresse ist abgeschaltet.
+- Wer die Adresse kennt, kann die App öffnen (Zugriffsschutz wäre Cloudflare Access). Suchmaschinen werden über
+  `X-Robots-Tag` gebeten, sie nicht aufzunehmen.
 - Das PDF des Skripts fehlt auf der Testadresse; es wird bisher nur beim Deploy auf GitHub Pages erzeugt.
 - Die installierte App hat auf dem iPad einen eigenen Speicher, getrennt von Safari.
 

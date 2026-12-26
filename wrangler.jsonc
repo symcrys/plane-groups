@@ -2,6 +2,10 @@
 {
   "name": "ebenengruppen",
   "compatibility_date": "2026-12-26",
+  // Testadresse; die workers.dev-Adresse bleibt aus
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "test.symcrys.org", "custom_domain": true }],
   "assets": {
     "directory": "./_site",
     // Adressen bleiben wie im Repository (skript.html bleibt skript.html). Die Vorgabe würde auf /skript umleiten,

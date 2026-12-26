@@ -3,3 +3,4 @@ skript.pdf
 node_modules/
 # von tools/seite-bauen.sh zusammengestellt
 _site/
+.wrangler/

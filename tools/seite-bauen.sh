@@ -7,6 +7,8 @@ mkdir _site
 cp -r index.html skript.html quiz.html hilfe.html manifest.webmanifest sw.js LICENSE js lib icons hilfe _site/
 # Cloudflare: ohne die Umschreibung von HTML-Adressen (wrangler.jsonc) liefert die Wurzel sonst nichts aus
 printf '/ /index.html 200\n' > _site/_redirects
+# Testadresse: Suchmaschinen sollen sie nicht aufnehmen (vor der Veröffentlichung entfernen)
+printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > _site/_headers
 # Cloudflare baut bei jedem Push, ohne neue Version: ein Offline-Cache je Commit, sonst bliebe die installierte App
 # beim alten Stand
 if [ -n "${WORKERS_CI_COMMIT_SHA:-}" ]; then
