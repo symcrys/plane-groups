@@ -1,8 +1,8 @@
 // Release-Konsistenz: Version in App, Service Worker und Changelog; Offline-Liste vollständig.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VERSION } from '../js/version.js';
 
@@ -11,50 +11,45 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const sw = read('sw.js');
 
-test('Version: semver, gleich in js/version.js, sw.js und CHANGELOG.md', () => {
+test('Version: semver, gleich in js/version.js, package.json und CHANGELOG.md; der Service Worker liest sie', () => {
   assert.match(VERSION, /^\d+\.\d+\.\d+$/);
-  assert.equal(/** @type {RegExpMatchArray} */ (sw.match(/const VERSION = '([^']+)'/))[1], VERSION, 'sw.js');
+  assert.equal(JSON.parse(read('package.json')).version, VERSION, 'package.json');
   assert.match(read('CHANGELOG.md'), new RegExp(`^## \\[${VERSION.replace(/\./g, '\\.')}\\] - \\d{4}-\\d{2}-\\d{2}$`, 'm'), 'CHANGELOG.md');
+  assert.match(sw, /^import \{ VERSION \} from '\.\/js\/version\.js';$/m);
 });
 
-test('Service Worker: Offline-Liste deckt alle Dateien der App ab', () => {
-  const listed = [...sw.matchAll(/^ {2}'([^']+)',$/gm)].map((m) => m[1]);
+// Die Offline-Liste schreibt der Build (vite.config.ts); dass sie die gebaute App ganz abdeckt, prüft tools/bau-pruefen.mjs.
+test('Service Worker: Die Offline-Liste erfasst jede Art von Datei in public/', () => {
+  const muster = read('vite.config.ts').match(/globPatterns: \['\*\*\/\*\.\{([^}]+)\}'\]/);
+  assert.ok(muster, 'globPatterns in vite.config.ts');
+  const endungen = muster[1].split(',');
   /** @type {(dir: string) => string[]} */
   const walk = (dir) => readdirSync(join(ROOT, dir)).flatMap((f) => {
     const p = join(dir, f);
     return statSync(join(ROOT, p)).isDirectory() ? walk(p) : [p];
   });
-  const app = ['index.html', 'skript.html', 'quiz.html', 'hilfe.html', 'manifest.webmanifest', ...['js', 'lib', 'icons', 'hilfe'].flatMap(walk)]
-    .map((p) => relative('.', p).split('\\').join('/'))
-    .filter((p) => !p.endsWith('.txt') && !p.endsWith('.d.ts') && !['lib/common/MANIFEST.json', 'lib/kern/MANIFEST.json'].includes(p)); // .d.ts: nur Typen (lib/kern/), lädt der Browser nie
-  for (const p of app) assert.ok(listed.includes(p), `fehlt in sw.js: ${p}`);
-  for (const p of listed) if (p !== './') assert.ok(existsSync(join(ROOT, p)), `existiert nicht: ${p}`);
+  for (const p of walk('public')) {
+    if (/public[\\/](_headers|_redirects|lizenzen[\\/])/.test(p)) continue; // Anweisungen an Cloudflare, Lizenztexte
+    assert.ok(endungen.includes(p.split('.').pop() ?? ''), `nicht offline: ${p}`);
+  }
 });
 
-test('Service Worker: jede Seite wird bei Seitenaufrufen aus ihrem eigenen Cache-Eintrag geliefert', () => {
+test('Jede Seite wird gebaut und bei Seitenaufrufen aus ihrem eigenen Cache-Eintrag geliefert', () => {
   const pages = JSON.parse(/** @type {RegExpMatchArray} */ (sw.match(/const PAGES = (\[[^\]]*\]);/))[1].replace(/'/g, '"'));
-  const html = readdirSync(ROOT).filter((f) => f.endsWith('.html'));
-  for (const p of html) assert.ok(pages.includes(p), `fehlt in PAGES (sw.js): ${p}`);
-});
-
-test('Deployment: tools/seite-bauen.sh kopiert jede Datei der Offline-Liste', () => {
-  // Fehlt eine Datei auf der Seite, schlägt cache.addAll() fehl und der neue Service Worker installiert sich nicht.
-  assert.match(read('.github/workflows/deploy.yml'), /sh tools\/seite-bauen\.sh/);
-  const cp = read('tools/seite-bauen.sh').match(/^cp -r (.+) _site\/$/m);
-  assert.ok(cp, 'cp-Zeile in tools/seite-bauen.sh');
-  const copied = cp[1].trim().split(/\s+/);
-  const listed = [...sw.matchAll(/^ {2}'([^']+)',$/gm)].map((m) => m[1]).filter((p) => p !== './');
-  for (const p of listed) assert.ok(copied.includes(p.split('/')[0]), `wird nicht veröffentlicht: ${p}`);
-  assert.ok(copied.includes('sw.js'), 'sw.js');
+  const gebaut = read('vite.config.ts');
+  for (const p of readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
+    assert.ok(pages.includes(p), `fehlt in PAGES (sw.js): ${p}`);
+    assert.ok(gebaut.includes(`'${p}'`), `fehlt in vite.config.ts: ${p}`);
+  }
 });
 
 test('Skript als PDF: Werkzeug, Link im Skript, Erzeugen bei Deploy und Release', () => {
   assert.match(read('tools/common/skript-pdf.mjs'), /outline: true/);
   assert.match(read('tools/skript-pdf.mjs'), /from '\.\/common\/skript-pdf\.mjs'/);
   assert.match(read('skript.html'), /<a class="linkcopy" href="skript\.pdf"/);
-  assert.match(read('.github/workflows/deploy.yml'), /node tools\/skript-pdf\.mjs _site\/skript\.pdf/);
+  assert.match(read('.github/workflows/deploy.yml'), /npm run build[\s\S]*npm run pdf/);
   const rel = read('.github/workflows/release.yml');
-  assert.match(rel, /node tools\/skript-pdf\.mjs "Ebenengruppen-Skript-\$\{GITHUB_REF_NAME\}\.pdf"/);
+  assert.match(rel, /npm run build[\s\S]*node tools\/skript-pdf\.mjs "Ebenengruppen-Skript-\$\{GITHUB_REF_NAME\}\.pdf"/);
   assert.match(rel, /files: Ebenengruppen-Skript-\$\{\{ github\.ref_name \}\}\.pdf/);
   // Der Service Worker liefert Dateien wie skript.pdf aus dem Netz, nicht die Startseite
   assert.match(sw, /const datei = /);

@@ -22,7 +22,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    # Ubuntu 24.04 wegen Playwright 1.52 (Skript-PDF); ubuntu-latest wechselt auf Ubuntu 26
+    # Ubuntu 24.04: Bibliotheken für Chromium (Skript-PDF); ubuntu-latest wechselt auf Ubuntu 26
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -44,26 +44,27 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
       - name: Tests
-        run: node --test tests/*.test.mjs
-      - name: Assemble site
-        run: sh tools/seite-bauen.sh
+        run: npm test
+      - name: Build
+        run: npm run build && node tools/bau-pruefen.mjs
       # PDF-Fassung des Skripts (tools/skript-pdf.mjs), verlinkt im Kopf des Skripts
-      - name: Install Playwright
+      - name: Chromium
         continue-on-error: true
-        run: |
-          npm install --no-save playwright@1.52.0
-          # ohne --with-deps: kein apt (Ausfall der Ubuntu-Paketquellen 11.11.2026, crystallography-common#128); die Bibliotheken sind auf dem Runner
-          npx playwright install chromium
+        # ohne --with-deps: kein apt (Ausfall der Ubuntu-Paketquellen 11.11.2026, crystallography-common#128); die Bibliotheken sind auf dem Runner
+        run: npx playwright install chromium
       - name: Skript als PDF
         continue-on-error: true
-        run: node tools/skript-pdf.mjs _site/skript.pdf
+        run: npm run pdf
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './_site'
+          path: './dist'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

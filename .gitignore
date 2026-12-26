@@ -1,6 +1,6 @@
-# erzeugt von tools/skript-pdf.mjs
+# Build (npm run build) und PDF des Skripts
 skript.pdf
 node_modules/
-# von tools/seite-bauen.sh zusammengestellt
-_site/
+# gebaute App
+dist/
 .wrangler/

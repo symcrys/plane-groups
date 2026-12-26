@@ -2,14 +2,18 @@
 // Mensch (Klicks, Ziehen mit der Maus) und prüft Zustand, Link-Adresse, Kenndaten und Konsole. Die Rechnung prüfen die
 // Tests ohne Browser (tests/bahnen.test.mjs, tests/rundlauf.test.mjs); hier geht es um die Bedienung.
 //
-//   node tools/entwurf-pruefen.mjs
+//   node tools/entwurf-pruefen.mjs   (nach npm run build: prüft die gebaute App in dist/)
 //
 // Braucht Playwright mit Chromium (npm install --no-save playwright && npx playwright install chromium);
 // ein anderes Chromium mit CHROMIUM_PFAD=<Pfad>. Ende mit Code 1, wenn eine Prüfung scheitert.
 
 import { createRequire } from 'node:module';
 import { vorgabe } from '../js/vorgaben.js';
+import { startzustand, hashAnwenden } from '../js/zustand.js';
+import { strukturTafelA, festeBestimmung } from '../js/struktur.js';
+import { ausgeschrieben } from '../js/bahnen.js';
 import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { server } from './common/server.mjs';
 import { fehlendeTooltips } from './common/tooltips-pruefen.mjs';
 
@@ -23,7 +27,7 @@ const fehler = [];
 /** @param {boolean} ok @param {string} was */
 const pruefe = (ok, was) => { console.log(`${ok ? '✓' : '✗'} ${was}`); if (!ok) fehler.push(was); };
 
-const srv = await server(ROOT);
+const srv = await server(join(ROOT, 'dist'));
 const basis = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (srv.address()).port}/`;
 const chrome = process.env.CHROMIUM_PFAD;
 const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
@@ -51,27 +55,20 @@ const adresse = () => page.evaluate(() => decodeURIComponent(location.hash));
  * die App zeichnet (strukturTafelA mit dem Zustand aus der Adresse).
  * @param {[number, number]} p @returns {Promise<{ x: number, y: number }>}
  */
-function bildschirm(p) {
-  return page.evaluate(async (q) => {
-    // Module der App, relativ zur Seite geladen (nicht zu dieser Datei)
-    const laden = (/** @type {string} */ u) => import(u);
-    /** @type {typeof import('../js/zustand.js')} */
-    const { startzustand, hashAnwenden } = await laden('./js/zustand.js');
-    /** @type {typeof import('../js/struktur.js')} */
-    const { strukturTafelA, festeBestimmung } = await laden('./js/struktur.js');
-    /** @type {typeof import('../js/bahnen.js')} */
-    const { ausgeschrieben } = await laden('./js/bahnen.js');
-    const z = startzustand(); hashAnwenden(z, location.hash);
-    const s = z.entwurf;
-    const farben = /** @type {any} */ (new Proxy({}, { get: () => '#000' }));
-    const { ansicht } = strukturTafelA(ausgeschrieben(s), { elemente: s.elemente, zelle: true, ae: s.ae, bindungen: false, farben: false }, farben, null, null, festeBestimmung(s));
+async function bildschirm(p) {
+  // die Ansicht der App hier nachrechnen (dieselben Module), im Browser nur noch in Bildschirmkoordinaten umsetzen
+  const z = startzustand(); hashAnwenden(z, await page.evaluate(() => location.hash));
+  const e = z.entwurf;
+  const farben = /** @type {any} */ (new Proxy({}, { get: () => '#000' }));
+  const { ansicht } = strukturTafelA(ausgeschrieben(e), { elemente: e.elemente, zelle: true, ae: e.ae, bindungen: false, farben: false }, farben, null, null, festeBestimmung(e));
+  const b = ansicht.zuBild(p);
+  return page.evaluate((q) => {
     const svg = /** @type {SVGSVGElement} */ (document.querySelector('#bild-a'));
-    // die Tafel ins Fenster holen: Je nach Länge der Seitenleiste scrollt die Seite beim Öffnen der Abschnitte
+    // die Tafel ins Fenster holen: Je nach Länge der Seite scrollt sie beim Öffnen
     svg.scrollIntoView({ block: 'center' });
-    const b = ansicht.zuBild(q);
-    const pt = new DOMPoint(b[0], b[1]).matrixTransform(/** @type {DOMMatrix} */ (svg.getScreenCTM()));
+    const pt = new DOMPoint(q[0], q[1]).matrixTransform(/** @type {DOMMatrix} */ (svg.getScreenCTM()));
     return { x: pt.x, y: pt.y };
-  }, p);
+  }, b);
 }
 
 try {

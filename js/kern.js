@@ -1,13 +1,13 @@
-// Ebenengruppen aus dem Rechenkern symcrys (lib/kern/, Rust mit WebAssembly, crystallography-common#99 und #171).
+// Ebenengruppen aus dem Rechenkern symcrys (npm-Paket symcrys, Rust mit WebAssembly, crystallography-common#99 und #171).
 // Hier steht nur, was die App daraus macht: die Formen, mit denen sie rechnet ({ R, t }, Punkte als Zahlenpaare), und
 // die deutschen Namen. Die Daten der ITA (6. Aufl., 2016, Kap. 2.2) liegen in symcrys und werden dort gegen den Druck
 // geprüft; die Abschrift der App (ITA 2006, tests/ita2006.mjs) und ihre frühere Rechnung (tests/bisher.mjs) bleiben in
 // den Tests als unabhängige Gegenprobe.
 
-import { PlaneGroup, Rational, SymOp } from '../lib/kern/index.js';
+import { PlaneGroup, Rational, SymOp } from 'symcrys';
 
 /** @import { Vec2 } from '../lib/common/js/typen.js' */
-/** @import { AffineOp, AffineOperationDescription, Coordinates, Setting } from '../lib/kern/index.js' */
+/** @import { AffineOp, AffineOperationDescription, Coordinates, Setting } from 'symcrys' */
 /** @import { Op, Art } from './symmetrie.js' */
 /** @import { Bedingung } from './asymmetrie.js' */
 /** @import { Wyckoff } from './ebenengruppen.js' */

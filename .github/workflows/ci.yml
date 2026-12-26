@@ -10,54 +10,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Syntax check
-        run: for f in js/*.js lib/common/js/*.js sw.js tests/*.mjs tools/*.mjs tools/common/*.mjs; do node --check "$f"; done
-      - name: Tests
-        run: node --test tests/*.test.mjs
-
-  # Typprüfung (LEITFADEN.md von crystallography-common, Abschn. 9). TypeScript nur hier, die Tests bleiben ohne Abhängigkeiten.
-  # Lokal dieselben Pakete in einem Befehl installieren (ein zweites npm install --no-save entfernt die ersten).
-  typen:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install TypeScript und ESLint
-        run: npm install --no-save typescript@7.0.2 @types/node@22.20.5 playwright@1.52.0 eslint@10.14.0 @eslint/js@10.0.1 globals@17.14.0
-      - name: Typen prüfen
-        run: npx tsc -p .
-
-  # ESLint (LEITFADEN.md von crystallography-common, Abschn. 9), Regeln in tools/common/eslint-basis.mjs.
-  # Dieselben Pakete wie bei „typen“, damit tsc auch die Konfiguration prüft.
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install ESLint
-        run: npm install --no-save typescript@7.0.2 @types/node@22.20.5 playwright@1.52.0 eslint@10.14.0 @eslint/js@10.0.1 globals@17.14.0
-      - name: ESLint
-        run: npx eslint .
-
-  # PDF-Fassung des Skripts wie bei Deploy und Release, damit Fehler vor dem Tag auffallen
-  pdf:
-    # Chromium von Playwright 1.52 nutzt die Bibliotheken des Images Ubuntu 24.04 (ohne apt, crystallography-common#128); ubuntu-latest wechselt auf Ubuntu 26
+    # Ubuntu 24.04: Bibliotheken für Chromium; ubuntu-latest wechselt auf Ubuntu 26
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -66,18 +19,29 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright
-        run: |
-          npm install --no-save playwright@1.52.0
-          # ohne --with-deps: kein apt (Ausfall der Ubuntu-Paketquellen 11.11.2026, crystallography-common#128); die Bibliotheken sind auf dem Runner
-          npx playwright install chromium
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Typen prüfen
+        run: npm run typen
+      - name: ESLint
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Offline-Liste
+        run: node tools/bau-pruefen.mjs
+      - name: Chromium
+        # ohne --with-deps: kein apt (Ausfall der Ubuntu-Paketquellen 11.11.2026, crystallography-common#128); die Bibliotheken sind auf dem Runner
+        run: npx playwright install chromium
+      # PDF-Fassung des Skripts wie bei Deploy und Release, damit Fehler vor dem Tag auffallen
       - name: Skript als PDF
-        run: node tools/skript-pdf.mjs skript.pdf
-      # Browserlauf für „Muster entwerfen“ (Bedienung mit der Maus); hier, weil der Job Chromium schon hat
-      - name: Bedienung „Muster entwerfen“
-        run: node tools/entwurf-pruefen.mjs
+        run: npm run pdf
+      - name: Bedienung im Browser
+        run: npm run pruefen:browser
       - name: PDF als Artefakt
         uses: actions/upload-artifact@v4
         with:
           name: skript-pdf
-          path: skript.pdf
+          path: dist/skript.pdf

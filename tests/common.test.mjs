@@ -11,7 +11,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** @param {string} p */
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('lib/common, tools/common und lib/kern entsprechen ihrem Manifest (Änderungen gehören nach crystallography-common bzw. symcrys)', () => {
+test('lib/common und tools/common entsprechen ihrem Manifest (Änderungen gehören nach crystallography-common)', () => {
   assert.deepEqual(pruefen(ROOT), []);
 });
 
@@ -20,10 +20,10 @@ test('jede Seite bindet Schriften, base.css und das Stylesheet ihres Seitentyps 
   for (const [seite, ...typen] of [['index.html', 'app'], ['skript.html', 'skript'], ['quiz.html', 'quiz'], ['hilfe.html', 'skript', 'hilfe']]) {
     const html = read(seite);
     const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
-    assert.deepEqual(links, ['lib/common/fonts/fonts.css', 'lib/common/css/base.css', ...typen.map((t) => `lib/common/css/${t}.css`)], seite);
-    // eigene Stile der Seite stehen danach (überschreiben die gemeinsamen, nicht umgekehrt)
-    const style = html.indexOf('<style>');
-    if (style >= 0) assert.ok(style > html.indexOf(`lib/common/css/${typen.at(-1)}.css`), seite);
+    // eigene Stile der Seite stehen danach (überschreiben die gemeinsamen, nicht umgekehrt); der Build behält die Reihenfolge
+    const eigene = seite === 'index.html' || seite === 'skript.html' ? [`css/${seite.replace('.html', '.css')}`] : [];
+    assert.deepEqual(links, ['lib/common/fonts/fonts.css', 'lib/common/css/base.css', ...typen.map((t) => `lib/common/css/${t}.css`), ...eigene], seite);
+    assert.ok(!html.includes('<style>'), `${seite}: eigene Stile gehören nach css/ (ein <style> in der Seite stünde im Build vor den gemeinsamen)`);
   }
 });
 
@@ -45,7 +45,7 @@ test('Hilfeseite: Modi, abgebildete Bedienelemente und Bilder passen zur App (pr
   const { pruefeHilfe } = await import('../lib/common/js/hilfe-seite.js');
   const { HILFE } = await import('../js/hilfe-daten.js');
   const { SECTIONS } = await import('../js/hilfetexte.js');
-  const dateien = readdirSync(new URL('../hilfe/', import.meta.url));
+  const dateien = readdirSync(new URL('../public/hilfe/', import.meta.url));
   // jede ⓘ-Erklärung verweist auf die Hilfeseite (Leitfaden 5.3), und die Ziele (`hilfe` in SECTIONS) stehen dort
   assert.deepEqual(SECTIONS.filter((s) => !s.hilfe).map((s) => s.heading), []);
   const verweise = SECTIONS.flatMap((s) => (s.hilfe ? [s.hilfe] : []));

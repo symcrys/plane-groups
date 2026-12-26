@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   release:
-    # Ubuntu 24.04 wegen Playwright 1.52 (Skript-PDF); ubuntu-latest wechselt auf Ubuntu 26
+    # Ubuntu 24.04: Bibliotheken für Chromium (Skript-PDF); ubuntu-latest wechselt auf Ubuntu 26
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -50,13 +50,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       # PDF-Fassung des Skripts als Anhang des Release
-      - name: Install Playwright
+      - name: Build
+        run: npm ci && npm run build
+      - name: Chromium
         continue-on-error: true
-        run: |
-          npm install --no-save playwright@1.52.0
-          # ohne --with-deps: kein apt (Ausfall der Ubuntu-Paketquellen 11.11.2026, crystallography-common#128); die Bibliotheken sind auf dem Runner
-          npx playwright install chromium
+        # ohne --with-deps: kein apt (Ausfall der Ubuntu-Paketquellen 11.11.2026, crystallography-common#128); die Bibliotheken sind auf dem Runner
+        run: npx playwright install chromium
       - name: Skript als PDF
         continue-on-error: true
         run: node tools/skript-pdf.mjs "Ebenengruppen-Skript-${GITHUB_REF_NAME}.pdf"

@@ -1,0 +1,5 @@
+# Cloudflare. Testadresse: Suchmaschinen sollen sie nicht aufnehmen (vor der Veröffentlichung die Zeile entfernen).
+# no-transform: sonst setzt Cloudflare in jede Seite das Skript der Web-Analyse ein (Daten an Dritte).
+/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
