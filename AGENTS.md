@@ -9,19 +9,19 @@ Ordner: `https://github.com/manganite/crystallography-common` daneben klonen.
 
 ## Befehle
 
-- Tests: `node --test tests/*.test.mjs`
+- Tests: `node --test tests/*.test.ts`
 - Typen und Lint: `npx tsc -p .`, `npx eslint .` (Pakete wie in `.github/workflows/ci.yml`)
-- Bedienung von „Muster entwerfen“ im Browser: `node tools/entwurf-pruefen.mjs` (Playwright)
+- Bedienung von „Muster entwerfen“ im Browser: `node tools/entwurf-pruefen.ts` (Playwright)
 
 ## Regeln, die immer gelten
 
 - Gespräch und Repository auf Deutsch (Schweizer Schreibung).
 - Nie auf `main` committen; Mergen, Releases und Tags nur auf Thomas' OK. Die Live-Seite ändert sich nur durch
   einen Release-Tag.
-- `lib/common/`, `tools/common/` und `lib/kern/` nie von Hand ändern. symcrys wird nur über `js/kern.js`
+- `lib/common/`, `pakete/gemeinsam/tools/` und `lib/kern/` nie von Hand ändern. symcrys wird nur über `src/kern.ts`
   angebunden.
 - Link-Adressen sind Schnittstelle; jeder Eintrag im Speicher heisst `ebenen-…` (`GUIDE.md`, „Konventionen“).
-- Jedes neue Feld des Zustands kommt in `zustandPruefen` (`js/zustand.js`) und `tests/rundlauf.test.mjs`.
+- Jedes neue Feld des Zustands kommt in `zustandPruefen` (`src/zustand.ts`) und `tests/rundlauf.test.ts`.
 - Kein LaTeX in App, Skript und Quiz.
 - Nur selbst erzeugte Bilder, keine Fotos. Die Vorlesung dient nur zum Abgleich und wird nie zitiert.
 - Quizfragen und Skript gibt Thomas fachlich frei.
@@ -37,6 +37,6 @@ Ordner: `https://github.com/manganite/crystallography-common` daneben klonen.
 ## Review
 
 Stufen wie in `../crystallography-common/AGENTS.md`. Gründlich ist hier: Rechnungen und ihre Anbindung an
-symcrys (`js/kern.js`, `js/symmetrie.js`, `js/bestimmung.js`, `js/bahnen.js`, `js/asymmetrie.js`,
-`js/herkunft.js`), Link und Speicher (`js/zustand.js`), fachliche Aussagen in Skript, Quiz und Hilfe, die
+symcrys (`src/kern.ts`, `src/symmetrie.ts`, `src/bestimmung.ts`, `src/bahnen.ts`, `src/asymmetrie.ts`,
+`src/herkunft.ts`), Link und Speicher (`src/zustand.ts`), fachliche Aussagen in Skript, Quiz und Hilfe, die
 Regeldateien, `sw.js` und die Workflows.

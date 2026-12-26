@@ -31,7 +31,7 @@ jobs:
       - name: Build
         run: npm run build
       - name: Offline-Liste
-        run: node tools/bau-pruefen.mjs
+        run: node tools/bau-pruefen.ts
       - name: Chromium
         # ohne --with-deps: kein apt (Ausfall der Ubuntu-Paketquellen 11.11.2026, crystallography-common#128); die Bibliotheken sind auf dem Runner
         run: npx playwright install chromium

@@ -14,7 +14,7 @@ export default defineConfig({
     VitePWA({
       strategies: 'injectManifest', // eigener Service Worker (sw.js), der Build setzt nur die Dateiliste ein
       srcDir: '.',
-      filename: 'sw.js',
+      filename: 'sw.ts',
       injectRegister: false, // angemeldet wird er von der App selbst
       manifest: false, // public/manifest.webmanifest
       injectManifest: {

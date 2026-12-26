@@ -117,7 +117,7 @@ Ein Doppelklick auf `index.html` genügt nicht: Browser laden die JavaScript-Mod
 
 ## Link-Adressen
 
-Der Zustand steht lesbar in der Adresse, z. B. `#m=eg&g=p4gm&x=0.12&y=0.31`. Geschrieben wird nur, was vom Startzustand abweicht; Schalter mit `1` (ein) und `0` (aus). Die Link-Adressen sind eine Schnittstelle (Skript, Quiz, andere Apps der Familie; Test `tests/zustand.test.mjs`). Solange die App in Entwicklung ist, dürfen sie sich ändern: Ein Schlüssel, der seine Bedeutung ändert, bekommt einen neuen Namen, und alte Links ergeben den Startwert (Leitfaden Abschn. 8). Stabil werden sie erst mit der endgültigen Form der App.
+Der Zustand steht lesbar in der Adresse, z. B. `#m=eg&g=p4gm&x=0.12&y=0.31`. Geschrieben wird nur, was vom Startzustand abweicht; Schalter mit `1` (ein) und `0` (aus). Die Link-Adressen sind eine Schnittstelle (Skript, Quiz, andere Apps der Familie; Test `tests/zustand.test.ts`). Solange die App in Entwicklung ist, dürfen sie sich ändern: Ein Schlüssel, der seine Bedeutung ändert, bekommt einen neuen Namen, und alte Links ergeben den Startwert (Leitfaden Abschn. 8). Stabil werden sie erst mit der endgültigen Form der App.
 
 | Schlüssel | Bedeutung | Werte (Startwert fett) |
 |---|---|---|
@@ -150,9 +150,9 @@ Im Modus „Gitter und Basis“ (`m=struktur`):
 
 | Schlüssel | Bedeutung | Werte (Startwert fett) |
 |---|---|---|
-| `v` | Vorgabe, von der die Struktur ausgeht (Ziel von „Zurücksetzen“); von der App immer geschrieben, fehlt es, gilt `dreieck1` | Kennung aus `js/vorgaben.js`, z. B. `graphen`, `a33434`, `asi-pinwheel`; **`dreieck1`** |
+| `v` | Vorgabe, von der die Struktur ausgeht (Ziel von „Zurücksetzen“); von der App immer geschrieben, fehlt es, gilt `dreieck1` | Kennung aus `src/vorgaben.ts`, z. B. `graphen`, `a33434`, `asi-pinwheel`; **`dreieck1`** |
 | `ba`, `gamma` | Gitter, wenn Gitter oder Basis von der Vorgabe abweichen | 0.5–2 bzw. 60–150 |
-| `basis` | Basis, wenn verändert: Motive durch `;` getrennt, je `motiv,farbe,x,y,winkel[,grösse][,m][,f]`; `m`: gespiegelt (vor der Drehung, nur bei Fähnchen und Windrädern; ohne `m` nicht gespiegelt); `f`: mit Fuge (nur beim Ziegel; ohne `f` füllt er sein Rechteck lückenlos) | z. B. `atom,0,1/3,2/3,0;atom,1,2/3,1/3,0` (h-BN), `fahne,0,1/5,3/10,30;fahne,0,4/5,3/10,150,m` (*pm*); Motive wie in `js/motive.js`, Farbe `0`–`3`, Winkel in Grad |
+| `basis` | Basis, wenn verändert: Motive durch `;` getrennt, je `motiv,farbe,x,y,winkel[,grösse][,m][,f]`; `m`: gespiegelt (vor der Drehung, nur bei Fähnchen und Windrädern; ohne `m` nicht gespiegelt); `f`: mit Fuge (nur beim Ziegel; ohne `f` füllt er sein Rechteck lückenlos) | z. B. `atom,0,1/3,2/3,0;atom,1,2/3,1/3,0` (h-BN), `fahne,0,1/5,3/10,30;fahne,0,4/5,3/10,150,m` (*pm*); Motive wie in `src/motive.ts`, Farbe `0`–`3`, Winkel in Grad |
 | `sel` | Symmetrieelemente | `0`, **`1`** |
 | `szelle` | konventionelle Zelle | `0`, **`1`** |
 | `sae` | asymmetrische Einheit | **`0`**, `1` |
@@ -187,34 +187,34 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 
 | Datei | Inhalt |
 |---|---|
-| `index.html`, `js/main.js` | Oberfläche und Steuerung der App: Zustand, Bedienelemente, Tafeln, Kenndaten |
-| `js/zustand.js` | Zustand und Link-Adresse (Schnittstelle, siehe oben) |
-| `js/zoom.js` | Zoom und Verschieben der Tafeln (Mausrad, zwei Finger, Knöpfe, Leertaste, Pfeiltasten) |
-| `js/ebenengruppen.js` | Die 17 Ebenengruppen nach ITA Part 6: die Angaben, die symcrys nicht hat (Nummer, Namen, Kristallsystem, Gitter, Seite, Ursprung) |
-| `js/symmetrie.js` | Ebenengruppen, wie die App mit ihnen rechnet: Operationen und ihre Verknüpfung, Symmetrieelemente in der Zelle, Lagen; die Kristallographie dahinter kommt aus symcrys (`js/kern.js`) |
-| `js/kern.js` | Ebenengruppen aus dem Rechenkern symcrys (`lib/kern/`) in der Form der App |
-| `js/asymmetrie.js` | Asymmetrische Einheit: der Bereich, den ihre Bedingungen (aus symcrys) zulassen |
-| `js/zeichnung.js` | SVG-Zeichnungen: Symmetriegerüst (Tafel A) und Muster (Tafel B), ohne DOM |
-| `js/text.js`, `js/symbole.js` | Schreibweise der Kenndaten wie in ITA; Schoenflies-Symbole und Signaturen nach Conway |
-| `js/schritte.js`, `js/herkunft.js`, `js/herkunft-text.js` | „Schritt für Schritt“, „Aufbau aus Erzeugenden“ und „Herkunft der Elemente“ |
-| `js/punktoperationen.js` | Operationen der Punktgruppen der Ebene mit Namen wie im Skript |
-| `js/struktur.js`, `js/struktur-ui.js`, `js/bestimmung.js`, `js/motive.js`, `js/vorgaben.js` | Modus „Gitter und Basis“: Tafeln und Kenndaten, Bedienung, Bestimmung der Ebenengruppe, Motive, Vorgaben |
-| `js/bestimmen.js` | Leitfragen und Flussdiagramm nach Sanderson (Skript Kap. 8), geprüft gegen die Symmetrieelemente aller 17 Gruppen |
-| `js/verweise.js` | Links in die App „Stereographische Projektion“ (Punktgruppe einer Ebenengruppe) |
-| `js/hilfetexte.js` | Texte der Tooltips und ⓘ-Erklärungen, Erste Schritte und Experimente |
-| `hilfe.html`, `js/hilfe.js`, `js/hilfe-daten.js`, `hilfe/` | Hilfeseite: Erste Schritte als Anleitungen mit Bildern, Experimente als Liste (Reihenfolge `EXPERIMENTE` auch für die App); Bilder mit `node tools/common/hilfe-bilder.mjs` |
-| `tools/readme-bilder.mjs`, `docs/screenshot.png`, `docs/readme/` | Bilder dieses README: Bildschirmfoto und Bilder zu den Funktionen, je eine Ansicht der App (`BILDER`); neu mit `node tools/readme-bilder.mjs` |
-| `skript.html`, `js/skript.js`, `js/skizzen.js` | Skript; Abbildungen aus Link-Adressen der App, Skizzen für Skript und Quiz |
-| `quiz.html`, `js/quiz.js`, `js/quiz-kapitel.js` | Quiz: Ablauf aus `lib/common/`, Kapitel und Speicher dieser App |
-| `js/quiz-bank.js`, `js/quiz-gen.js`, `js/quiz-bild.js` | Handgeschriebene Fragen (mit Quelle und Prüfstatus), Generatoren für erzeugte Fragen, Bilder aus der App |
-| `tools/moodle-export.mjs`, `tools/skript-pdf.mjs` | Moodle-Export und PDF des Skripts |
-| `tools/entwurf-pruefen.mjs` | Browserlauf für „Muster entwerfen“ (Bedienung mit der Maus) |
-| `tools/quiz-quelle.mjs` | Fragen und Bilder für die gemeinsame Fragenliste der App-Familie (crystallography-common, `fragenliste/`) |
-| `js/version.js`, `sw.js` | Versionsnummer, Service Worker für den Offline-Betrieb |
+| `index.html`, `src/main.ts` | Oberfläche und Steuerung der App: Zustand, Bedienelemente, Tafeln, Kenndaten |
+| `src/zustand.ts` | Zustand und Link-Adresse (Schnittstelle, siehe oben) |
+| `src/zoom.ts` | Zoom und Verschieben der Tafeln (Mausrad, zwei Finger, Knöpfe, Leertaste, Pfeiltasten) |
+| `src/ebenengruppen.ts` | Die 17 Ebenengruppen nach ITA Part 6: die Angaben, die symcrys nicht hat (Nummer, Namen, Kristallsystem, Gitter, Seite, Ursprung) |
+| `src/symmetrie.ts` | Ebenengruppen, wie die App mit ihnen rechnet: Operationen und ihre Verknüpfung, Symmetrieelemente in der Zelle, Lagen; die Kristallographie dahinter kommt aus symcrys (`src/kern.ts`) |
+| `src/kern.ts` | Ebenengruppen aus dem Rechenkern symcrys (`lib/kern/`) in der Form der App |
+| `src/asymmetrie.ts` | Asymmetrische Einheit: der Bereich, den ihre Bedingungen (aus symcrys) zulassen |
+| `src/zeichnung.ts` | SVG-Zeichnungen: Symmetriegerüst (Tafel A) und Muster (Tafel B), ohne DOM |
+| `src/text.ts`, `src/symbole.ts` | Schreibweise der Kenndaten wie in ITA; Schoenflies-Symbole und Signaturen nach Conway |
+| `src/schritte.ts`, `src/herkunft.ts`, `src/herkunft-text.ts` | „Schritt für Schritt“, „Aufbau aus Erzeugenden“ und „Herkunft der Elemente“ |
+| `src/punktoperationen.ts` | Operationen der Punktgruppen der Ebene mit Namen wie im Skript |
+| `src/struktur.ts`, `src/struktur-ui.ts`, `src/bestimmung.ts`, `src/motive.ts`, `src/vorgaben.ts` | Modus „Gitter und Basis“: Tafeln und Kenndaten, Bedienung, Bestimmung der Ebenengruppe, Motive, Vorgaben |
+| `src/bestimmen.ts` | Leitfragen und Flussdiagramm nach Sanderson (Skript Kap. 8), geprüft gegen die Symmetrieelemente aller 17 Gruppen |
+| `src/verweise.ts` | Links in die App „Stereographische Projektion“ (Punktgruppe einer Ebenengruppe) |
+| `src/hilfetexte.ts` | Texte der Tooltips und ⓘ-Erklärungen, Erste Schritte und Experimente |
+| `hilfe.html`, `src/hilfe.ts`, `src/hilfe-daten.ts`, `hilfe/` | Hilfeseite: Erste Schritte als Anleitungen mit Bildern, Experimente als Liste (Reihenfolge `EXPERIMENTE` auch für die App); Bilder mit `npm run hilfe-bilder` |
+| `tools/readme-bilder.ts`, `docs/screenshot.png`, `docs/readme/` | Bilder dieses README: Bildschirmfoto und Bilder zu den Funktionen, je eine Ansicht der App (`BILDER`); neu mit `node tools/readme-bilder.ts` |
+| `skript.html`, `src/skript.ts`, `src/skizzen.ts` | Skript; Abbildungen aus Link-Adressen der App, Skizzen für Skript und Quiz |
+| `quiz.html`, `src/quiz.ts`, `src/quiz-kapitel.ts` | Quiz: Ablauf aus `lib/common/`, Kapitel und Speicher dieser App |
+| `src/quiz-bank.ts`, `src/quiz-gen.ts`, `src/quiz-bild.ts` | Handgeschriebene Fragen (mit Quelle und Prüfstatus), Generatoren für erzeugte Fragen, Bilder aus der App |
+| `tools/moodle-export.ts`, `tools/skript-pdf.ts` | Moodle-Export und PDF des Skripts |
+| `tools/entwurf-pruefen.ts` | Browserlauf für „Muster entwerfen“ (Bedienung mit der Maus) |
+| `tools/quiz-quelle.ts` | Fragen und Bilder für die gemeinsame Fragenliste der App-Familie (crystallography-common, `fragenliste/`) |
+| `src/version.ts`, `sw.js` | Versionsnummer, Service Worker für den Offline-Betrieb |
 | `manifest.webmanifest`, `icons/` | Favicon, Homescreen-Icons und Vorschaubild geteilter Links (`vorschau.png`, Open Graph) |
-| `lib/kern/` | Rechenkern [symcrys](https://github.com/manganite/symcrys) als Kopie mit fester Version (`lib/kern/MANIFEST.json`): die Ebenengruppen nach ITA (2016). Nicht von Hand ändern; `js/kern.js` bringt sie in die Form der App. |
-| `lib/common/`, `tools/common/` | Gemeinsame Grundlage aus [crystallography-common](https://github.com/manganite/crystallography-common) als Kopie mit fester Version (`lib/common/MANIFEST.json`): Stile, Schriften, Hilfen, Quiz, Skript-Bausteine, Formatierung, Werkzeuge. Nicht von Hand ändern. |
-| `tests/` | Automatische Tests (Node, ohne Abhängigkeiten); gemeinsame Helfer der Tests in `tests/hilfen.mjs` |
+| `lib/kern/` | Rechenkern [symcrys](https://github.com/manganite/symcrys) als Kopie mit fester Version (`lib/kern/MANIFEST.json`): die Ebenengruppen nach ITA (2016). Nicht von Hand ändern; `src/kern.ts` bringt sie in die Form der App. |
+| `lib/common/`, `pakete/gemeinsam/tools/` | Gemeinsame Grundlage aus [crystallography-common](https://github.com/manganite/crystallography-common) als Kopie mit fester Version (`lib/common/MANIFEST.json`): Stile, Schriften, Hilfen, Quiz, Skript-Bausteine, Formatierung, Werkzeuge. Nicht von Hand ändern. |
+| `tests/` | Automatische Tests (Node, ohne Abhängigkeiten); gemeinsame Helfer der Tests in `tests/hilfen.ts` |
 | `tsconfig.json` | Typprüfung mit TypeScript (JSDoc-Typen, kein Build-Schritt) |
 | `docs/` | Konzepte der App (`konzept-2d-app.md`, `konzept-muster-entwerfen.md`), Bilder für README und GitHub, Testadresse über Cloudflare (`cloudflare.md`) |
 | `wrangler.jsonc`, `tools/seite-bauen.sh` | Zusammenstellen und Ausliefern der statischen Dateien |
@@ -224,26 +224,26 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 Die App gehört zu einer Familie von Lern-Apps mit gleichem Aussehen, gleicher Bedienung und gleich aufgebautem Skript und Quiz. Was sich teilen lässt, liegt in [crystallography-common](https://github.com/manganite/crystallography-common), dort steht auch der [Leitfaden](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md). Eine neue Version übernimmt man von einem Release-Tag:
 
 ```bash
-node tools/common/sync.mjs ../crystallography-common
+node pakete/gemeinsam/tools/sync.mjs ../crystallography-common
 ```
 
 Ebenso der Rechenkern [symcrys](https://github.com/manganite/symcrys) nach `lib/kern/`, aus dem Paket eines Release (Ablauf im README von crystallography-common, „Rechenkern symcrys“):
 
 ```bash
-node tools/common/sync.mjs --kern ../symcrys-X.Y.Z.tgz
+node pakete/gemeinsam/tools/sync.mjs --kern ../symcrys-X.Y.Z.tgz
 ```
 
-`tests/common.test.mjs` prüft, dass beide Kopien ihrem Manifest entsprechen. Änderungen an gemeinsamen Dateien gehören nach crystallography-common, an Berechnungen nach symcrys, nicht in die Kopie.
+`tests/common.test.ts` prüft, dass beide Kopien ihrem Manifest entsprechen. Änderungen an gemeinsamen Dateien gehören nach crystallography-common, an Berechnungen nach symcrys, nicht in die Kopie.
 
 ### Tests
 
 ```bash
-node --test tests/*.test.mjs
+node --test tests/*.test.ts
 ```
 
-Geprüft werden die Daten aller 17 Ebenengruppen gegen die Rechnung (ITA Part 6), die Zeichnungen (Metrik, Zuordnung der Linien zu den Blickrichtungen), Schoenflies-Symbole und Signaturen, „Schritt für Schritt“, die Herkunft der Elemente aus den Erzeugenden, „Zeichnen“ im Modus „Muster entwerfen“, der Modus „Gitter und Basis“ (Strukturen aus allen 17 Gruppen werden wiedererkannt, auch mit verschobenem Ursprung und anderem Massstab; Toleranzen knapp neben speziellen Metriken und Lagen), die Link-Adressen (hin und zurück), die Quizfragen (Aufbau, Bezug zum Skript, Bilder, Antworten nach Büchern nachgerechnet, Moodle-Export) sowie die Release-Konsistenz (Version, Changelog, Offline-Liste), die Kopien der gemeinsamen Dateien und des Rechenkerns, die Ebenengruppen aus symcrys gegen die Abschrift der ITA (2006, `tests/ita2006.mjs`) und die frühere Rechnung der App (`tests/bisher.mjs`) und dass App, Skript und README keine Verweise auf Lehrveranstaltungen enthalten. Dieselben Tests laufen bei jedem Pull Request in GitHub Actions, zusammen mit Typprüfung, ESLint und der PDF-Fassung des Skripts.
+Geprüft werden die Daten aller 17 Ebenengruppen gegen die Rechnung (ITA Part 6), die Zeichnungen (Metrik, Zuordnung der Linien zu den Blickrichtungen), Schoenflies-Symbole und Signaturen, „Schritt für Schritt“, die Herkunft der Elemente aus den Erzeugenden, „Zeichnen“ im Modus „Muster entwerfen“, der Modus „Gitter und Basis“ (Strukturen aus allen 17 Gruppen werden wiedererkannt, auch mit verschobenem Ursprung und anderem Massstab; Toleranzen knapp neben speziellen Metriken und Lagen), die Link-Adressen (hin und zurück), die Quizfragen (Aufbau, Bezug zum Skript, Bilder, Antworten nach Büchern nachgerechnet, Moodle-Export) sowie die Release-Konsistenz (Version, Changelog, Offline-Liste), die Kopien der gemeinsamen Dateien und des Rechenkerns, die Ebenengruppen aus symcrys gegen die Abschrift der ITA (2006, `tests/ita2006.ts`) und die frühere Rechnung der App (`tests/bisher.ts`) und dass App, Skript und README keine Verweise auf Lehrveranstaltungen enthalten. Dieselben Tests laufen bei jedem Pull Request in GitHub Actions, zusammen mit Typprüfung, ESLint und der PDF-Fassung des Skripts.
 
-Typprüfung und ESLint (die Typen stehen als JSDoc-Kommentare im Code, die Regeln für ESLint in `tools/common/eslint-basis.mjs`; Versionen wie in den Jobs `typen` und `lint` in `.github/workflows/ci.yml`, alle Pakete in einem Befehl, sonst entfernt npm die zuvor installierten):
+Typprüfung und ESLint (die Typen stehen als JSDoc-Kommentare im Code, die Regeln für ESLint in `pakete/gemeinsam/tools/eslint-basis.mjs`; Versionen wie in den Jobs `typen` und `lint` in `.github/workflows/ci.yml`, alle Pakete in einem Befehl, sonst entfernt npm die zuvor installierten):
 
 ```bash
 npm install --no-save typescript@7.0.2 @types/node@22.20.5 playwright@1.52.0 eslint@10.14.0 @eslint/js@10.0.1 globals@17.14.0
@@ -253,16 +253,16 @@ npx eslint .
 
 Strikt geprüft werden alle Dateien in `js/`, `tools/` und `tests/`. Mit den installierten Paketen zeigt auch VS Code die Meldungen der Typprüfung in geöffneten Dateien (die von ESLint mit der Erweiterung „ESLint“).
 
-- Skript als PDF: `node tools/skript-pdf.mjs [Ausgabedatei]` (braucht Playwright mit Chromium)
-- Quiz für Moodle: `node tools/moodle-export.mjs quiz.xml` (mit `--entwurf` auch die ungeprüften Fragen)
-- Bedienung von „Muster entwerfen“ im Browser prüfen: `node tools/entwurf-pruefen.mjs` (Klicks und Ziehen mit der Maus, Link, Kenndaten, Konsole; braucht Playwright mit Chromium). Läuft auch in der CI (Job `pdf`, der Chromium schon hat); lokal nach Änderungen an `js/struktur-ui.js` oder `js/bahnen.js`.
+- Skript als PDF: `node tools/skript-pdf.ts [Ausgabedatei]` (braucht Playwright mit Chromium)
+- Quiz für Moodle: `node tools/moodle-export.ts quiz.xml` (mit `--entwurf` auch die ungeprüften Fragen)
+- Bedienung von „Muster entwerfen“ im Browser prüfen: `node tools/entwurf-pruefen.ts` (Klicks und Ziehen mit der Maus, Link, Kenndaten, Konsole; braucht Playwright mit Chromium). Läuft auch in der CI (Job `pdf`, der Chromium schon hat); lokal nach Änderungen an `src/struktur-ui.ts` oder `src/bahnen.ts`.
 - Prüfung und Rückmeldungen zum Quiz: in der gemeinsamen Fragenliste der App-Familie (crystallography-common, `fragenliste/`). Eine Frage wird erst „geprüft“, wenn sie dort fachlich freigegeben ist.
 
 ### Versionen und Releases
 
 Die App folgt [Semantic Versioning](https://semver.org/lang/de/); Änderungen stehen im [CHANGELOG](CHANGELOG.md). Jede Änderung geht über einen Branch und einen Pull Request nach `main` (`main` ist geschützt; die CI muss grün sein). Die Live-Seite ändert sich nur mit einem Release:
 
-1. Release-PR: Version in `js/version.js`, `sw.js` und `CITATION.cff` (mit `date-released`) erhöhen (welche Stelle steigt: Leitfaden der Familie, Abschnitt 9); in `CHANGELOG.md` die Einträge unter `## [Unreleased]` unter eine neue Überschrift `## [x.y.z] - JJJJ-MM-TT` verschieben und die Links am Ende ergänzen.
+1. Release-PR: Version in `src/version.ts`, `sw.js` und `CITATION.cff` (mit `date-released`) erhöhen (welche Stelle steigt: Leitfaden der Familie, Abschnitt 9); in `CHANGELOG.md` die Einträge unter `## [Unreleased]` unter eine neue Überschrift `## [x.y.z] - JJJJ-MM-TT` verschieben und die Links am Ende ergänzen.
 2. Nach dem Merge den Tag auf den neuesten Stand von `main` setzen:
    ```bash
    git fetch && git log --oneline -1 origin/main     # ist das der Release-PR?

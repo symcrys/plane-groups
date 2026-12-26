@@ -1,5 +1,5 @@
 /* Hilfeseite (Leitfaden Abschn. 5.3, #24, #114): nach skript.css geladen, gleicher Aufbau wie das Skript. Inhalt aus
-   js/hilfe-seite.js (hilfeHTML). */
+   js/hilfe-seite.ts (hilfeHTML). */
 
 .hilfe-teil + .hilfe-teil, .hilfe-teil + .hilfe-modus, .hilfe-modus + .hilfe-modus, .hilfe-modus + .hilfe-teil { margin-top: 64px; }
 .hilfe-text + .hilfe-text, .hilfe-bereich + .hilfe-bereich, .hilfe-text + .hilfe-bereich, .hilfe-bereich + .hilfe-text,
@@ -11,7 +11,7 @@
 .hilfe-schritt::marker { font-weight: 600; color: var(--muted); }
 .hilfe-schritt > p { margin: 0 0 8px; }
 
-/* Bilder sind Ausschnitte der App im hellen Modus mit doppelter Auflösung (tools/hilfe-bilder.mjs); hilfeSeite() setzt
+/* Bilder sind Ausschnitte der App im hellen Modus mit doppelter Auflösung (tools/hilfe-bilder.ts); hilfeSeite() setzt
    die Breite auf die halbe Pixelbreite. Ohne Rahmen der Abbildungen des Skripts: der Ausschnitt hat seinen eigenen. */
 article figure.hilfe-bild { margin: 8px 0 10px; padding: 0; border: 0; background: none; box-shadow: none; }
 .hilfe-bild img { display: block; max-width: 100%; height: auto; border-radius: 10px; }

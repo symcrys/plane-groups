@@ -1,9 +1,9 @@
 <!doctype html>
-<!-- Testseite für tests/browser/help.test.mjs: Tooltips, Texte für Maus und Touch, ⓘ (js/help.js, #114, #140) -->
+<!-- Testseite für tests/browser/help.test.ts: Tooltips, Texte für Maus und Touch, ⓘ (js/help.ts, #114, #140) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Test help.js</title>
+<title>Test help.ts</title>
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/app.css">
 </head>
@@ -27,7 +27,7 @@
       <button id="knopf3" type="button">Knopf 3</button>
     </details>
   </section>
-  <!-- Tooltips im Browser (tools/tooltips-pruefen.mjs, #114): gesperrt, ohne id, im Code erzeugt, ohne Tooltip, Ausnahmen -->
+  <!-- Tooltips im Browser (tools/tooltips-pruefen.ts, #114): gesperrt, ohne id, im Code erzeugt, ohne Tooltip, Ausnahmen -->
   <section class="card" id="tipprobe">
     <div class="seg"><button type="button" id="gesperrt" disabled>Gesperrt</button><button type="button" data-art="a">Ohne id</button><button type="button" data-art="b">Fehlt</button></div>
     <a href="#tipprobe">Ein Link</a>
@@ -36,7 +36,7 @@
   </section>
 </main>
 <script type="module">
-  import { initHelp } from '/js/help.js';
+  import { initHelp } from '/js/help.ts';
   initHelp({
     tips: { knopf: 'Tooltip des Knopfs.', feld: 'Tooltip des Felds.', knopf2: 'Tooltip 2.', knopf3: 'Tooltip 3.', gesperrt: 'Tooltip des gesperrten Knopfs.' },
     sections: [
@@ -48,7 +48,7 @@
     hilfeModus: () => document.body.dataset.modus ?? 'a',
   });
   // im Code erzeugtes Bedienelement mit Tooltip (setTip)
-  const { setTip } = await import('/js/help.js');
+  const { setTip } = await import('/js/help.ts');
   setTip(document.querySelector('[data-art="a"]'), 'Tooltip ohne id.');
   document.body.dataset.bereit = '1';
 </script>

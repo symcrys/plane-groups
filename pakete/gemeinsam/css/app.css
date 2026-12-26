@@ -98,7 +98,7 @@ select { width: 100%; padding: 8px 10px; border: 1px solid var(--field); border-
 .figswitch button { border: 0; background: transparent; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-weight: 500; color: var(--muted); }
 .figswitch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 /* Touch: grössere Ziele (Richtwert 44 pt; hier mindestens 40 px, Leitfaden Abschn. 5.2) nach dem zuletzt benutzten
-   Gerät (data-zeiger an <html>, help.js), vor dem ersten Ereignis nach dem primären Zeigegerät (Media Query); so auch auf
+   Gerät (data-zeiger an <html>, help.ts), vor dem ersten Ereignis nach dem primären Zeigegerät (Media Query); so auch auf
    einem Laptop mit Touchscreen, der pointer: fine meldet, und umgekehrt mit der Maus (#135). Die Grössen stehen in
    Variablen, die nur bei Touch einen Wert haben: Ohne Touch ist var(--ziel) ungültig, die Eigenschaft bleibt dann auf
    ihrem Anfangswert (z. B. min-height: auto); var(--ziel, 28px) nimmt den Wert für die Maus. Achtung: Die ungültige
@@ -149,10 +149,10 @@ a.helpbtn { display: inline-grid; place-items: center; text-decoration: none; }
 .steps .linkbtn { display: block; margin-top: 5px; }
 .steps li.done > b { color: var(--accent); }
 .intro-foot { margin: 12px 0 0; font-size: 0.78rem; color: var(--muted); }
-/* Geführte Abläufe (js/ablauf.js): Experimente (Abschnitt „Experimente“) und Erste Schritte */
+/* Geführte Abläufe (js/ablauf.ts): Experimente (Abschnitt „Experimente“) und Erste Schritte */
 .ablauf-hinweis { margin: 0 0 8px; font-size: 0.84rem; color: var(--muted); }
 .ablauf-liste { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; font-size: 0.86rem; }
-/* ab 10 Einträgen (listeHTML in js/ablauf.js): Platz für „10.“ (#123) */
+/* ab 10 Einträgen (listeHTML in js/ablauf.ts): Platz für „10.“ (#123) */
 .ablauf-liste.zweistellig { padding-left: 1.9em; }
 .ablauf-liste li::marker { color: var(--accent); font-weight: 600; }
 .ablauf-liste li.done .linkbtn { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
@@ -201,7 +201,7 @@ a.helpbtn { display: inline-grid; place-items: center; text-decoration: none; }
   font: italic 600 0.82rem/1 var(--font-display); text-transform: none; letter-spacing: 0;
 }
 .infobtn[aria-expanded="true"] span { background: var(--accent); color: var(--paper); border-color: var(--accent); }
-/* ⓘ fest am letzten Wort des Titels (anheften in help.js): bricht nie allein in eine neue Zeile (#140) */
+/* ⓘ fest am letzten Wort des Titels (anheften in help.ts): bricht nie allein in eine neue Zeile (#140) */
 .nobr { white-space: nowrap; }
 .card h2 { display: flex; align-items: center; justify-content: space-between; }
 .sumlabel { display: inline-flex; align-items: center; }
@@ -232,7 +232,7 @@ a.helpbtn { display: inline-grid; place-items: center; text-decoration: none; }
   .only-coarse { display: inline; }
   .only-fine { display: none; }
 }
-/* Das zuletzt benutzte Zeigegerät (data-zeiger, help.js) geht der Media Query vor: Laptops mit Touchscreen melden
+/* Das zuletzt benutzte Zeigegerät (data-zeiger, help.ts) geht der Media Query vor: Laptops mit Touchscreen melden
    oft pointer: coarse, auch wenn mit der Maus gearbeitet wird (#114) */
 :root[data-zeiger="maus"] .only-fine, :root[data-zeiger="touch"] .only-coarse { display: revert; }
 :root[data-zeiger="maus"] .only-coarse, :root[data-zeiger="touch"] .only-fine { display: none; }
@@ -253,7 +253,7 @@ a.helpbtn { display: inline-grid; place-items: center; text-decoration: none; }
 /* Knöpfe als Symbol (Leitfaden Abschn. 5.1): Name im aria-label, Erklärung im Tooltip */
 .tools button.sym { display: inline-grid; place-items: center; min-width: var(--ziel, 32px); padding: 4px; }
 .tools button.sym svg { display: block; width: 18px; height: 18px; }
-/* Export als ein Knopf mit Menü (exportMenue, js/seite.js; Leitfaden Abschn. 4 und 5.1) */
+/* Export als ein Knopf mit Menü (exportMenue, js/seite.ts; Leitfaden Abschn. 4 und 5.1) */
 .tools.export { position: relative; }
 .tools .exportknopf::after { content: '▾'; content: '▾' / ''; margin-left: 5px; font-size: 0.75em; }
 .exportmenue {

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Testseite für tests/browser/skript.test.mjs: Abschnittsnummern und Verweise (abschnitte, js/skript-kern.js; #85) -->
+<!-- Testseite für tests/browser/skript.test.ts: Abschnittsnummern und Verweise (abschnitte, js/skript-kern.ts; #85) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -27,7 +27,7 @@
 </article></main>
 </div>
 <script type="module">
-  import { abschnitte } from '/js/skript-kern.js';
+  import { abschnitte } from '/js/skript-kern.ts';
   window.anzahl = abschnitte().size;
   abschnitte(); // ein zweiter Aufruf ändert nichts
   document.body.dataset.bereit = '';
