@@ -21,6 +21,8 @@ Zu beachten:
 - Die Adresse ist `test.symcrys.org` (in `wrangler.jsonc`); die `workers.dev`-Adresse ist abgeschaltet.
 - Wer die Adresse kennt, kann die App öffnen (Zugriffsschutz wäre Cloudflare Access). Suchmaschinen werden über
   `X-Robots-Tag` gebeten, sie nicht aufzunehmen.
+- Cloudflare setzt in Seiten unter eigener Domain sonst selbst das Skript der Web-Analyse ein. Die Kopfzeile
+  `Cache-Control: … no-transform` (`tools/seite-bauen.sh`) verhindert das; sie muss bleiben.
 - Das PDF des Skripts fehlt auf der Testadresse; es wird bisher nur beim Deploy auf GitHub Pages erzeugt.
 - Die installierte App hat auf dem iPad einen eigenen Speicher, getrennt von Safari.
 
