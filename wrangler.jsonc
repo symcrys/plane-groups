@@ -1,0 +1,11 @@
+// Cloudflare: liefert nur statische Dateien aus, ohne eigenen Code (Anleitung: docs/cloudflare.md).
+{
+  "name": "ebenengruppen",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": "./_site",
+    // Adressen bleiben wie im Repository (skript.html bleibt skript.html). Die Vorgabe würde auf /skript umleiten,
+    // und umgeleitete Antworten kann der Service Worker offline nicht für einen Seitenaufruf verwenden.
+    "html_handling": "none"
+  }
+}

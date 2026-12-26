@@ -1,0 +1,27 @@
+# Testadresse über Cloudflare einrichten
+
+Einmalig; danach wird jeder Stand auf `main` von selbst ausgeliefert. Vorbereitet sind `wrangler.jsonc` und
+`tools/seite-bauen.sh`.
+
+Voraussetzung: Die App liegt in einem Repository der GitHub-Organisation, und du bist Owner der Organisation.
+
+1. [dash.cloudflare.com](https://dash.cloudflare.com) öffnen, **Workers & Pages**, **Create application**, **GitHub**.
+2. GitHub anmelden, falls gefragt. Fehlt die Organisation in der Auswahl: **Add GitHub account**, die Organisation
+   wählen, **Only select repositories** und nur das Repository der App anhaken.
+3. Das Repository wählen und eintragen:
+   - Name des Workers: `ebenengruppen` (muss zu `wrangler.jsonc` passen)
+   - Build command: `sh tools/seite-bauen.sh`
+   - Deploy command: die Vorgabe `npx wrangler deploy` lassen
+4. **Save and Deploy**. Die Adresse (`….workers.dev`) steht danach beim Worker.
+5. Auf dem iPad in Safari öffnen, **Teilen**, **Zum Home-Bildschirm**. Offline prüfen: einmal mit Netz öffnen, dann
+   im Flugmodus.
+
+Zu beachten:
+
+- Wer die Adresse kennt, kann die App öffnen (Zugriffsschutz wäre Cloudflare Access).
+- Das PDF des Skripts fehlt auf der Testadresse; es wird bisher nur beim Deploy auf GitHub Pages erzeugt.
+- Die installierte App hat auf dem iPad einen eigenen Speicher, getrennt von Safari.
+
+Quellen (Cloudflare): [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/),
+[GitHub-Anbindung](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/),
+[Build-Einstellungen](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
