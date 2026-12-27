@@ -175,7 +175,8 @@ test('running quiz: rebuilt from keys and numbers; anything else is discarded', 
   assert.ok(!text.includes('b falsch') && !text.includes(questions[1].question), 'no texts in storage');
   assert.deepEqual(runFrom(text, 'en', cands), { round, selected: [1], answered: false });
   round.answers.push({ key: questions[1].key, ok: true, question: questions[1] });
-  assert.deepEqual(runFrom(storedRun(round, [], 'en'), 'en', cands)?.answered, true);
+  assert.equal(runFrom(storedRun(round, [...questions[1].correct], 'en'), 'en', cands)?.answered, true);
+  assert.equal(runFrom(storedRun(round, [], 'en'), 'en', cands), null, 'a verdict the question does not give');
 
   assert.equal(runFrom(null, 'en', cands), null);
   assert.equal(runFrom('{', 'en', cands), null);

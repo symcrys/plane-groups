@@ -194,7 +194,7 @@ appears with all operations; the app does not determine the symmetry of the patt
   `derivation=1` (`tests/links-explanation.test.ts`). Without elements it is locked but stays
   selected, and the selected element is not drawn until the elements are on again. Without an element the bar
   shows the hint, with an element its name; play repeats the sequence.
-- **Zoom and pan** (`src/zoom.ts`): both panels with mouse wheel or two fingers; no slider. “Fit” (pattern: “Initial
+- **Zoom and pan** (`src/zoom.ts`): both panels with mouse wheel or two fingers; no slider. “Show the whole drawing” (pattern: “Initial
   size”) appears at the bottom right of a drawing while it is zoomed; −, + and the value in % are there for the keyboard
   and show as soon as one of them has the focus. Panning panel A: dragging on empty space with “Select and drag”, two
   fingers, space + drag (also while drawing), arrow keys (`tabindex`). Panel B zooms about the centre of the cell,

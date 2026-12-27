@@ -314,6 +314,8 @@ export function runFrom(text: string | null, lang: string, cands: readonly Candi
       questions.push(arranged(q0, cand.key, order));
     }
     if (!indices(s.selected, questions[i].answers.length)) return null;
+    // the verdict on screen must be the one the question gives today
+    if (s.ok.length === i + 1 && s.ok[i] !== check(questions[i], s.selected)) return null;
     const answers = s.ok.map((ok: boolean, j: number) => ({ key: questions[j].key, ok, question: questions[j] }));
     return { round: { questions, i, answers }, selected: s.selected, answered: s.ok.length === i + 1 };
   } catch { return null; }
