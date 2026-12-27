@@ -20,13 +20,11 @@ jobs:
       url: https://test.symcrys.org
     concurrency:
       group: testseite
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      WRANGLER_SEND_METRICS: 'false'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -36,12 +34,26 @@ jobs:
         with:
           name: dist
           path: dist
-      - name: Ohne Schlüssel nichts hochladen
-        if: env.CLOUDFLARE_API_TOKEN == ''
-        run: echo "::warning::CLOUDFLARE_API_TOKEN fehlt, die Testadresse wird nicht aktualisiert (docs/cloudflare.md)."
+      # Installiert ohne Zugang zu den Schlüsseln; nur der Schritt danach bekommt sie
+      - name: Wrangler holen
+        run: npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/wrangler" wrangler@4.176.0
       - name: Auf test.symcrys.org hochladen
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npx --yes wrangler@4.176.0 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN fehlt, die Testadresse wird nicht aktualisiert (docs/cloudflare.md)."
+            exit 0
+          fi
+          # Ein erneut gestarteter älterer Lauf darf keinen neueren Stand überschreiben
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::main steht inzwischen auf $head, dieser Stand wird nicht hochgeladen."
+            exit 0
+          fi
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy
 
   test:
     # Ubuntu 24.04: Bibliotheken für Chromium; ubuntu-latest wechselt auf Ubuntu 26

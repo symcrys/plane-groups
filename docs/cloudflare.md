@@ -9,7 +9,8 @@ PDF nicht erzeugt; das Repository wird dort **nicht** verbunden (Workers Builds 
 
 1. Schlüssel erstellen: [Cloudflare, Account API tokens](https://dash.cloudflare.com/?to=/:account/api-tokens),
    **Create Token**, Vorlage **Edit Cloudflare Workers**. Bei den Ressourcen nur das eigene Konto und als Zone nur
-   `symcrys.org` wählen. Den angezeigten Schlüssel kopieren; er erscheint nur einmal.
+   `symcrys.org` wählen; ein Ablaufdatum ist möglich, danach braucht es einen neuen Schlüssel. Den angezeigten
+   Schlüssel kopieren; er erscheint nur einmal.
 2. [GitHub, Umgebungen des Repositorys](https://github.com/symcrys/plane-groups/settings/environments): die Umgebung
    `test` öffnen oder mit **New environment** anlegen. Unter **Deployment branches and tags** die Wahl **Selected
    branches and tags** treffen und `main` eintragen.
@@ -23,6 +24,8 @@ Ohne Schlüssel läuft die Prüfung trotzdem; der Job meldet nur eine Warnung.
 ## Zu beachten
 
 - Die `workers.dev`-Adresse ist abgeschaltet.
+- Ist das Repository doch mit dem Worker verbunden (**Settings**, **Builds**), dort trennen: Ein Build von Cloudflare
+  würde den Stand ohne PDF darüberlegen.
 - Wer die Adresse kennt, kann die App öffnen (Zugriffsschutz wäre Cloudflare Access). Suchmaschinen werden über
   `X-Robots-Tag` gebeten, sie nicht aufzunehmen.
 - Cloudflare setzt in Seiten unter eigener Domain sonst selbst das Skript der Web-Analyse ein. Die Kopfzeile
