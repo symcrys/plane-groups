@@ -23,6 +23,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - **Technik:** Die App ist jetzt in TypeScript geschrieben und wird mit Vite gebaut; symcrys und der gemeinsame Code
   der App-Familie sind Pakete (crystallography-common#174). Ansichten, Links, gespeicherte Stände und der
   Offline-Betrieb bleiben gleich.
+- **Skript, Quiz und Hilfe** haben Grund, Karten, Links und gewählte Bedienelemente in den Farben der App.
 - **Neues Layout** der freien App: eine Ansicht je Schirm, Menüs „Darstellung“ und „Teilen“, Vollbild.
 - **Telefon:** Kopf in einer Zeile mit „Menü“, die Gruppen als Band zum Wischen, Menüs als Blätter, die die Zeichnung
   sichtbar lassen; quer füllt die Zeichnung die Höhe.
