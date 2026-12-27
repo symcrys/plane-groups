@@ -17,14 +17,17 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
 
 ## Rules that always hold
 
-- Conversation in German; everything new in the repository in English. What is still in German
-  (identifiers, comments, documents) is translated as its own item, not along the way.
+- Conversation in German; new files and code in English. A document that is still German is amended in
+  German; translating it, and German identifiers and comments, is its own item, not done along the way.
 - The app, help, script and quiz are in English and German. They start in English and switch under the
   same address. Every change of text is made in both; German in Swiss spelling (ss).
 - Every statement about the subject has a source (section, page or figure). Only self-made images, no
   photos, no figures from books or slides. The lecture notes serve for comparison only and are never
   cited; the app is understandable without the lecture.
-- The maintainer approves the subject matter of script and quiz.
+- The maintainer approves the subject matter of script and quiz. A new or changed quiz question goes
+  back to `status: 'entwurf'`, and in the shared question list to `urteil: 'offen'` with a note, until
+  the maintainer approves it
+  ([how](https://github.com/manganite/crystallography-common/blob/main/docs/quiz-vorschau.md)).
 - Static app: no data to third parties, no external fonts or scripts.
 - `symcrys` (npm package, pinned version) is used only through `src/kern.ts`. What it can calculate is
   not calculated in the app; what it lacks becomes an issue there.
@@ -45,7 +48,7 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
 | a change of features, content or scope | [`PRODUCT.md`](PRODUCT.md) |
 | a change of the interface | [`DESIGN.md`](DESIGN.md) |
 | storage, links, anything loaded at runtime, hosting | [`SECURITY.md`](SECURITY.md) |
-| citing a source, subject questions, known errors in books | [`docs/literatur.md`](docs/literatur.md) |
+| citing a source, subject questions, known errors in books | [`docs/literatur.md`](docs/literatur.md) and the [general rules on literature](https://github.com/manganite/crystallography-common/blob/main/docs/literatur.md) |
 | handing over a change | [`docs/verification.md`](docs/verification.md) |
 | reviewing | [`REVIEW.md`](REVIEW.md) |
 | a release | [`README.md`](README.md), "Versionen und Releases" |
@@ -60,7 +63,9 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
 - An issue labelled `idea` is not commissioned: implement it only on the maintainer's word.
 - One pull request, one item; what turns up on the way becomes an issue. A pull request that changes a
   rule changes its file too.
-- Never commit to `main`: a short-lived branch, then a pull request.
+- Never commit to `main`: a short-lived branch, then a pull request. Do not override the protection
+  of `main` as administrator unless the maintainer says so.
+- A change a user notices gets an entry in `CHANGELOG.md` under `[Unreleased]`.
 - Merging, releases, tags and publishing only on the maintainer's OK. The public site changes only
   with a release tag.
 - The description of a pull request says what changes and why, what was verified and what not, and,
@@ -76,6 +81,6 @@ request; a follow-up starts at the last reviewed commit. No Claude review in Git
 | Tier | What | Check |
 |---|---|---|
 | Normal | everything not listed under thorough | review of the diff (`/code-review medium`) |
-| Thorough | calculations and their use of symcrys (`src/kern.ts`, `src/symmetrie.ts`, `src/bestimmung.ts`, `src/bahnen.ts`, `src/asymmetrie.ts`, `src/herkunft.ts`), link and storage (`src/zustand.ts`), statements about the subject in script, quiz and help, rule files, `sw.ts`, `vite.config.ts`, workflows, deleting or moving content | as normal, plus claims against their sources and the whole of `docs/verification.md` (`/code-review high`) |
+| Thorough | calculations and their use of symcrys (`src/kern.ts`, `src/symmetrie.ts`, `src/bestimmung.ts`, `src/bahnen.ts`, `src/asymmetrie.ts`, `src/herkunft.ts`), the data of the groups (`src/ebenengruppen.ts`), link, storage and quiz or experiment progress (`src/zustand.ts` and any other code that reads or writes them), interfaces of `pakete/gemeinsam/`, statements about the subject in script, quiz and help, rule files, `sw.ts`, `vite.config.ts`, `public/_headers`, `wrangler.jsonc`, workflows, releases, deleting or moving content | as normal, plus claims against their sources and the whole of `docs/verification.md` (`/code-review high`) |
 
 When in doubt, thorough.

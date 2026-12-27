@@ -16,6 +16,5 @@ that show the problem.
   usual request data.
 - Settings, patterns and quiz progress stay in the browser.
 - Nothing is loaded from third parties: no fonts, scripts or analytics.
-- Values from the address and from storage are untrusted: they are checked before use and put into the
-  page as text.
+- Values from the address are untrusted. They and the stored settings are checked before use.
 - The service worker keeps only files of the app itself.

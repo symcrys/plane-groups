@@ -1,7 +1,7 @@
 # Literatur mit Fundstellen
 
 Lesen vor dem Zitieren einer Quelle und bei fachlichen Fragen; allgemeine Regeln:
-`../crystallography-common/docs/literatur.md`.
+[Literatur der App-Familie](https://github.com/manganite/crystallography-common/blob/main/docs/literatur.md).
 
 Quellen je Kapitel in `skript.html` (`.quellen`). Darüber hinaus für Konzept, Quiz und Entscheidungen:
 
