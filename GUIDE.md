@@ -1,278 +1,278 @@
-# Regeln der App „Symmetrie in der Ebene“
+# Rules of the app “Symmetry in the Plane”
 
-Verbindlich, zusätzlich zum [Leitfaden der Familie](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md). Nennt, was gilt;
-Gründe stehen in Issues und Pull Requests (bis 24.12.2026: `docs/entscheidungen-bis-2026-12.md`).
+Binding, in addition to the [family guide](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md) (German). States what holds;
+reasons are in issues and pull requests (up to 24 December 2026: `docs/entscheidungen-bis-2026-12.md`).
 
-Überholt ist, was hier darüber steht, wo und wie Bedienelemente erscheinen (Seitenleiste, Köpfe der Tafeln,
-Zoom-Knöpfe, Subgrid): Dafür gilt die App ([#4](https://github.com/symcrys/plane-groups/issues/4)).
+What stands here about where and how controls appear (sidebar, panel headers,
+zoom buttons, subgrid) is outdated: for that, the app is what holds ([#4](https://github.com/symcrys/plane-groups/issues/4)).
 
 ## Quiz
 
-- Prüfung und Rückmeldungen in der gemeinsamen Fragenliste ([Ablauf](https://github.com/manganite/crystallography-common/blob/main/docs/quiz-vorschau.md));
-  diese App liefert ihre Fragen über `tools/quiz-source.ts`.
-- **Vorschau der App** (nicht öffentlich): Artifact https://claude.ai/artifact/KTA1WqaG68wj964pRJXP2i.
-- Die richtige Antwort ist nicht an Länge oder Ausführlichkeit erkennbar (Test).
-- Fragen lehren allgemeine Konventionen, nicht „was die App tut“.
-- Bildfragen mit neutralem Bildtext (keine eigene Screenreader-Variante).
-- **IDs:** Kapitelkürzel – Stufe – Nummer (`gl-2-03`); Kürzel gb, gs, gm, gl, eg, pl, tk, bs (Kap. 8), sc (Kap. 9).
-  Lücken erlaubt, damit IDs stabil bleiben; wechselt eine Frage die Stufe, bekommt sie die nächste freie Nummer
-  der neuen Stufe. Umbenennen heisst auch `befunde` migrieren.
-- `tests/quiz.test.ts`: Lernziel wörtlich in Lernzielen oder Zusammenfassung des Kapitels; Stufe 3 genau dann,
-  wenn das Lernziel unter „Zur Vertiefung“ steht; Skript-Anker im selben Kapitel; Stufe 1 und 2 verweisen nie auf
-  eine Vertiefung; jedes Kapitel hat mindestens 4 Fragen der Stufe 1 (Vertiefungskapitel haben nur Stufe 3).
-- Fragen nach Büchern: Antworten im Test mit dem Code der App nachrechnen (`tests/quiz-books.test.ts`).
-- **Bildangaben:** `#…` Tafel A, `B#…` Tafel B (Muster); Endung `@k` setzt die Symbolgrösse;
-  `sketch:3m|2mm|4mm|6mm|tile-p2` sind Skizzen aus dem Skript (`tile-p2` ohne Drehpunkte, Abb. 7.6c). Zerlegen nur mit `decompose()` aus
-  `src/quiz-image.ts` (`applyHash` verträgt das `@` nicht).
-- **Bilder:** Symbole, Linien und Achsennamen einheitlich (`K_QUESTION` 1,8, `K_ANSWER` 2, `K_PATTERN` 1,15,
-  `K_SKETCH` 1,25 in `src/quiz-image.ts`; die Kachel 1, sie füllt das Bild); Fähnchen nur im Muster mit `K_PATTERN`, in Tafel A folgen sie dem Gitter.
-- **Matrizen und Vektoren** in Quiztexten nur mit `mat()` aus `src/quiz-bank.ts`. Keine Blockelemente in Frage- und
-  Erklärtexten (Test). Hilfen dort: `ov()` Querstrich, `sym()` Symbol kursiv, `LZ` sammelt die Lernziele.
+- Review and feedback in the shared question list ([procedure](https://github.com/manganite/crystallography-common/blob/main/docs/quiz-vorschau.md));
+  this app supplies its questions through `tools/quiz-source.ts`.
+- **Preview of the app** (not public): artifact https://claude.ai/artifact/KTA1WqaG68wj964pRJXP2i.
+- The right answer is not recognisable by its length or level of detail (test).
+- Questions teach general conventions, not “what the app does”.
+- Picture questions with neutral image text (no separate screen reader variant).
+- **IDs:** chapter code – level – number (`gl-2-03`); codes gb, gs, gm, gl, eg, pl, tk, bs (ch. 8), sc (ch. 9).
+  Gaps are allowed, so that IDs stay stable; if a question changes its level, it gets the next free number
+  of the new level. Renaming also means migrating `befunde`.
+- `tests/quiz.test.ts`: learning goal verbatim in the learning goals or the summary of the chapter; level 3 exactly
+  when the learning goal is under “In depth”; notes anchor in the same chapter; levels 1 and 2 never refer to
+  an in-depth part; every chapter has at least 4 questions of level 1 (in-depth chapters have level 3 only).
+- Questions from books: recalculate the answers in the test with the code of the app (`tests/quiz-books.test.ts`).
+- **Image specifications:** `#…` panel A, `B#…` panel B (pattern); the ending `@k` sets the symbol size;
+  `sketch:3m|2mm|4mm|6mm|tile-p2` are sketches from the notes (`tile-p2` without rotation points, Fig. 7.6c). Take them apart only with `decompose()` from
+  `src/quiz-image.ts` (`applyHash` does not tolerate the `@`).
+- **Images:** symbols, lines and axis names uniform (`K_QUESTION` 1.8, `K_ANSWER` 2, `K_PATTERN` 1.15,
+  `K_SKETCH` 1.25 in `src/quiz-image.ts`; the tile 1, it fills the picture); flags only in the pattern with `K_PATTERN`, in panel A they follow the lattice.
+- **Matrices and vectors** in quiz texts only with `mat()` from `src/quiz-bank.ts`. No block elements in question and
+  explanation texts (test). Helpers there: `ov()` overbar, `sym()` symbol in italics, `LZ` collects the learning goals.
 
-## Begriffe und Schreibweise
+## Terms and notation
 
-- **Sprachen:** Die App startet englisch, Deutsch wählt der Knopf in der Kopfzeile (oder `?lang=de`); die Adresse
-  bleibt dieselbe. Jeder sichtbare Text steht in beiden Sprachen und wird mit beiden geändert: im Code `t(de, en)`
-  (`packages/shared/js/language.ts`), in den Seiten englisch mit `data-de`. Das Skript hat je Sprache eine Datei
-  (`notes.html` englisch, `notes.de.html` deutsch) mit denselben Ankern. Web-Manifest nur englisch.
-- Titel der Seiten: „Symmetrie in der Ebene – die 17 Ebenengruppen interaktiv“, Skript, Quiz und Hilfe mit „– die
-  17 Ebenengruppen“, englisch entsprechend mit „Symmetry in the Plane“. Der Name der App (Kopfzeile, Moodle,
-  Skript-PDF) ist „Symmetrie in der Ebene“ bzw. „Symmetry in the Plane“.
-- **„rechteckig“** (wie Hoffmann); „rechtwinklig“ nur als Bezeichnung bei Borchardt-Ott.
-- Dezimalkomma im Deutschen, Dezimalpunkt im Englischen; Querstrich statt Minus, wo die Kristallographie ihn
-  verwendet.
-- **Kein LaTeX:** Formeln in HTML (kursiv, Unicode, `<sub>`/`<sup>`, `.ov`).
-- **Operationen der Punktgruppen** wie in Thomas' Vorlesung, für alle 10 ebenen Punktgruppen
-  (`src/point-operations.ts`, Skript 4.4): Drehungen 1, 2, +*n*, −*n*. Spiegelungen mit der Normalen der Linie als
-  Index: 2*mm*: *m*_a, *m*_b; 4*mm* zusätzlich *m*_{a+b}, *m*_{a−b}. 6*mm*: je Achse *a*ᵢ (a₃ = −(a+b)) zwei
-  Linien, ⊥ bzw. ∥ am *m* sagt, ob die Linie senkrecht oder parallel zu *a*ᵢ liegt; *p*3*m*1 hat die *m*^⊥,
-  *p*31*m* die *m*^∥. Ausnahme 3*m*: *m*₁–*m*₃.
-- **Dreiecksbeispiel:** Spitzen entlang *b* (ITA-Standardaufstellung); Stufen pm → cm → p2mg (fester Testfall).
+- **Languages:** the app starts in English, the button in the header (or `?lang=de`) chooses German; the address
+  stays the same. Every visible text exists in both languages and is changed with both: in the code `t(de, en)`
+  (`packages/shared/js/language.ts`), in the pages English with `data-de`. The notes have one file per language
+  (`notes.html` English, `notes.de.html` German) with the same anchors. Web manifest in English only.
+- Page titles: “Symmetry in the Plane – the 17 plane groups, interactive”; notes, quiz and help with “– the
+  17 plane groups”, German accordingly with “Symmetrie in der Ebene”. The name of the app (header, Moodle,
+  notes PDF) is “Symmetry in the Plane” and “Symmetrie in der Ebene”.
+- German: **“rechteckig”** (as Hoffmann) for rectangular; “rechtwinklig” only as Borchardt-Ott's term.
+- Decimal comma in German, decimal point in English; overbar instead of minus where crystallography uses it.
+- **No LaTeX:** formulas in HTML (italics, Unicode, `<sub>`/`<sup>`, `.ov`).
+- **Operations of the point groups** as in Thomas' lecture, for all 10 plane point groups
+  (`src/point-operations.ts`, notes 4.4): rotations 1, 2, +*n*, −*n*. Reflections with the normal of the line as
+  index: 2*mm*: *m*_a, *m*_b; 4*mm* also *m*_{a+b}, *m*_{a−b}. 6*mm*: per axis *a*ᵢ (a₃ = −(a+b)) two
+  lines, ⊥ or ∥ on the *m* says whether the line is perpendicular or parallel to *a*ᵢ; *p*3*m*1 has the *m*^⊥,
+  *p*31*m* the *m*^∥. Exception 3*m*: *m*₁–*m*₃.
+- **Triangle example:** apices along *b* (ITA standard setting); stages pm → cm → p2mg (fixed test case).
 
-## Inhalt
+## Content
 
-- **Modi** mit je einer Frage: verstehen („Ebenengruppen“), analysieren („Gitter und Basis“), gestalten („Muster
-  entwerfen“). Kein eigener Trainingsmodus für den Aufgabentyp aus
-  `docs/konzept-2d-app.md`, Abschn. 1a; „Gitter und Basis“ muss dessen Schritte zeigen.
-  - **Beugung** gehört in eine eigene App (crystallography-common#73): hier keine Auslöschungen in den Kenndaten;
-    die „Reflection conditions“ der ITA nennt das Skript nur als Beschreibung der Seite, mit Hinweis auf die
-    Beugung.
-  - **Bestimmen** ist kein eigener Modus, sondern Skript und geführte Bestimmung (#38). Die Signatur nach Conway
-    bestimmt man nur im Skript (#85); in den Kenndaten bleibt sie.
-  - **Symmetriebruch** nur in „Gitter und Basis“; die anderen Modi ändern das Gitter nur innerhalb des
-    Kristallsystems.
-  - **Ein Gitterbereich für alle Modi** (`LATTICE_RANGE` in `src/state.ts`: *b*/*a* 0,5–2, γ 60–150°). In
-    „Ebenengruppen“ bleibt die Gruppe die gewählte, auch wenn die Metrik zufällig höher ist; der Hinweis im Abschnitt
-    „Gitter“ sagt es.
-  - **„Darstellung“ gleich in allen Modi:** eine Karte unten in der Seitenleiste, dieselben Schalter, Felder und
-    Link-Schlüssel (`COMMON_TOGGLES` in `src/state.ts`), dazu Einrasten; Schalter nur von „Ebenengruppen“
-    stehen nicht im Link der anderen Modi. Startwert `col=1`; Abbildungen in Skript und Quiz geben
-    `colors: false` ausdrücklich an. Die Tapete zeigt weder Zelle noch Symmetrieelemente; Bindungen folgen ihrem
-    eigenen Schalter. „Füllen“ in „Gitter und Basis“ füllt die asymmetrische Einheit
-    der bestimmten Gruppe und ist ohne Motive gesperrt. Der Zoom von Tafel A rechnet in
-    allen Modi gleich (`zoomViewport`); ohne verschobene Mitte ist sie das Objekt bzw. gewählte Motiv, sonst die
-    Mitte der Zelle; beim Ziehen und Zeichnen bleibt der Ausschnitt stehen.
-  - Erweiterungen: Escher #86 und #37, Oberflächen #39, zweifarbige Muster #40.
-- **Skript Kap. 7:** „Fliesen und die Alhambra“, „Escher“, „Farbe“ sind Vertiefung; Fragen dazu und der Generator
-  `parquet` Stufe 3.
-- **Skript Kap. 8 „Ebenengruppen bestimmen“:** Flussdiagramm nach dem Algorithmus von Brian Sanderson (Fassung von
-  D. Bar-Natan), eigene Zeichnung aus `src/determine.ts` (`flowchart` in `sketches.ts`), Test gegen die Elemente
-  aller 17 Gruppen (`tests/determine.test.ts`). Eigenständig formuliert, nicht als Zusammenfassung von Hoffmann
-  (nur in den Quellen); keine Tabelle neben dem Diagramm. Beispiele in drei Schritten: Muster ohne Zelle und
-  Elemente (Abb. 8.2), gefundene Elemente ohne Zelle (Abb. 8.3, `structurePanelB` mit `cell: false,
-  elemente: true`), Zelle (Abb. 8.4); der Fehler „Farbe übersehen“ an h-BN (→ *p*6*mm*); sechstes Beispiel *p*6 als
-  Ornament (Vorgabe `tendrils`). Leitfrage 3: „Gibt es eine Gleitspiegellinie?“. Wo das Diagramm fragt, haben die
-  Nein-Gruppen gar keine Gleitspiegellinien (Test). Vorgabe „Dreiergruppen“ (*p*31*m*), Name ohne Gruppe.
-  Dieselben Daten nutzen der Generator `leitfragen` und die geführte Bestimmung (#38).
-- **Quiz zu Kap. 8:** Kap. 8 hat keine Vertiefung, Links nur zu Stufe 1 und 2. Kein eigener Generator
-  „Muster → Gruppe“; `leitfragen` (Stufe 2) fragt aus den Antworten auf die Leitfragen nach der Gruppe; die
-  Antworten kommen aus den Symmetrieelementen (`keyAnswers` in `src/quiz-gen.ts`, unabhängig geprüft in `tests/determine.test.ts`). Fragen nennen das Diagramm „Flussdiagramm zur
-  Bestimmung der Ebenengruppe (Skript, Kap. 8)“ (Satzbau frei) und die Leitfragen im Wortlaut von `KEY_QUESTIONS` (Test), nie nur als
-  Nummer; kein Link auf das Diagramm vor dem Antworten.
-- **Alles zur Signatur nach Conway** steht in Kap. 9, Vertiefungskapitel am Ende des Skripts (`data-level` am Kapitel, Anker `#conway`);
-  Fragen sc-3-…. Abb. 9.1: Skizze `conway` mit `data-variant` 4*2, *x, o; Markierungen in accent2, Motive blau
-  (wall=1), Elemente in Tinte (col=0), Lagen aus `symmetry.ts`.
-- **Alhambra:** Archimedische Parkettierungen und Alhambra nur über den Begriff Parkettierung verbinden; dass
-  Alhambra-Mosaiken auf archimedischen Parkettierungen beruhen, ist nicht belegt.
-- **Farbsymmetrie:** 17 gewöhnliche + 46 Schwarz-Weiss + 17 graue = 80 Gruppen. Paramagnet: graue Gruppe.
-  Schwarz-Weiss-Gruppe mit farbwechselnder Translation nur bei Antiferromagneten, nie bei Ferromagneten. Vergleich
-  Farbe ↔ Moment in der Ebene nur qualitativ (eine Spiegellinie kehrt ein Moment ⊥ Ebene um).
-- Escher nur beschreiben und verlinken (Werke geschützt).
+- **Modes** with one question each: understand (“Plane groups”), analyse (“Lattice and basis”), create (“Design a
+  pattern”). No training mode of its own for the task type from
+  `docs/konzept-2d-app.md`, section 1a; “Lattice and basis” has to show its steps.
+  - **Diffraction** belongs in an app of its own (crystallography-common#73): no extinctions in the key data here;
+    the notes name the “Reflection conditions” of ITA only as part of the description of the page, with a
+    reference to diffraction.
+  - **Determining** is not a mode of its own but notes and guided determination (#38). The Conway signature is
+    determined only in the notes (#85); it stays in the key data.
+  - **Symmetry breaking** only in “Lattice and basis”; the other modes change the lattice only within the
+    crystal system.
+  - **One lattice range for all modes** (`LATTICE_RANGE` in `src/state.ts`: *b*/*a* 0.5–2, γ 60–150°). In
+    “Plane groups” the group stays the chosen one even if the metric happens to be higher; the hint in the section
+    “Lattice” says so.
+  - **“Display” the same in all modes:** a card at the bottom of the sidebar, the same switches, fields and
+    link keys (`COMMON_TOGGLES` in `src/state.ts`), plus snapping; switches that only “Plane groups” has
+    are not in the link of the other modes. Start value `col=1`; figures in notes and quiz state
+    `colors: false` explicitly. The wallpaper shows neither cell nor symmetry elements; bonds follow their
+    own switch. “Fill” in “Lattice and basis” fills the asymmetric unit
+    of the determined group and is locked without motifs. The zoom of panel A computes
+    the same in all modes (`zoomViewport`); without a shifted centre that is the object or the chosen motif, otherwise the
+    centre of the cell; while dragging and drawing the view stays put.
+  - Extensions: Escher #86 and #37, surfaces #39, two-colour patterns #40.
+- **Notes ch. 7:** “Tiles and the Alhambra”, “Escher”, “Colour” are in depth; questions on them and the generator
+  `parquet` are level 3.
+- **Notes ch. 8 “Determining plane groups”:** flow chart after the algorithm of Brian Sanderson (version by
+  D. Bar-Natan), own drawing from `src/determine.ts` (`flowchart` in `sketches.ts`), test against the elements
+  of all 17 groups (`tests/determine.test.ts`). Worded independently, not as a summary of Hoffmann
+  (only in the sources); no table next to the diagram. Examples in three steps: pattern without cell and
+  elements (Fig. 8.2), elements found without cell (Fig. 8.3, `structurePanelB` with `cell: false,
+  elements: true`), cell (Fig. 8.4); the error “colour overlooked” on h-BN (→ *p*6*mm*); sixth example *p*6 as
+  an ornament (preset `tendrils`). Guiding question 3: “Is there a glide line?”. Where the diagram asks, the
+  “no” groups have no glide lines at all (test). Preset “Groups of three” (*p*31*m*), name without the group.
+  The generator `guidingQuestions` and the guided determination (#38) use the same data.
+- **Quiz on ch. 8:** ch. 8 has no in-depth part, links only to levels 1 and 2. No generator of its own
+  “pattern → group”; `guidingQuestions` (level 2) asks for the group from the answers to the guiding questions; the
+  answers come from the symmetry elements (`keyAnswers` in `src/quiz-gen.ts`, checked independently in `tests/determine.test.ts`). Questions call the diagram “flow chart for
+  determining the plane group (Notes, ch. 8)”, in German „Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8)“
+  (sentence structure free), and the guiding questions by the wording of `KEY_QUESTIONS` (test), never only by
+  number; no link to the diagram before answering.
+- **Everything on the Conway signature** is in ch. 9, the in-depth chapter at the end of the notes (`data-level` on the chapter, anchor `#conway`);
+  questions sc-3-…. Fig. 9.1: sketch `conway` with `data-variant` 4*2, *x, o; marks in accent2, motifs blue
+  (wall=1), elements in ink (col=0), positions from `symmetry.ts`.
+- **Alhambra:** connect Archimedean tilings and the Alhambra only through the notion of tiling; that
+  Alhambra mosaics rest on Archimedean tilings is not established.
+- **Colour symmetry:** 17 ordinary + 46 black-and-white + 17 grey = 80 groups. Paramagnet: grey group.
+  Black-and-white group with a colour-changing translation only in antiferromagnets, never in ferromagnets. Comparison
+  colour ↔ moment in the plane only qualitative (a mirror line reverses a moment ⊥ plane).
+- Only describe and link Escher (works protected).
 
-## Motive („Gitter und Basis“ und „Muster entwerfen“)
+## Motifs (“Lattice and basis” and “Design a pattern”)
 
-- **Auswahl nach Eigensymmetrie** in vier Zeilen: Atom; ohne Eigensymmetrie; nur Drehsymmetrie; mit
-  Spiegelsymmetrie (`MOTIF_ROWS`, Test gegen `symmetry`). Knöpfe mit Bild, Name und Punktgruppe im Tooltip und
+- **Choice by own symmetry** in four rows: atom; without symmetry of their own; rotational symmetry only; with
+  mirror symmetry (`MOTIF_ROWS`, test against `symmetry`). Buttons with picture, name and point group in tooltip and
   `aria-label`.
-- Gleichschenkliges Dreieck schmal (Spitze etwa 28°, Test höchstens 40°).
-- **Ornamente** (Blatt, Tropfen, Ranke; `ORNAMENTS` in `src/drawing.ts`) gibt es nur als Motive; sie sind chiral.
-  Objekte in „Ebenengruppen“ sind Fähnchen und Kreis mit Komma; der Kreis mit Komma ist kein Motiv. Jedes Ornament
-  trägt 4 oder 5 verschiedenartige Punkte auf seinem Pfad, damit es keine Symmetrie vortäuscht (Test: jedes allein
-  ergibt *p*1).
-- **Aufpunkt:** Gleiche Objekte haben in allen Modi denselben Aufpunkt (Lage, Drehpunkt). Das Fähnchen liegt mit
-  dem Fuss auf der Lage, die übrigen Motive mit der Mitte; neue Objekte, die in mehreren Modi vorkommen, ebenso.
-- **Spiegelbilder:** Ein Basiseintrag hat `angle` und `mirror`. Bei achiralen Motiven fehlen Feld und Schalter
-  „Gespiegelt“.
-- **Ziegel:** Rechteck 2 : 1, ohne Fuge lückenlos; „Mit Fuge“ schrumpft ihn um einen Anteil seiner Grösse. Die
-  Kantenmitten sind Punkte der Bestimmung.
-- **Grösse** logarithmisch von 0,02 bis 1; die Grösse des Objekts in „Ebenengruppen“ linear.
+- Isosceles triangle narrow (apex about 28°, test at most 40°).
+- **Ornaments** (leaf, drop, tendril; `ORNAMENTS` in `src/drawing.ts`) exist only as motifs; they are chiral.
+  Objects in “Plane groups” are flag and circle with comma; the circle with comma is not a motif. Every ornament
+  carries 4 or 5 points of different kinds on its path, so that it does not feign symmetry (test: each alone
+  gives *p*1).
+- **Anchor point:** the same objects have the same anchor point (position, pivot) in all modes. The flag sits with
+  its foot on the position, the other motifs with their centre; likewise new objects that occur in several modes.
+- **Mirror images:** a basis entry has `angle` and `mirror`. For achiral motifs the field and the switch
+  “Mirrored” are absent.
+- **Brick:** 2 : 1 rectangle, without joint it tiles without gaps; “With joint” shrinks it by a fraction of its size. The
+  edge midpoints are points of the determination.
+- **Size** logarithmic from 0.02 to 1; the size of the object in “Plane groups” linear.
 
-## Modus „Muster entwerfen“
+## Mode “Design a pattern”
 
-Format von Link und Speicher im README. Gruppe und Zelle bleiben fest (wie in VESTA): Jedes Motiv und jeder Strich
-erscheint mit allen Operationen; die App bestimmt die Symmetrie des Musters nicht.
+Format of link and storage in the README. Group and cell stay fixed (as in VESTA): every motif and every stroke
+appears with all operations; the app does not determine the symmetry of the pattern.
 
-- **Zustand:** Feld `design`, unabhängig von `structure`. Je Bahn ein **Vertreter**, die Bilder schreibt
-  `src/orbits.ts` aus (dort auch ihre Orientierung). Änderungen an einem Bild gehen über die Umkehroperation an den
-  Vertreter. Startentwurf leer in *p*4*mm*.
-- **Zusammenfallende Bilder:** Unterschiedliche Bilder bleiben alle, gleiche erscheinen einmal; die Kenndaten
-  nennen überlagerte.
-- **Wechsel der Gruppe:** Vertreter und Striche bleiben, die Bilder entstehen neu; das Gitter bleibt, wenn es zum
-  System passt, sonst gilt das Startgitter. Kein Gitter je System gemerkt.
-- **Übergang aus „Gitter und Basis“** („In „Muster entwerfen“ weiterbearbeiten“): Die bestimmte Gruppe steht im
-  Entwurf in der Aufstellung nach ITA; weichen Zelle oder Ursprung ab, wird umgerechnet (Kenndaten nennen die
-  Umstellung); eine linkshändige Zelle wird vorher rechtshändig. Liegen Metrik oder Motivgrösse ausserhalb der
-  Regler oder wäre die Grenze überschritten, ist der Knopf gesperrt, mit Grund. Die Übernahme ersetzt den Entwurf
-  samt Strichen (Hinweis); kein Weg zurück. Ort: in den Kenndaten bei der bestimmten Gruppe (`nextHTML` in
-  `src/structure-ui.ts`, Tooltip über `setTip`).
-- **Grenze** von 48 ausgeschriebenen Bildern (`BASIS_LIMIT`); ein Vertreter zählt mit der Zähligkeit der
-  allgemeinen Lage, wo er auch liegt.
-- **Ungültig aus Link oder Speicher:** Unbekannte oder fehlende Gruppe ergibt den leeren Startentwurf, ein nicht
-  passendes Gitter das Startgitter des Systems.
-- **Bindungen** wie in „Gitter und Basis“, standardmässig an; Skript- und Quizbilder geben `bonds: false` an.
-- **Zeichnen** (Werkzeuge „Zeichnen“, „Radieren“, nur hier): Striche in Bruchkoordinaten, mit allen Operationen
-  vervielfältigt, Farbe wie bei den Motiven. **Nur im Speicher, nicht im Link**; ein
-  Link lässt die Striche stehen.
-- **Prüfung der Bedienung** im Browser: `tools/check-design.ts` (CI-Job `pdf`).
-- **Hilfen, Skript, Quiz:** 8 bis 12 Experimente in „Ebenengruppen“ und „Gitter und Basis“, in „Muster entwerfen“
-  mindestens 5 (Ziel etwa 6; Test). Abbildungen in Kap. 7 und 9 laufen über `m=design` mit einem Motiv in
-  allgemeiner Lage als Tapete; Abb. 7.1a bleibt in „Ebenengruppen“.
+- **State:** field `design`, independent of `structure`. One **representative** per orbit, the images are written out by
+  `src/orbits.ts` (their orientation too). Changes to an image go to the representative through the
+  inverse operation. Start design empty in *p*4*mm*.
+- **Coinciding images:** different images all remain, identical ones appear once; the key data name
+  superimposed ones.
+- **Change of group:** representatives and strokes remain, the images are rebuilt; the lattice remains if it fits
+  the system, otherwise the start lattice applies. No lattice remembered per system.
+- **Transfer from “Lattice and basis”** (“Continue in “Design a pattern””): the determined group is in the
+  design in the standard setting of ITA; if cell or origin differ, it is converted (the key data name the
+  change of setting); a left-handed cell is made right-handed first. If metric or motif size are outside the
+  sliders or the limit would be exceeded, the button is locked, with the reason. The transfer replaces the design
+  including strokes (hint); there is no way back. Place: in the key data next to the determined group (`nextHTML` in
+  `src/structure-ui.ts`, tooltip through `setTip`).
+- **Limit** of 48 written-out images (`BASIS_LIMIT`); a representative counts with the multiplicity of the
+  general position, wherever it lies.
+- **Invalid from link or storage:** an unknown or missing group gives the empty start design, a lattice that does not
+  fit gives the start lattice of the system.
+- **Bonds** as in “Lattice and basis”, on by default; pictures in notes and quiz state `bonds: false`.
+- **Drawing** (tools “Draw”, “Erase”, only here): strokes in fractional coordinates, repeated with all
+  operations, colour as for the motifs. **Only in storage, not in the link**; a
+  link leaves the strokes in place.
+- **Checking the operation** in the browser: `tools/check-design.ts` (CI job `pdf`).
+- **Help, notes, quiz:** 8 to 12 experiments in “Plane groups” and “Lattice and basis”, at least 5 in “Design a
+  pattern” (aim about 6; test). Figures in ch. 7 and 9 go through `m=design` with a motif in
+  general position as wallpaper; Fig. 7.1a stays in “Plane groups”.
 
-## Seitenleiste und Tafel (Leitfaden Abschn. 5.1)
+## Sidebar and panel (family guide, section 5.1)
 
-- **Werkzeugleiste als Symbole** über Tafel A; Einrasten als Schalter und Zoom neben dem Titel, in allen Modi. Auf
-  dem iPad quer darf sie in zwei Zeilen umbrechen.
-- **Rückgängig** für Motive und Striche, je Modus ein Verlauf, nur für die Sitzung; Gruppe, Gitter und Anzeigen
-  gehören nicht dazu. Ein Verlauf gehört zu einem Zustandsobjekt; Vorgabe, Übernahme und Link beginnen einen neuen.
-  Die Wahl einer Gruppe im Entwurf behält ihn und verwirft nur Stände, die die Grenze überschritten.
-  Einrasten auf 15° am Drehregler nur mit dem Zeiger (Pfeiltasten ±1°).
-- **Löschknöpfe:** „Alle Motive löschen“ (beide Modi mit Basis) und „Alle Striche löschen“ (Entwurf).
-- **Einrasten** ist ein Zustand für alle Modi; in „Ebenengruppen“ ruht es ohne Objekt.
-- **Hinweise in der Seitenleiste** nur zum Zustand, unter gesperrten Elementen nur der Grund in einem Halbsatz
-  (`LATTICE_FIXED` in `src/help-texts.ts`); Erklärungen im ⓘ. Was ein Tippen auf die Zeichnung tut, sagt die Legende.
-- **Kopf der Tafeln:** Der Untertitel bricht unter den Titel um, bevor er unter Schalter und Export läuft.
-  Reihenfolge in beiden Tafeln: Titel, Schalter, Zoom, Export ganz rechts; in Tafel A bilden Schalter, Zoom und
-  Export eine Gruppe (`.headerButtons`), die als Ganzes rechtsbündig umbricht (kein `order`). Inhalt der Köpfe oben
-  ausgerichtet.
-- **Tafeln auf gleicher Höhe:** nebeneinander (ab 1000 px) teilen beide die Zeilen Kopf, Zeichnung, Leiste bzw.
-  Fusszeile und Legende über ein CSS-Subgrid (`.figs` im `<style>` von `index.html`). Ohne Erklärleiste reicht die
-  Legende von Tafel A über die Zeile der Fusszeile von Tafel B.
-- Kein Hinweis „Füllen und Zoom ruhen“ in der Legende. „Bilder rund um die Zelle“ ohne „(wie ITA)“; der Tooltip
-  nennt die ITA.
+- **Toolbar as symbols** above panel A; snapping as a switch and zoom next to the title, in all modes. On
+  the iPad in landscape it may wrap into two lines.
+- **Undo** for motifs and strokes, one history per mode, only for the session; group, lattice and display options
+  are not part of it. A history belongs to one state object; preset, transfer and link start a new one.
+  Choosing a group in the design keeps it and only discards states that exceeded the limit.
+  Snapping to 15° on the rotation slider only with the pointer (arrow keys ±1°).
+- **Delete buttons:** “Delete all motifs” (both modes with a basis) and “Delete all strokes” (design).
+- **Snapping** is one state for all modes; in “Plane groups” it is inactive without an object.
+- **Hints in the sidebar** only about the state, under locked elements only the reason in half a sentence
+  (`LATTICE_FIXED` in `src/help-texts.ts`); explanations in ⓘ. What a tap on the drawing does is said by the legend.
+- **Panel headers:** the subtitle wraps below the title before it runs under switches and export.
+  Order in both panels: title, switches, zoom, export far right; in panel A switches, zoom and
+  export form a group (`.headerButtons`) that wraps as a whole, right-aligned (no `order`). Header contents aligned
+  at the top.
+- **Panels of equal height:** side by side (from 1000 px) both share the rows header, drawing, bar or
+  footer and legend through a CSS subgrid (`.figs` in the `<style>` of `index.html`). Without an explanation bar the
+  legend of panel A extends over the row of the footer of panel B.
+- No hint “filling and zoom suspended” in the legend. “Images around the cell” without “(as ITA)”; the tooltip
+  names ITA.
 
-## Zeichnung, Erklärungen, Zoom
+## Drawing, explanations, zoom
 
-- **Grösse des Objekts:** Fähnchen und Komma sind im Gitter festgelegt (`objectScale` in `src/drawing.ts`), in
-  beiden Tafeln, mit Zoom und bei 2 × 2 Zellen im selben Verhältnis. Der Rand wächst, bis ein Objekt mit dem Fuss
-  auf dem Zellrand ganz sichtbar ist, gleich für jede Lage.
-- **Erklärungen im Symmetriegerüst** („Schritt für Schritt“, „Aufbau aus Erzeugenden“, „Herkunft der Elemente“):
-  Objekt in fester Grösse, keine gefüllte asymmetrische Einheit im Gerüst (im Muster bleibt sie), Füllen und Zoom
-  ruhen (`explaining` in `src/drawing.ts`) ab dem Einschalten; beide bleiben eingestellt und wirken danach wieder.
-- **Erklärungen in Tafel A:** im Kopf eine Auswahl aus drei Knöpfen, höchstens einer gewählt, zweiter Klick wählt
-  ab; unter der Zeichnung eine Leiste (◀ Schritt *n* von *N* ▶, Abspielen, ×). Der ausführliche Text eines Schritts
-  steht in den Kenndaten. Die Zahl verschiedener Stellen steht, wo ein Bild zusammenfällt, und im letzten Schritt.
-  Eine gewählte Erklärung, die ruht, bleibt gewählt; den Grund nennt die Leiste, bei nicht gewählten, gesperrten
-  die Legende. Ein Link oder Speicher mit mehreren Erklärungen ergibt für alle den Startwert.
-- **„Herkunft der Elemente“:** Zustand und Link `derivation`, Texte `src/derivation-text.ts`, Rechnung `src/derivation.ts`,
-  Bedienelement `explain-derivation`. Ein gewähltes Element (`explain`) gibt es nur mit ihr; Links mit `explain` brauchen
-  `derivation=1` (`tests/links-explanation.test.ts`). Ohne Elemente ist sie gesperrt, bleibt aber
-  gewählt, und das gewählte Element wird nicht gezeichnet, bis die Elemente wieder an sind. Die Leiste
-  zeigt ohne Element den Hinweis, mit Element dessen Namen; Abspielen wiederholt den Ablauf.
-- **Zoom und Verschieben** (`src/zoom.ts`): beide Tafeln mit Mausrad, zwei Fingern und −, +, Einpassen im Kopf; kein
-  Regler. Tafel A verschieben: Ziehen ins Leere mit „Wählen und ziehen“, zwei Finger, Leertaste + Ziehen (auch beim Zeichnen),
-  Pfeiltasten (`tabindex`). Tafel B zoomt um die Mitte der Zelle, nicht verschiebbar. Wert in % zwischen − und +
-  (entfällt zwischen 720 und 1100 px; auf dem Telefon keine Knöpfe). Zoom in Link und Speicher (`zoomA`, `zoomB`),
-  die Mitte nur im Speicher; ein Link lässt sie stehen, `zoomViewport` hält sie in der ganzen Ansicht. Bereich
-  Tafel A 1–8, Tafel B 0,5–3, Schritt 1,25. Die Zwei-Finger-Geste hört am berührten Element, weil die Tafel beim
-  Neuzeichnen Elemente entfernt.
+- **Size of the object:** flag and comma are fixed in the lattice (`objectScale` in `src/drawing.ts`), in
+  both panels, with zoom and with 2 × 2 cells in the same ratio. The margin grows until an object with its foot
+  on the cell edge is fully visible, the same for every position.
+- **Explanations in the symmetry diagram** (“Step by step”, “Build from generators”, “Origin of the elements”):
+  object in a fixed size, no filled asymmetric unit in the diagram (it stays in the pattern), filling and zoom
+  are suspended (`explaining` in `src/drawing.ts`) from the moment they are switched on; both stay set and act again afterwards.
+- **Explanations in panel A:** in the header a choice of three buttons, at most one selected, a second click
+  deselects; below the drawing a bar (◀ step *n* of *N* ▶, play, ×). The detailed text of a step
+  is in the key data. The number of different places is shown where an image coincides, and in the last step.
+  A selected explanation that is suspended stays selected; the bar names the reason, for unselected, locked ones
+  the legend does. A link or storage with several explanations gives the start value for all.
+- **“Origin of the elements”:** state and link `derivation`, texts `src/derivation-text.ts`, calculation `src/derivation.ts`,
+  control `explain-derivation`. A selected element (`explain`) exists only with it; links with `explain` need
+  `derivation=1` (`tests/links-explanation.test.ts`). Without elements it is locked but stays
+  selected, and the selected element is not drawn until the elements are on again. Without an element the bar
+  shows the hint, with an element its name; play repeats the sequence.
+- **Zoom and pan** (`src/zoom.ts`): both panels with mouse wheel, two fingers and −, +, fit in the header; no
+  slider. Panning panel A: dragging on empty space with “Select and drag”, two fingers, space + drag (also while drawing),
+  arrow keys (`tabindex`). Panel B zooms about the centre of the cell, cannot be panned. Value in % between − and +
+  (omitted between 720 and 1100 px; no buttons on the phone). Zoom in link and storage (`zoomA`, `zoomB`),
+  the centre only in storage; a link leaves it, `zoomViewport` keeps it within the whole view. Range
+  panel A 1–8, panel B 0.5–3, step 1.25. The two-finger gesture listens on the touched element because the panel
+  removes elements when it redraws.
 
-## Experimente
+## Experiments
 
-- In Experimenten zur Zähligkeit liegt das Objekt nach Möglichkeit auf einem Symmetrieelement im Innern der Zelle,
-  nicht auf ihrem Rand (`tests/walkthrough.test.ts`). Das anteilige Zählen übt das Experiment „Anteilig zählen“
-  (Kap. 1); erzeugte Varianten (Lagen in #108) sind nicht beauftragt.
-- Jedes hat ein `chapter` (das, in dem es vor allem übt), je Modus in der Reihenfolge der Kapitel („Spiegellinie
-  oder Gleitspiegellinie“ Kap. 5).
-- **„Muster entwerfen“:** je eine Fehlvorstellung zur gewählten Gruppe (ein Atom in *p*1 hat schon die
-  Symmetrie *p*2), zur Gleitspiegellinie (keine spezielle Lage), zur Zentrierung (mehr Bilder als Operationen der
-  Punktgruppe) und zur Ausrichtung eines Motivs auf einer Spiegellinie. Eine Handlung bleibt im Modus (ein
-  Moduswechsel beendet das Experiment). Atome in der Gleitspiegel-Aufgabe mit `bind=0`.
-- **Erzeugte Experimente** (`src/experiments.ts`): „An wie vielen Stellen?“ fragt je Wyckoff-Lage jeder Ebenengruppe (ausser p1) nach
-  der Zähligkeit; Lagen, deren Punkte immer ein Bild auf Kante oder Ecke haben, entfallen (Liste: #108). Die App
-  wählt den Punkt, dessen Bilder am weitesten auseinander, vom Rand und von den übrigen Elementen weg liegen;
-  Koordinaten als Brüche mit Nenner 5, 8, 10 oder 12; wo die Bilder eng liegen, `og=0.5`.
+- In experiments on multiplicity the object lies, where possible, on a symmetry element inside the cell,
+  not on its edge (`tests/walkthrough.test.ts`). Counting fractions is practised by the experiment “Counting fractions”
+  (ch. 1); generated variants (positions in #108) are not commissioned.
+- Each has a `chapter` (the one it mainly practises), per mode in the order of the chapters (“Mirror line
+  or glide line” ch. 5).
+- **“Design a pattern”:** one misconception each on the chosen group (one atom in *p*1 already has the
+  symmetry *p*2), on the glide line (no special position), on centring (more images than operations of the
+  point group) and on the orientation of a motif on a mirror line. An action stays in the mode (a
+  change of mode ends the experiment). Atoms in the glide task with `bonds=0`.
+- **Generated experiments** (`src/experiments.ts`): “At how many sites?” asks for the multiplicity for every Wyckoff position
+  of every plane group (except p1); positions whose points always have an image on an edge or corner are left out (list: #108). The app
+  chooses the point whose images lie furthest apart and away from the edge and from the other elements;
+  coordinates as fractions with denominator 5, 8, 10 or 12; where the images are close, `os=0.5`.
 
-## Rechenkern symcrys
+## Calculation core symcrys
 
-`symcrys` ist das npm-Paket von manganite/symcrys (Rust mit WebAssembly) in fester Version; Vite baut die
-`.wasm`-Datei mit ein. Anbindung in `src/core.ts`. Probleme und Ideen zu symcrys werden dort als Issue
-erfasst; was fehlt, wird keine Rechnung in der App.
+`symcrys` is the npm package of manganite/symcrys (Rust with WebAssembly) in a fixed version; Vite builds the
+`.wasm` file in. The connection is in `src/core.ts`. Problems and ideas about symcrys are filed there as
+issues; what is missing does not become a calculation in the app.
 
-- Aus symcrys: Operationen, Zentrierung, Erzeugende, Art beliebiger Operationen und die Linie, zu der eine
-  Spiegelung oder Gleitspiegelung gehört, Symmetrieelemente, Bahnen,
-  Lagesymmetrie, Wyckoff-Lagen und Punkte auf ihnen, Einrasten, Ecken und Bedingungen der asymmetrischen Einheit,
-  die Schreibweise „Symmetry operations“ der ITA (`describe`; *a* und *b* nur für +½, sonst *g* mit Vektor).
-- In der App: Darstellung und deutsche Texte, die Form `{ R, t }`, der Text einer Linie (`lineText`), die Erzeugenden
-  in der Reihenfolge der App (Zentrierung zuletzt), der Bereich, den Bedingungen der asymmetrischen Einheit
-  zulassen (`src/asymmetric-unit.ts`, Link `aup`), die Bestimmung der Gruppe eines Musters
-  (`src/determination.ts`, symcrys#376) und `pointGroup` (`src/symmetry.ts`).
-- **Einrasten** nach der Regel von symcrys: unter den Lagen in der Toleranz die mit der kleinsten Zähligkeit, unter
-  gleichen die nächste (Abstand je Koordinate).
-- **Gegenprobe:** `tests/ita2006.ts` und `tests/previous.ts`, verglichen in `tests/core.test.ts`, die Linie einer
-  Operation in `tests/derivation.test.ts`. In `src/plane-groups.ts` steht nur, was symcrys nicht hat.
-- **Reihenfolge der Elemente:** Drehpunkte nach Koordinaten, Linien nach Richtung, darin die ursprungsnächste
-  zuerst („Herkunft der Elemente“ nennt je Klasse das erste).
+- From symcrys: operations, centring, generators, the kind of arbitrary operations and the line a
+  reflection or glide reflection belongs to, symmetry elements, orbits,
+  site symmetry, Wyckoff positions and points on them, snapping, corners and conditions of the asymmetric unit,
+  the notation “Symmetry operations” of ITA (`describe`; *a* and *b* only for +½, otherwise *g* with a vector).
+- In the app: presentation and texts, the form `{ R, t }`, the text of a line (`lineText`), the generators
+  in the order of the app (centring last), the region that the conditions of the asymmetric unit
+  allow (`src/asymmetric-unit.ts`, link `aup`), the determination of the group of a pattern
+  (`src/determination.ts`, symcrys#376) and `pointGroup` (`src/symmetry.ts`).
+- **Snapping** by the rule of symcrys: among the positions within the tolerance the one with the smallest multiplicity, among
+  equal ones the nearest (distance per coordinate).
+- **Cross-check:** `tests/ita2006.ts` and `tests/previous.ts`, compared in `tests/core.test.ts`, the line of an
+  operation in `tests/derivation.test.ts`. `src/plane-groups.ts` holds only what symcrys does not have.
+- **Order of the elements:** rotation points by coordinates, lines by direction, within that the one closest to the origin
+  first (“Origin of the elements” names the first of each class).
 
-## Daten getrennt vom Code (Leitfaden Abschn. 9)
+## Data separate from code (family guide, section 9)
 
-- Datendateien: `plane-groups.ts`, `symbols.ts`, `determine.ts`, `quiz-bank.ts`, `help-texts.ts`,
+- Data files: `plane-groups.ts`, `symbols.ts`, `determine.ts`, `quiz-bank.ts`, `help-texts.ts`,
   `help-guide.ts`, `presets.ts`.
-- `presets.ts` ist eine Ausnahme (Bauhelfer und Ausdrücke statt Literale), abgesichert durch
-  `tests/structure.test.ts`. Suche nach Kennung (`planeGroup(id)`, `preset(id)`) bleibt in der Datendatei.
-- Im Code: Formen der Motive und Ornamente (`motifs.ts`, `ORNAMENTS`, `FLAG`), Schriften in `sketches.ts`,
-  `STEREO_HASH` in `references.ts` (Schnittstelle zur Stereo-App).
-- `help-data.ts` ist Code: Sie stellt Modi, Erste Schritte und Experimente zusammen; App und Hilfeseite nehmen
-  die Liste `EXPERIMENTS` von dort.
-- `derivation.ts`, `derivation-text.ts`, `text.ts` setzen Sätze aus berechneten Teilen zusammen.
+- `presets.ts` is an exception (construction helpers and expressions instead of literals), secured by
+  `tests/structure.test.ts`. Lookup by identifier (`planeGroup(id)`, `preset(id)`) stays in the data file.
+- In the code: shapes of the motifs and ornaments (`motifs.ts`, `ORNAMENTS`, `FLAG`), fonts in `sketches.ts`,
+  `STEREO_HASH` in `references.ts` (interface to the stereo app).
+- `help-data.ts` is code: it puts together modes, first steps and experiments; app and help page take
+  the list `EXPERIMENTS` from there.
+- `derivation.ts`, `derivation-text.ts`, `text.ts` compose sentences from computed parts.
 
-## Konventionen
+## Conventions
 
-- **Speicher:** Service-Worker-Cache `plane-groups-`, Zustand `plane-groups-appState`, Quiz `plane-groups-quiz`, Erste
-  Schritte `plane-groups-intro` (gesehene Modi, z. B. `group,structure`), Experimente `plane-groups-experiments` (bleibt beim
-  Zurücksetzen wie das Quiz), Sprache `plane-groups-language` (bleibt ebenfalls). Das Präfix `plane-groups-` bleibt (gemeinsamer Ursprung der Apps). Ändert sich das Format
-  des Zustands, steigt `STORAGE_VERSION` (`src/state.ts`), ein Stand anderer Version wird verworfen; unbekannte
-  Werte in `plane-groups-intro` zählen nicht.
-- **Link-Adressen** sind Schnittstelle, noch nicht stabil: Ein Bruch ist erlaubt (MINOR, CHANGELOG „Geändert“ mit
-  Hinweis), alter Code zum Umrechnen entfällt. Die Werte stehen in `src/state.ts` (`TOGGLES`, `SHAPES`,
-  `ZOOM_RANGE`, `ZOOM_A_RANGE`, `OBJECT_RANGE`). Zur Stereo-App verlinkt die App mit `blick=1–3` die 10 polaren
-  Punktgruppen.
-- **Zahlen aus Link und Speicher:** Regler-Werte (Gitter, „Gitter und Basis“, Zoom, Objekt- und Motivgrösse) auf
-  den nächsten gültigen Wert, Drehwinkel in 0° bis unter 360°. `step` und `build` sind ganzzahlige Auswahl:
-  ausserhalb 0 … 25 bzw. 0 … 20 der Startwert. Koordinaten jenseits ±10⁶ (Basis ±10³) ebenso. Neue Felder gehören
-  in `checkState` und `tests/roundtrip.test.ts`.
-- **Bindungen** aus der periodischen Zelle (`bondsBasis`): einmal je Paar der Basis bestimmt und auf die Bilder
-  übertragen.
+- **Storage:** service worker cache `plane-groups-`, state `plane-groups-appState`, quiz `plane-groups-quiz`, first
+  steps `plane-groups-intro` (modes seen, e.g. `group,structure`), experiments `plane-groups-experiments` (stays on
+  reset like the quiz), language `plane-groups-language` (stays as well). The prefix `plane-groups-` stays (common origin of the apps). If the format
+  of the state changes, `STORAGE_VERSION` (`src/state.ts`) goes up and a state of another version is discarded; unknown
+  values in `plane-groups-intro` do not count.
+- **Link addresses** are an interface, not yet stable: a break is allowed (MINOR, CHANGELOG “Changed” with a
+  note), old code for converting is dropped. The values are in `src/state.ts` (`TOGGLES`, `SHAPES`,
+  `ZOOM_RANGE`, `ZOOM_A_RANGE`, `OBJECT_RANGE`). The app links to the stereo app with `blick=1–3` for the 10 polar
+  point groups.
+- **Numbers from link and storage:** slider values (lattice, “Lattice and basis”, zoom, object and motif size) are set to
+  the nearest valid value, rotation angles to 0° up to below 360°. `step` and `build` are integer choices:
+  outside 0 … 25 and 0 … 20 respectively the start value. Coordinates beyond ±10⁶ (basis ±10³) likewise. New fields belong
+  in `checkState` and `tests/roundtrip.test.ts`.
+- **Bonds** from the periodic cell (`bondsBasis`): determined once per pair of the basis and carried over to the
+  images.
 
-## Fallstricke
+## Pitfalls
 
-- Lokale Tests mit HTML-Fragmenten laufen im Quirks-Modus; Fehler wie `<table>` in `<p>` zeigen sich erst im
-  Standards-Modus.
-- **Toleranzen der Bestimmung** (`src/determination.ts`): Lagen mit `TOL` = 10⁻⁴, Metrik mit 10⁻⁹ relativ; keine
-  grössere Toleranz der Metrik. Translationen der kleinsten Zelle auf Vielfache von 1/*N* gerundet, Ursprung bis
-  `TOL` lösbar (`tests/tolerances.test.ts`).
-- Bekannte Fehler in Büchern: `docs/literatur.md`.
+- Local tests with HTML fragments run in quirks mode; errors such as `<table>` in `<p>` only show in
+  standards mode.
+- **Tolerances of the determination** (`src/determination.ts`): positions with `TOL` = 10⁻⁴, metric with 10⁻⁹ relative; no
+  larger tolerance of the metric. Translations of the smallest cell rounded to multiples of 1/*N*, origin solvable up to
+  `TOL` (`tests/tolerances.test.ts`).
+- Known errors in books: `docs/literatur.md`.
 
-## Konzepte
+## Concepts
 
-`docs/konzept-2d-app.md` und `docs/konzept-muster-entwerfen.md` haben einen Statuskopf und werden nicht
-nachgeführt. Neue Entscheidungen stehen hier, offene Punkte in den Issues (z. B. #38).
+`docs/konzept-2d-app.md` and `docs/konzept-muster-entwerfen.md` (German) have a status header and are not
+kept up to date. New decisions are recorded here, open points in the issues (e.g. #38).
