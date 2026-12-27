@@ -13,6 +13,6 @@ here. This file holds only what is specific to this app.
 - Diagrams follow International Tables for Crystallography, Vol. A: *a* points down, *b* to the
   right, origin top left.
 - The layout of this app is not final: it is to be optimised, and is no pattern for other apps yet.
-  [`GUIDE.md`](GUIDE.md), "Seitenleiste und Tafel" and "Zeichnung, Erklärungen, Zoom", still
-  describes a side bar and other places of controls than the app has. For where things are, the app
-  holds; do not move them back to match those sections. What they say about behaviour holds.
+  [`GUIDE.md`](GUIDE.md) still describes an earlier layout in places (side bar, panel headers, zoom
+  buttons). For where controls are and how they are shown, the app holds; do not move them back to
+  match the text ([#4](https://github.com/symcrys/plane-groups/issues/4)).
