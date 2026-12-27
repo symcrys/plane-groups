@@ -33,21 +33,21 @@ const DESIGN = '#m=design&g=p4gm&basis=leaf,1,1/5,1/8,30;atom,2,1/2,0,0';
 export const IMAGES: Figure[] = [
   { file: 'docs/screenshot.png', urlState: '#m=group&g=p4gm' },
   // plane groups
-  { file: 'docs/readme/eg-schritt.png', urlState: '#m=group&g=p4mm&step=4', crop: '#image-a' },
-  { file: 'docs/readme/eg-herkunft.png', urlState: '#m=group&g=p4gm&derivation=1&explain=4;0,0', crop: '#image-a' },
-  { file: 'docs/readme/eg-muster.png', urlState: '#m=group&g=p4gm&pe=1', crop: '#image-b' },
+  { file: 'docs/readme/group-step.png', urlState: '#m=group&g=p4mm&step=4', crop: '#image-a' },
+  { file: 'docs/readme/group-derivation.png', urlState: '#m=group&g=p4gm&derivation=1&explain=4;0,0', crop: '#image-a' },
+  { file: 'docs/readme/group-pattern.png', urlState: '#m=group&g=p4gm&pe=1', crop: '#image-b' },
   // Lattice and basis
-  { file: 'docs/readme/struktur-hbn.png', urlState: '#m=structure&p=hbn', crop: '#image-a' },
-  { file: 'docs/readme/struktur-parkett.png', urlState: '#m=structure&p=a3464', crop: '#image-b' },
-  { file: 'docs/readme/struktur-mauer.png', urlState: '#m=structure&p=fish', crop: '#image-b' },
+  { file: 'docs/readme/structure-hbn.png', urlState: '#m=structure&p=hbn', crop: '#image-a' },
+  { file: 'docs/readme/structure-tiling.png', urlState: '#m=structure&p=a3464', crop: '#image-b' },
+  { file: 'docs/readme/structure-brickwork.png', urlState: '#m=structure&p=herringbone', crop: '#image-b' },
   // design a pattern
-  { file: 'docs/readme/entwurf-zeichnen.png', urlState: DESIGN, before: STROKES, crop: '.p-a', height: 530 },
-  { file: 'docs/readme/entwurf-muster.png', urlState: `${DESIGN}&wall=1`, before: STROKES, crop: '#image-b' },
-  { file: 'docs/readme/entwurf-ranken.png', urlState: '#m=design&g=p6&basis=tendril,1,1/3,1/8,20;drop,2,3/5,1/3,40&wall=1', crop: '#image-b' },
+  { file: 'docs/readme/design-draw.png', urlState: DESIGN, before: STROKES, crop: '.p-a', height: 530 },
+  { file: 'docs/readme/design-pattern.png', urlState: `${DESIGN}&wall=1`, before: STROKES, crop: '#image-b' },
+  { file: 'docs/readme/design-tendrils.png', urlState: '#m=design&g=p6&basis=tendril,1,1/3,1/8,20;drop,2,3/5,1/3,40&wall=1', crop: '#image-b' },
   // notes, quiz, help
-  { file: 'docs/readme/skript.png', page: 'notes.html', urlState: '#glideReflection', width: 1280, height: 800 },
+  { file: 'docs/readme/notes.png', page: 'notes.html', urlState: '#glideReflection', width: 1280, height: 800 },
   { file: 'docs/readme/quiz.png', page: 'quiz.html', urlState: '', width: 1280, height: 800 },
-  { file: 'docs/readme/hilfe.png', page: 'help.html', urlState: '#design-panel-a', width: 1280, height: 800 },
+  { file: 'docs/readme/help.png', page: 'help.html', urlState: '#design-panel-a', width: 1280, height: 800 },
 ];
 
 const WIDTH = 1440, HEIGHT = 860;

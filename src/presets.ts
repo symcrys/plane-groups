@@ -87,10 +87,10 @@ export const PRESETS: Preset[] = [
   { id: 'a33336', group: 'Archimedische Parkettierungen', name: '3.3.3.3.6 (chiral)', lattice: H, basis: p6([2 / 7, 6 / 7]).map((p) => atom(p)), expected: 'p6' },
 
   // masonry and paving: bricks 2 : 1, positions across a; angle 0 = brick along b
-  { id: 'rows', group: 'Mauerwerk und Pflaster', name: t('Ohne Versatz (Kreuzfugen)', 'Stack bond (no offset)'), lattice: lattice(2, 90), basis: [brick([0, 0], 0, 1)], expected: 'p2mm' },
-  { id: 'runners', group: 'Mauerwerk und Pflaster', name: t('Läuferverband (halb versetzt)', 'Running bond (offset by half)'), lattice: Q, basis: [brick([0, 0], 0, 0.5), brick([0.5, 0.5], 0, 0.5)], expected: 'c2mm' },
+  { id: 'stack-bond', group: 'Mauerwerk und Pflaster', name: t('Ohne Versatz (Kreuzfugen)', 'Stack bond (no offset)'), lattice: lattice(2, 90), basis: [brick([0, 0], 0, 1)], expected: 'p2mm' },
+  { id: 'running-bond', group: 'Mauerwerk und Pflaster', name: t('Läuferverband (halb versetzt)', 'Running bond (offset by half)'), lattice: Q, basis: [brick([0, 0], 0, 0.5), brick([0.5, 0.5], 0, 0.5)], expected: 'c2mm' },
   { id: 'third', group: 'Mauerwerk und Pflaster', name: t('Um ein Drittel versetzt', 'Offset by one third'), lattice: lattice(2 / 3, 90), basis: [0, 1, 2].map((k) => brick([k / 3, k / 3], 0, 1 / 3)), expected: 'p2' },
-  { id: 'fish', group: 'Mauerwerk und Pflaster', name: t('Fischgrätverband', 'Herringbone bond'), lattice: F, basis: [brick([0.75, 0.125], angleOf(F, [0.5, 0.25]), Math.SQRT1_2), brick([0.25, 0.625], angleOf(F, [0.5, -0.25]), Math.SQRT1_2)], expected: 'p2gg' },
+  { id: 'herringbone', group: 'Mauerwerk und Pflaster', name: t('Fischgrätverband', 'Herringbone bond'), lattice: F, basis: [brick([0.75, 0.125], angleOf(F, [0.5, 0.25]), Math.SQRT1_2), brick([0.25, 0.625], angleOf(F, [0.5, -0.25]), Math.SQRT1_2)], expected: 'p2gg' },
   { id: 'weave', group: 'Mauerwerk und Pflaster', name: t('Flechtverband', 'Basket weave'), lattice: Q, basis: [[0.125, 0.25, 0], [0.375, 0.25, 0], [0.25, 0.625, 90], [0.25, 0.875, 90], [0.75, 0.125, 90], [0.75, 0.375, 90], [0.875, 0.75, 0], [0.625, 0.75, 0]].map(([x, y, w]) => brick([x, y], w, 0.25)), expected: 'p4gm' },
 
   // artificial spin ice: permalloy islands on the bonds

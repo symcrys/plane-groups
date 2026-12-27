@@ -20,7 +20,7 @@ Drei Modi mit je einer Frage: verstehen („Ebenengruppen“), analysieren („G
 ### Ebenengruppen
 
 <table>
-<tr><td width="33%"><img src="docs/readme/eg-schritt.png" alt="Symmetriegerüst von p4mm, Schritt 4 von „Schritt für Schritt“"></td><td width="33%"><img src="docs/readme/eg-herkunft.png" alt="Herkunft eines 4-zähligen Drehpunkts in p4gm"></td><td width="33%"><img src="docs/readme/eg-muster.png" alt="Muster von p4gm mit Symmetrieelementen"></td></tr>
+<tr><td width="33%"><img src="docs/readme/group-step.png" alt="Symmetriegerüst von p4mm, Schritt 4 von „Schritt für Schritt“"></td><td width="33%"><img src="docs/readme/group-derivation.png" alt="Herkunft eines 4-zähligen Drehpunkts in p4gm"></td><td width="33%"><img src="docs/readme/group-pattern.png" alt="Muster von p4gm mit Symmetrieelementen"></td></tr>
 <tr><td>„Schritt für Schritt“ in <i>p</i>4<i>mm</i></td><td>„Herkunft der Elemente“ in <i>p</i>4<i>gm</i></td><td>Muster mit Symmetrieelementen</td></tr>
 </table>
 
@@ -41,7 +41,7 @@ Auswahl der 17 Ebenengruppen nach Kristallsystem.
 ### Gitter und Basis
 
 <table>
-<tr><td width="33%"><img src="docs/readme/struktur-hbn.png" alt="Struktur von h-BN mit den Symmetrieelementen der bestimmten Gruppe p3m1"></td><td width="33%"><img src="docs/readme/struktur-parkett.png" alt="Archimedische Parkettierung 3.4.6.4"></td><td width="33%"><img src="docs/readme/struktur-mauer.png" alt="Fischgrätverband aus Ziegeln"></td></tr>
+<tr><td width="33%"><img src="docs/readme/structure-hbn.png" alt="Struktur von h-BN mit den Symmetrieelementen der bestimmten Gruppe p3m1"></td><td width="33%"><img src="docs/readme/structure-tiling.png" alt="Archimedische Parkettierung 3.4.6.4"></td><td width="33%"><img src="docs/readme/structure-brickwork.png" alt="Fischgrätverband aus Ziegeln"></td></tr>
 <tr><td>h-BN: Gruppe aus Gitter und Basis bestimmt</td><td>Parkettierung 3.4.6.4</td><td>Fischgrätverband</td></tr>
 </table>
 
@@ -53,7 +53,7 @@ Eine Struktur aus Gitter (*b*/*a*, γ frei) und Basis aus Motiven mit eigener Sy
 ### Muster entwerfen
 
 <table>
-<tr><td width="33%"><img src="docs/readme/entwurf-zeichnen.png" alt="Entwurf in p4gm mit Blättern, Atomen und gezeichneten Strichen"></td><td width="33%"><img src="docs/readme/entwurf-muster.png" alt="Muster des Entwurfs als Tapete"></td><td width="33%"><img src="docs/readme/entwurf-ranken.png" alt="Muster aus Ranken und Tropfen in p6"></td></tr>
+<tr><td width="33%"><img src="docs/readme/design-draw.png" alt="Entwurf in p4gm mit Blättern, Atomen und gezeichneten Strichen"></td><td width="33%"><img src="docs/readme/design-pattern.png" alt="Muster des Entwurfs als Tapete"></td><td width="33%"><img src="docs/readme/design-tendrils.png" alt="Muster aus Ranken und Tropfen in p6"></td></tr>
 <tr><td>Zeichnen in <i>p</i>4<i>gm</i></td><td>dasselbe Muster als Tapete</td><td>Ranken und Tropfen in <i>p</i>6</td></tr>
 </table>
 
@@ -71,7 +71,7 @@ Ein eigenes Muster in einer gegebenen Ebenengruppe gestalten. Die Gruppe wählt 
 ### Skript, Quiz und Hilfe
 
 <table>
-<tr><td width="33%"><img src="docs/readme/skript.png" alt="Skript, Abschnitt Gleitspiegelung, mit Inhaltsverzeichnis"></td><td width="33%"><img src="docs/readme/quiz.png" alt="Startseite des Quiz mit Stufen und Kapiteln"></td><td width="33%"><img src="docs/readme/hilfe.png" alt="Hilfeseite mit nummeriertem Bild der Tafel Entwurf"></td></tr>
+<tr><td width="33%"><img src="docs/readme/notes.png" alt="Skript, Abschnitt Gleitspiegelung, mit Inhaltsverzeichnis"></td><td width="33%"><img src="docs/readme/quiz.png" alt="Startseite des Quiz mit Stufen und Kapiteln"></td><td width="33%"><img src="docs/readme/help.png" alt="Hilfeseite mit nummeriertem Bild der Tafel Entwurf"></td></tr>
 <tr><td>Skript zum Nachlesen, mit Lernzielen je Kapitel</td><td>Quiz in drei Stufen</td><td>Hilfeseite: Anleitung zur Bedienung</td></tr>
 </table>
 

@@ -596,7 +596,7 @@ test('ornaments as motifs: characteristic points lie on the paths, and the drawi
 
 test('brick with gap: gaps of equal width, presets look as before; without gap no holes', () => {
   // former shape: points (±1, ±0.9/1.9) · 0.95 u (size 0.95 u); now size u with a gap
-  for (const id of ['rows', 'runners', 'third', 'fish', 'weave']) {
+  for (const id of ['stack-bond', 'running-bond', 'third', 'herringbone', 'weave']) {
     const v = (preset(id) as Preset);
     assert.ok(v, id);
     for (const e of v.basis) {
@@ -614,7 +614,7 @@ test('brick with gap: gaps of equal width, presets look as before; without gap n
   const k = motifCart({ motif: 'brick', angle: degrees(0), size: 0.5 }).filter((q) => q.kind === 'e').map((q) => q.c);
   assert.deepEqual([Math.abs(k[0][0] - k[1][0]), Math.abs(k[0][1] - k[3][1])], [1, 0.5]);
   // running bond with size 0.5 without a gap: still c2mm
-  const runners = (preset('runners') as Preset);
+  const runners = (preset('running-bond') as Preset);
   const without = { ...runners, basis: runners.basis.map((e) => ({ motif: e.motif, color: e.color, p: e.p, angle: e.angle, size: 0.5 })) };
   assert.equal((structureSymmetry({ ...runners.lattice, basis: without.basis }) as Determination).symbol, 'c2mm');
   // link: “f” after “m”, only for the brick; round trip

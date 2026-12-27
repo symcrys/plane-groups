@@ -439,7 +439,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Im Läuferverband sind die kürzesten Translationen gleich lang und stehen senkrecht aufeinander: Das Gitter hat die Metrik eines quadratischen Gitters. Hat der Verband deshalb 4-zählige Drehpunkte?', 'In the running bond the shortest translations have equal length and are perpendicular to each other: the lattice has the metric of a square lattice. Does the bond therefore have 4-fold rotation points?'),
         guess: [t('Ja, die Gruppe ist <i>p</i>4<i>mm</i>', 'Yes, the group is <i>p</i>4<i>mm</i>'), t('Nein, er bleibt <i>c</i>2<i>mm</i>', 'No, it stays <i>c</i>2<i>mm</i>')], correct: 1,
-        action: { text: t('Läuferverband mit Elementen zeigen', 'Show the running bond with elements'), hash: '#m=structure&p=runners' },
+        action: { text: t('Läuferverband mit Elementen zeigen', 'Show the running bond with elements'), hash: '#m=structure&p=running-bond' },
         observation: t('<i>c</i>2<i>mm</i>: nur 2-zählige Drehpunkte. Auch die konventionelle Zelle ist quadratisch, weil die Steine samt Fuge doppelt so lang wie breit sind.', '<i>c</i>2<i>mm</i>: only 2-fold rotation points. The conventional cell is square too, because the bricks including the joint are twice as long as they are wide.'),
         explanation: t('Das Kristallsystem folgt aus der Symmetrie, nicht aus der Metrik. Ein Ziegel ist zu einer Drehung um 90° nicht symmetrisch; die Metrik allein erzeugt keine 4-zähligen Drehpunkte.', 'The crystal system follows from the symmetry, not from the metric. A brick is not symmetric under a rotation by 90°; the metric alone does not create 4-fold rotation points.'),
         notes: 'lattice-and-motif',
@@ -465,7 +465,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Ziegel ohne Versatz haben <i>p</i>2<i>mm</i>. Jede zweite Reihe wird um eine halbe Steinlänge versetzt. Bleiben die senkrechten Spiegellinien durch die Steinmitten?', 'Bricks without offset have <i>p</i>2<i>mm</i>. Every second row is offset by half a brick length. Do the vertical mirror lines through the brick centres remain?'),
         guess: [t('Ja, die Zelle wird zentriert (<i>c</i>2<i>mm</i>)', 'Yes, the cell becomes centred (<i>c</i>2<i>mm</i>)'), t('Nein, es bleiben nur Drehpunkte (<i>p</i>2)', 'No, only rotation points remain (<i>p</i>2)')], correct: 0,
-        action: { text: t('Läuferverband laden', 'Load the running bond'), hash: '#m=structure&p=runners' },
+        action: { text: t('Läuferverband laden', 'Load the running bond'), hash: '#m=structure&p=running-bond' },
         observation: t('<i>c</i>2<i>mm</i>: Die Spiegellinien bleiben, dazu kommen Gleitspiegellinien entlang der waagrechten Fugen.', '<i>c</i>2<i>mm</i>: the mirror lines remain, and glide lines along the horizontal joints are added.'),
         explanation: t('Eine Steinmitte der versetzten Reihe liegt genau über einer Fuge der Reihe darunter; die Spiegelung an der senkrechten Linie durch sie passt zu beiden Reihen.', 'A brick centre of the offset row lies exactly above a joint of the row below; the reflection in the vertical line through it suits both rows.'),
         notes: 'masonry',

@@ -304,6 +304,9 @@ try {
   const zb = Number((await urlState()).match(/zoomB=([\d.]+)/)?.[1]);
   check_(zb > 1.25 && !(await urlState()).includes('&zoom='), `panel B: + and mouse wheel enlarge the pattern (zoomB=${zb})`);
   check_(await page.locator('#v-zoom').count() === 0, 'no slider “Magnification” in the side bar any more');
+  // after zooming, the button back to the initial size is shown without keyboard focus
+  await page.mouse.click(2, 2);
+  check_(((await page.locator('#zoom-b-fit').boundingBox())?.width ?? 0) > 20, 'panel B zoomed: the button back to the initial size is visible');
   // two fingers on panel A (touch via CDP): apart = larger
   const tctx = await browser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, serviceWorkers: 'block' });
   const tp = await tctx.newPage();
@@ -409,6 +412,12 @@ try {
   await focusLost('#m=group&g=p4mm', '#explain-step', 'm-explanation', 'explanation chosen in the menu', async () => { await page.locator('#m-explanation > summary').click(); });
   await focusLost('', '#m-units [data-unit="2"]', 'm-units', 'unit chosen', async () => { await page.locator('#m-units > summary').click(); });
   await focusLost('#m=group&g=p4&u=2', '#e-free', 'm-units', 'unit left');
+
+  // quiz: the chosen number of questions counts
+  await page.goto(`${basis}quiz.html`); await page.waitForTimeout(500);
+  await page.locator('#selection input[type="radio"][value="5"] + span').click();
+  await page.locator('#go').click(); await page.waitForTimeout(300);
+  check_((await text('#counter')).includes('von 5'), 'quiz: five questions chosen, five asked');
 
   // tooltips of all visible controls per mode, also without id (shared guide 5.3, missingTooltips)
   for (const m of ['group', 'structure', 'design']) {

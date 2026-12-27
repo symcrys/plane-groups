@@ -78,7 +78,7 @@ export function questionXML(q: QuestionContent & { id: string, chapter: number }
   const answers = q.answers.map((a, i) => {
     const ok = q.correct.includes(i);
     const frac = ok ? share(q.correct.length) : simple ? '0' : `-${share(nWrong)}`;
-    const fb = q.notes_?.[i] ? `<feedback format="html"><text>${cdata(html(q.notes_[i]))}</text></feedback>` : '';
+    const fb = q.answerNotes?.[i] ? `<feedback format="html"><text>${cdata(html(q.answerNotes[i]))}</text></feedback>` : '';
     if (q.type === 'text-image' || q.type === 'image-image') {
       const b = (a as ImageAnswer);
       const name = `answer${i + 1}.svg`;

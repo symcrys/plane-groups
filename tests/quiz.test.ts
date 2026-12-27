@@ -97,10 +97,10 @@ function checkQuestion(q: Omit<Question, 'status'>) {
   else assert.equal(q.correct.length, 1, `${q.id}: exactly one right answer`);
   const keys = q.answers.map((a) => (typeof a === 'string' ? text(a) : a.app));
   assert.equal(new Set(keys).size, keys.length, `${q.id}: duplicate answer`);
-  const notes_ = q.notes_;
-  assert.ok(notes_, `${q.id}: hints missing`);
-  assert.equal(notes_.length, q.answers.length, q.id);
-  notes_.forEach((h, i) => {
+  const answerNotes = q.answerNotes;
+  assert.ok(answerNotes, `${q.id}: hints missing`);
+  assert.equal(answerNotes.length, q.answers.length, q.id);
+  answerNotes.forEach((h, i) => {
     if (q.correct.includes(i)) assert.equal(h, null, `${q.id}: hint at the right answer ${i}`);
     else assert.ok(typeof h === 'string' && h.length > 10, `${q.id}: hint for answer ${i} is missing`);
   });
@@ -334,7 +334,7 @@ test('questions: references to figures of the notes exist and lie in the chapter
   const fig = new Set([...notes.matchAll(/<b>Abb\. (\d+\.\d+)([a-z]?)<\/b>/g)].flatMap((m) => [m[1], m[1] + m[2]]));
   const error: string[] = [];
   for (const q of BANK) {
-    for (const t of ([q.question, q.explanation, q.source, ...(q.notes_ as (string | null)[])].filter(Boolean) as string[])) {
+    for (const t of ([q.question, q.explanation, q.source, ...(q.answerNotes as (string | null)[])].filter(Boolean) as string[])) {
       if (/Hoffmann|Borchardt|ITA/.test(t) && !/Skript/.test(t)) continue;
       for (const m of t.matchAll(/(?:Skript[^;]*?)?Abb\. (\d+)\.(\d+)([a-z]?)/g)) {
         const before_ = t.slice(Math.max(0, (m.index as number) - 40), m.index);
@@ -445,7 +445,7 @@ test('questions: in English too the length does not give away the right answer',
 test('question texts: no block elements (they must not stand in a paragraph, checklist and Moodle put <p>)', () => {
   const block = /<(table|tbody|tr|td|div|p|ul|ol|li|h\d|figure)[\s>]/i;
   const check_ = (q: Question | import('crystallography-shared/js/quiz-core.ts').QuestionContent & { id: string }) => {
-    for (const t of ([q.question, q.explanation, ...(q.notes_ || []), ...q.answers.map((a) => (typeof a === 'string' ? a : ''))].filter(Boolean) as string[])) {
+    for (const t of ([q.question, q.explanation, ...(q.answerNotes || []), ...q.answers.map((a) => (typeof a === 'string' ? a : ''))].filter(Boolean) as string[])) {
       assert.ok(!block.test(t), `${q.id}: block element in “${t.slice(0, 60)}…”`);
     }
   };

@@ -95,8 +95,8 @@ body.shifts #image-a { cursor: grabbing; }
    keyboard and show as soon as one of them has the focus. */
 .zoomtools { position: absolute; right: 6px; bottom: 6px; z-index: 2; gap: 4px; align-items: center; flex-wrap: nowrap; }
 .zoomtools button { background: var(--card); }
-.zoomtools:not(:focus-within) > :is(.sym, output):not([id$="-passen"]) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
-.zoomtools:not(:focus-within) > [id$="-passen"]:disabled { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.zoomtools:not(:focus-within) > :is(.sym, output):not([id$="-fit"]) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.zoomtools:not(:focus-within) > [id$="-fit"]:disabled { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .zoomValue { font: 0.72rem var(--font-mono); color: var(--muted); min-width: 3.4em; text-align: center; background: var(--card); }
 
 /* Explanations in panel A: selection as a menu in the header, a bar to step through them below the drawing */

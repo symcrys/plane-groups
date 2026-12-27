@@ -29,12 +29,12 @@ const PRINT_CSS = `
   .toc a { color: inherit !important; text-decoration: none !important; }
   main, article { max-width: none !important; margin: 0 !important; padding: 0 !important; }
   article > section { break-before: page; margin-top: 0 !important; }
-  .teil { break-before: page; break-inside: avoid; }
-  .teil + section { break-before: avoid; }
+  .part { break-before: page; break-inside: avoid; }
+  .part + section { break-before: avoid; }
   h2, h3, h4, h5 { break-after: avoid; }
   figure, .fig-row, .fig-grid5, table, .tabwrap, .schema, .symlegende li, pre, .fig-note,
-  .box.merke, .box.app, .box.ziele, .box.zusammen { break-inside: avoid; }
-  /* zwei Reihen derselben Abbildung und ihre gemeinsame Anmerkung nicht trennen */
+  .box.remember, .box.app, .box.goals, .box.together { break-inside: avoid; }
+  /* do not separate two rows of one figure and their common note */
   .fig-row + .fig-row, .fig-row + .fig-note, .fig-grid5 + .fig-note { break-before: avoid; }
   p { orphans: 3; widows: 3; }
   .tabwrap { overflow: visible !important; }

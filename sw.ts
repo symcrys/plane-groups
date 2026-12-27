@@ -26,7 +26,9 @@ function checksum(text: string) {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
-// choose the prefix unique per app and do not change it: activate deletes old caches by the prefix
+// choose the prefix unique per app and do not change it: activate deletes old caches by the prefix. OLD_PREFIX is the
+// one of earlier versions, so that their caches go away too
+const OLD_PREFIX = 'ebenengruppen-';
 const CACHE = `plane-groups-${VERSION}-${checksum(JSON.stringify(LIST))}`;
 const FILES = ['./', ...LIST.map((e) => e.url)];
 
@@ -42,7 +44,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('plane-groups-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => (k.startsWith('plane-groups-') || k.startsWith(OLD_PREFIX)) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

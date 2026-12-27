@@ -43,7 +43,7 @@ test('element at position → coordinates: the right answer is the operation of 
       for (let j = 1; j < i; j++) assert.ok(!equalModLattice(ops[i], ops[j]), `${id}: twice`);
       // the hint names the element that belongs to the coordinates of the distractor
       const d = kind(ops[i]);
-      const h = text((q.notes_[i] as string));
+      const h = text((q.answerNotes[i] as string));
       if (d.kind === 'rot') assert.match(h, /Drehung um 180°/, id);
       else assert.match(h, d.kind === 'mirror' ? /Spiegelung an/ : /Gleitspiegelung an/, id);
     }
@@ -83,7 +83,7 @@ test('glide lines: explanation (parallel to mirror lines, midway between two nei
       if (g === 'p4mm') assert.ok(Math.abs(gl.direction[0]) === Math.abs(gl.direction[1]), 'p4mm: glide line not diagonal');
     }
     // hints say that the distractor has no glide lines
-    for (const h of UNNAMED_GLIDES.make(g).notes_.slice(1)) assert.match(text((h as string)), /keine (Spiegel- oder )?Gleitspiegellinien|Gleitspiegellinien hat sie keine/, g);
+    for (const h of UNNAMED_GLIDES.make(g).answerNotes.slice(1)) assert.match(text((h as string)), /keine (Spiegel- oder )?Gleitspiegellinien|Gleitspiegellinien hat sie keine/, g);
   }
 });
 
@@ -117,7 +117,7 @@ test('order of composition: abelian exactly if the group table is symmetric', ()
       }
     };
     check_(q.explanation, pgs[0]);
-    q.notes_.forEach((h, i) => { if (h) check_(h, pgs[i]); });
+    q.answerNotes.forEach((h, i) => { if (h) check_(h, pgs[i]); });
   }
 });
 

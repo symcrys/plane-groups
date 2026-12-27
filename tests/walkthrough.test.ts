@@ -110,7 +110,7 @@ test('learning experiments: observations agree with the app (multiplicity, opera
     assert.deepEqual(b.basis.map((e) => Number(e.angle)).sort(), a.basis.map((e) => Number(e.angle)).filter((w) => w % 180 === 0).sort());
   }
   // running bond: conventional cell square, group without 4-fold rotation points
-  { const v = (preset('runners') as import('../src/presets.ts').Preset); assert.equal(v.lattice.ba, 1); assert.equal(Number(v.lattice.gamma), 90); }
+  { const v = (preset('running-bond') as import('../src/presets.ts').Preset); assert.equal(v.lattice.ba, 1); assert.equal(Number(v.lattice.gamma), 90); }
   // counting lattice points: two lattice points (atoms) in the conventional centred cell, cell twice as large as
   // primitive
   assert.equal(appState(urlState('latticePoints', 0)).structure.basis.length, 2);

@@ -72,9 +72,9 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
       const owned = CHAPTERS.reduce((n, k) => n + (COUNT[k.no]?.[s] || 0), 0);
       const lab = document.createElement('label');
       lab.className = 'level';
-      lab.innerHTML = t(`<input type="radio" name="stufe" value="${s}"${owned ? '' : ' disabled'}>
+      lab.innerHTML = t(`<input type="radio" name="level" value="${s}"${owned ? '' : ' disabled'}>
         <span class="no">Stufe ${s}</span><b>${LEVELS[s].name}</b><span class="t">${LEVELS[s].text}</span>
-        <span class="n">${owned ? `${owned} ${owned === 1 ? 'Frage' : 'Fragen'}${s > 1 ? `, dazu die der Stufe${s > 2 ? 'n 1 und 2' : ' 1'}` : ''}` : 'folgt'}</span>`, `<input type="radio" name="stufe" value="${s}"${owned ? '' : ' disabled'}>
+        <span class="n">${owned ? `${owned} ${owned === 1 ? 'Frage' : 'Fragen'}${s > 1 ? `, dazu die der Stufe${s > 2 ? 'n 1 und 2' : ' 1'}` : ''}` : 'folgt'}</span>`, `<input type="radio" name="level" value="${s}"${owned ? '' : ' disabled'}>
         <span class="no">Level ${s}</span><b>${LEVELS[s].name}</b><span class="t">${LEVELS[s].text}</span>
         <span class="n">${owned ? `${owned} ${owned === 1 ? 'question' : 'questions'}${s > 1 ? `, plus those of level${s > 2 ? 's 1 and 2' : ' 1'}` : ''}` : 'to come'}</span>`);
       box.append(lab);
@@ -290,7 +290,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     // Notes on the chosen wrong answers and on missed correct ones
     const why = [];
     for (const i of [...selected].sort()) {
-      if (!q.correct.includes(i) && q.notes_?.[i]) why.push(`<p><b>${BU[i]}:</b> ${q.notes_[i]}</p>`);
+      if (!q.correct.includes(i) && q.answerNotes?.[i]) why.push(`<p><b>${BU[i]}:</b> ${q.answerNotes[i]}</p>`);
     }
     const missed = q.correct.filter((i) => !selected.has(i));
     if (!ok && missed.length) why.push(t(`<p>Richtig ${missed.length === 1 ? 'ist' : 'sind'} ${missed.map((i) => BU[i]).join(' und ')}${q.correct.length > missed.length ? ' ebenfalls' : ''}.</p>`, `<p>${missed.map((i) => BU[i]).join(' and ')} ${missed.length === 1 ? 'is' : 'are'}${q.correct.length > missed.length ? ' also' : ''} correct.</p>`));

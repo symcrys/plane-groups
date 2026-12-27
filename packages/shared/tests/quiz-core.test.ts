@@ -10,7 +10,7 @@ import type { Question, Generator, Candidate, Level, Status } from '../js/quiz-c
 
 const question = (id: string, level: Level, chapter: number, status: Status = 'reviewed'): Question => ({
   id, level: level, chapter: chapter, status, type: 'simple', question: id, answers: ['a', 'b', 'c', 'd'], correct: [0],
-  notes_: [null, 'b falsch', 'c falsch', 'd falsch'], explanation: '', source: '',
+  answerNotes: [null, 'b falsch', 'c falsch', 'd falsch'], explanation: '', source: '',
 });
 const BANK: Question[] = [];
 for (const k of [1, 2]) for (const s of ([1, 2, 3] as Level[])) for (let i = 0; i < 8; i++) BANK.push(question(`k${k}-s${s}-${i}`, s, k));
@@ -152,7 +152,7 @@ test('drawing: priority for questions never answered', () => {
 test('posing and checking: shuffled answers, right ones carried along', () => {
   const q = pose({ key: 'a', level: 1, chapter: 1, question: BANK[0] }, rng(7));
   assert.equal(q.answers[q.correct[0]], 'a');
-  assert.equal(q.notes_?.[q.correct[0]], null);
+  assert.equal(q.answerNotes?.[q.correct[0]], null);
   assert.ok(check(q, q.correct));
   assert.ok(!check(q, [...q.correct, (q.correct[0] + 1) % 4]));
   assert.deepEqual(shuffle([1, 2, 3], rng(1)).sort(), [1, 2, 3]);

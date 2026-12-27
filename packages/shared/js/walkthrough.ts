@@ -252,7 +252,7 @@ export function chooseParameter(a: Generated, snapshot: Progress, chance: () => 
 /**
  * HTML of the list of walkthroughs of a mode (buttons data-walkthrough). According to the progress (key = id): last
  * correct ✓, played through ○, each with a text for screen readers (not by colour only); below it the overview and
- * “Delete progress” (data-delete) as soon as something has been played through. With chapter grouped by chapters, as
+ * “Delete progress” (data-remove) as soon as something has been played through. With chapter grouped by chapters, as
  * byChapter() decides (from GROUP_FROM entries on, on average CUT_FROM per chapter): per group a title and a list,
  * numbered continuously (#107). The title is not a heading but labels the list (aria-labelledby, like `.group-title`):
  * the card “Experiments” only has a `<summary>`, no heading under which it could be placed.

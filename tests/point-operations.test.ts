@@ -75,7 +75,7 @@ test('generated questions on subgroups: answers and hints recalculated', () => {
       assert.equal(OPERATIONS[pg][c].name, m[3], `${p}: ${t}`);
       if (s) assert.ok(s.includes(index(pg, m[1])) && s.includes(index(pg, m[2])) && !s.includes(c), `${p}: ${t}`);
     };
-    q.notes_.forEach((h, i) => { if (h) check_(h, sets[i]); });
+    q.answerNotes.forEach((h, i) => { if (h) check_(h, sets[i]); });
     check_(q.explanation, null);
     // no outward property gives away the correct answer
     const memo = (s: number[]) => [s.length, s.filter((i) => OPERATIONS[pg][i].kind === 'm').length, s.includes(0)];

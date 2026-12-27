@@ -108,7 +108,7 @@ test('quiz generator “leitfragen”: the description leads to the right group,
     assert.equal(new Set(q.answers.map((a) => withoutTags((a as string)))).size, 4, d.symbol);
     q.answers.slice(1).forEach((a, i) => {
       const x = withoutTags((a as string));
-      const [f, w] = read(((q.notes_ as string[])[i + 1] as string).replace(/^.*gilt dagegen: /, '').replace(/^./, (c) => c.toUpperCase()));
+      const [f, w] = read(((q.answerNotes as string[])[i + 1] as string).replace(/^.*gilt dagegen: /, '').replace(/^./, (c) => c.toUpperCase()));
       assert.equal(answers(x)[(f as 'n')], w, `${d.symbol}/${x}: hint is not true for ${x}`);
       assert.notEqual(descr[f], w, `${d.symbol}/${x}: hint does not contradict the description`);
     });
@@ -161,7 +161,7 @@ test('key questions cited in quiz and experiments in the wording of the data', a
   const { WALKTHROUGHS } = await import('../src/help-texts.ts');
   const lang = new Set(Object.values(KEY_QUESTIONS).map((l) => l.lang));
   const texts = [
-    ...BANK.filter((q) => q.id.startsWith('bs-')).map((q) => JSON.stringify([q.question, q.answers, q.notes_, q.explanation])),
+    ...BANK.filter((q) => q.id.startsWith('bs-')).map((q) => JSON.stringify([q.question, q.answers, q.answerNotes, q.explanation])),
     JSON.stringify(WALKTHROUGHS),
   ];
   let n = 0;

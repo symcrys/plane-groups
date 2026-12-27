@@ -8,7 +8,7 @@
 //   | 'image-image' (question with an image, answers are images),
 //   question (HTML), image (image spec), imageAlt, imageOpt (passed on to the image function of the app),
 //   answers (HTML, or for 'text-image' and 'image-image' { app: image spec, alt }),
-//   correct (indices), notes_ (per answer: why it is wrong; null for correct ones),
+//   correct (indices), answerNotes (per answer: why it is wrong; null for correct ones),
 //   explanation, notes (anchor in the notes), app (link address of a view of the app), source.
 //   Image spec: whatever the image function of the app understands, usually a link address of the app.
 // Generator (generated questions): { id, chapter, status, levels: [s], params(s) → [p], make(p, s) → question without
@@ -30,7 +30,7 @@ export type ImageOptions = { small?: boolean, [name: string]: unknown };
 export type ImageAnswer = { app: ImageSpec, alt: string };
 /**
  * Content of a question, without classification (this is what a generator returns). answers: HTML, or images for
- * 'text-image' and 'image-image'; correct: indices of the correct answers; notes_: per answer why it is wrong (null
+ * 'text-image' and 'image-image'; correct: indices of the correct answers; answerNotes: per answer why it is wrong (null
  * for correct ones); checkRun: data for a recalculation in the tests of the app (the app defines the structure; kind,
  * if given, is named by the question list as the kind of recalculation).
  */
@@ -43,7 +43,7 @@ export type QuestionContent = {
   imageOpt?: ImageOptions;
   answers: (string | ImageAnswer)[];
   correct: number[];
-  notes_?: (string | null)[] | null;
+  answerNotes?: (string | null)[] | null;
   explanation: string;
   notes?: string;
   app?: string;
@@ -249,19 +249,19 @@ export function draw(cands: readonly Candidate[], { level: level, chapter: chapt
 }
 
 /**
- * Concrete question for a candidate, with shuffled answers (correct and notes_ renumbered).
+ * Concrete question for a candidate, with shuffled answers (correct and answerNotes renumbered).
  */
 export function pose(cand: Candidate, rand: () => number = Math.random): PosedQuestion {
   // without a question the candidate comes from a generator (candidates())
   const gen = (cand.gen as Generator);
   const q0 = cand.question || { ...gen.make((cand.param as string), cand.level), id: cand.key, level: cand.level, chapter: gen.chapter, status: gen.status };
   const order = shuffle(q0.answers.map((_, i) => i), rand);
-  const h = q0.notes_;
+  const h = q0.answerNotes;
   return {
     ...q0,
     key: cand.key,
     answers: order.map((i) => q0.answers[i]),
-    notes_: h ? order.map((i) => h[i]) : null,
+    answerNotes: h ? order.map((i) => h[i]) : null,
     correct: q0.correct.map((i) => order.indexOf(i)).sort((a, b) => a - b),
   };
 }

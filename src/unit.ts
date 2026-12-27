@@ -294,7 +294,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         if (q.correct.includes(i)) b.classList.add('correct');
         else if (choice.has(i)) b.classList.add('wrong');
       });
-      const why = [...choice].sort().filter((i) => !q.correct.includes(i) && q.notes_?.[i]).map((i) => `<p><b>${BU[i]}:</b> ${q.notes_?.[i]}</p>`).join('');
+      const why = [...choice].sort().filter((i) => !q.correct.includes(i) && q.answerNotes?.[i]).map((i) => `<p><b>${BU[i]}:</b> ${q.answerNotes?.[i]}</p>`).join('');
       const correct = ok ? '' : t(`<p>Richtig ${q.correct.length === 1 ? 'ist' : 'sind'} ${q.correct.map((i) => BU[i]).join(' und ')}.</p>`, `<p>${q.correct.length === 1 ? 'The correct answer is' : 'The correct answers are'} ${q.correct.map((i) => BU[i]).join(' and ')}.</p>`);
       const back_ = (box.querySelector('.e-back') as HTMLElement);
       back_.innerHTML = `<p><b>${ok ? t('Richtig.', 'Correct.') : t('Nicht richtig.', 'Not correct.')}</b></p>${why}${correct}<p>${q.explanation}</p>

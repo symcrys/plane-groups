@@ -106,7 +106,7 @@ test('images of a rotated, mirrored flag in p4: angles further by 90° each, nev
  * the smaller cell, basket weave (p4gm) two bricks per conventional cell of different direction on the mirror lines
  * (4c), one orbit.
  */
-const ORBITS: Record<string, number> = { triangle3: 1, fish: 1, third: 1, weave: 1 };
+const ORBITS: Record<string, number> = { triangle3: 1, herringbone: 1, third: 1, weave: 1 };
 
 test('representatives: from every preset, converted to the conventional cell, one motif per orbit; written out the same structure', () => {
   const changed = [];
@@ -128,7 +128,7 @@ test('representatives: from every preset, converted to the conventional cell, on
     assert.ok(equalSets(writeOut(g, M, vt), u.basis), `${v.id}: written out as before`);
     if (ORBITS[v.id] !== undefined) assert.equal(vt.length, ORBITS[v.id], `${v.id}: orbits`);
   }
-  assert.deepEqual(changed.sort(), ['fish', 'third', 'triangle3', 'weave'], 'presets with another cell or another origin');
+  assert.deepEqual(changed.sort(), ['herringbone', 'third', 'triangle3', 'weave'], 'presets with another cell or another origin');
 });
 
 test('conversion from the primitive to the centred cell: the representatives supplement the images under the centring', () => {
