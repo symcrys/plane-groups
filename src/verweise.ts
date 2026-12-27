@@ -11,6 +11,7 @@
 // (a nach links unten, b nach rechts). Abweichung bei m: Die Stereo-App hat nur die Spiegelebene
 // ⊥ b (bzw. ⊥ c), die Ebenengruppen pm, pg, cm nach ITA haben Spiegellinien ⊥ a (Tooltip).
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import type { Ebenengruppe } from './ebenengruppen.ts';
 
 export const STEREO = 'https://manganite.github.io/stereography/index.html';
@@ -50,11 +51,11 @@ export function stereoLink(daten: Ebenengruppe) {
 
 /** Hinweis zum Link (Tooltip). */
 export function stereoHinweis(daten: Ebenengruppe) {
-  const app = 'in der App „Stereographische Projektion“ öffnen';
+  const app = t('in der App „Stereographische Projektion“ öffnen', 'open in the app “Stereographic Projection”');
   const k = schluessel(daten);
   if (k === '1' || k === 'm') {
-    return `Punktgruppe ${k} ${app}: Symmetriegerüst und Objekt, Blick entlang c${k === 'm' ? '. Die Spiegelebene steht dort ⊥ b und erscheint als Linie entlang a; hier liegen die Spiegellinien nach ITA ⊥ a, also um 90° gedreht' : ''}.`;
+    return t(`Punktgruppe ${k} ${app}: Symmetriegerüst und Objekt, Blick entlang c${k === 'm' ? '. Die Spiegelebene steht dort ⊥ b und erscheint als Linie entlang a; hier liegen die Spiegellinien nach ITA ⊥ a, also um 90° gedreht' : ''}.`, `Point group ${k} ${app}: symmetry diagram and object, viewed along c${k === 'm' ? '. The mirror plane stands there ⊥ b and appears as a line along a; here the mirror lines following ITA are ⊥ a, i.e. rotated by 90°' : ''}.`);
   }
   const name = k === '2mm' ? 'mm2' : k;
-  return `Punktgruppe ${name} ${app}: Pedion mit Flächenmuster, Blick senkrecht auf die Fläche. Das Muster hat genau die Punktgruppe der Ebene; der Umriss stammt von einer Ergänzungsform und kann symmetrischer aussehen.`;
+  return t(`Punktgruppe ${name} ${app}: Pedion mit Flächenmuster, Blick senkrecht auf die Fläche. Das Muster hat genau die Punktgruppe der Ebene; der Umriss stammt von einer Ergänzungsform und kann symmetrischer aussehen.`, `Point group ${name} ${app}: pedion with a surface pattern, viewed perpendicular to the face. The pattern has exactly the point group of the plane; the outline comes from a complementary form and may look more symmetric.`);
 }

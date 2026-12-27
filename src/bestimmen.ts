@@ -4,6 +4,8 @@
 // Skript (Kap. 8) und später in der geführten Bestimmung (#38). tests/bestimmen.test.ts prüft das Diagramm
 // gegen die Symmetrieelemente, die src/symmetrie.ts für alle 17 Gruppen berechnet.
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
+
 /** Schlüssel einer Leitfrage. */
 export type Leitfrage = 'n' | 'm' | 'g' | 'nichtAuf' | 'auf';
 /**
@@ -14,11 +16,11 @@ export type Knoten = string | { frage: 'n', zweige: Record<'6' | '4' | '3' | '2'
 
 /** Die Leitfragen: lang für den Text, kurz für das Diagramm (Zeilen getrennt durch \n). */
 export const LEITFRAGEN: Record<Leitfrage, { lang: string, kurz: string }> = {
-  n: { lang: 'Welche Zähligkeit hat der Drehpunkt höchster Zähligkeit (1, wenn es keinen gibt)?', kurz: 'höchste\nZähligkeit?' },
-  m: { lang: 'Gibt es eine Spiegellinie?', kurz: 'Spiegellinie?' },
-  g: { lang: 'Gibt es eine Gleitspiegellinie?', kurz: 'Gleitspiegel-\nlinie?' },
-  nichtAuf: { lang: 'Gibt es einen Drehpunkt, der auf keiner Spiegellinie liegt?', kurz: 'Drehpunkt\nnicht auf m?' },
-  auf: { lang: 'Gibt es einen Drehpunkt, der auf einer Spiegellinie liegt?', kurz: 'Drehpunkt\nauf m?' },
+  n: { lang: t('Welche Zähligkeit hat der Drehpunkt höchster Zähligkeit (1, wenn es keinen gibt)?', 'What is the order of the rotation point of highest order (1 if there is none)?'), kurz: t('höchste\nZähligkeit?', 'highest\norder?') },
+  m: { lang: t('Gibt es eine Spiegellinie?', 'Is there a mirror line?'), kurz: t('Spiegellinie?', 'Mirror line?') },
+  g: { lang: t('Gibt es eine Gleitspiegellinie?', 'Is there a glide line?'), kurz: t('Gleitspiegel-\nlinie?', 'Glide\nline?') },
+  nichtAuf: { lang: t('Gibt es einen Drehpunkt, der auf keiner Spiegellinie liegt?', 'Is there a rotation point that lies on no mirror line?'), kurz: t('Drehpunkt\nnicht auf m?', 'Rotation point\nnot on m?') },
+  auf: { lang: t('Gibt es einen Drehpunkt, der auf einer Spiegellinie liegt?', 'Is there a rotation point that lies on a mirror line?'), kurz: t('Drehpunkt\nauf m?', 'Rotation point\non m?') },
 };
 
 /** Das Flussdiagramm: zuerst die höchste Zähligkeit, dann je Zweig die übrigen Fragen. */

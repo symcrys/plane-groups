@@ -2,6 +2,7 @@
 // Die Logik steht in quiz-core.ts; Fragen, Generatoren, Kapitel und Bilder liefert die App (initQuiz).
 // Stile in css/quiz.css; den Aufbau der Seite (IDs) zeigt vorlagen/quiz.html.
 
+import { LANG, t } from './language.ts';
 import {
   STUFEN, kandidaten, zaehlen, ziehen, stellen, pruefen,
   fortschrittAus, leererFortschritt, vermerken, stand,
@@ -72,9 +73,11 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
       const eigene = KAPITEL.reduce((n, k) => n + (ANZ[k.nr]?.[s] || 0), 0);
       const lab = document.createElement('label');
       lab.className = 'stufe';
-      lab.innerHTML = `<input type="radio" name="stufe" value="${s}"${eigene ? '' : ' disabled'}>
+      lab.innerHTML = t(`<input type="radio" name="stufe" value="${s}"${eigene ? '' : ' disabled'}>
         <span class="nr">Stufe ${s}</span><b>${STUFEN[s].name}</b><span class="t">${STUFEN[s].text}</span>
-        <span class="n">${eigene ? `${eigene} ${eigene === 1 ? 'Frage' : 'Fragen'}${s > 1 ? `, dazu die der Stufe${s > 2 ? 'n 1 und 2' : ' 1'}` : ''}` : 'folgt'}</span>`;
+        <span class="n">${eigene ? `${eigene} ${eigene === 1 ? 'Frage' : 'Fragen'}${s > 1 ? `, dazu die der Stufe${s > 2 ? 'n 1 und 2' : ' 1'}` : ''}` : 'folgt'}</span>`, `<input type="radio" name="stufe" value="${s}"${eigene ? '' : ' disabled'}>
+        <span class="nr">Level ${s}</span><b>${STUFEN[s].name}</b><span class="t">${STUFEN[s].text}</span>
+        <span class="n">${eigene ? `${eigene} ${eigene === 1 ? 'question' : 'questions'}${s > 1 ? `, plus those of level${s > 2 ? 's 1 and 2' : ' 1'}` : ''}` : 'to come'}</span>`);
       box.append(lab);
     }
     if (!KAPITEL.some((k) => ANZ[k.nr]?.[wahl.stufe])) wahl.stufe = ALLE_STUFEN.find((s) => KAPITEL.some((k) => ANZ[k.nr]?.[s])) || 1;
@@ -86,7 +89,7 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
     const n = ALLE.length - GEPRUEFT.length;
     $('vorschau').hidden = n === 0;
     eingabe('entwurf-schalter').checked = entwurf;
-    $('entwurf-hinweis').textContent = `${n} ${n === 1 ? 'Frage ist' : 'Fragen sind'} noch nicht fachlich durchgesehen; im Quiz tragen sie die Markierung „Entwurf“.`;
+    $('entwurf-hinweis').textContent = t(`${n} ${n === 1 ? 'Frage ist' : 'Fragen sind'} noch nicht fachlich durchgesehen; im Quiz tragen sie die Markierung „Entwurf“.`, `${n} ${n === 1 ? 'question has' : 'questions have'} not yet been reviewed for content; in the quiz they are marked “Draft”.`);
     KANDS = entwurf ? ALLE : GEPRUEFT;
     ANZ = zaehlen(KANDS);
     $('leer').hidden = KANDS.length > 0;
@@ -106,7 +109,7 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
       lab.className = 'chip';
       lab.title = k.titel;
       const an = n > 0 && (!vorher.size || vorher.has(k.nr));
-      lab.innerHTML = `<input type="checkbox" value="${k.nr}"${n ? '' : ' disabled'}${an ? ' checked' : ''}> ${k.nr} ${k.kurz} <small>${n ? n : 'folgt'}</small>`;
+      lab.innerHTML = `<input type="checkbox" value="${k.nr}"${n ? '' : ' disabled'}${an ? ' checked' : ''}> ${k.nr} ${k.kurz} <small>${n ? n : t('folgt', 'to come')}</small>`;
       box.append(lab);
     }
     // Vorgewähltes Kapitel ohne Fragen in dieser Stufe: alle Kapitel mit Fragen wählen
@@ -126,14 +129,14 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
   /** Stand je Kapitel für die gewählte Stufe (mit den niedrigeren), gezählt wie in der Auswahl darüber. */
   function zeigeStand() {
     const st = stand(KANDS.filter((k) => k.stufe <= wahl.stufe), fortschritt);
-    $('stand-stufe').textContent = wahl.stufe === 1 ? 'Stufe 1' : `Stufen 1–${wahl.stufe}`;
+    $('stand-stufe').textContent = wahl.stufe === 1 ? t('Stufe 1', 'Level 1') : t(`Stufen 1–${wahl.stufe}`, `Levels 1–${wahl.stufe}`);
     const ul = $('stand');
     ul.innerHTML = '';
     for (const k of KAPITEL) {
       const s = st[k.nr];
       if (!s) continue;
       const li = document.createElement('li');
-      li.innerHTML = `<span>${k.nr} ${k.titel}</span><span class="bar"><i style="width:${(100 * s.richtig) / s.gesamt}%"></i></span><span class="z">${s.richtig} von ${s.gesamt}</span>`;
+      li.innerHTML = t(`<span>${k.nr} ${k.titel}</span><span class="bar"><i style="width:${(100 * s.richtig) / s.gesamt}%"></i></span><span class="z">${s.richtig} von ${s.gesamt}</span>`, `<span>${k.nr} ${k.titel}</span><span class="bar"><i style="width:${(100 * s.richtig) / s.gesamt}%"></i></span><span class="z">${s.richtig} of ${s.gesamt}</span>`);
       ul.append(li);
     }
     $('stand-card').hidden = !ul.children.length;
@@ -144,16 +147,17 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
   // Tab (z. B. über die Links im Kopf). Es gilt nur für diesen Tab und endet mit der Auswertung.
   const LAUF = `${speicher}-lauf`;
   function laufSichern() {
-    try { sessionStorage.setItem(LAUF, JSON.stringify({ v: 1, runde, gewaehlt: [...gewaehlt], beantwortet })); } catch { /* ohne Speicher weiter */ }
+    try { sessionStorage.setItem(LAUF, JSON.stringify({ v: 1, lang: LANG, runde, gewaehlt: [...gewaehlt], beantwortet })); } catch { /* ohne Speicher weiter */ }
   }
   function laufLoeschen() {
     try { sessionStorage.removeItem(LAUF); } catch { /* ohne Speicher weiter */ }
   }
   function laufLaden() {
     try {
-      const l: { v: 1, runde: Runde, gewaehlt: number[], beantwortet: boolean } | null = JSON.parse((sessionStorage.getItem(LAUF) as string)); // nichts gespeichert: null
+      const l: { v: 1, lang: string, runde: Runde, gewaehlt: number[], beantwortet: boolean } | null = JSON.parse((sessionStorage.getItem(LAUF) as string)); // nichts gespeichert: null
       const r = l?.runde;
-      if (l?.v !== 1 || !Array.isArray(r?.fragen) || !Array.isArray(r.antworten) || !(r.i >= 0 && r.i < r.fragen.length)) return null;
+      // die Fragen sind mit ihren Texten gespeichert: nach einem Sprachwechsel beginnt das Quiz neu
+      if (l?.v !== 1 || l.lang !== LANG || !Array.isArray(r?.fragen) || !Array.isArray(r.antworten) || !(r.i >= 0 && r.i < r.fragen.length)) return null;
       return l;
     } catch { return null; }
   }
@@ -208,9 +212,9 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
     gewaehlt = new Set();
     beantwortet = false;
     $('fort').style.width = `${(100 * runde.i) / runde.fragen.length}%`;
-    $('zaehler').textContent = `Frage ${runde.i + 1} von ${runde.fragen.length}`;
-    $('tag-kap').textContent = `Kap. ${kap.nr} · ${kap.titel}`;
-    $('tag-stufe').textContent = `Stufe ${q.stufe}`;
+    $('zaehler').textContent = t(`Frage ${runde.i + 1} von ${runde.fragen.length}`, `Question ${runde.i + 1} of ${runde.fragen.length}`);
+    $('tag-kap').textContent = t(`Kap. ${kap.nr} · ${kap.titel}`, `Ch. ${kap.nr} · ${kap.titel}`);
+    $('tag-stufe').textContent = t(`Stufe ${q.stufe}`, `Level ${q.stufe}`);
     $('tag-entwurf').hidden = q.status === 'geprüft';
     $('frage').innerHTML = q.frage;
     const mehr = q.typ === 'mehrfach' || q.richtig.length > 1;
@@ -238,7 +242,7 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
       ul.append(li);
     });
     $('rueck').hidden = true;
-    $('weiter').textContent = runde.i + 1 < runde.fragen.length ? 'Weiter' : 'Zur Auswertung';
+    $('weiter').textContent = runde.i + 1 < runde.fragen.length ? t('Weiter', 'Next') : t('Zur Auswertung', 'To the results');
   }
 
   function waehle(i: number) {
@@ -282,7 +286,7 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
     }
     $('pruefen').hidden = true;
     const teil = !ok && q.richtig.some((i) => gewaehlt.has(i));
-    $('urteil').textContent = ok ? 'Richtig.' : teil ? 'Teilweise richtig.' : 'Nicht richtig.';
+    $('urteil').textContent = ok ? t('Richtig.', 'Right.') : teil ? t('Teilweise richtig.', 'Partly right.') : t('Nicht richtig.', 'Not right.');
     $('rueck').classList.toggle('falsch', !ok);
     // Hinweise zu den gewählten falschen Antworten und zu verpassten richtigen
     const warum = [];
@@ -290,17 +294,17 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
       if (!q.richtig.includes(i) && q.hinweise?.[i]) warum.push(`<p><b>${BU[i]}:</b> ${q.hinweise[i]}</p>`);
     }
     const verpasst = q.richtig.filter((i) => !gewaehlt.has(i));
-    if (!ok && verpasst.length) warum.push(`<p>Richtig ${verpasst.length === 1 ? 'ist' : 'sind'} ${verpasst.map((i) => BU[i]).join(' und ')}${q.richtig.length > verpasst.length ? ' ebenfalls' : ''}.</p>`);
+    if (!ok && verpasst.length) warum.push(t(`<p>Richtig ${verpasst.length === 1 ? 'ist' : 'sind'} ${verpasst.map((i) => BU[i]).join(' und ')}${q.richtig.length > verpasst.length ? ' ebenfalls' : ''}.</p>`, `<p>${verpasst.map((i) => BU[i]).join(' and ')} ${verpasst.length === 1 ? 'is' : 'are'}${q.richtig.length > verpasst.length ? ' also' : ''} correct.</p>`));
     $('warum').innerHTML = warum.join('');
     $('erklaerung').innerHTML = q.erklaerung;
     const kap = kapitelVon(q.kapitel);
     // Lernziel der Frage (wörtlich aus dem Skript), damit sich die Frage einordnen lässt
     $('lernziel').hidden = !q.lernziel;
-    $('lernziel').innerHTML = q.lernziel ? `<b>Lernziel (Kap. ${kap.nr}):</b> ${q.lernziel}` : '';
-    const links = [`<a href="${skript}#${q.skript || kap.anker}" target="_blank" rel="noopener" title="Öffnet in einem neuen Tab; das Quiz bleibt hier offen">Im Skript nachlesen</a>`];
-    if (q.app) links.push(`<a href="${app}${q.app}" target="_blank" rel="noopener" title="Öffnet in einem neuen Tab; das Quiz bleibt hier offen">In der App öffnen</a>`);
+    $('lernziel').innerHTML = q.lernziel ? t(`<b>Lernziel (Kap. ${kap.nr}):</b> ${q.lernziel}`, `<b>Learning goal (ch. ${kap.nr}):</b> ${q.lernziel}`) : '';
+    const links = [t(`<a href="${skript}#${q.skript || kap.anker}" target="_blank" rel="noopener" title="Öffnet in einem neuen Tab; das Quiz bleibt hier offen">Im Skript nachlesen</a>`, `<a href="${skript}#${q.skript || kap.anker}" target="_blank" rel="noopener" title="Opens in a new tab; the quiz stays open here">Read about it in the notes</a>`)];
+    if (q.app) links.push(t(`<a href="${app}${q.app}" target="_blank" rel="noopener" title="Öffnet in einem neuen Tab; das Quiz bleibt hier offen">In der App öffnen</a>`, `<a href="${app}${q.app}" target="_blank" rel="noopener" title="Opens in a new tab; the quiz stays open here">Open in the app</a>`));
     $('links').innerHTML = links.join('');
-    $('quelle').textContent = `Quelle: ${q.quelle}`;
+    $('quelle').textContent = t(`Quelle: ${q.quelle}`, `Source: ${q.quelle}`);
     $('rueck').hidden = false;
     $('fort').style.width = `${(100 * (runde.i + 1)) / runde.fragen.length}%`;
   }
@@ -315,7 +319,7 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
     if (!runde) return;
     const a = runde.antworten;
     const r = a.filter((x) => x.ok).length;
-    $('ergebnis').textContent = `${r} von ${a.length} richtig`;
+    $('ergebnis').textContent = t(`${r} von ${a.length} richtig`, `${r} of ${a.length} right`);
     const ul = $('ende-kap');
     ul.innerHTML = '';
     for (const k of KAPITEL) {
@@ -323,7 +327,7 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
       if (!ak.length) continue;
       const rk = ak.filter((x) => x.ok).length;
       const li = document.createElement('li');
-      li.innerHTML = `<span>${k.nr} ${k.titel}</span><span class="bar"><i style="width:${(100 * rk) / ak.length}%"></i></span><span class="z">${rk} von ${ak.length}</span>`;
+      li.innerHTML = t(`<span>${k.nr} ${k.titel}</span><span class="bar"><i style="width:${(100 * rk) / ak.length}%"></i></span><span class="z">${rk} von ${ak.length}</span>`, `<span>${k.nr} ${k.titel}</span><span class="bar"><i style="width:${(100 * rk) / ak.length}%"></i></span><span class="z">${rk} of ${ak.length}</span>`);
       ul.append(li);
     }
     const falsch = a.filter((x) => !x.ok);
@@ -332,7 +336,7 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
     for (const x of falsch) {
       const kap = kapitelVon(x.frage.kapitel);
       const li = document.createElement('li');
-      li.innerHTML = `${x.frage.frage} <a href="${skript}#${x.frage.skript || kap.anker}" target="_blank" rel="noopener" title="Öffnet in einem neuen Tab; das Quiz bleibt hier offen">Skript →</a>`;
+      li.innerHTML = t(`${x.frage.frage} <a href="${skript}#${x.frage.skript || kap.anker}" target="_blank" rel="noopener" title="Öffnet in einem neuen Tab; das Quiz bleibt hier offen">Skript →</a>`, `${x.frage.frage} <a href="${skript}#${x.frage.skript || kap.anker}" target="_blank" rel="noopener" title="Opens in a new tab; the quiz stays open here">Notes →</a>`);
       ol.append(li);
     }
     $('falsch-card').hidden = !falsch.length;
@@ -385,7 +389,7 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
   $('wiederholen').addEventListener('click', () => fokusNach('frage', () => { if (runde) starten(runde.antworten.filter((x) => !x.ok).map((x) => x.key)); }));
   wiederherstellen();
   $('reset').addEventListener('click', () => {
-    if (!confirm('Den gespeicherten Stand für alle Fragen löschen?')) return;
+    if (!confirm(t('Den gespeicherten Stand für alle Fragen löschen?', 'Delete the saved progress for all questions?'))) return;
     fortschritt = leererFortschritt();
     sichern(fortschritt);
     zeigeStand();

@@ -2,11 +2,15 @@
 // (crystallography-common, fragenliste/extract.mjs): Fragen, Generatoren, Kapitel und die Bilder,
 // gezeichnet mit demselben Code wie im Quiz und im Moodle-Export.
 import { fileURLToPath } from 'node:url';
-import { BANK } from '../src/quiz-bank.ts';
-import { GENERATOREN } from '../src/quiz-gen.ts';
-import { KAPITEL } from '../src/quiz-kapitel.ts';
-import { bildInhalt, farbenAus, appAdresse } from '../src/quiz-bild.ts';
-import { helleFarben } from 'kristallographie-gemeinsam/tools/moodle.ts';
+
+// Die fachliche Freigabe der Fragen geschieht auf Deutsch; vor jedem Import von Texten, denn diese stehen mit dem
+// Laden fest
+(globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = 'de';
+const { BANK } = await import('../src/quiz-bank.ts');
+const { GENERATOREN } = await import('../src/quiz-gen.ts');
+const { KAPITEL } = await import('../src/quiz-kapitel.ts');
+const { bildInhalt, farbenAus, appAdresse } = await import('../src/quiz-bild.ts');
+const { helleFarben } = await import('kristallographie-gemeinsam/tools/moodle.ts');
 
 export function quizQuelle() {
   const col = farbenAus(helleFarben(fileURLToPath(new URL('../pakete/gemeinsam/css/base.css', import.meta.url))));

@@ -9,7 +9,7 @@ import { BANK } from '../src/quiz-bank.ts';
 import { GENERATOREN } from '../src/quiz-gen.ts';
 import { kandidaten } from 'kristallographie-gemeinsam/js/quiz-core.ts';
 
-const skript = readFileSync(new URL('../skript.html', import.meta.url), 'utf8');
+const skript = readFileSync(new URL('../skript.de.html', import.meta.url), 'utf8');
 
 /** Abschnitte je Kapitel, wie sie im Skript stehen. */
 function abschnitte() {

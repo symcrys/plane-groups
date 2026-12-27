@@ -31,6 +31,8 @@ const FEHLER: WeakMap<Page, string[]> = new WeakMap();
 /** Neue Seite mit den Testdaten. */
 async function seite(o: BrowserContextOptions = {}): Promise<Page> {
   const ctx = await browser.newContext({ viewport: { width: 900, height: 600 }, ...o });
+  // die Prüfungen erwarten die deutschen Texte
+  await ctx.addInitScript(() => { (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = 'de'; });
   const p = await ctx.newPage();
   const fehler: string[] = [];
   FEHLER.set(p, fehler);

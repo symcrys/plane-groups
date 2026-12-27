@@ -100,9 +100,9 @@ Nach dem ersten Aufruf hält ein Service Worker alle Dateien vor; die App funkti
 
 Die App ist eine statische Webseite in TypeScript; [Vite](https://vite.dev/) baut sie nach `dist/`. Gebraucht wird Node.js ab Version 22.18.
 
-1. Dateien holen: auf der [Release-Seite](https://github.com/manganite/plane-groups/releases/latest) unter „Assets“ **Source code (zip)** herunterladen und entpacken, oder
+1. Dateien holen: auf der [Release-Seite](https://github.com/symcrys/plane-groups/releases/latest) unter „Assets“ **Source code (zip)** herunterladen und entpacken, oder
    ```bash
-   git clone https://github.com/manganite/plane-groups.git
+   git clone https://github.com/symcrys/plane-groups.git
    ```
 2. Im Ordner die Pakete installieren und den Entwicklungsserver starten:
    ```bash
@@ -113,6 +113,10 @@ Die App ist eine statische Webseite in TypeScript; [Vite](https://vite.dev/) bau
 
 Die gebaute Fassung, wie sie ausgeliefert wird: `npm run build`, dann `npm run preview`. Ein Doppelklick auf `index.html` genügt nicht.
 
+
+## Sprachen
+
+Die App startet englisch; der Knopf in der Kopfzeile stellt auf Deutsch um, unter derselben Adresse. Die Wahl bleibt im Browser gespeichert (`ebenen-language`). `?lang=de` bzw. `?lang=en` vor dem `#` wählt die Sprache mit dem Link, z. B. `?lang=de#m=eg&g=p4gm`. Das Skript hat je Sprache eine Seite und ein PDF: `skript.html` und `skript.pdf` (englisch), `skript.de.html` und `skript.de.pdf` (deutsch).
 
 ## Link-Adressen
 
@@ -177,7 +181,7 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 - Symbole der Symmetrieelemente, Koordinaten (Querstrich statt Minus, Brüche), Symmetrieoperationen und Wyckoff-Lagen nach ITA Part 6; die Reflection conditions der ITA fehlen, sie gehören zur Beugung (crystallography-common#73). Gezeichnet werden auch die Gleitspiegellinien, die das Symbol nicht nennt.
 - Ebenengruppen in der Standardaufstellung der ITA; bestimmte Gruppen (Modus „Gitter und Basis“) mit konventioneller Zelle *a*′, *b*′ und Ursprung.
 - Kristallsysteme der Ebene: schiefwinklig, rechteckig, quadratisch, hexagonal (Begriff „rechteckig“ wie bei Hoffmann).
-- Dezimalkomma in Oberfläche und Skript, Dezimalpunkt in der Link-Adresse.
+- Dezimalkomma im Deutschen, Dezimalpunkt im Englischen und in der Link-Adresse.
 - Eigene Festlegungen der App: Bereich der Gitterregler in allen Modi (*b*/*a* 0,5–2, γ 60–150°; er schliesst höhere Metrik nicht aus, z. B. *b* = *a* im rechteckigen System, die Gruppe bleibt die gewählte); Bilder des Objekts blau bei gleicher Händigkeit, orange als Spiegelbild; Namen der Operationen in den Punktgruppen (Spiegelungen nach der Normalen der Linie, Skript Abschn. 4.4).
 
 ## Entwicklung
@@ -203,7 +207,7 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 | `src/hilfetexte.ts` | Texte der Tooltips und ⓘ-Erklärungen, Erste Schritte und Experimente |
 | `hilfe.html`, `src/hilfe.ts`, `src/hilfe-daten.ts`, `public/hilfe/` | Hilfeseite: Erste Schritte als Anleitungen mit Bildern, Experimente als Liste (Reihenfolge `EXPERIMENTE` auch für die App); Bilder mit `npm run hilfe-bilder` |
 | `tools/readme-bilder.ts`, `docs/screenshot.png`, `docs/readme/` | Bilder dieses README: Bildschirmfoto und Bilder zu den Funktionen, je eine Ansicht der App (`BILDER`); neu mit `node tools/readme-bilder.ts` |
-| `skript.html`, `src/skript.ts`, `src/skizzen.ts` | Skript; Abbildungen aus Link-Adressen der App, Skizzen für Skript und Quiz |
+| `skript.html` (englisch), `skript.de.html` (deutsch), `src/skript.ts`, `src/skizzen.ts` | Skript; Abbildungen aus Link-Adressen der App, Skizzen für Skript und Quiz |
 | `quiz.html`, `src/quiz.ts`, `src/quiz-kapitel.ts` | Quiz: Ablauf aus `pakete/gemeinsam/`, Kapitel und Speicher dieser App |
 | `src/quiz-bank.ts`, `src/quiz-gen.ts`, `src/quiz-bild.ts` | Handgeschriebene Fragen (mit Quelle und Prüfstatus), Generatoren für erzeugte Fragen, Bilder aus der App |
 | `tools/moodle-export.ts`, `tools/skript-pdf.ts` | Moodle-Export und PDF des Skripts |
@@ -243,7 +247,7 @@ node tools/bau-pruefen.ts   # Offline-Liste deckt die gebaute App ab
 - Skript als PDF: `npm run pdf` (nach dem Build; braucht Playwright mit Chromium)
 - Bilder der Hilfeseite: `npm run hilfe-bilder`
 - Browser-Tests der gemeinsamen Bausteine: `npm run test:browser`
-- Quiz für Moodle: `node tools/moodle-export.ts quiz.xml` (mit `--entwurf` auch die ungeprüften Fragen)
+- Quiz für Moodle: `node tools/moodle-export.ts quiz.xml` (englisch; deutsch mit `--lang de`; mit `--entwurf` auch die ungeprüften Fragen)
 - Bedienung im Browser prüfen: `npm run build`, dann `npm run pruefen:browser` (Klicks und Ziehen mit der Maus, Link, Kenndaten, Konsole; braucht Playwright mit Chromium). Läuft auch in der CI.
 - Prüfung und Rückmeldungen zum Quiz: in der gemeinsamen Fragenliste der App-Familie (crystallography-common, `fragenliste/`). Eine Frage wird erst „geprüft“, wenn sie dort fachlich freigegeben ist.
 

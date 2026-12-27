@@ -4,6 +4,7 @@
 // geprüft; die Abschrift der App (ITA 2006, tests/ita2006.ts) und ihre frühere Rechnung (tests/bisher.ts) bleiben in
 // den Tests als unabhängige Gegenprobe.
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import { PlaneGroup, Rational, SymOp } from 'symcrys';
 
 import type { Vec2 } from 'kristallographie-gemeinsam/js/typen.ts';
@@ -114,7 +115,7 @@ export function kernPunktAufLage(symbol: string, b: string, werte: Vec2): Vec2 {
     koordinaten.set(symbol, lagen);
   }
   const c = lagen.get(b);
-  if (!c) throw new Error(`keine Wyckoff-Lage ${b} in ${symbol}`);
+  if (!c) throw new Error(t(`keine Wyckoff-Lage ${b} in ${symbol}`, `no Wyckoff position ${b} in ${symbol}`));
   const [x, y] = c.substitute(werte);
   return [x, y];
 }
@@ -125,7 +126,7 @@ export function kernPunktAufLage(symbol: string, b: string, werte: Vec2): Vec2 {
  */
 function alsBruch(v: number) {
   const z = Math.round(v * 12);
-  if (Math.abs(v * 12 - z) > 1e-6) throw new Error(`${v} ist kein Vielfaches von 1/12`);
+  if (Math.abs(v * 12 - z) > 1e-6) throw new Error(t(`${v} ist kein Vielfaches von 1/12`, `${v} is not a multiple of 1/12`));
   return new Rational(z, 12);
 }
 
@@ -160,7 +161,7 @@ export function kernArt(op: Op): Art {
         punkt: punkt(), gleit: d.intrinsicTranslation ? alsVektor(d.intrinsicTranslation) : [0, 0],
       };
     }
-    default: throw new Error(`keine Operation der Ebene: ${d.kind}`);
+    default: throw new Error(t(`keine Operation der Ebene: ${d.kind}`, `not an operation of the plane: ${d.kind}`));
   }
 }
 
@@ -181,7 +182,7 @@ export function kernLinie(symbol: string, punkt: Vec2, richtung: Vec2, normale: 
   if (!l) {
     const x = von(symbol).aufstellung.symmetryElementsIn(p, p)
       .find((e) => e.axis && e.axis.indices[0] * normale[1] === e.axis.indices[1] * normale[0]);
-    if (!x) throw new Error(`keine Linie von ${symbol} durch ${punkt} in Richtung ${richtung}`);
+    if (!x) throw new Error(t(`keine Linie von ${symbol} durch ${punkt} in Richtung ${richtung}`, `no line of ${symbol} through ${punkt} in direction ${richtung}`));
     const w = x.intrinsicTranslation ? alsVektor(x.intrinsicTranslation) : ([0, 0] as Vec2);
     const vz = w[0] * richtung[0] < 0 || w[1] * richtung[1] < 0 ? -1 : 1;
     l = { art: x.kind === 'Mirror' ? 'spiegel' : 'gleit', gleit: [vz * w[0] + 0, vz * w[1] + 0] };
@@ -206,7 +207,7 @@ export function kernElemente(symbol: string) {
   for (const x of von(symbol).aufstellung.symmetryElementsIn([Rational.ZERO, Rational.ZERO], [Rational.ONE, Rational.ONE])) {
     const punkt = alsVektor(x.location.constant);
     if (x.kind === 'Rotation') { e.drehpunkte.push({ punkt, n: x.n }); continue; }
-    if (x.kind !== 'Mirror' && x.kind !== 'Glide') throw new Error(`kein Element der Ebene: ${x.kind}`);
+    if (x.kind !== 'Mirror' && x.kind !== 'Glide') throw new Error(t(`kein Element der Ebene: ${x.kind}`, `not an element of the plane: ${x.kind}`));
     const L = x.location.linear;
     const k = L[0][0] !== 0 || L[1][0] !== 0 ? 0 : 1; // die Spalte des freien Parameters
     const normale = (x.axis as NonNullable<typeof x.axis>).indices;

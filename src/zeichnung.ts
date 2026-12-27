@@ -7,6 +7,7 @@
 // Drehpunkte als Linse (2), Dreieck (3), Raute (4), Sechseck (6); Spiegellinien durchgezogen,
 // Gleitspiegellinien gestrichelt.
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import { gruppe as gruppeVon, elemente, anwenden, mod1, clipLinie, verknuepfen, invers, translation } from './symmetrie.ts';
 import { SYMMETRIERICHTUNGEN } from './ebenengruppen.ts';
 import { herkunft, herleitung, klassenSchluessel, schrittVon, elementVonOp, vorbild } from './herkunft.ts';
@@ -144,7 +145,7 @@ export const pt = (q: Vec2) => `${f2(q[0])},${f2(q[1])}`;
 export function blickrichtung(system: System, normale: Vec2) {
   const klassen = SYMMETRIERICHTUNGEN[system] ?? [];
   const k = klassen.findIndex((menge) => menge.some((r) => Math.abs(r[0] * normale[1] - r[1] * normale[0]) < 1e-9));
-  if (k < 0) throw new Error(`Normale ${normale} gehört zu keiner Symmetrierichtung (${system})`);
+  if (k < 0) throw new Error(t(`Normale ${normale} gehört zu keiner Symmetrierichtung (${system})`, `Normal ${normale} belongs to no symmetry direction (${system})`));
   return k + 2;
 }
 

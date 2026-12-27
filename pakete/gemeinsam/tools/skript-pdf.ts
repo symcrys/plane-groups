@@ -86,7 +86,8 @@ export async function skriptPDF({
     }
     anzahl = bilder.length;
 
-    await page.evaluate(({ bilder, BASE, SEITE, PRINT_CSS, statisch, reste, interaktiv }) => {
+    const deutsch = await page.evaluate(() => document.documentElement.lang !== 'en');
+    await page.evaluate(({ bilder, BASE, SEITE, PRINT_CSS, statisch, reste, interaktiv, deutsch }) => {
       [...(document.querySelectorAll(statisch) as NodeListOf<HTMLElement>)].forEach((fig, i) => {
         const neu = document.createElement('div');
         neu.className = 'fig-art static3d';
@@ -101,26 +102,28 @@ export async function skriptPDF({
       for (const a of document.querySelectorAll('a[href]')) {
         const h = a.getAttribute('href');
         if (!h || h.startsWith('#') || /^[a-z]+:/i.test(h)) continue;
-        a.setAttribute('href', BASE + h);
+        // aus der deutschen Fassung öffnen App, Quiz und Hilfe deutsch
+        a.setAttribute('href', BASE + (deutsch ? h.replace(/^(index|quiz|hilfe)\.html(\?|(?=#)|$)/, (_, s, q) => `${s}.html?lang=de${q ? '&' : ''}`) : h));
         a.removeAttribute('target');
       }
       for (const id of interaktiv) {
         const cap = document.querySelector(`#${id} figcaption`);
-        if (cap) cap.insertAdjacentHTML('beforeend', ` <i class="pdfnote">Im PDF ein fester Zustand; interaktiv in der <a href="${BASE}${SEITE}#${id}">Online-Version</a>.</i>`);
+        const ziel = `${BASE}${SEITE}#${id}`;
+        if (cap) cap.insertAdjacentHTML('beforeend', deutsch ? ` <i class="pdfnote">Im PDF ein fester Zustand; interaktiv in der <a href="${ziel}">Online-Version</a>.</i>` : ` <i class="pdfnote">A fixed state in the PDF; interactive in the <a href="${ziel}">online version</a>.</i>`);
       }
       const el = document.createElement('style');
       el.textContent = PRINT_CSS;
       document.head.appendChild(el);
       document.documentElement.dataset.theme = 'light';
-    }, { bilder, BASE: base, SEITE: seite, PRINT_CSS: PRINT_CSS + css, statisch, reste, interaktiv });
+    }, { bilder, BASE: base, SEITE: seite, PRINT_CSS: PRINT_CSS + css, statisch, reste, interaktiv, deutsch });
 
     await page.emulateMedia({ media: 'print', colorScheme: 'light' });
     await page.waitForTimeout(800);
     await page.pdf({
       path: out, format: 'A4', printBackground: true, preferCSSPageSize: true, outline: true, tagged: true,
       displayHeaderFooter: true,
-      headerTemplate: kopf(`${titel} · Skript`, `Version ${version}`),
-      footerTemplate: kopf(base.replace(/^https?:\/\//, '').replace(/\/$/, ''), 'Seite <span class="pageNumber"></span> von <span class="totalPages"></span>'),
+      headerTemplate: kopf(`${titel} · ${deutsch ? 'Skript' : 'Notes'}`, `Version ${version}`),
+      footerTemplate: kopf(base.replace(/^https?:\/\//, '').replace(/\/$/, ''), deutsch ? 'Seite <span class="pageNumber"></span> von <span class="totalPages"></span>' : 'Page <span class="pageNumber"></span> of <span class="totalPages"></span>'),
     });
   } finally {
     await browser.close();

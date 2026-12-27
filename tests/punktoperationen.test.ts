@@ -16,7 +16,7 @@ import type { Generator } from 'kristallographie-gemeinsam/js/quiz-core.ts';
 
 const mod180 = (x: number) => ((x % 180) + 180) % 180;
 
-const skript = readFileSync(new URL('../skript.html', import.meta.url), 'utf8');
+const skript = readFileSync(new URL('../skript.de.html', import.meta.url), 'utf8');
 const name = (h: string) => h.replace(/<sub>(?:<i>)?(\w)(?:<\/i>)?<\/sub>/g, '$1').replace(/<[^>]+>/g, '')
   .replace(/[₀-₉]/g, (c) => String(c.charCodeAt(0) - 0x2080)).trim();
 const index = (pg: PG, n: string) => { const i = OPERATIONEN[pg].findIndex((o) => o.name === n); assert.ok(i >= 0, `${pg}: ${n}`); return i; };

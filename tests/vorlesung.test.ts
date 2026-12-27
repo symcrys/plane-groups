@@ -8,11 +8,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const files = [
-  'index.html', 'skript.html', 'quiz.html', 'hilfe.html', 'README.md',
+  'index.html', 'skript.html', 'skript.de.html', 'quiz.html', 'hilfe.html', 'README.md',
   ...readdirSync(new URL('src/', root)).filter((f) => f.endsWith('.ts')).map((f) => `src/${f}`),
   ...readdirSync(new URL('pakete/gemeinsam/js/', root)).filter((f) => f.endsWith('.ts')).map((f) => `pakete/gemeinsam/js/${f}`),
 ];
 const HERKUNFT = /Vorlesung Kristallographie an der ETH Zürich/g;
+// dieselbe Angabe auf Englisch
+const HERKUNFT_EN = /(?:crystallography lecture|lecture course on crystallography) at ETH Zurich/g;
 // Wortgrenzen Unicode-fähig: \b sieht „Ü“ nicht als Wortzeichen, \bÜbungen\b fände „siehe Übungen“ nicht.
 const VERWEIS = /Vorlesung|(?<![\p{L}\p{N}_])Übungen(?![\p{L}\p{N}_])|(?<![\p{L}\p{N}_])Folien? \d/u;
 
@@ -24,7 +26,7 @@ test('das Suchmuster erkennt Verweise, auch mit Umlaut am Wortanfang', () => {
 test('keine Verweise auf Vorlesung, Übungen oder Folien', () => {
   const funde: string[] = [];
   for (const f of files) {
-    readFileSync(new URL(f, root), 'utf8').replace(HERKUNFT, '').split('\n').forEach((zeile, i) => {
+    readFileSync(new URL(f, root), 'utf8').replace(HERKUNFT, '').replace(HERKUNFT_EN, '').split('\n').forEach((zeile, i) => {
       const m = zeile.match(VERWEIS);
       if (m) funde.push(`${f}:${i + 1}: „${m[0]}“`);
     });
@@ -33,7 +35,15 @@ test('keine Verweise auf Vorlesung, Übungen oder Folien', () => {
 });
 
 test('die Herkunft aus der Vorlesung ist in App, Skript und README genannt', () => {
-  for (const f of ['index.html', 'skript.html', 'README.md']) {
+  for (const f of ['index.html', 'skript.de.html', 'README.md']) {
     assert.match(readFileSync(new URL(f, root), 'utf8'), new RegExp(HERKUNFT.source), f);
   }
+  for (const f of ['index.html', 'skript.html']) {
+    assert.match(readFileSync(new URL(f, root), 'utf8'), new RegExp(HERKUNFT_EN.source), f);
+  }
+});
+
+test('keine Verweise auf Vorlesung oder Folien im englischen Skript', () => {
+  const text = readFileSync(new URL('skript.html', root), 'utf8').replace(HERKUNFT_EN, '');
+  assert.doesNotMatch(text, /\blectures?\b|\bslides? \d/i);
 });

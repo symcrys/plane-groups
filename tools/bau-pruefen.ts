@@ -16,7 +16,7 @@ const walk: (dir: string) => string[] = (dir) => readdirSync(dir).flatMap((f) =>
   return statSync(p).isDirectory() ? walk(p) : [relative(DIST, p).split('\\').join('/')];
 });
 // nicht offline: der Service Worker selbst, Anweisungen an Cloudflare, Lizenztexte, das PDF (kommt aus dem Netz)
-const ohne = /^(sw\.js|_headers|_redirects|skript\.pdf|lizenzen\/.*)$/;
+const ohne = /^(sw\.js|_headers|_redirects|skript(\.de)?\.pdf|lizenzen\/.*)$/;
 const fehlt = walk(DIST).filter((p) => !ohne.test(p) && !liste.includes(p));
 const zuviel = liste.filter((p) => !existsSync(join(DIST, p)));
 

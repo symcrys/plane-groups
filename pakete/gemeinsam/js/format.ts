@@ -1,6 +1,7 @@
 // Formatierung von Hermann-Mauguin-Symbolen und Millerschen Indizes.
 // Negative Zahlen bzw. Drehinversionen werden mit Querstrich dargestellt.
 
+import { t } from './language.ts';
 import type { Vec3 } from './typen.ts';
 
 /** Ein Zeichen und ob es einen Querstrich trägt. */
@@ -36,8 +37,8 @@ export function hmLabel(sym: string) {
   let bindend = true; // nach Anfang oder „über“: ohne Komma anschliessen
   for (const p of hmParts(sym)) {
     if (p.t === ' ') continue;
-    if (p.t === '/' && !p.bar) { out += ' über '; bindend = true; continue; }
-    const wort = p.t === '.' ? 'Punkt' : p.bar ? `${p.t} quer` : p.t;
+    if (p.t === '/' && !p.bar) { out += t(' über ', ' over '); bindend = true; continue; }
+    const wort = p.t === '.' ? t('Punkt', 'point') : p.bar ? t(`${p.t} quer`, `${p.t} bar`) : p.t;
     out += (bindend ? '' : ', ') + wort;
     bindend = false;
   }
@@ -87,7 +88,7 @@ export function hklParts(hkl: Vec3, hex?: boolean): Teil[] {
  * Thomas, 8.11.2026: die Art ergibt sich aus dem Satz). Beispiel: (1̄10) → „1 quer, 1, 0“.
  */
 export const hklLabel = (hkl: Vec3, hex?: boolean) =>
-  indices(hkl, hex).map((x) => (x < 0 ? `${Math.abs(x)} quer` : String(x))).join(', ');
+  indices(hkl, hex).map((x) => (x < 0 ? t(`${Math.abs(x)} quer`, `${Math.abs(x)} bar`) : String(x))).join(', ');
 
 /**
  * (hkl) als HTML; br: Klammern, z. B. ['[', ']'] für eine Richtung. Die Ziffern stehen als Grafik mit Ansagetext aus

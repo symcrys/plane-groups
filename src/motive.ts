@@ -5,6 +5,7 @@
 //
 // Lokale Koordinaten: x nach rechts, y nach unten (wie das Bild); Drehung im Uhrzeigersinn.
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import { metrik, bruchVon, ORNAMENT_EINHEIT, ornamentMitte } from './zeichnung.ts';
 
 import type { Vec2, Grad, Kartesisch } from 'kristallographie-gemeinsam/js/typen.ts';
@@ -62,33 +63,33 @@ function ornamentPunkte(ornament: string, px: Vec2[]): Motivpunkt[] {
  * `ornament`, welches aus ORNAMENTE in zeichnung.ts), deckkraft (Füllung, Standard 0,9).
  */
 export const MOTIVE: Record<string, Motiv> = {
-  atom: { name: 'Atom', symmetrie: '∞m', groesse: 0.045, punkte: [[0, 0, 'a']], form: 'kreis' },
+  atom: { name: t('Atom', 'Atom'), symmetrie: '∞m', groesse: 0.045, punkte: [[0, 0, 'a']], form: 'kreis' },
   fahne: {
-    name: 'Fähnchen', symmetrie: '1', groesse: 0.1, form: 'fahne',
+    name: t('Fähnchen', 'Flag'), symmetrie: '1', groesse: 0.1, form: 'fahne',
     punkte: [[0, 0, 'f0'], [0, -2, 'f1'], [0.85, -1.6, 'f2'], [0, -1.2, 'f3']], // Fuss im Ursprung (die Lage), wie die Form des Objekts in „Ebenengruppen“
   },
   // Ornamente (#104): chiral wie das Fähnchen; die Pfade stehen in ORNAMENTE (zeichnung.ts), eine lokale Einheit
   // sind ORNAMENT_EINHEIT Bildpunkte der Pfade (das Ornament ist etwa zwei Einheiten hoch)
-  blatt: { name: 'Blatt', symmetrie: '1', groesse: 0.1, form: 'ornament', ornament: 'blatt', punkte: ornamentPunkte('blatt', [[0, 0], [4, -9], [13, -26], [2.875, -18.625]]) },
-  tropfen: { name: 'Tropfen', symmetrie: '1', groesse: 0.1, form: 'ornament', ornament: 'tropfen', punkte: ornamentPunkte('tropfen', [[0, -1], [-6.75, -10.5], [0, -20], [8.375, -16.5], [9, 2]]) },
-  ranke: { name: 'Ranke', symmetrie: '1', groesse: 0.1, form: 'ornament', ornament: 'ranke', punkte: ornamentPunkte('ranke', [[0, 0], [11, -17], [15, -9], [3, -10], [-3, -21]]) },
-  w2: { name: 'Windrad 2', symmetrie: '2', groesse: 0.1, punkte: windrad(2), form: 'polygon' },
-  dreieck: { name: 'Dreieck (gleichschenklig)', symmetrie: 'm', groesse: 0.12, punkte: [[0, -1, 's'], [0.4, 0.6, 'e'], [-0.4, 0.6, 'e']], form: 'polygon' }, // schmal (Spitze etwa 28°), damit es sich in der Auswahl klar vom gleichseitigen unterscheidet
+  blatt: { name: t('Blatt', 'Leaf'), symmetrie: '1', groesse: 0.1, form: 'ornament', ornament: 'blatt', punkte: ornamentPunkte('blatt', [[0, 0], [4, -9], [13, -26], [2.875, -18.625]]) },
+  tropfen: { name: t('Tropfen', 'Drop'), symmetrie: '1', groesse: 0.1, form: 'ornament', ornament: 'tropfen', punkte: ornamentPunkte('tropfen', [[0, -1], [-6.75, -10.5], [0, -20], [8.375, -16.5], [9, 2]]) },
+  ranke: { name: t('Ranke', 'Tendril'), symmetrie: '1', groesse: 0.1, form: 'ornament', ornament: 'ranke', punkte: ornamentPunkte('ranke', [[0, 0], [11, -17], [15, -9], [3, -10], [-3, -21]]) },
+  w2: { name: t('Windrad 2', 'Pinwheel 2'), symmetrie: '2', groesse: 0.1, punkte: windrad(2), form: 'polygon' },
+  dreieck: { name: t('Dreieck (gleichschenklig)', 'Triangle (isosceles)'), symmetrie: 'm', groesse: 0.12, punkte: [[0, -1, 's'], [0.4, 0.6, 'e'], [-0.4, 0.6, 'e']], form: 'polygon' }, // schmal (Spitze etwa 28°), damit es sich in der Auswahl klar vom gleichseitigen unterscheidet
   // Insel: abgerundetes Stäbchen wie die Nanomagnete künstlicher Spin-Eis- und Toroidal-Gitter (Länge : Breite
   // etwa 3 : 1, vgl. J. Lehmann, Toroidal Order in Magnetic Metamaterials, Springer Theses 2022, Abb. 6.2, S. 118:
   // 450 × 150 nm²); Punkte an den Enden und Seiten wie bisher
-  insel: { name: 'Insel (länglich)', symmetrie: '2mm', groesse: 0.15, punkte: [[1, 0, 'e'], [0, 0.32, 's'], [-1, 0, 'e'], [0, -0.32, 's']], form: 'stab' },
-  w3: { name: 'Windrad 3', symmetrie: '3', groesse: 0.1, punkte: windrad(3), form: 'polygon' },
-  dreieck3: { name: 'Dreieck (gleichseitig)', symmetrie: '3m', groesse: 0.1, punkte: vieleck(3), form: 'polygon' },
-  w4: { name: 'Windrad 4', symmetrie: '4', groesse: 0.1, punkte: windrad(4), form: 'polygon' },
-  quadrat: { name: 'Quadrat', symmetrie: '4mm', groesse: 0.09, punkte: vieleck(4, -45), form: 'polygon' },
-  w6: { name: 'Windrad 6', symmetrie: '6', groesse: 0.1, punkte: windrad(6), form: 'polygon' },
-  sechseck: { name: 'Sechseck', symmetrie: '6mm', groesse: 0.1, punkte: vieleck(6, 0), form: 'polygon' },
+  insel: { name: t('Insel (länglich)', 'Island (elongated)'), symmetrie: '2mm', groesse: 0.15, punkte: [[1, 0, 'e'], [0, 0.32, 's'], [-1, 0, 'e'], [0, -0.32, 's']], form: 'stab' },
+  w3: { name: t('Windrad 3', 'Pinwheel 3'), symmetrie: '3', groesse: 0.1, punkte: windrad(3), form: 'polygon' },
+  dreieck3: { name: t('Dreieck (gleichseitig)', 'Triangle (equilateral)'), symmetrie: '3m', groesse: 0.1, punkte: vieleck(3), form: 'polygon' },
+  w4: { name: t('Windrad 4', 'Pinwheel 4'), symmetrie: '4', groesse: 0.1, punkte: windrad(4), form: 'polygon' },
+  quadrat: { name: t('Quadrat', 'Square'), symmetrie: '4mm', groesse: 0.09, punkte: vieleck(4, -45), form: 'polygon' },
+  w6: { name: t('Windrad 6', 'Pinwheel 6'), symmetrie: '6', groesse: 0.1, punkte: windrad(6), form: 'polygon' },
+  sechseck: { name: t('Sechseck', 'Hexagon'), symmetrie: '6mm', groesse: 0.1, punkte: vieleck(6, 0), form: 'polygon' },
   // Ziegel im Format 2 : 1, die Grösse ist die halbe Länge: ohne Fuge füllt er sein Raster von 2 × 1 Einheiten lückenlos.
   // Mit Fuge (Schalter) 1,9 × 0,9 Einheiten im Raster 2 × 1 (Kap. 7), also gleich breite Fugen von 0,1 Einheiten
   // (`fuge`: Faktoren für die lokalen Punkte, 1,9/2 und 0,9/1). Die Kantenmitten (s) halten die Bestimmung richtig,
   // wenn die Ziegel ohne Fuge aneinanderstossen: Allein die Ecken ergäben dann beim Läuferverband ein Quadratgitter (p4mm). Heller gefüllt, damit die Symmetrieelemente auf den grossen Flächen sichtbar bleiben
-  ziegel: { name: 'Ziegel', symmetrie: '2mm', groesse: 0.12, deckkraft: 0.45, punkte: [[1, 0.5, 'e'], [0, 0.5, 's'], [-1, 0.5, 'e'], [-1, 0, 's'], [-1, -0.5, 'e'], [0, -0.5, 's'], [1, -0.5, 'e'], [1, 0, 's']], form: 'polygon', fuge: [0.95, 0.9] },
+  ziegel: { name: t('Ziegel', 'Brick'), symmetrie: '2mm', groesse: 0.12, deckkraft: 0.45, punkte: [[1, 0.5, 'e'], [0, 0.5, 's'], [-1, 0.5, 'e'], [-1, 0, 's'], [-1, -0.5, 'e'], [0, -0.5, 's'], [1, -0.5, 'e'], [1, 0, 's']], form: 'polygon', fuge: [0.95, 0.9] },
 };
 
 /**
@@ -97,10 +98,10 @@ export const MOTIVE: Record<string, Motiv> = {
  * welches Motiv wohin passt (tests/struktur.test.ts prüft sie gegen `symmetrie`).
  */
 export const MOTIVZEILEN: { name: string, motive: string[] }[] = [
-  { name: 'Atom', motive: ['atom'] },
-  { name: 'Ohne Eigensymmetrie', motive: ['fahne', 'blatt', 'tropfen', 'ranke'] },
-  { name: 'Nur Drehsymmetrie', motive: ['w2', 'w3', 'w4', 'w6'] },
-  { name: 'Mit Spiegelsymmetrie', motive: ['dreieck', 'ziegel', 'insel', 'dreieck3', 'quadrat', 'sechseck'] },
+  { name: t('Atom', 'Atom'), motive: ['atom'] },
+  { name: t('Ohne Eigensymmetrie', 'No symmetry of its own'), motive: ['fahne', 'blatt', 'tropfen', 'ranke'] },
+  { name: t('Nur Drehsymmetrie', 'Rotational symmetry only'), motive: ['w2', 'w3', 'w4', 'w6'] },
+  { name: t('Mit Spiegelsymmetrie', 'With mirror symmetry'), motive: ['dreieck', 'ziegel', 'insel', 'dreieck3', 'quadrat', 'sechseck'] },
 ];
 
 /**

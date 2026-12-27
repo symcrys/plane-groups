@@ -7,7 +7,8 @@
 // Operation op (Nummer in g.alle); Regler zeigen das Bild, Änderungen und Ziehen gehen über die Umkehroperation an den
 // Vertreter (GUIDE.md, „Muster entwerfen“).
 
-import { VORGABEN } from './vorgaben.ts';
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
+import { VORGABEN, GRUPPENNAMEN } from './vorgaben.ts';
 import { MOTIVE, MOTIVZEILEN, chiral, hatFuge } from './motive.ts';
 import { metrik, drehSymbol, elementeImBereich, grad, radieren, vereinfachen, STRICH_GRENZE } from './zeichnung.ts';
 import { gruppe, mod1, lage } from './symmetrie.ts';
@@ -30,7 +31,7 @@ import type { Bestimmung } from './bestimmung.ts';
 /** Vorlage für „Hinzufügen“ (groesse null: Grösse des Motivs). */
 export type Vorlage = { motiv: string, farbe: number, winkel: Grad, groesse: number | null, spiegel?: true, fuge?: true };
 
-const FARBNAMEN = ['Sorte 1', 'Sorte 2', 'Sorte 3', 'Sorte 4'];
+const FARBNAMEN = [t('Sorte 1', 'Type 1'), t('Sorte 2', 'Type 2'), t('Sorte 3', 'Type 3'), t('Sorte 4', 'Type 4')];
 /** Höchstzahl der Schritte für „Rückgängig“ je Modus. */
 const VERLAUF_GRENZE = 50;
 
@@ -113,17 +114,17 @@ export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse, feldB }
   // ---------------------------------------------------------------- Aufbau der Bedienelemente
   function baue() {
     const gruppen = [...new Set(VORGABEN.map((v) => v.gruppe))];
-    $('s-vorgabe').innerHTML = gruppen.map((g) => `<optgroup label="${g}">${VORGABEN.filter((v) => v.gruppe === g).map((v) => `<option value="${v.id}">${v.name}</option>`).join('')}</optgroup>`).join('')
-      + '<option value="" disabled>eigene Struktur (verändert)</option>';
+    $('s-vorgabe').innerHTML = gruppen.map((g) => `<optgroup label="${GRUPPENNAMEN[g] ?? g}">${VORGABEN.filter((v) => v.gruppe === g).map((v) => `<option value="${v.id}">${v.name}</option>`).join('')}</optgroup>`).join('')
+      + t('<option value="" disabled>eigene Struktur (verändert)</option>', '<option value="" disabled>own structure (changed)</option>');
     // Motive nach eigener Symmetrie gebündelt (Konzept „Muster entwerfen“, Abschn. 2, Punkt 1): je Zeile eine Symmetrie,
     // je Motiv ein Knopf mit kleinem Bild; Name und Symmetrie im Tooltip und im Namen für Hilfstechnik
     // ein Raster je Zeile, der Name der Zeile als kleine Überschrift darüber (#130)
     $('s-motiv').innerHTML = MOTIVZEILEN.map((zeile, i) => `<p class="motivzeile" id="s-motiv-z${i}">${zeile.name}</p><div class="btns" role="group" aria-labelledby="s-motiv-z${i}">${
-      zeile.motive.map((k) => `<button class="pgb motivb" type="button" data-motiv="${k}" aria-pressed="false" aria-label="${MOTIVE[k].name}, Eigensymmetrie ${MOTIVE[k].symmetrie}" data-tip="${MOTIVE[k].name} (${MOTIVE[k].symmetrie})">${motivSymbol(k, 'var(--mf)', 'var(--paper)')}</button>`).join('')
+      zeile.motive.map((k) => `<button class="pgb motivb" type="button" data-motiv="${k}" aria-pressed="false" aria-label="${MOTIVE[k].name}, ${t('Eigensymmetrie', 'symmetry')} ${MOTIVE[k].symmetrie}" data-tip="${MOTIVE[k].name} (${MOTIVE[k].symmetrie})">${motivSymbol(k, 'var(--mf)', 'var(--paper)')}</button>`).join('')
     }</div>`).join('');
     // Gruppenwahl im Entwurf: Knöpfe je Kristallsystem wie in „Ebenengruppen“
     $('e-picker').innerHTML = [...new Set(EBENENGRUPPEN.map((d) => d.system))].map((sys) => `<div class="sysrow"><span class="sys">${SYSTEME[sys].name}</span><div class="btns">${
-      EBENENGRUPPEN.filter((d) => d.system === sys).map((d) => `<button class="pgb" type="button" data-g="${d.symbol}" aria-pressed="false" data-tip="Nr. ${d.nr}, Punktgruppe ${d.punktgruppe}. Passt das Gitter nicht zum Kristallsystem, gilt dessen Startgitter.">${symbolHTML(d.symbol)}</button>`).join('')
+      EBENENGRUPPEN.filter((d) => d.system === sys).map((d) => `<button class="pgb" type="button" data-g="${d.symbol}" aria-pressed="false" data-tip="${t(`Nr. ${d.nr}, Punktgruppe ${d.punktgruppe}. Passt das Gitter nicht zum Kristallsystem, gilt dessen Startgitter.`, `No. ${d.nr}, point group ${d.punktgruppe}. If the lattice does not fit the crystal system, the start lattice of the system is used.`)}">${symbolHTML(d.symbol)}</button>`).join('')
     }</div></div>`).join('');
     $('s-farbe').innerHTML = FARBNAMEN.map((n, i) => `<button type="button" data-farbe="${i}" aria-pressed="false" aria-label="${n}" data-tip="${n}"><i class="sw"></i></button>`).join('');
   }
@@ -209,11 +210,11 @@ export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse, feldB }
     eingabe('s-groesse').value = String(reglerVonGroesse(gr));
     $('s-groesse-out').textContent = dezimal(gr, 3);
     knopf('s-entfernen').disabled = gewaehlt === null;
-    knopf('s-entfernen').setAttribute('aria-label', istEntwurf() ? 'Gewählte Bahn entfernen' : 'Gewähltes Motiv entfernen');
+    knopf('s-entfernen').setAttribute('aria-label', istEntwurf() ? t('Gewählte Bahn entfernen', 'Remove the selected orbit') : t('Gewähltes Motiv entfernen', 'Remove the selected motif'));
     knopf('motive-loeschen').disabled = !s.basis.length;
     knopf('rueckgaengig').disabled = !verlauf().length;
-    $('s-basis-titel').textContent = gewaehlt === null ? 'Neues Motiv'
-      : istEntwurf() ? `Gewähltes Motiv (Bahn ${gewaehlt + 1} von ${s.basis.length})` : `Gewähltes Motiv (Nr. ${gewaehlt + 1} von ${s.basis.length})`;
+    $('s-basis-titel').textContent = gewaehlt === null ? t('Neues Motiv', 'New motif')
+      : istEntwurf() ? t(`Gewähltes Motiv (Bahn ${gewaehlt + 1} von ${s.basis.length})`, `Selected motif (orbit ${gewaehlt + 1} of ${s.basis.length})`) : t(`Gewähltes Motiv (Nr. ${gewaehlt + 1} von ${s.basis.length})`, `Selected motif (no. ${gewaehlt + 1} of ${s.basis.length})`);
     for (const k of (['ba', 'gamma'] as ('ba' | 'gamma')[])) {
       eingabe(`s-${k}`).min = String(STRUKTUR_BEREICH[k][0]); eingabe(`s-${k}`).max = String(STRUKTUR_BEREICH[k][1]);
       eingabe(`s-${k}`).value = String(s[k]);
@@ -309,11 +310,11 @@ export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse, feldB }
     const grund = 'grund' in m.ue ? m.ue.grund : '';
     // der bisherige Entwurf geht verloren, auch wenn er nur Striche hat
     const alt = en().basis.length; const striche = en().striche.length;
-    const inhalt = [alt ? `${alt} ${alt === 1 ? 'Bahn' : 'Bahnen'}` : '', striche ? `${striche} ${striche === 1 ? 'Strich' : 'Striche'}` : ''].filter(Boolean).join(' und ');
+    const inhalt = [alt ? `${alt} ${alt === 1 ? t('Bahn', 'orbit') : t('Bahnen', 'orbits')}` : '', striche ? `${striche} ${striche === 1 ? t('Strich', 'stroke') : t('Striche', 'strokes')}` : ''].filter(Boolean).join(t(' und ', ' and '));
     weiter = {
       gesperrt: Boolean(grund) || !r,
-      text: r ? `In „Muster entwerfen“ weiterbearbeiten (${symbolHTML(r.symbol)})` : 'In „Muster entwerfen“ weiterbearbeiten',
-      hinweis: grund ? `Gesperrt: ${grund}` : inhalt ? `Ersetzt den bisherigen Entwurf (${inhalt} in ${symbolHTML(en().gruppe)}).` : '',
+      text: r ? t(`In „Muster entwerfen“ weiterbearbeiten (${symbolHTML(r.symbol)})`, `Continue in “Design a pattern” (${symbolHTML(r.symbol)})`) : t('In „Muster entwerfen“ weiterbearbeiten', 'Continue in “Design a pattern”'),
+      hinweis: grund ? t(`Gesperrt: ${grund}`, `Locked: ${grund}`) : inhalt ? t(`Ersetzt den bisherigen Entwurf (${inhalt} in ${symbolHTML(en().gruppe)}).`, `Replaces the current design (${inhalt} in ${symbolHTML(en().gruppe)}).`) : '',
     };
     weiterZeigen();
   }
@@ -334,7 +335,7 @@ export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse, feldB }
       if (zuViel) grenze = true;
       b.disabled = zuViel;
     });
-    $('e-picker-hint').textContent = grenze ? `Gesperrt: Gruppen mit mehr als ${BASIS_GRENZE} Bildern.` : '';
+    $('e-picker-hint').textContent = grenze ? t(`Gesperrt: Gruppen mit mehr als ${BASIS_GRENZE} Bildern.`, `Locked: groups with more than ${BASIS_GRENZE} images.`) : '';
   }
 
   // ---------------------------------------------------------------- Zeichnen
@@ -342,32 +343,32 @@ export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse, feldB }
     const items = [];
     // Anzeigen des Modus; im Entwurf ist die Zelle die konventionelle (kein Paar gegebene/konventionelle Zelle)
     const anz = istEntwurf() ? { elemente: en().elemente, zelle: false, ae: en().ae } : st();
-    items.push(`<span class="lg"><svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.line}" stroke-width="2"/></svg><span>${istEntwurf() ? 'Zelle' : 'gegebene Zelle'} <i>a</i>, <i>b</i></span></span>`);
-    if (r && anz.zelle) items.push(`<span class="lg"><svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.accent}" stroke-width="2.6"/></svg><span>konventionelle Zelle <i>a</i>′, <i>b</i>′</span></span>`);
+    items.push(`<span class="lg"><svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.line}" stroke-width="2"/></svg><span>${istEntwurf() ? t('Zelle', 'Cell') : t('gegebene Zelle', 'given cell')} <i>a</i>, <i>b</i></span></span>`);
+    if (r && anz.zelle) items.push(t(`<span class="lg"><svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.accent}" stroke-width="2.6"/></svg><span>konventionelle Zelle <i>a</i>′, <i>b</i>′</span></span>`, `<span class="lg"><svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.accent}" stroke-width="2.6"/></svg><span>conventional cell <i>a</i>′, <i>b</i>′</span></span>`));
     if (r && anz.elemente) {
       const g = gruppe(r.symbol);
       const el = elementeImBereich(g, 1);
       /** Farbe der Drehpunkte: die der ersten Position, wenn nach Blickrichtung gefärbt wird. */
       const farbe1 = z.farben ? f.dir[0] : f.ink;
-      for (const n of [...new Set(el.drehpunkte.map((d) => d.n))].sort()) items.push(`<span class="lg"><svg class="sym-icon" width="22" height="22" viewBox="0 0 22 22">${drehSymbol(n, [11, 11], farbe1, f.paper)}</svg>${n}-zähliger Drehpunkt</span>`);
+      for (const n of [...new Set(el.drehpunkte.map((d) => d.n))].sort()) items.push(t(`<span class="lg"><svg class="sym-icon" width="22" height="22" viewBox="0 0 22 22">${drehSymbol(n, [11, 11], farbe1, f.paper)}</svg>${n}-zähliger Drehpunkt</span>`, `<span class="lg"><svg class="sym-icon" width="22" height="22" viewBox="0 0 22 22">${drehSymbol(n, [11, 11], farbe1, f.paper)}</svg>${n}-fold rotation point</span>`));
       const arten = new Set(el.linien.map((l) => l.art));
       const linie = (dash: boolean) => `<svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.ink}" stroke-width="${dash ? 2 : 2.8}" ${dash ? 'stroke-dasharray="6 4"' : 'stroke-linecap="round"'}/></svg>`;
-      if (arten.has('spiegel')) items.push(`<span class="lg">${linie(false)}Spiegellinie</span>`);
-      if (arten.has('gleit')) items.push(`<span class="lg">${linie(true)}Gleitspiegellinie</span>`);
+      if (arten.has('spiegel')) items.push(t(`<span class="lg">${linie(false)}Spiegellinie</span>`, `<span class="lg">${linie(false)}mirror line</span>`));
+      if (arten.has('gleit')) items.push(t(`<span class="lg">${linie(true)}Gleitspiegellinie</span>`, `<span class="lg">${linie(true)}glide line</span>`));
       if (z.farben) items.push(...richtungenLegende(g.daten.system, el.linien, f, istGegeben(r) ? '' : ' (in <i>a</i>′, <i>b</i>′)'));
     }
-    if (r && anz.ae) items.push(`<span class="lg"><i class="sw" style="background:${f.crystal}"></i>asymmetrische Einheit</span>`);
+    if (r && anz.ae) items.push(t(`<span class="lg"><i class="sw" style="background:${f.crystal}"></i>asymmetrische Einheit</span>`, `<span class="lg"><i class="sw" style="background:${f.crystal}"></i>asymmetric unit</span>`));
     if (r && z.aeFuell) {
-      items.push(`<span class="lg"><i class="sw" style="background:${f.upper}"></i>asymmetrische Einheit mit Bildern, gleiche Händigkeit</span>`);
-      if (gruppe(r.symbol).alle.some((o) => o.R[0][0] * o.R[1][1] - o.R[0][1] * o.R[1][0] < 0)) items.push(`<span class="lg"><i class="sw" style="background:${f.accent2}"></i>Spiegelbild</span>`);
+      items.push(t(`<span class="lg"><i class="sw" style="background:${f.upper}"></i>asymmetrische Einheit mit Bildern, gleiche Händigkeit</span>`, `<span class="lg"><i class="sw" style="background:${f.upper}"></i>asymmetric unit with images, same handedness</span>`));
+      if (gruppe(r.symbol).alle.some((o) => o.R[0][0] * o.R[1][1] - o.R[0][1] * o.R[1][0] < 0)) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2}"></i>Spiegelbild</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2}"></i>mirror image</span>`));
     }
     // was ein Tippen auf die Zeichnung tut, und der Grund, wenn es nichts tut (Leitfaden Abschn. 5.1, #130)
     const voll = istEntwurf() && punkteGezeichnet() >= STRICH_GRENZE - 50;
-    items.push(zeichnet() ? `<span class="lg hint">${werkzeug === 'zeichnen' ? 'Ziehen: Strich zeichnen' : 'Über Striche ziehen: radieren'}${voll ? '; die Zeichnung ist fast voll' : ''}</span>`
+    items.push(zeichnet() ? `<span class="lg hint">${werkzeug === 'zeichnen' ? t('Ziehen: Strich zeichnen', 'Drag: draw a stroke') : t('Über Striche ziehen: radieren', 'Drag over strokes: erase')}${voll ? t('; die Zeichnung ist fast voll', '; the drawing is almost full') : ''}</span>`
       : werkzeug === 'hinzufuegen'
-      ? (platz() ? '<span class="lg hint"><span class="only-fine">Stelle anklicken: neues Motiv</span><span class="only-coarse">Stelle antippen: neues Motiv</span></span>'
-        : `<span class="lg hint">Die Basis ist voll (höchstens ${BASIS_GRENZE} ${istEntwurf() ? 'Bilder; jede Bahn zählt mit der Zähligkeit der allgemeinen Lage' : 'Motive'})</span>`)
-      : `<span class="lg hint">${gewaehlt !== null ? (istEntwurf() ? 'Ziehen verschiebt die ganze Bahn' : 'Ziehen verschiebt das Motiv') : 'Motiv wählen und ziehen'}</span>`);
+      ? (platz() ? t('<span class="lg hint"><span class="only-fine">Stelle anklicken: neues Motiv</span><span class="only-coarse">Stelle antippen: neues Motiv</span></span>', '<span class="lg hint"><span class="only-fine">Click a place: new motif</span><span class="only-coarse">Tap a place: new motif</span></span>')
+        : t(`<span class="lg hint">Die Basis ist voll (höchstens ${BASIS_GRENZE} ${istEntwurf() ? 'Bilder; jede Bahn zählt mit der Zähligkeit der allgemeinen Lage' : 'Motive'})</span>`, `<span class="lg hint">The basis is full (at most ${BASIS_GRENZE} ${istEntwurf() ? 'images; each orbit counts with the multiplicity of the general position' : 'motifs'})</span>`))
+      : `<span class="lg hint">${gewaehlt !== null ? (istEntwurf() ? t('Ziehen verschiebt die ganze Bahn', 'Dragging moves the whole orbit') : t('Ziehen verschiebt das Motiv', 'Dragging moves the motif')) : t('Motiv wählen und ziehen', 'Select a motif and drag')}</span>`);
     $('legend').innerHTML = items.join('');
   }
 

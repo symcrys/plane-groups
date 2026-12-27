@@ -28,10 +28,16 @@ Gründe stehen in Issues und Pull Requests (bis 24.12.2026: `docs/entscheidungen
 
 ## Begriffe und Schreibweise
 
+- **Sprachen:** Die App startet englisch, Deutsch wählt der Knopf in der Kopfzeile (oder `?lang=de`); die Adresse
+  bleibt dieselbe. Jeder sichtbare Text steht in beiden Sprachen und wird mit beiden geändert: im Code `t(de, en)`
+  (`pakete/gemeinsam/js/language.ts`), in den Seiten englisch mit `data-de`. Das Skript hat je Sprache eine Datei
+  (`skript.html` englisch, `skript.de.html` deutsch) mit denselben Ankern. Web-Manifest nur englisch.
 - Titel der Seiten: „Symmetrie in der Ebene – die 17 Ebenengruppen interaktiv“, Skript, Quiz und Hilfe mit „– die
-  17 Ebenengruppen“. Der Name der App (Kopfzeile, Manifest, Moodle, Skript-PDF) ist „Symmetrie in der Ebene“.
+  17 Ebenengruppen“, englisch entsprechend mit „Symmetry in the Plane“. Der Name der App (Kopfzeile, Moodle,
+  Skript-PDF) ist „Symmetrie in der Ebene“ bzw. „Symmetry in the Plane“.
 - **„rechteckig“** (wie Hoffmann); „rechtwinklig“ nur als Bezeichnung bei Borchardt-Ott.
-- Dezimalkomma in Skript und Oberfläche; Querstrich statt Minus, wo die Kristallographie ihn verwendet.
+- Dezimalkomma im Deutschen, Dezimalpunkt im Englischen; Querstrich statt Minus, wo die Kristallographie ihn
+  verwendet.
 - **Kein LaTeX:** Formeln in HTML (kursiv, Unicode, `<sub>`/`<sup>`, `.ov`).
 - **Operationen der Punktgruppen** wie in Thomas' Vorlesung, für alle 10 ebenen Punktgruppen
   (`src/punktoperationen.ts`, Skript 4.4): Drehungen 1, 2, +*n*, −*n*. Spiegelungen mit der Normalen der Linie als
@@ -240,7 +246,7 @@ erfasst; was fehlt, wird keine Rechnung in der App.
 
 - **Speicher:** Service-Worker-Cache `ebenengruppen-`, Zustand `ebenen-zustand`, Quiz `ebenen-quiz`, Erste
   Schritte `ebenen-intro` (gesehene Modi, z. B. `eg,struktur`), Experimente `ebenen-experimente` (bleibt beim
-  Zurücksetzen wie das Quiz). Das Präfix `ebenen-` bleibt (gemeinsamer Ursprung der Apps). Ändert sich das Format
+  Zurücksetzen wie das Quiz), Sprache `ebenen-language` (bleibt ebenfalls). Das Präfix `ebenen-` bleibt (gemeinsamer Ursprung der Apps). Ändert sich das Format
   des Zustands, steigt `SPEICHER_VERSION` (`src/zustand.ts`), ein Stand anderer Version wird verworfen; unbekannte
   Werte in `ebenen-intro` zählen nicht.
 - **Link-Adressen** sind Schnittstelle, noch nicht stabil: Ein Bruch ist erlaubt (MINOR, CHANGELOG „Geändert“ mit

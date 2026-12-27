@@ -38,7 +38,9 @@ test('Hilfeseite: Modi, abgebildete Bedienelemente und Bilder passen zur App (pr
   const { pruefeHilfe } = await import('kristallographie-gemeinsam/js/hilfe-seite.ts');
   const { HILFE } = await import('../src/hilfe-daten.ts');
   const { SECTIONS } = await import('../src/hilfetexte.ts');
-  const dateien = readdirSync(new URL('../public/hilfe/', import.meta.url));
+  const dateien = readdirSync(new URL('../public/hilfe/de/', import.meta.url));
+  // die englischen Bilder heissen gleich
+  assert.deepEqual(readdirSync(new URL('../public/hilfe/', import.meta.url)).filter((f) => f.endsWith('.png')).sort(), [...dateien].sort());
   // jede ⓘ-Erklärung verweist auf die Hilfeseite (Leitfaden 5.3), und die Ziele (`hilfe` in SECTIONS) stehen dort
   assert.deepEqual(SECTIONS.filter((s) => !s.hilfe).map((s) => s.heading), []);
   const verweise = SECTIONS.flatMap((s) => (s.hilfe ? [s.hilfe] : []));
@@ -57,7 +59,11 @@ test('Tooltips: jedes Bedienelement mit id hat einen, kurz (pruefeTooltips, Leit
 
 test('Kopf jeder Seite: Titel, Beschreibung, kanonische Adresse, Open Graph, JSON-LD (Leitfaden Abschn. 9, Auffindbarkeit)', () => {
   const live = 'https://manganite.github.io/plane-groups/';
-  for (const [seite, adresse] of [['index.html', live], ['skript.html', `${live}skript.html`], ['quiz.html', `${live}quiz.html`], ['hilfe.html', `${live}hilfe.html`]]) {
-    assert.deepEqual(pruefeKopf(read(seite), { adresse }), [], seite);
+  const zweisprachig = ['en', 'de'];
+  for (const [seite, adresse, sprachen] of [
+    ['index.html', live, zweisprachig], ['skript.html', `${live}skript.html`, ['en']], ['skript.de.html', `${live}skript.de.html`, ['de']],
+    ['quiz.html', `${live}quiz.html`, zweisprachig], ['hilfe.html', `${live}hilfe.html`, zweisprachig],
+  ] as [string, string, string[]][]) {
+    assert.deepEqual(pruefeKopf(read(seite), { adresse, sprachen }), [], seite);
   }
 });

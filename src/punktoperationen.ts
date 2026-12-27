@@ -11,6 +11,7 @@
 // einer Spiegelung der Winkel der Linie, in Grad gegen den Uhrzeigersinn ab der Waagrechten im Bild.
 // Bei Spiegelungen zusätzlich index (Text im Index, Buchstaben kursiv) und zeichen ('⊥', '∥' oder '').
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import type { Grad } from 'kristallographie-gemeinsam/js/typen.ts';
 /**
  * Operation einer Punktgruppe (siehe oben).
@@ -61,7 +62,7 @@ export function verknuepfe(pg: PG, a: number, b: number) {
   const ops = OPERATIONEN[pg];
   const c = verkn(ops[a], ops[b]);
   const k = ops.findIndex((o) => o.art === c.art && Math.abs(o.w - c.w) < 1e-9);
-  if (k < 0) throw new Error(`${pg}: ${ops[a].name} ∘ ${ops[b].name} nicht in der Gruppe`);
+  if (k < 0) throw new Error(t(`${pg}: ${ops[a].name} ∘ ${ops[b].name} nicht in der Gruppe`, `${pg}: ${ops[a].name} ∘ ${ops[b].name} is not in the group`));
   return k;
 }
 

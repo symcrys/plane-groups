@@ -14,6 +14,8 @@
 // „Magic Theorem“ (Gesamtpreis 2); Zerlegung und Preis einer Signatur stehen dort, weil diese
 // Datei nach Leitfaden Abschn. 9 nur Daten enthält.
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
+
 /** Schoenflies-Symbol je Punktgruppe der Ebene, als [Buchstabe, Index]. */
 export const SCHOENFLIES: Record<string, [string, string]> = {
   1: ['C', '1'], 2: ['C', '2'], m: ['C', 's'], '2mm': ['C', '2v'],
@@ -35,4 +37,4 @@ export const CONWAY: Record<string, string> = {
 };
 
 /** Tooltip zur Signatur nach Conway (Orbifold-Symbol). */
-export const CONWAY_HINWEIS = 'Orbifold-Symbol nach Conway: * Spiegellinien (Kaleidoskop), Ziffern vor dem * Drehpunkte ohne Spiegellinie, Ziffern nach dem * Schnittpunkte von Spiegellinien, × eine spiegelbildliche Kopie ist erreichbar, ohne eine Spiegellinie zu überqueren, o nur Translationen';
+export const CONWAY_HINWEIS = t('Orbifold-Symbol nach Conway: * Spiegellinien (Kaleidoskop), Ziffern vor dem * Drehpunkte ohne Spiegellinie, Ziffern nach dem * Schnittpunkte von Spiegellinien, × eine spiegelbildliche Kopie ist erreichbar, ohne eine Spiegellinie zu überqueren, o nur Translationen', 'Orbifold symbol after Conway: * mirror lines (kaleidoscope), digits before the * rotation points without a mirror line, digits after the * intersections of mirror lines, × a mirror-image copy can be reached without crossing a mirror line, o translations only');

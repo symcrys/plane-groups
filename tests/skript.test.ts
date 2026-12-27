@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pruefeAbschnittsverweise } from 'kristallographie-gemeinsam/js/skript-kern.ts';
 
-const html = readFileSync(new URL('../skript.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../skript.de.html', import.meta.url), 'utf8');
 
 test('Verweise auf Abschnitte treffen einen Abschnitt', () => {
   const { befunde, verweise } = pruefeAbschnittsverweise(html);

@@ -7,6 +7,7 @@
 // der Browser unter dem ruhenden Mauszeiger von sich aus ein pointerover vom Typ mouse (Review von #152).
 // pruefeTooltips() ist für die Tests der App.
 
+import { t } from './language.ts';
 import { esc } from './format.ts';
 
 /**
@@ -186,7 +187,7 @@ function buildHelpBox(sec: Abschnitt) {
   // einen Anker, den es nicht gibt
   const modus = cfg.hilfeModus();
   const anker = sec.hilfe && (!sec.hilfe.includes('{modus}') || modus) ? `#${encodeURIComponent(sec.hilfe.replace('{modus}', modus))}` : '';
-  const mehr = sec.hilfe ? `<p class="hilfe-verweis"><a href="${esc(`hilfe.html${anker}`)}">Mehr in der Hilfe</a></p>` : '';
+  const mehr = sec.hilfe ? t(`<p class="hilfe-verweis"><a href="${esc(`hilfe.html${anker}`)}">Mehr in der Hilfe</a></p>`, `<p class="hilfe-verweis"><a href="${esc(`hilfe.html${anker}`)}">More in Help</a></p>`) : '';
   box.innerHTML = `${sec.intro ? `<p>${sec.intro}</p>` : ''}${rows ? `<dl>${rows}</dl>` : ''}${mehr}`;
   return box;
 }
@@ -279,8 +280,8 @@ export function initHelp({ tips = {}, sections = [], labels = {}, hilfeModus = (
     btn.type = 'button';
     btn.className = 'infobtn';
     btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', 'Erklärungen zu diesem Abschnitt');
-    setTip(btn, 'Erklärungen zu diesem Abschnitt ein- und ausklappen.');
+    btn.setAttribute('aria-label', t('Erklärungen zu diesem Abschnitt', 'Explanations for this section'));
+    setTip(btn, t('Erklärungen zu diesem Abschnitt ein- und ausklappen.', 'Show or hide the explanations for this section.'));
     btn.innerHTML = '<span aria-hidden="true">i</span>';
     let box: HTMLElement | null = null;
     let openedByHelp = false;

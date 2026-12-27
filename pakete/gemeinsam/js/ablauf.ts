@@ -8,6 +8,7 @@
 // Ab GLIEDERN_AB Experimenten je Modus gliedert die Liste sie nach den Kapiteln des Skripts, wie im Quiz (#107), sofern
 // im Schnitt mindestens SCHNITT_AB Experimente auf ein Kapitel kommen.
 
+import { t } from './language.ts';
 import { leererFortschritt, fortschrittAus, vermerken, vorrang } from './quiz-core.ts';
 
 import type { Fortschritt, Kapitel } from './quiz-core.ts';
@@ -84,7 +85,7 @@ export function nachKapitel<T extends Experiment>(liste: T[], kapitel?: readonly
  * Titel einer Gruppe (HTML): Nummer und Kurztitel wie in der Auswahl des Quiz, für Screenreader mit „Kapitel“ davor,
  * damit „5 17 Ebenengruppen“ nicht als Zahl gelesen wird. Ohne Kapitel „Weitere“.
  */
-export const kapitelTitel = (k: Kapitel | null) => (k ? `<span class="sr">Kapitel </span>${k.nr} ${k.kurz}` : 'Weitere');
+export const kapitelTitel = (k: Kapitel | null) => (k ? t(`<span class="sr">Kapitel </span>${k.nr} ${k.kurz}`, `<span class="sr">Chapter </span>${k.nr} ${k.kurz}`) : t('Weitere', 'Other'));
 
 /** Index eines Schritts nach id. */
 const indexVon = (a: Ablauf, id: string) => a.schritte.findIndex((s) => s.id === id);
@@ -261,11 +262,11 @@ export function listeHTML(liste: Experiment[], stand: Fortschritt = leererFortsc
   const fertig = liste.filter((a) => eintrag(a, stand));
   const richtig = fertig.filter((a) => eintrag(a, stand)?.letzte).length;
   const uebersicht = fertig.length
-    ? `<p class="ablauf-stand">Stand: ${richtig} ✓ (zuletzt richtig), ${fertig.length - richtig} ○ (durchgespielt), ${liste.length - fertig.length} offen. <button class="linkbtn" type="button" data-loeschen="1">Stand löschen</button></p>` : '';
+    ? t(`<p class="ablauf-stand">Stand: ${richtig} ✓ (zuletzt richtig), ${fertig.length - richtig} ○ (durchgespielt), ${liste.length - fertig.length} offen. <button class="linkbtn" type="button" data-loeschen="1">Stand löschen</button></p>`, `<p class="ablauf-stand">So far: ${richtig} ✓ (last right), ${fertig.length - richtig} ○ (played through), ${liste.length - fertig.length} open. <button class="linkbtn" type="button" data-loeschen="1">Delete progress</button></p>`) : '';
   const punkt = (a: Experiment) => {
     const e = eintrag(a, stand);
-    const marke = !e ? '' : e.letzte ? ' <span aria-hidden="true">✓</span><span class="sr"> (zuletzt richtig)</span>' : ' <span aria-hidden="true">○</span><span class="sr"> (durchgespielt)</span>';
-    const neu = erzeugt(a) ? ' <span class="ablauf-neu" aria-hidden="true">↻</span><span class="sr"> (immer neue Aufgaben)</span>' : '';
+    const marke = !e ? '' : e.letzte ? t(' <span aria-hidden="true">✓</span><span class="sr"> (zuletzt richtig)</span>', ' <span aria-hidden="true">✓</span><span class="sr"> (last right)</span>') : ' <span aria-hidden="true">○</span><span class="sr"> (durchgespielt)</span>';
+    const neu = erzeugt(a) ? t(' <span class="ablauf-neu" aria-hidden="true">↻</span><span class="sr"> (immer neue Aufgaben)</span>', ' <span class="ablauf-neu" aria-hidden="true">↻</span><span class="sr"> (new tasks each time)</span>') : '';
     return `<li${e ? ` class="${e.letzte ? 'done' : 'gespielt'}"` : ''}><button class="linkbtn" type="button" data-ablauf="${a.id}">${a.titel}${neu}${marke}</button></li>`;
   };
   const gruppen = nachKapitel(liste, kapitel);
@@ -281,7 +282,7 @@ export function listeHTML(liste: Experiment[], stand: Fortschritt = leererFortsc
     const ol = `<ol class="${klasse}"${start > 1 ? ` start="${start}"` : ''}${titel ? ` aria-labelledby="${id}"` : ''}>${g.eintraege.map(punkt).join('')}</ol>`;
     return titel ? `<p class="ablauf-kapitel" id="${id}">${kapitelTitel(g.kapitel)}</p>${ol}` : ol;
   }).join('');
-  return `<p class="ablauf-hinweis">Kleine Experimente: erst vermuten, dann ausprobieren.</p>${listen}${uebersicht}`;
+  return t(`<p class="ablauf-hinweis">Kleine Experimente: erst vermuten, dann ausprobieren.</p>${listen}${uebersicht}`, `<p class="ablauf-hinweis">Small experiments: guess first, then try it out.</p>${listen}${uebersicht}`);
 }
 
 /** Entitäten, die `esc()` erzeugt, und das geschützte Leerzeichen. */
@@ -306,9 +307,9 @@ const QUERSTRICH = /<span\b[^>]*\bclass\s*=\s*["'](?:[^"']*\s)?ov(?:\s[^"']*)?["
  * („4 quer-Achse“); „2 : 1“ bleibt.
  */
 export const ohneHTML = (h: string) => {
-  let t = h.replace(SYMBOL, ' $1 ').replace(QUERSTRICH, ' $1 quer ');
-  for (let alt = ''; alt !== t;) { alt = t; t = t.replace(/<[^<>]*>/g, ''); }
-  return t.replace(/[<>]/g, '').replace(/&(?:lt|gt|quot|#39|nbsp|amp);/g, (e) => ZEICHEN[e])
+  let text = h.replace(SYMBOL, ' $1 ').replace(QUERSTRICH, t(' $1 quer ', ' $1 bar '));
+  for (let alt = ''; alt !== text;) { alt = text; text = text.replace(/<[^<>]*>/g, ''); }
+  return text.replace(/[<>]/g, '').replace(/&(?:lt|gt|quot|#39|nbsp|amp);/g, (e) => ZEICHEN[e])
     .replace(/\s+/g, ' ').replace(/([([{⟨„]) /g, '$1').replace(/ ([)\]}⟩“.,!?])/g, '$1').replace(/ -(?=\w)/g, '-').trim();
 };
 
@@ -321,9 +322,9 @@ export function ansage(st: Stand) {
   if (!st.gezeigt.has(i) && art(s) !== 'text') return '';
   const teile: string[] = [];
   if (s.vermutung && s.richtig !== undefined) {
-    teile.push(`Zutreffend: ${ohneHTML(s.vermutung[s.richtig])}.`);
+    teile.push(t(`Zutreffend: ${ohneHTML(s.vermutung[s.richtig])}.`, `Correct: ${ohneHTML(s.vermutung[s.richtig])}.`));
     const w = st.gewaehlt[i];
-    if (w !== undefined) teile.push(w === s.richtig ? 'Deine Vermutung trifft zu.' : `Deine Vermutung: ${ohneHTML(s.vermutung[w])}.`);
+    if (w !== undefined) teile.push(w === s.richtig ? t('Deine Vermutung trifft zu.', 'Your guess is right.') : t(`Deine Vermutung: ${ohneHTML(s.vermutung[w])}.`, `Your guess: ${ohneHTML(s.vermutung[w])}.`));
   }
   if (s.beobachtung) teile.push(ohneHTML(s.beobachtung));
   if (s.erklaerung) teile.push(ohneHTML(s.erklaerung));
@@ -341,23 +342,28 @@ export function schrittHTML(st: Stand, { skriptUrl, liste = true }: { skriptUrl?
   const typ = art(s);
   const gezeigt = st.gezeigt.has(i);
   const wahl = st.gewaehlt[i];
-  const fortschritt = verzweigt(a) ? `Schritt ${st.weg.length}` : `Schritt ${i + 1} von ${a.schritte.length}`;
+  const fortschritt = verzweigt(a) ? t(`Schritt ${st.weg.length}`, `Step ${st.weg.length}`) : t(`Schritt ${i + 1} von ${a.schritte.length}`, `Step ${i + 1} of ${a.schritte.length}`);
   // Antworten eines Experiments nach der Handlung: nicht mehr wählbar (aria-disabled, bleiben im Fokus-Ablauf)
   const fest = typ === 'experiment' && gezeigt;
   const aufgeloest = gezeigt && s.richtig !== undefined;
-  const antworten = s.vermutung ? `<div class="ablauf-vermutung" role="group" aria-label="${typ === 'experiment' ? 'Deine Vermutung' : 'Deine Antwort'}">${s.vermutung.map((t, k) => {
+  const antworten = s.vermutung ? t(`<div class="ablauf-vermutung" role="group" aria-label="${typ === 'experiment' ? 'Deine Vermutung' : 'Deine Antwort'}">${s.vermutung.map((t, k) => {
     const kl = [aufgeloest && s.richtig === k ? 'richtig' : '', aufgeloest && wahl === k && s.richtig !== k ? 'falsch' : ''].filter(Boolean).join(' ');
     const marke = (aufgeloest && s.richtig === k ? ' <span class="ablauf-marke">✓ trifft zu</span>' : '')
       + (aufgeloest && wahl === k ? ' <span class="ablauf-deine">(deine Vermutung)</span>' : '');
     return `<button type="button" data-antwort="${k}" aria-pressed="${wahl === k}"${kl ? ` class="${kl}"` : ''}${fest ? ' aria-disabled="true"' : ''}>${t}${marke}</button>`;
-  }).join('')}</div>` : '';
+  }).join('')}</div>`, `<div class="ablauf-vermutung" role="group" aria-label="${typ === 'experiment' ? 'Your guess' : 'Your answer'}">${s.vermutung.map((t, k) => {
+    const kl = [aufgeloest && s.richtig === k ? 'richtig' : '', aufgeloest && wahl === k && s.richtig !== k ? 'falsch' : ''].filter(Boolean).join(' ');
+    const marke = (aufgeloest && s.richtig === k ? ' <span class="ablauf-marke">✓ correct</span>' : '')
+      + (aufgeloest && wahl === k ? ' <span class="ablauf-deine">(your guess)</span>' : '');
+    return `<button type="button" data-antwort="${k}" aria-pressed="${wahl === k}"${kl ? ` class="${kl}"` : ''}${fest ? ' aria-disabled="true"' : ''}>${t}${marke}</button>`;
+  }).join('')}</div>`) : '';
   const ohneVermutung = typ === 'experiment' && s.vermutung !== undefined && wahl === undefined;
   const handlung = typ === 'experiment' && !gezeigt
     ? `<p><button class="linkbtn ablauf-tun" type="button" data-tun="1"${ohneVermutung ? ' disabled aria-describedby="ablauf-warum"' : ''}>${s.handlung?.text}</button></p>`
-      + (ohneVermutung ? '<p class="ablauf-why" id="ablauf-warum">Zuerst eine Vermutung wählen.</p>' : '') : '';
+      + (ohneVermutung ? t('<p class="ablauf-why" id="ablauf-warum">Zuerst eine Vermutung wählen.</p>', '<p class="ablauf-why" id="ablauf-warum">Choose a guess first.</p>') : '') : '';
   const vergleich = gezeigt && st.vorher[i] !== undefined && st.vorher[i] !== st.nachher[i]
-    ? `<p><button class="linkbtn" type="button" data-vergleich="1">${st.vorherAktiv ? 'Nachher zeigen' : 'Vorher zeigen'}</button></p>` : '';
-  const skript = s.skript && skriptUrl ? ` <a href="${skriptUrl(s.skript)}">Im Skript nachlesen</a>` : '';
+    ? `<p><button class="linkbtn" type="button" data-vergleich="1">${st.vorherAktiv ? t('Nachher zeigen', 'Show after') : t('Vorher zeigen', 'Show before')}</button></p>` : '';
+  const skript = s.skript && skriptUrl ? t(` <a href="${skriptUrl(s.skript)}">Im Skript nachlesen</a>`, ` <a href="${skriptUrl(s.skript)}">Read about it in the notes</a>`) : '';
   const sichtbar = gezeigt || typ === 'text';
   const ergebnis = sichtbar && (s.beobachtung || s.erklaerung || skript)
     ? `${s.beobachtung ? `<p class="ablauf-beobachtung" tabindex="-1">${s.beobachtung}</p>` : ''}${s.erklaerung || skript ? `<p class="ablauf-erklaerung">${s.erklaerung ?? ''}${skript}</p>` : ''}` : '';
@@ -368,10 +374,10 @@ export function schrittHTML(st: Stand, { skriptUrl, liste = true }: { skriptUrl?
   // im geführten Einstieg steht der Titel schon über der Karte
   return `<div class="ablauf-kopf">${liste ? `<b>${a.titel}</b> ` : ''}<span class="ablauf-fortschritt">${fortschritt}</span></div>`
     + `<p class="ablauf-frage" tabindex="-1">${s.frage}</p>${antworten}${handlung}<div class="ablauf-ergebnis">${ergebnis}${vergleich}</div>`
-    + `<div class="ablauf-nav"><button class="linkbtn" type="button" data-nav="zurueck"${st.weg.length > 1 ? '' : ' disabled'}>Zurück</button>`
-    + (liste ? '<button class="linkbtn" type="button" data-nav="liste">Alle Experimente</button>' : '')
-    + (liste && ende && a.variante !== undefined ? `<button class="linkbtn" type="button" data-nav="neu"${weiterFrei ? '' : ' disabled'}>Neue Aufgabe</button>` : '')
-    + `<button class="linkbtn" type="button" data-nav="${ende ? 'fertig' : 'weiter'}"${weiterFrei ? '' : ' disabled'}>${ende ? 'Fertig' : 'Weiter'}</button></div>`;
+    + t(`<div class="ablauf-nav"><button class="linkbtn" type="button" data-nav="zurueck"${st.weg.length > 1 ? '' : ' disabled'}>Zurück</button>`, `<div class="ablauf-nav"><button class="linkbtn" type="button" data-nav="zurueck"${st.weg.length > 1 ? '' : ' disabled'}>Back</button>`)
+    + (liste ? t('<button class="linkbtn" type="button" data-nav="liste">Alle Experimente</button>', '<button class="linkbtn" type="button" data-nav="liste">All experiments</button>') : '')
+    + (liste && ende && a.variante !== undefined ? t(`<button class="linkbtn" type="button" data-nav="neu"${weiterFrei ? '' : ' disabled'}>Neue Aufgabe</button>`, `<button class="linkbtn" type="button" data-nav="neu"${weiterFrei ? '' : ' disabled'}>New task</button>`) : '')
+    + `<button class="linkbtn" type="button" data-nav="${ende ? 'fertig' : 'weiter'}"${weiterFrei ? '' : ' disabled'}>${ende ? t('Fertig', 'Done') : t('Weiter', 'Next')}</button></div>`;
 }
 
 /**
@@ -455,8 +461,8 @@ export function ablaufKarte(el: HTMLElement, ablaeufe: Experiment[], o: { anwend
     if (!b || !(b instanceof HTMLButtonElement) || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
     if (b.dataset.ablauf) { starte(b.dataset.ablauf); return; }
     if (b.dataset.loeschen) {
-      if (!confirm('Den Stand aller Experimente in allen Modi löschen?')) return;
-      fortschritt = leererFortschritt(); speichern(); zeichnen('[data-ablauf]'); sagen('Stand gelöscht'); return;
+      if (!confirm(t('Den Stand aller Experimente in allen Modi löschen?', 'Delete the progress of all experiments in all modes?'))) return;
+      fortschritt = leererFortschritt(); speichern(); zeichnen('[data-ablauf]'); sagen(t('Stand gelöscht', 'Progress deleted')); return;
     }
     const stand = st;
     if (!stand) return;
@@ -493,7 +499,7 @@ export function ablaufKarte(el: HTMLElement, ablaeufe: Experiment[], o: { anwend
         if (st !== stand) return;
         stand.vorherAktiv = true;
       } else nachherHerstellen();
-      zeichnen('[data-vergleich]'); sagen(stand.vorherAktiv ? 'Vorher' : 'Nachher'); return;
+      zeichnen('[data-vergleich]'); sagen(stand.vorherAktiv ? t('Vorher', 'Before') : t('Nachher', 'After')); return;
     }
     const nav = b.dataset.nav;
     if (nav === 'zurueck' && stand.weg.length > 1) {
@@ -514,11 +520,11 @@ export function ablaufKarte(el: HTMLElement, ablaeufe: Experiment[], o: { anwend
         nachherHerstellen();
         o.beiAbschluss?.(stand.ablauf.id); // auch bei „Neue Aufgabe“
         if (st !== stand) return; // die App hat die Karte umgestellt (z. B. Liste oder Modus)
-        const text = ok ? 'Alle Vermutungen trafen zu.' : 'Durchgespielt.';
+        const text = ok ? t('Alle Vermutungen trafen zu.', 'All your guesses were right.') : t('Durchgespielt.', 'Played through.');
         const basis = ablaeufe.find((x) => x.id === stand.ablauf.id);
         if (nav === 'neu' && basis) {
           // neue Aufgabe derselben Art, nicht dieselbe wie eben
-          st = neuerStand(konkretVon(basis, stand.ablauf.variante)); zeichnen('.ablauf-frage'); sagen(`${text} Neue Aufgabe.`);
+          st = neuerStand(konkretVon(basis, stand.ablauf.variante)); zeichnen('.ablauf-frage'); sagen(t(`${text} Neue Aufgabe.`, `${text} New task.`));
           return;
         }
         st = null; zeichnen(`[data-ablauf="${stand.ablauf.id}"]`); sagen(text);

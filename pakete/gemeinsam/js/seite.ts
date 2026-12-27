@@ -7,6 +7,8 @@
 // so beim ersten Zugriff auf und nicht erst später an anderer Stelle. Gleiche Aufgabe, gleicher Name in allen Apps.
 // Die Helfer suchen in der ganzen Seite; Suchen innerhalb eines Elements (z. B. einer Abbildung) bleiben in der Datei.
 
+import { t } from './language.ts';
+
 /**
  * Fehler für ein Element der falschen Art. Gleicher Name, aber andere Art: das Element stammt aus einem anderen
  * Fenster oder Dokument (z. B. einem iframe), dort gelten eigene Arten.
@@ -81,7 +83,8 @@ export function eingabetasteBegrenzen() {
 
 /**
  * „Alle Einstellungen zurücksetzen“ (Leitfaden Abschn. 5.2): löscht im Speicher des Browsers alle Einträge, die mit
- * „<praefix>-“ beginnen, ausser dem Lernstand (Quiz „<praefix>-quiz…“, Experimente „<praefix>-experimente“),
+ * „<praefix>-“ beginnen, ausser dem Lernstand (Quiz „<praefix>-quiz…“, Experimente „<praefix>-experimente“) und der
+ * gewählten Sprache („<praefix>-language“),
  * und lädt die Seite ohne Hash neu. So ist der
  * Startzustand sicher erreicht, auch für Zustand und Einträge, die die App später dazubekommt, und die
  * Erste-Schritte-Karte erscheint wieder. Andere Apps derselben Adresse (manganite.github.io) haben eigene Präfixe.
@@ -96,7 +99,8 @@ export function alleEinstellungenZuruecksetzen(praefix: string) {
       const weg = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k !== null && k.startsWith(eigene) && !k.startsWith(quiz) && k !== experimente) weg.push(k);
+        // die gewählte Sprache ist keine Einstellung der Ansicht und bleibt
+        if (k !== null && k.startsWith(eigene) && !k.startsWith(quiz) && k !== experimente && k !== eigene + 'language') weg.push(k);
       }
       for (const k of weg) localStorage.removeItem(k);
     } catch { /* ohne Speicher weiter */ }
@@ -232,8 +236,8 @@ export function exportMenue(knopf: HTMLButtonElement, eintraege: ExportEintrag[]
     knopf.focus();
     const { tun, erfolg } = eintraege[i];
     let ergebnis: void | Promise<unknown>;
-    try { ergebnis = tun(); } catch { melden('Nicht möglich'); return; }
-    Promise.resolve(ergebnis).then(() => { if (erfolg) melden(erfolg); }, () => melden('Nicht möglich'));
+    try { ergebnis = tun(); } catch { melden(t('Nicht möglich', 'Not possible')); return; }
+    Promise.resolve(ergebnis).then(() => { if (erfolg) melden(erfolg); }, () => melden(t('Nicht möglich', 'Not possible')));
   }));
   return { menue, schliessen };
 }

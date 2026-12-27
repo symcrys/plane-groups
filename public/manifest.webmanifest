@@ -1,8 +1,8 @@
 {
-  "name": "Symmetrie in der Ebene",
-  "short_name": "Ebenengruppen",
-  "description": "Symmetrie periodischer Muster in der Ebene: Gitter, Elementarzelle und die 17 Ebenengruppen mit Wyckoff-Lagen und asymmetrischer Einheit.",
-  "lang": "de",
+  "name": "Symmetry in the Plane",
+  "short_name": "Plane groups",
+  "description": "Symmetry of periodic patterns in the plane: lattice, unit cell and the 17 plane groups with Wyckoff positions and asymmetric unit.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

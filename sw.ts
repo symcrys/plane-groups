@@ -31,7 +31,7 @@ const CACHE = `ebenengruppen-${VERSION}-${pruefsumme(JSON.stringify(LISTE))}`;
 const FILES = ['./', ...LISTE.map((e) => e.url)];
 
 /** Eigenständige Seiten; jeder andere Seitenaufruf (z. B. ./ oder ?sw) führt zur App. */
-const PAGES = ['index.html', 'skript.html', 'quiz.html', 'hilfe.html'];
+const PAGES = ['index.html', 'skript.html', 'skript.de.html', 'quiz.html', 'hilfe.html'];
 
 self.addEventListener('install', (event) => {
   // cache: 'reload' umgeht den HTTP-Cache des Browsers, damit keine Dateien der Vorversion übernommen werden

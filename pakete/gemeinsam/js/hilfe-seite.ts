@@ -8,6 +8,7 @@
 // Ausschnitt mit umrahmtem Bedienelement (<Ablauf>-<Nr>.png), je Bereich zum Nachschlagen einen Ausschnitt mit
 // nummerierten Marken (<Modus>-<Bereich>.png, im Überblick <Bereich>.png). pruefeHilfe() ist für die Tests der App.
 
+import { t } from './language.ts';
 import { erzeugt, ohneHTML, nachKapitel, kapitelTitel } from './ablauf.ts';
 import { UEBERBLICK, KONZEPTE, TECHNIK } from './hilfe-gemeinsam.ts';
 
@@ -100,7 +101,7 @@ export function hilfeBilder(d: HilfeDaten): HilfeBild[] {
     let adresse = modusVon(d, a.modus)?.hash ?? '';
     a.schritte.forEach((s, i) => {
       if (s.bild) adresse = s.bild;
-      if (s.zeige) bilder.push({ datei: `${a.id}-${i + 1}.png`, adresse, ...(s.vorher ? { vorher: s.vorher } : {}), zeige: [s.zeige], nummern: false, quelle: `${a.id}, Schritt ${i + 1}` });
+      if (s.zeige) bilder.push({ datei: `${a.id}-${i + 1}.png`, adresse, ...(s.vorher ? { vorher: s.vorher } : {}), zeige: [s.zeige], nummern: false, quelle: t(`${a.id}, Schritt ${i + 1}`, `${a.id}, step ${i + 1}`) });
       if (s.handlung?.hash) adresse = s.handlung.hash;
     });
   }
@@ -133,7 +134,7 @@ function bereichHTML(d: HilfeDaten, b: HilfeBereich, m?: HilfeModus) {
   const anker = m ? imModus(m, b.id) : b.id;
   const li = (e: HilfeEintrag) => `<li${e.id ? ` id="${attr(m ? imModus(m, e.id) : e.id)}"` : ''}><b>${e.name}</b>: ${e.text}</li>`;
   const nummeriert = b.eintraege.filter((e) => e.zeige), weitere = b.eintraege.filter((e) => !e.zeige);
-  const bild = nummeriert.length ? bildHTML((d.bilder ?? 'hilfe/') + bereichDatei(b, m), `Ausschnitt der App: ${ohneHTML(b.titel)}, die Bedienelemente nummeriert wie in der Liste darunter`) : '';
+  const bild = nummeriert.length ? bildHTML((d.bilder ?? 'hilfe/') + bereichDatei(b, m), t(`Ausschnitt der App: ${ohneHTML(b.titel)}, die Bedienelemente nummeriert wie in der Liste darunter`, `Part of the app: ${ohneHTML(b.titel)}, with the controls numbered as in the list below`)) : '';
   return `<section class="hilfe-bereich" id="${attr(anker)}">
 <h3>${b.titel}</h3>
 ${b.text ?? ''}
@@ -151,20 +152,26 @@ function anleitungHTML(d: HilfeDaten, a: Ablauf, m: HilfeModus, bilder: Map<stri
   const schritte = a.schritte.map((s, i) => {
     const bild = bilder.get(`${a.id}-${i + 1}.png`);
     const h = s.handlung;
-    const alt = `Ausschnitt der App${h ? `: ${ohneHTML(h.text)}` : ''}, das Bedienelement ist markiert`;
+    const alt = t(`Ausschnitt der App${h ? `: ${ohneHTML(h.text)}` : ''}, das Bedienelement ist markiert`, `Part of the app${h ? `: ${ohneHTML(h.text)}` : ''}, with the control marked`);
     return `<li class="hilfe-schritt">
   <p>${s.frage}</p>
   ${bild ? bildHTML(ordner + bild.datei, alt) : ''}
-  ${h?.hash ? `<p><a class="to-app" href="${attr(app + h.hash)}">In der App zeigen</a></p>` : ''}
+  ${h?.hash ? t(`<p><a class="to-app" href="${attr(app + h.hash)}">In der App zeigen</a></p>`, `<p><a class="to-app" href="${attr(app + h.hash)}">Show in the app</a></p>`) : ''}
 </li>`;
   }).join('\n');
-  return `<section class="hilfe-anleitung" id="${attr(a.id)}">
+  return t(`<section class="hilfe-anleitung" id="${attr(a.id)}">
 <h3>${a.titel}</h3>
 <p><a class="to-app" href="${attr(app + m.hash)}">App im Modus „${m.name}“ öffnen</a></p>
 <ol class="hilfe-schritte">
 ${schritte}
 </ol>
-</section>`;
+</section>`, `<section class="hilfe-anleitung" id="${attr(a.id)}">
+<h3>${a.titel}</h3>
+<p><a class="to-app" href="${attr(app + m.hash)}">Open the app in the mode “${m.name}”</a></p>
+<ol class="hilfe-schritte">
+${schritte}
+</ol>
+</section>`);
 }
 
 /**
@@ -176,20 +183,25 @@ function experimenteHTML(d: HilfeDaten, m: HilfeModus) {
   const punkt = (e: Experiment) => {
     const s = ersterSchritt(e);
     const href = `${app}?${EXPERIMENT_PARAM}=${encodeURIComponent(e.id)}${m.hash}`;
-    const neu = erzeugt(e) ? ' <span class="hilfe-erzeugt" aria-hidden="true">↻</span><span class="sr"> (immer neue Aufgaben)</span>' : '';
-    return `<li><b>${e.titel}</b>${neu}${s ? `<br>${s.frage}` : ''}
-  <br><a class="to-app" href="${attr(href)}">In der App ausprobieren</a></li>`;
+    const neu = erzeugt(e) ? t(' <span class="hilfe-erzeugt" aria-hidden="true">↻</span><span class="sr"> (immer neue Aufgaben)</span>', ' <span class="hilfe-erzeugt" aria-hidden="true">↻</span><span class="sr"> (new tasks each time)</span>') : '';
+    return t(`<li><b>${e.titel}</b>${neu}${s ? `<br>${s.frage}` : ''}
+  <br><a class="to-app" href="${attr(href)}">In der App ausprobieren</a></li>`, `<li><b>${e.titel}</b>${neu}${s ? `<br>${s.frage}` : ''}
+  <br><a class="to-app" href="${attr(href)}">Try it in the app</a></li>`);
   };
   const gruppen = nachKapitel(experimenteIn(d, m), d.kapitel);
   if (!gruppen.some((g) => g.eintraege.length)) return '';
   const liste = gruppen.map((g) => `${gruppen.length > 1 || g.kapitel ? `<h4>${kapitelTitel(g.kapitel)}</h4>\n` : ''}<ul class="hilfe-liste">
 ${g.eintraege.map(punkt).join('\n')}
 </ul>`).join('\n');
-  return `<section class="hilfe-experimente" id="experimente-${attr(m.id)}">
+  return t(`<section class="hilfe-experimente" id="experimente-${attr(m.id)}">
 <h3>Experimente</h3>
 <p>Erst vermuten, dann in der App ausprobieren. Die Auflösung zeigt die App.</p>
 ${liste}
-</section>`;
+</section>`, `<section class="hilfe-experimente" id="experimente-${attr(m.id)}">
+<h3>Experiments</h3>
+<p>Guess first, then try it in the app. The app shows the answer.</p>
+${liste}
+</section>`);
 }
 
 /**
@@ -203,18 +215,27 @@ export function hilfeHTML(d: HilfeDaten) {
 
   // Überblick: Zweck, Teile, Modi, Aufbau der Werkbank, Familie, Rückmeldung
   const [teileText, ...uebrige] = gemeinsam(d, UEBERBLICK);
-  const modi = d.modi.some((m) => m.zweck) ? `<section class="hilfe-text" id="modi">
+  const modi = d.modi.some((m) => m.zweck) ? t(`<section class="hilfe-text" id="modi">
 <h3>Die Modi</h3>
 <ul class="hilfe-modi">
 ${d.modi.map((m) => `<li><a href="#modus-${attr(m.id)}"><b>${m.name}</b></a>${m.zweck ? `: ${m.zweck}` : ''}</li>`).join('\n')}
 </ul>
-</section>` : '';
-  const rueckmeldung = d.repo ? `<section class="hilfe-text" id="rueckmeldung">
+</section>`, `<section class="hilfe-text" id="modi">
+<h3>The modes</h3>
+<ul class="hilfe-modi">
+${d.modi.map((m) => `<li><a href="#modus-${attr(m.id)}"><b>${m.name}</b></a>${m.zweck ? `: ${m.zweck}` : ''}</li>`).join('\n')}
+</ul>
+</section>`) : '';
+  const rueckmeldung = d.repo ? t(`<section class="hilfe-text" id="rueckmeldung">
 <h3>Rückmeldung</h3>
 <p>Einen Fehler gefunden, einen fachlichen Hinweis oder einen Vorschlag? Über
 <a href="https://github.com/${attr(d.repo)}/issues/new/choose">GitHub</a> gibt es dafür je eine Vorlage.</p>
-</section>` : '';
-  teile.push(`<section class="hilfe-teil" id="ueberblick">
+</section>`, `<section class="hilfe-text" id="rueckmeldung">
+<h3>Feedback</h3>
+<p>Found a mistake, have a comment on the content or a suggestion? There is a template for each on
+<a href="https://github.com/${attr(d.repo)}/issues/new/choose">GitHub</a>.</p>
+</section>`) : '';
+  teile.push(t(`<section class="hilfe-teil" id="ueberblick">
 <h2>Überblick</h2>
 ${d.zweck ?? ''}
 ${teileText ? textHTML(d, teileText, '') : ''}
@@ -222,14 +243,25 @@ ${modi}
 ${d.ueberblick ? bereichHTML(d, d.ueberblick) : ''}
 ${uebrige.map((t) => textHTML(d, t, '')).join('\n')}
 ${rueckmeldung}
-</section>`);
+</section>`, `<section class="hilfe-teil" id="ueberblick">
+<h2>Overview</h2>
+${d.zweck ?? ''}
+${teileText ? textHTML(d, teileText, '') : ''}
+${modi}
+${d.ueberblick ? bereichHTML(d, d.ueberblick) : ''}
+${uebrige.map((t) => textHTML(d, t, '')).join('\n')}
+${rueckmeldung}
+</section>`));
 
   // Bedienkonzepte: gemeinsame, dann die der App
   const konzepte = [...gemeinsam(d, KONZEPTE), ...(d.konzepte ?? [])];
-  if (konzepte.length) teile.push(`<section class="hilfe-teil" id="konzepte">
+  if (konzepte.length) teile.push(t(`<section class="hilfe-teil" id="konzepte">
 <h2>Bedienkonzepte</h2>
 ${konzepte.map((t) => textHTML(d, t, 'konzept-')).join('\n')}
-</section>`);
+</section>`, `<section class="hilfe-teil" id="konzepte">
+<h2>How the controls work</h2>
+${konzepte.map((t) => textHTML(d, t, 'konzept-')).join('\n')}
+</section>`));
 
   // je Modus: Zweck, Nachschlagen, Anleitungen, Experimente
   for (const m of d.modi) {
@@ -247,7 +279,7 @@ ${inhalt.join('\n')}
   }
 
   // typische Fragen
-  if (d.fragen?.length) teile.push(`<section class="hilfe-teil" id="fragen">
+  if (d.fragen?.length) teile.push(t(`<section class="hilfe-teil" id="fragen">
 <h2>Typische Fragen</h2>
 ${d.fragen.map((f) => {
     const links = [
@@ -260,14 +292,30 @@ ${f.antwort}
 ${links.length ? `<p class="hilfe-links">${links.join(' · ')}</p>` : ''}
 </section>`;
   }).join('\n')}
-</section>`);
+</section>`, `<section class="hilfe-teil" id="fragen">
+<h2>Common questions</h2>
+${d.fragen.map((f) => {
+    const links = [
+      ...(f.app ? [`<a class="to-app" href="${attr(app + f.app)}">Show in the app</a>`] : []),
+      ...(f.skript ? [`<a href="${attr(`${skript}#${f.skript}`)}">Read about it in the notes</a>`] : []),
+    ];
+    return `<section class="hilfe-frage" id="frage-${attr(f.id)}">
+<h3>${f.frage}</h3>
+${f.antwort}
+${links.length ? `<p class="hilfe-links">${links.join(' · ')}</p>` : ''}
+</section>`;
+  }).join('\n')}
+</section>`));
 
   // Link, Speicher, offline, Export, Geräte, Tastatur
   const technik = gemeinsam(d, TECHNIK);
-  if (technik.length) teile.push(`<section class="hilfe-teil" id="technik">
+  if (technik.length) teile.push(t(`<section class="hilfe-teil" id="technik">
 <h2>Link, Speicher, offline und Geräte</h2>
 ${technik.map((t) => textHTML(d, t, 'technik-')).join('\n')}
-</section>`);
+</section>`, `<section class="hilfe-teil" id="technik">
+<h2>Link, storage, offline and devices</h2>
+${technik.map((t) => textHTML(d, t, 'technik-')).join('\n')}
+</section>`));
   return teile.join('\n');
 }
 
@@ -278,26 +326,26 @@ export function hilfeInhalt(d: HilfeDaten) {
   const a = (anker: string, titel: string) => `<a href="#${attr(anker)}">${titel}</a>`;
   const punkt = (anker: string, titel: string, unter: string[]) => `<li>${a(anker, titel)}${unter.length ? `<ol>${unter.map((u) => `<li>${u}</li>`).join('')}</ol>` : ''}</li>`;
   const [teileText, ...uebrige] = gemeinsam(d, UEBERBLICK);
-  const punkte = [punkt('ueberblick', 'Überblick', [
+  const punkte = [punkt('ueberblick', t('Überblick', 'Overview'), [
     ...(teileText ? [a(teileText.id, teileText.titel)] : []),
-    ...(d.modi.some((m) => m.zweck) ? [a('modi', 'Die Modi')] : []),
+    ...(d.modi.some((m) => m.zweck) ? [a('modi', t('Die Modi', 'The modes'))] : []),
     ...(d.ueberblick ? [a(d.ueberblick.id, d.ueberblick.titel)] : []),
     ...uebrige.map((t) => a(t.id, t.titel)),
-    ...(d.repo ? [a('rueckmeldung', 'Rückmeldung')] : []),
+    ...(d.repo ? [a('rueckmeldung', t('Rückmeldung', 'Feedback'))] : []),
   ])];
   const konzepte = [...gemeinsam(d, KONZEPTE), ...(d.konzepte ?? [])];
-  if (konzepte.length) punkte.push(punkt('konzepte', 'Bedienkonzepte', konzepte.map((t) => a(`konzept-${t.id}`, t.titel))));
+  if (konzepte.length) punkte.push(punkt('konzepte', t('Bedienkonzepte', 'How the controls work'), konzepte.map((t) => a(`konzept-${t.id}`, t.titel))));
   for (const m of d.modi) {
     const unter = [
       ...bereicheIn(d, m).map((b) => a(imModus(m, b.id), b.titel)),
       ...anleitungenIn(d, m).map((x) => a(x.id, x.titel)),
-      ...(experimenteIn(d, m).length ? [a(`experimente-${m.id}`, 'Experimente')] : []),
+      ...(experimenteIn(d, m).length ? [a(`experimente-${m.id}`, t('Experimente', 'Experiments'))] : []),
     ];
     if (unter.length) punkte.push(punkt(`modus-${m.id}`, m.name, unter));
   }
-  if (d.fragen?.length) punkte.push(punkt('fragen', 'Typische Fragen', []));
+  if (d.fragen?.length) punkte.push(punkt('fragen', t('Typische Fragen', 'Common questions'), []));
   const technik = gemeinsam(d, TECHNIK);
-  if (technik.length) punkte.push(punkt('technik', 'Link, Speicher, offline und Geräte', technik.map((t) => a(`technik-${t.id}`, t.titel))));
+  if (technik.length) punkte.push(punkt('technik', t('Link, Speicher, offline und Geräte', 'Link, storage, offline and devices'), technik.map((t) => a(`technik-${t.id}`, t.titel))));
   return `<ol>${punkte.join('')}</ol>`;
 }
 

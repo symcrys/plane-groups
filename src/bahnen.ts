@@ -7,6 +7,7 @@
 // Spiegelung S an der eigenen y-Achse (x → −x). Das Bild unter einer Operation mit kartesischem
 // Drehanteil C hat die Orientierung C · O.
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import { anwenden, mod1, lage, gruppe } from './symmetrie.ts';
 import { ebenengruppe } from './ebenengruppen.ts';
 import { TOL as TOL_BESTIMMUNG } from './bestimmung.ts';
@@ -65,7 +66,7 @@ export function bildUnter(op: Op, M: Metrik, e: Basiseintrag, name: string = '')
   const K = kartMatrix(M, op.R);
   // nur, wenn das Gitter zum System der Gruppe passt (sorgt der Aufrufer dafür); sonst wäre K keine Drehung
   if (Math.abs(K[0][0] * K[0][0] + K[1][0] * K[1][0] - 1) > 1e-6 || Math.abs(K[0][0] * K[0][1] + K[1][0] * K[1][1]) > 1e-6) {
-    throw new Error(`Gitter passt nicht zur Gruppe${name ? ` ${name}` : ''}`);
+    throw new Error(t(`Gitter passt nicht zur Gruppe${name ? ` ${name}` : ''}`, `lattice does not fit the group${name ? ` ${name}` : ''}`));
   }
   const bild: Basiseintrag = { motiv: e.motiv, p: (anwenden(op, e.p).map(mod1) as Vec2), ...ausOrientierung(mal(K, orientierung(e)), e.motiv) };
   if (e.farbe !== undefined) bild.farbe = e.farbe;
@@ -263,7 +264,7 @@ export function gruppeWechseln(entwurf: { ba: number, gamma: number, basis: Basi
  * (zelle: Zelle in Vielfachen der vorherigen oder '', ursprung: neuer Ursprung oder null), oder { grund }.
  */
 export function uebernahmeVon(gezeichnet: { ba: number, gamma: Grad, basis: Basiseintrag[] }, r: Bestimmung | null, bereich: { ba: [number, number], gamma: [number, number], groesse: [number, number] }, grenze: number): { struktur: { ba: number, gamma: Grad, basis: Basiseintrag[], gruppe: string }, umstellung: { zelle: Mat2 | null, ursprung: Vec2 | null } } | { grund: string } {
-  if (!r) return { grund: 'Die Basis ist leer.' };
+  if (!r) return { grund: t('Die Basis ist leer.', 'The basis is empty.') };
   let u = { ba: gezeichnet.ba, gamma: gezeichnet.gamma, basis: gezeichnet.basis };
   const umstellung: { zelle: Mat2 | null, ursprung: Vec2 | null } = { zelle: null, ursprung: null };
   const Z = rechtshaendig(r.zelle, r.gruppe.system);
@@ -271,12 +272,12 @@ export function uebernahmeVon(gezeichnet: { ba: number, gamma: Grad, basis: Basi
   const verschoben = Math.abs(r.ursprung[0]) > 1e-9 || Math.abs(r.ursprung[1]) > 1e-9;
   if (!gleicheZelle || verschoben) {
     u = umrechnen(gezeichnet, r);
-    if (!darstellbar(u, bereich)) return { grund: 'Die konventionelle Zelle der bestimmten Gruppe liesse sich mit den Reglern nicht darstellen (Gitter oder Grösse eines Motivs ausserhalb des Bereichs).' };
+    if (!darstellbar(u, bereich)) return { grund: t('Die konventionelle Zelle der bestimmten Gruppe liesse sich mit den Reglern nicht darstellen (Gitter oder Grösse eines Motivs ausserhalb des Bereichs).', 'The conventional cell of the determined group could not be represented with the sliders (lattice or size of a motif outside the range).') };
     if (!gleicheZelle) umstellung.zelle = Z;
     if (verschoben) umstellung.ursprung = r.ursprung;
   }
   const g = gruppe(r.symbol);
   const basis = vertreter(g, metrik(u), u.basis);
-  if (basis.length * g.ordnung > grenze) return { grund: `Im Entwurf wären es mehr als ${grenze} Motive (jede Bahn zählt mit der Zähligkeit der allgemeinen Lage).` };
+  if (basis.length * g.ordnung > grenze) return { grund: t(`Im Entwurf wären es mehr als ${grenze} Motive (jede Bahn zählt mit der Zähligkeit der allgemeinen Lage).`, `In the design there would be more than ${grenze} motifs (each orbit counts with the multiplicity of the general position).`) };
   return { struktur: { ba: u.ba, gamma: u.gamma, basis, gruppe: r.symbol }, umstellung };
 }
