@@ -22,6 +22,16 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - **Rechenkern** auf symcrys v0.20.0 (über v0.19.0): Aus symcrys kommen jetzt auch der Punkt auf einer Wyckoff-Lage (#198), der Text und die Bedingungen der asymmetrischen Einheit (#195) und die Schreibweise der Operationen nach den International Tables (#196), bisher Abschrift und eigene Rechnung der App. An der App ändert sich nichts.
 - **Herkunft der Elemente:** Ob eine Operation zu einer Spiegel- oder einer Gleitspiegellinie gehört, kommt aus symcrys statt aus einer eigenen Rechnung (#194). Die Anzeige bleibt gleich.
 - **Regeln nach dem Projektstandard** (crystallography-common#172): `AGENTS.md` und `GUIDE.md` statt der bisherigen `CLAUDE.md`, Literatur in `docs/literatur.md`. An der App ändert sich nichts.
+- **Gemeinsame Grundlage** auf crystallography-common v0.27.1.
+
+### Behoben
+
+Übernommen aus plane-groups 1.8.3:
+
+- **Herkunft der Elemente:** Negative Anteile von Translationen, Gleitkomponenten und Drehpunkten stehen in Klammern mit Minus- und Bruchzeichen, *t*(½, −½) statt *t*(½, -1/2).
+- **Tastatur und Screenreader:** Sperrt sich ein Knopf mit seiner eigenen Handlung oder verschwindet er, geht der Fokus auf einen passenden freien Knopf statt verloren.
+- **Quiz:** Hielt man beim Beantworten die Eingabetaste, wurde die Rückmeldung übersprungen.
+- **Erste Schritte:** Nach einer Handlung geht der Fokus auf „Weiter“ oder „Fertig“.
 
 ## [1.8.2] - 2026-12-24
 

@@ -29,6 +29,8 @@ const basis = `http://127.0.0.1:${(srv.address() as import('node:net').AddressIn
 const chrome = process.env.CHROMIUM_PFAD;
 const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+// die Prüfungen lesen die deutschen Texte
+await ctx.addInitScript(() => { (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = 'de'; });
 const page = await ctx.newPage();
 const konsole: string[] = [];
 page.on('pageerror', (e) => konsole.push(String(e)));
@@ -336,6 +338,76 @@ try {
   pruefe(await page.locator('#erkl-leiste').isHidden() && await page.evaluate(() => !!document.activeElement?.closest('#m-erklaerung')), '×: Leiste weg, Fokus auf dem Menü „Erklärung“');
   await erklaerung('erkl-herkunft'); await erklaerung('erkl-herkunft'); await page.waitForTimeout(250);
   pruefe(!(await adresse()).includes('herkunft=') && await page.locator('#erkl-leiste').isHidden(), 'Zweiter Klick auf „Herkunft“ wählt ab');
+
+  // 13. Fokus: Sperrt sich ein Knopf mit seiner eigenen Handlung, geht der Fokus auf den vorgesehenen freien
+  // (Leitfaden Abschn. 5.4), auch wenn die Eingabetaste gehalten wird
+  const fokus = () => page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName || '');
+  /** Knopf mit der Tastatur auslösen, bis er gesperrt ist, dann die Taste noch halten. */
+  const fokusNach = async (hash: string, id: string, soll: string, vorher?: () => Promise<void>) => {
+    await page.goto('about:blank'); // auch bei gleicher Adresse neu laden
+    await oeffnen(hash);
+    if (vorher) await vorher();
+    await page.locator(`#${id}`).focus();
+    let n = 0;
+    for (; n < 30 && await page.locator(`#${id}`).isEnabled(); n++) { await page.keyboard.down('Enter'); await page.waitForTimeout(40); }
+    const danach = await adresse();
+    for (let i = 0; i < 3; i++) { await page.keyboard.down('Enter'); await page.waitForTimeout(40); }
+    await page.keyboard.up('Enter'); await page.waitForTimeout(200);
+    pruefe(n > 0 && await page.locator(`#${id}`).isDisabled() && await fokus() === soll && await adresse() === danach, `Fokus: ${id} gesperrt, weiter auf ${soll} (${await fokus()})`);
+  };
+  for (const t of ['a', 'b']) {
+    await fokusNach('#m=eg&g=p4', `zoom-${t}-ein`, `zoom-${t}-aus`);
+    await fokusNach(`#m=eg&g=p4&zoom${t.toUpperCase()}=1.5`, `zoom-${t}-aus`, `zoom-${t}-ein`);
+    await fokusNach(`#m=eg&g=p4&zoom${t.toUpperCase()}=1.5`, `zoom-${t}-passen`, `zoom-${t}-ein`);
+  }
+  await fokusNach('#m=eg&g=p4mm&schritt=1', 'erkl-vor', 'erkl-zurueck');
+  await fokusNach('#m=eg&g=p4mm&schritt=3', 'erkl-zurueck', 'erkl-vor');
+  await fokusNach('#m=eg&g=p4&e=17', 'e-vor', 'e-zurueck');
+  const mitBasis = '#m=entwurf&g=p4mm&basis=atom,0,1/10,1/5,0';
+  const waehlen = async () => { await page.locator('#s-werkzeug-verschieben').click(); const q = await bildschirm([0.1, 0.2]); await page.mouse.click(q.x, q.y); await page.waitForTimeout(200); };
+  await fokusNach(mitBasis, 's-entfernen', 'rueckgaengig', waehlen);
+  await fokusNach(mitBasis, 'motive-loeschen', 'rueckgaengig');
+  await fokusNach(mitBasis, 'rueckgaengig', 's-werkzeug-verschieben', async () => { await waehlen(); await page.locator('#s-entfernen').click(); await page.waitForTimeout(200); });
+  const strich = async () => {
+    await page.locator('#s-werkzeug-zeichnen').click();
+    const [q0, q1] = [await bildschirm([0.2, 0.3]), await bildschirm([0.4, 0.45])];
+    await page.mouse.move(q0.x, q0.y); await page.mouse.down(); await page.mouse.move(q1.x, q1.y, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(200);
+  };
+  await fokusNach('#m=entwurf&g=p4mm', 'striche-loeschen', 'rueckgaengig', strich);
+  await fokusNach('#m=entwurf&g=p4mm', 's-werkzeug-radieren', 's-werkzeug-verschieben', async () => {
+    await strich(); await page.locator('#s-werkzeug-radieren').click(); await page.locator('#striche-loeschen').click(); await page.waitForTimeout(200);
+  });
+  await fokusNach('#m=struktur', 's-zuruecksetzen', 's-vorgabe', async () => { await page.locator('#motive-loeschen').click(); await page.waitForTimeout(200); });
+
+  // 14. Fokus: Verschwindet ein Knopf durch seine Handlung, geht der Fokus auf das, was an seiner Stelle weiterführt
+  /** Kurzname des Elements mit dem Fokus. */
+  const wo = () => page.evaluate(() => {
+    const a = document.activeElement;
+    if (a?.matches('#sec-experimente > summary')) return 'Experimente';
+    if (a?.matches('summary')) return a.parentElement?.id ?? 'summary';
+    return a?.id || [...(a?.attributes ?? [])].map((x) => x.name).find((n) => n.startsWith('data-') && n !== 'data-tip') || a?.tagName || '';
+  });
+  /** Knopf mit gehaltener Eingabetaste auslösen. */
+  const fokusWeg = async (hash: string, sel: string, soll: string, was: string, vorher?: () => Promise<void>) => {
+    await page.goto('about:blank'); await oeffnen(hash);
+    if (vorher) await vorher();
+    await page.locator(sel).first().focus();
+    for (let i = 0; i < 4; i++) { await page.keyboard.down('Enter'); await page.waitForTimeout(60); }
+    await page.keyboard.up('Enter'); await page.waitForTimeout(300);
+    pruefe(await wo() === soll, `Fokus: ${was}, weiter auf ${soll} (${await wo()})`);
+  };
+  await fokusWeg('', '#intro-close', 'Experimente', '„Erste Schritte“ geschlossen', async () => {
+    await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await oeffnen('');
+  });
+  await fokusWeg('#m=struktur', '#s-weiter', 'tab-entwurf', '„In ‚Muster entwerfen‘ weiterbearbeiten“');
+  await fokusWeg('#m=struktur', '#info [data-zu-eg]', 'tab-eg', '„im Modus ‚Ebenengruppen‘ ansehen“');
+  await fokusWeg('#m=eg&g=p4mm&ae=1', '[data-aeteil="1"]', 'data-aeteil', 'Bedingung gewählt');
+  await fokusWeg('#m=eg&g=p4mm&ae=1', '[data-aeteil-aus]', 'data-aeteil', '„keine“ gewählt', async () => { await page.locator('[data-aeteil]').first().click(); await page.waitForTimeout(200); });
+  await fokusWeg('#m=eg&g=p4mm&herkunft=1', '#info [data-erkl]', 'data-erkl-zu', 'Element der Liste gewählt');
+  await fokusWeg('#m=eg&g=p4mm&herkunft=1', '#info [data-erkl-zu]', 'm-erklaerung', 'Erklärung geschlossen', async () => { await page.locator('#info [data-erkl]').first().click(); await page.waitForTimeout(400); });
+  await fokusWeg('#m=eg&g=p4mm', '#erkl-schritt', 'm-erklaerung', 'Erklärung im Menü gewählt', async () => { await page.locator('#m-erklaerung > summary').click(); });
+  await fokusWeg('', '#m-einheiten [data-einheit="2"]', 'm-einheiten', 'Einheit gewählt', async () => { await page.locator('#m-einheiten > summary').click(); });
+  await fokusWeg('#m=eg&g=p4&e=2', '#e-frei', 'm-einheiten', 'Einheit verlassen');
 
   // Tooltips aller sichtbaren Bedienelemente je Modus, auch ohne id (Leitfaden 5.3, fehlendeTooltips)
   for (const m of ['eg', 'struktur', 'entwurf']) {

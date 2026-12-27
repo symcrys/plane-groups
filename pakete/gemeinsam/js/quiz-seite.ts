@@ -6,7 +6,7 @@ import {
   STUFEN, kandidaten, zaehlen, ziehen, stellen, pruefen,
   fortschrittAus, leererFortschritt, vermerken, stand,
 } from './quiz-core.ts';
-import { $, eingabe, knopf } from './seite.ts';
+import { $, eingabe, knopf, eingabetasteBegrenzen } from './seite.ts';
 
 import type { Frage, Generator, Kapitel, Stufe, GestellteFrage, BildOptionen, Bildantwort, Fortschritt } from './quiz-core.ts';
 /**
@@ -174,6 +174,20 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
   function ansicht(id: string) {
     for (const v of ['start', 'frage-view', 'ende']) $(v).hidden = v !== id;
     window.scrollTo({ top: 0 });
+  }
+
+  /**
+   * Ein Knopf, der mit seiner Handlung verschwindet, gibt den Fokus weiter (Leitfaden Abschn. 5.4): auf den Anfang
+   * dessen, was jetzt da ist, eine Überschrift oder die Frage. Nicht auf einen Knopf, sonst würde ein zweites Drücken der
+   * Eingabetaste gleich antworten oder ein neues Quiz starten.
+   */
+  function fokusNach(id: string, handlung: () => void) {
+    const a = document.activeElement;
+    handlung();
+    if (a && a !== document.body && a.getClientRects().length) return;
+    const ziel = $(id);
+    ziel.tabIndex = -1;
+    ziel.focus({ preventScroll: true });
   }
 
   /**
@@ -349,6 +363,7 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
   }
 
   // ------------------------------------------------------------------ Start
+  eingabetasteBegrenzen(); // sonst überspringt eine gehaltene Taste die Rückmeldung: Nach der Antwort steht der Fokus auf „Weiter“
   zeigeEntwurf();
   $('entwurf-schalter').addEventListener('change', (e) => {
     entwurf = (e.target as HTMLInputElement).checked;
@@ -358,12 +373,16 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
   $('stufen').addEventListener('change', (e) => { wahl.stufe = (Number((e.target as HTMLInputElement).value) as Stufe); zeigeKapitel(); zeigeStand(); });
   $('kapitel').addEventListener('change', aktualisiereStart);
   $('auswahl').addEventListener('change', (e) => { const t = (e.target as HTMLInputElement); if (t.name === 'anzahl') wahl.n = Number(t.value); });
-  $('auswahl').addEventListener('submit', (e) => { e.preventDefault(); starten(); });
+  $('auswahl').addEventListener('submit', (e) => { e.preventDefault(); fokusNach('frage', () => starten()); });
   $('pruefen').addEventListener('click', auswerten);
-  $('weiter').addEventListener('click', weiter);
-  $('abbrechen').addEventListener('click', () => { if (runde?.antworten.length) zeigeEnde(); else { laufLoeschen(); ansicht('start'); zeigeStand(); } });
-  $('neu').addEventListener('click', () => { ansicht('start'); zeigeStand(); });
-  $('wiederholen').addEventListener('click', () => { if (runde) starten(runde.antworten.filter((x) => !x.ok).map((x) => x.key)); });
+  const naechste = () => fokusNach(runde && runde.i + 1 < runde.fragen.length ? 'frage' : 'ergebnis', weiter);
+  $('weiter').addEventListener('click', naechste);
+  $('abbrechen').addEventListener('click', () => {
+    if (runde?.antworten.length) fokusNach('ergebnis', zeigeEnde);
+    else fokusNach('start-title', () => { laufLoeschen(); ansicht('start'); zeigeStand(); });
+  });
+  $('neu').addEventListener('click', () => fokusNach('start-title', () => { ansicht('start'); zeigeStand(); }));
+  $('wiederholen').addEventListener('click', () => fokusNach('frage', () => { if (runde) starten(runde.antworten.filter((x) => !x.ok).map((x) => x.key)); }));
   wiederherstellen();
   $('reset').addEventListener('click', () => {
     if (!confirm('Den gespeicherten Stand für alle Fragen löschen?')) return;
@@ -381,7 +400,7 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
     if (i < 0) i = 'abcdef'.indexOf(e.key.toLowerCase());
     if (i >= 0 && i < q.antworten.length && !beantwortet && e.key.length === 1) { e.preventDefault(); waehle(i); return; }
     if (e.key === 'Enter' && !ziel.closest('button')) {
-      if (beantwortet) { e.preventDefault(); weiter(); }
+      if (beantwortet) { e.preventDefault(); naechste(); }
       else if (gewaehlt.size && !$('pruefen').hidden) { e.preventDefault(); auswerten(); }
     }
   });

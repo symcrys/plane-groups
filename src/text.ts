@@ -10,8 +10,8 @@ import type { System } from './ebenengruppen.ts';
 
 const BRUECHE: Record<string, string> = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/6': '⅙', '5/6': '⅚' };
 
-/** Bruch als Zeichen („1/4“ → „¼“), sonst unverändert. */
-export const bruchZeichen = (s: string) => BRUECHE[s] ?? s;
+/** Zahl mit Minuszeichen und Bruch als Zeichen: „1/4“ → „¼“, „-1/2“ → „−½“, „-1“ → „−1“. */
+export const bruchZeichen = (s: string): string => (s.startsWith('-') ? `−${bruchZeichen(s.slice(1))}` : BRUECHE[s] ?? s);
 
 /**
  * Koordinatenpaar in ITA-Schreibweise als HTML (Variablen kursiv): Ein Minus am Anfang einer
