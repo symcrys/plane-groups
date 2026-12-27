@@ -52,8 +52,10 @@ export type QuestionContent = {
 };
 /** Question with classification. */
 export type Question = QuestionContent & { id: string, level: Level, chapter: number, status: Status };
-/** Posed question: answers shuffled, key as for the candidate. */
-export type PosedQuestion = Question & { key: string };
+/** Posed question: answers shuffled, key as for the candidate; order[i] is the index of answer i as written. */
+export type PosedQuestion = Question & { key: string, order: number[] };
+/** Running quiz: questions asked, current number i, answers given (one per question, in the order of the questions). */
+export type Round = { questions: PosedQuestion[], i: number, answers: { key: string, ok: boolean, question: PosedQuestion }[] };
 /**
  * Generated questions: parameters per level, one question per parameter.
  */
@@ -248,22 +250,73 @@ export function draw(cands: readonly Candidate[], { level: level, chapter: chapt
   return shuffle(selected, rand);
 }
 
-/**
- * Concrete question for a candidate, with shuffled answers (correct and answerNotes renumbered).
- */
-export function pose(cand: Candidate, rand: () => number = Math.random): PosedQuestion {
+/** Question of a candidate with the answers in the order as written. */
+function written(cand: Candidate): Question {
+  if (cand.question) return cand.question;
   // without a question the candidate comes from a generator (candidates())
   const gen = (cand.gen as Generator);
-  const q0 = cand.question || { ...gen.make((cand.param as string), cand.level), id: cand.key, level: cand.level, chapter: gen.chapter, status: gen.status };
-  const order = shuffle(q0.answers.map((_, i) => i), rand);
+  return { ...gen.make((cand.param as string), cand.level), id: cand.key, level: cand.level, chapter: gen.chapter, status: gen.status };
+}
+
+/** The question with its answers in the given order (correct and answerNotes renumbered). */
+function arranged(q0: Question, key: string, order: number[]): PosedQuestion {
   const h = q0.answerNotes;
   return {
     ...q0,
-    key: cand.key,
+    key,
+    order,
     answers: order.map((i) => q0.answers[i]),
     answerNotes: h ? order.map((i) => h[i]) : null,
     correct: q0.correct.map((i) => order.indexOf(i)).sort((a, b) => a - b),
   };
+}
+
+/**
+ * Concrete question for a candidate, with shuffled answers.
+ */
+export function pose(cand: Candidate, rand: () => number = Math.random): PosedQuestion {
+  const q0 = written(cand);
+  return arranged(q0, cand.key, shuffle(q0.answers.map((_, i) => i), rand));
+}
+
+// ------------------------------------------------------------------ Running quiz (for a reload in the same tab)
+// Stored are only keys and numbers: the texts come from the question bank again, nothing from storage is shown.
+
+/**
+ * The running quiz as text for storage: per question its key and the order of its answers, whether each given answer was
+ * right, the current number i and the selected answers. lang: language of the run.
+ */
+export function storedRun(round: Round, selected: readonly number[], lang: string): string {
+  return JSON.stringify({ v: 2, lang, questions: round.questions.map((q) => [q.key, q.order]), ok: round.answers.map((a) => a.ok), i: round.i, selected });
+}
+
+/**
+ * Rebuild a running quiz from stored text. null for anything that does not fit: another format or language, a question
+ * that is no longer among the candidates, another number of answers, or numbers out of range.
+ */
+export function runFrom(text: string | null, lang: string, cands: readonly Candidate[]): { round: Round, selected: number[], answered: boolean } | null {
+  try {
+    const s = JSON.parse((text as string)); // null (nothing stored) gives null
+    if (s?.v !== 2 || s.lang !== lang || !Array.isArray(s.questions) || !Array.isArray(s.ok) || !Array.isArray(s.selected)) return null;
+    const { i } = s;
+    if (!Number.isInteger(i) || i < 0 || i >= s.questions.length) return null;
+    // answered questions: all before the current one, and the current one once it is answered
+    if ((s.ok.length !== i && s.ok.length !== i + 1) || !s.ok.every((x: unknown) => typeof x === 'boolean')) return null;
+    /** Distinct indices below n. */
+    const indices = (a: unknown, n: number): a is number[] => Array.isArray(a) && new Set(a).size === a.length && a.every((x) => Number.isInteger(x) && x >= 0 && x < n);
+    const byKey = new Map(cands.map((c) => [c.key, c]));
+    const questions: PosedQuestion[] = [];
+    for (const [key, order] of s.questions) {
+      const cand = byKey.get(key);
+      if (!cand) return null;
+      const q0 = written(cand);
+      if (!indices(order, q0.answers.length) || order.length !== q0.answers.length) return null;
+      questions.push(arranged(q0, cand.key, order));
+    }
+    if (!indices(s.selected, questions[i].answers.length)) return null;
+    const answers = s.ok.map((ok: boolean, j: number) => ({ key: questions[j].key, ok, question: questions[j] }));
+    return { round: { questions, i, answers }, selected: s.selected, answered: s.ok.length === i + 1 };
+  } catch { return null; }
 }
 
 /**

@@ -454,3 +454,9 @@ test('question texts: no block elements (they must not stand in a paragraph, che
   BANK.forEach(check_);
   allGenerated().forEach(check_);
 });
+
+test('every question can be rebuilt from its key: a running quiz stores no texts', () => {
+  const cands = candidates(BANK, GENERATORS, { drafts: true });
+  const again = candidates(BANK, GENERATORS, { drafts: true });
+  cands.forEach((c, i) => assert.deepEqual(pose(c, rng(i)), pose(again[i], rng(i)), c.key));
+});
