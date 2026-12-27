@@ -1,7 +1,20 @@
-# Sicherheit
+# Security
 
-Die App ist eine statische Webseite ohne Server, Konto oder Übertragung von Daten; Einstellungen und Fortschritt im Quiz bleiben im Browser. Unterstützt wird jeweils nur die neueste Version (die Live-Seite auf GitHub Pages).
+Only the latest version is supported.
 
-## Eine Sicherheitslücke melden
+## Reporting a vulnerability
 
-Bitte **nicht als öffentliches Issue**. Stattdessen im Repository unter **Security → Report a vulnerability** eine private Meldung anlegen ([Anleitung](https://docs.github.com/de/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)). Hilfreich sind die betroffene Version (steht in der App unten), Browser und Gerät sowie die Schritte, mit denen sich die Lücke zeigen lässt.
+Please do **not** open a public issue. Open a private report under
+**Security → Report a vulnerability**
+([how this works](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)).
+Helpful are the affected version (shown at the bottom of the app), browser and device, and the steps
+that show the problem.
+
+## What the app assumes
+
+- A static web page: no server code, no account, no data sent anywhere. The web host receives the
+  usual request data.
+- Settings, patterns and quiz progress stay in the browser.
+- Nothing is loaded from third parties: no fonts, scripts or analytics.
+- Values from the address are untrusted. They and the stored settings are checked before use.
+- The service worker keeps only files of the app itself.
