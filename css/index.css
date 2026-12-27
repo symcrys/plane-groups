@@ -289,15 +289,13 @@ body:not(.mode-structure) .only-structure { display: none !important; }
 body:not(.mode-design) .only-design { display: none !important; }
 body:not(.mode-structure):not(.mode-design) .only-construction { display: none !important; }
 
-/* The legend has room for two lines, the cards have a fixed height: they start at the same place in all modes and do
-   not move while a slider is dragged */
+/* The legend has room for two lines and takes a further one if it needs it; the cards have a fixed height. While a
+   pointer is down the legend keeps its height (frame.ts), so nothing moves under the finger during a drag */
 @media (min-width: 720px) {
-  .figs > .legend { min-height: 33px; align-content: flex-start; gap: 1px 7px; padding: 1px 2px; font-size: 10.5px; line-height: 1.3; }
+  .figs > .legend { min-height: 33px; overflow: auto; align-content: flex-start; gap: 1px 7px; padding: 1px 2px; font-size: 10.5px; line-height: 1.3; }
   .figs > .legend .lg { gap: 3px; }
-  .figs > .legend svg { width: auto; height: 13px; }
-  /* modes with a basis: dragging a motif can change the group and with it the legend; a fixed height, so that the
-     drawing does not resize under the finger. “Plane groups” has no such drag: there a long legend takes a third line */
-  body.mode-structure .figs > .legend, body.mode-design .figs > .legend { height: 33px; overflow: auto; }
+  /* the symbols and the circle of the original object; the samples of lines keep their size */
+  .figs > .legend .sym-icon, .figs > .legend svg[width="20"] { width: 13px; height: 13px; }
   body:not(.in-unit) .cards, body:not(.in-unit) .construction { height: 200px; }
 }
 @media (min-width: 720px) and (max-width: 999px) {

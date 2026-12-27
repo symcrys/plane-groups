@@ -58,6 +58,7 @@ export function setUpFrame(redraw: () => void) {
 
   setUpGroupMenus();
   setUpPhonePlacement();
+  holdLegend();
 
   // Full screen, modes with a basis: basis and lattice as a panel over the drawings
   // the panel lies between the toolbar and the tools below the drawings, both of which stay usable
@@ -104,6 +105,18 @@ export function setUpFrame(redraw: () => void) {
     if (document.body.classList.contains('motif-open')) { motifPanel(false); button('motif-button').focus(); return; }
     if (document.body.classList.contains('fullscreen')) fullscreen(false);
   });
+}
+
+/**
+ * A drag (slider, motif, object) can change the group and with it the number of lines of the legend. The legend keeps
+ * its height as long as a pointer is down, so that drawing and controls do not move under the finger.
+ */
+function holdLegend() {
+  const legend = element('#legend', HTMLElement);
+  const release = () => { legend.style.height = ''; };
+  window.addEventListener('pointerdown', () => { legend.style.height = `${legend.getBoundingClientRect().height}px`; }, true);
+  window.addEventListener('pointerup', release, true);
+  window.addEventListener('pointercancel', release, true);
 }
 
 /**
