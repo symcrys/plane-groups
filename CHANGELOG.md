@@ -105,7 +105,7 @@ Experiments extended: “Counting fractions” in “Plane groups”, four new o
 
 ## [1.5.0] - 2026-11-13
 
-Operation at panel and data: explanations (“Step by step”, “Build from generators”, “Origin of the elements”) in the header of the symmetry diagram, only one at a time, with a bar below the drawing; zoom and pan in both panels instead of magnifier and slider; “Continue in …” in the key data; hints of the sidebar in ⓘ, which now also appears with the mouse; the subtitle of panel A wraps correctly at 1024–1100 px; shared basis v0.20.0. **In old links `lupe`, `zoom`, combinations of `schritt`, `aufbau` and `herkunft` and `erkl` without `herkunft` no longer apply (start value); saved states are discarded.**
+Operation at panel and key data: explanations (“Step by step”, “Build from generators”, “Origin of the elements”) in the header of the symmetry diagram, only one at a time, with a bar below the drawing; zoom and pan in both panels instead of magnifier and slider; “Continue in …” in the key data; hints of the sidebar in ⓘ, which now also appears with the mouse; the subtitle of panel A wraps correctly at 1024–1100 px; shared basis v0.20.0. **In old links `lupe`, `zoom`, combinations of `schritt`, `aufbau` and `herkunft` and `erkl` without `herkunft` no longer apply (start value); saved states are discarded.**
 
 ### Changed
 
