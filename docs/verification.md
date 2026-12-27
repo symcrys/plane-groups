@@ -20,6 +20,9 @@ npm run test:browser          # browser tests of the shared package
 The last three need Chromium for Playwright: `npx playwright install chromium`, or set
 `CHROMIUM_PFAD` to an existing one (cloud sessions: `/opt/pw-browsers/chromium`).
 
+When the look of the interface changes, also renew the pictures of the help page, both languages:
+`npm run hilfe-bilder`.
+
 ## 2. Operate the app in a browser
 
 ```bash
