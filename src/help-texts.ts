@@ -110,7 +110,7 @@ export const FIG_TIPS = { a: t('Zelle zeigen: Symmetriegerüst, Struktur bzw. En
 export const LABELS = {
   'zoom-a-in': t('Vergrössern (+)', 'Zoom in (+)'),
   'zoom-a-out': t('Verkleinern (−)', 'Zoom out (−)'),
-  'zoom-a-fit': t('Einpassen', 'Fit'),
+  'zoom-a-fit': t('Ganze Zeichnung zeigen', 'Show the whole drawing'),
   'zoom-b-in': t('Muster vergrössern (+)', 'Zoom into the pattern (+)'),
   'zoom-b-out': t('Muster verkleinern (−)', 'Zoom out of the pattern (−)'),
   'zoom-b-fit': t('Startgrösse', 'Initial size'),
