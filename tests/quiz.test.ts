@@ -196,6 +196,8 @@ test('generated questions: right answers from the data of the app', () => {
       assert.equal(text((gen.make(vid, gen.levels[0]).answers[0] as string)), v.expected, vid);
     }
   }
+  // running bond: the square cell tempts to p4, the explanation says why it is not (keyed by the preset id)
+  assert.match(text(BOND.make('running-bond', BOND.levels[0]).explanation as string), /zufällig quadratisch/);
 });
 
 /** Does the description t (as in FEATURES) apply to the plane group symbol? Returns the violated statements. */

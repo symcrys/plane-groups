@@ -303,7 +303,7 @@ export const BOND = structureGenerator({
   learningGoal: t('an Mauerwerk und Pflaster zeigen, wie der Versatz der Reihen die Symmetrie ändert, und die Ebenengruppen der Beispiele im Bild nachvollziehen', 'to show with brickwork and paving how the offset of the rows changes the symmetry, and to follow the plane groups of the examples in the picture'),
   notes: 'masonry',
   // the conventional cell happens to be square here; that tempts to p4…
-  suffix: { runners: t('Die hervorgehobene Zelle ist zufällig quadratisch; das Muster hat aber keine 4-zählige Drehung, das Gitter ist deshalb rechteckig zentriert.', 'The highlighted cell happens to be square; but the pattern has no 4-fold rotation, so the lattice is rectangular centred.') },
+  suffix: { 'running-bond': t('Die hervorgehobene Zelle ist zufällig quadratisch; das Muster hat aber keine 4-zählige Drehung, das Gitter ist deshalb rechteckig zentriert.', 'The highlighted cell happens to be square; but the pattern has no 4-fold rotation, so the lattice is rectangular centred.') },
 });
 
 export const TILING = structureGenerator({
