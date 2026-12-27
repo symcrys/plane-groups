@@ -18,7 +18,12 @@ export function rahmenEinrichten(neuZeichnen: () => void) {
   }
   // Erklärung gewählt: Menü zu, die Zeichnung ist wieder frei
   const erkl = (document.getElementById('m-erklaerung') as HTMLDetailsElement);
-  erkl.querySelector('.menue')?.addEventListener('click', (e) => { if ((e.target as Element).closest('button')) erkl.open = false; });
+  erkl.querySelector('.menue')?.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('button')) return;
+    const drin = erkl.contains(document.activeElement);
+    erkl.open = false;
+    if (drin) erkl.querySelector('summary')?.focus(); // der Knopf ist mit dem Menü verschwunden
+  });
   for (const b of elemente('[data-schliessen]')) {
     b.addEventListener('click', () => {
       const m = (document.getElementById(b.dataset.schliessen ?? '') as HTMLDetailsElement);

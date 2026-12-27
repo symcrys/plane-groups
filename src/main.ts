@@ -8,7 +8,7 @@ import serif500 from 'kristallographie-gemeinsam/fonts/source-serif-4-latin-500-
 import { initHelp, setTip } from 'kristallographie-gemeinsam/js/help.ts';
 import { zoomEinrichten } from './zoom.ts';
 import { ablaufKarte } from 'kristallographie-gemeinsam/js/ablauf.ts';
-import { offline, alleEinstellungenZuruecksetzen, $, eingabe, knopf, abschnitt, element, elemente, grafik, exportMenue, herunterladen, inZwischenablage } from 'kristallographie-gemeinsam/js/seite.ts';
+import { offline, eingabetasteBegrenzen, alleEinstellungenZuruecksetzen, $, eingabe, knopf, abschnitt, element, elemente, grafik, exportMenue, herunterladen, inZwischenablage } from 'kristallographie-gemeinsam/js/seite.ts';
 import { TIPS, SECTIONS, LABELS, ERSTE_SCHRITTE, GITTER_FEST, FIG_TIPPS } from './hilfetexte.ts';
 import { EXPERIMENTE } from './hilfe-daten.ts';
 import { KAPITEL } from './quiz-kapitel.ts';
@@ -392,19 +392,23 @@ function aeBedingungen(g: Gruppe) {
   return `<span class="aeteile">${knoepfe}</span><span class="note aehinweis">${hinweis}${wahl.length ? ' <button type="button" class="linkbtn" data-aeteil-aus data-tip="Auswahl der Bedingungen aufheben.">keine</button>' : ''}</span>`;
 }
 
-/** Fokus in den Kenndaten merken (über die Daten-Attribute des Knopfs), damit er ein Neuzeichnen übersteht. */
-function fokusMerken() {
+/** Wohin der Fokus in den Kenndaten geht, wenn der gemerkte Knopf nach dem Neuzeichnen fehlt. */
+const FOKUS_ERSATZ: Record<string, string[]> = {
+  'data-aeteil-aus': ['#inhalt [data-aeteil]'], 'data-erkl': ['#inhalt [data-erkl-zu]'],
+  // am Telefon kann Tafel A mit dem Menü „Erklärung“ verborgen sein
+  'data-erkl-zu': ['#erkl-herkunft', '#m-erklaerung > summary', '#inhalt [data-erkl]'],
+};
+/**
+ * Fokus in den Kenndaten merken (über die Daten-Attribute des Knopfs), damit er ein Neuzeichnen übersteht: Selektoren
+ * des Knopfs und seines Ersatzes.
+ */
+function fokusMerken(): string[] {
   const a = document.activeElement;
-  if (!a || !$('inhalt').contains(a)) return null;
-  for (const attr of ['data-phase', 'data-abspielen', 'data-erkl-zu', 'data-erkl', 'data-wy']) {
-    if (a.hasAttribute(attr)) return `[${attr}${a.getAttribute(attr) ? `="${CSS.escape((a.getAttribute(attr) as string))}"` : ''}]`;
+  if (!a || !$('inhalt').contains(a)) return [];
+  for (const attr of ['data-phase', 'data-abspielen', 'data-erkl-zu', 'data-erkl', 'data-wy', 'data-aeteil', 'data-aeteil-aus']) {
+    if (a.hasAttribute(attr)) return [`#inhalt [${attr}${a.getAttribute(attr) ? `="${CSS.escape(a.getAttribute(attr) as string)}"` : ''}]`, ...(FOKUS_ERSATZ[attr] ?? [])];
   }
-  return null;
-}
-function fokusWiederherstellen(sel: string | null) {
-  if (!sel) return;
-  const el = ($('inhalt').querySelector(sel) as HTMLElement | null);
-  if (el) el.focus({ preventScroll: true });
+  return [];
 }
 
 function kenndaten() {
@@ -479,7 +483,7 @@ function kenndaten() {
   $('karte-ops').innerHTML = `<h2>Symmetrieoperationen</h2>${opsTab}
     <p class="note">Erzeugende: ${g.erzeugendeNr.length ? g.erzeugendeNr.map((i) => `(${i})`).join(', ') : 'nur'} ${g.erzeugendeNr.length ? 'und die' : 'die'} Gittertranslationen <i>t</i>(1, 0), <i>t</i>(0, 1)${zentriert ? ' sowie <i>t</i>(½, ½)' : ''}.</p>`;
   $('karte-lagen').innerHTML = `<h2>Lagen (Wyckoff-Lagen)</h2>${wyTab}`;
-  fokusWiederherstellen(fokus);
+  fokusAuf(fokus.map((sel) => document.querySelector(sel)));
 }
 
 // ------------------------------------------------------------------ Objekt setzen und ziehen
@@ -661,10 +665,41 @@ let introAbgleichen = () => {};
 /** Ansicht der Einheiten (nach dem Start eingerichtet). */
 let einheit: ReturnType<typeof einheitEinrichten> | null = null;
 
+/**
+ * Knöpfe, die sich mit ihrer eigenen Handlung sperren können, und wohin der Fokus dann geht: auf den ersten freien,
+ * sichtbaren der Liste (Leitfaden Abschn. 5.4). Ausdrücklich gewählt, damit nie „alles löschen“ den Fokus erbt.
+ */
+const FOKUS_WEITER: Record<string, string[]> = {
+  'zoom-a-ein': ['zoom-a-aus'], 'zoom-a-aus': ['zoom-a-ein'], 'zoom-a-passen': ['zoom-a-ein'],
+  'zoom-b-ein': ['zoom-b-aus'], 'zoom-b-aus': ['zoom-b-ein'], 'zoom-b-passen': ['zoom-b-ein'],
+  'erkl-vor': ['erkl-zurueck', 'erkl-schliessen'], 'erkl-zurueck': ['erkl-vor', 'erkl-schliessen'],
+  'e-vor': ['e-zurueck'], 'e-zurueck': ['e-vor'],
+  's-entfernen': ['rueckgaengig'], 'motive-loeschen': ['rueckgaengig'], 'striche-loeschen': ['rueckgaengig'],
+  rueckgaengig: ['s-werkzeug-verschieben'], 's-werkzeug-radieren': ['s-werkzeug-verschieben'], 's-zuruecksetzen': ['s-vorgabe'],
+};
+
+/** Fokus auf das erste freie, sichtbare Element der Liste. */
+function fokusAuf(ziele: (Element | null)[]) {
+  for (const ziel of ziele) {
+    if (!(ziel instanceof HTMLElement || ziel instanceof SVGElement) || ziel.matches(':disabled') || !ziel.getClientRects().length) continue;
+    ziel.focus({ preventScroll: true });
+    // In einem zugeklappten Menü hat ein Element Masse, nimmt den Fokus aber nicht: dann das nächste
+    if (document.activeElement === ziel) return;
+  }
+}
+
+/** Ziele zu einem Knopf aus FOKUS_WEITER. */
+const weiterVon = (id: string) => (FOKUS_WEITER[id] ?? []).map((i) => document.getElementById(i));
+
+/** Hat f den Knopf mit dem Fokus gesperrt, geht der Fokus weiter (FOKUS_WEITER), statt auf <body> zu fallen. */
+function mitFokus(f: () => void) {
+  const a = document.activeElement;
+  f();
+  if (a instanceof HTMLButtonElement && a.disabled) fokusAuf(weiterVon(a.id));
+}
+
 function aktualisieren() {
-  einheit?.abgleichen();
-  bedienungAbgleichen();
-  sUI.abgleichen();
+  mitFokus(() => { einheit?.abgleichen(); bedienungAbgleichen(); sUI.abgleichen(); });
   introAbgleichen();
   if (geplant) return;
   geplant = true;
@@ -737,7 +772,9 @@ function init() {
     const eg = naechstes('[data-zu-eg]');
     if (eg) {
       z.modus = 'eg'; z.gruppe = (eg.dataset.zuEg as string); z.erkl = null; z.aeTeile = []; z.schritt = 0;
-      aktualisieren(); window.scrollTo({ top: 0 }); return;
+      aktualisieren(); window.scrollTo({ top: 0 });
+      fokusAuf([$('tab-eg'), document.getElementById('bild-a')]); // der Knopf ist mit den Kenndaten verschwunden
+      return;
     }
     const b = naechstes('.setzen');
     if (b) wyckoffSetzen((b.dataset.wy as string));
@@ -776,7 +813,7 @@ function init() {
   // ×: die Leiste verschwindet, der Fokus geht an das Menü „Erklärung“ (die Auswahl darin ist zugeklappt)
   $('erkl-schliessen').addEventListener('click', () => {
     erklaerungenAus(); aktualisieren();
-    (document.querySelector('#m-erklaerung > summary') as HTMLElement | null)?.focus();
+    fokusAuf([document.querySelector('#m-erklaerung > summary'), document.getElementById('bild-a')]);
   });
   zeigerEinrichten();
   zoom = zoomEinrichten({ z, ansichtA: () => (z.modus === 'eg' ? ansichtA : sUI.ansichtA()), ruht: zoomRuht, aktualisieren, svgPunkt });
@@ -800,7 +837,10 @@ function init() {
     $('intro').hidden = !zeigen; if (!zeigen) einstieg.liste(); else if (window.matchMedia('(min-width: 720px)').matches) abschnitt('m-ueben').open = true;
   };
   const introZu = () => {
+    const mitFokusDrin = $('intro').contains(document.activeElement);
     intro(false);
+    // die Karte ist weg, darunter beginnen die Experimente
+    if (mitFokusDrin) fokusAuf([document.querySelector('#sec-experimente > summary'), document.querySelector('#m-ueben > summary')]);
     gesehen.add(z.modus);
     try { localStorage.setItem(INTRO, [...gesehen].join(',')); } catch { /* ohne Speicher weiter */ }
   };
@@ -848,4 +888,5 @@ function init() {
 }
 
 init();
+eingabetasteBegrenzen();
 offline({ lokal: true, neuLaden: true });

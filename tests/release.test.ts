@@ -10,10 +10,14 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
 const sw = read('sw.ts');
 
-test('Version: semver, gleich in src/version.ts, package.json und CHANGELOG.md; der Service Worker liest sie', () => {
+test('Version: semver, gleich in src/version.ts, package.json, CHANGELOG.md und CITATION.cff; der Service Worker liest sie', () => {
   assert.match(VERSION, /^\d+\.\d+\.\d+$/);
   assert.equal(JSON.parse(read('package.json')).version, VERSION, 'package.json');
-  assert.match(read('CHANGELOG.md'), new RegExp(`^## \\[${VERSION.replace(/\./g, '\\.')}\\] - \\d{4}-\\d{2}-\\d{2}$`, 'm'), 'CHANGELOG.md');
+  const datum = read('CHANGELOG.md').match(new RegExp(`^## \\[${VERSION.replace(/\./g, '\\.')}\\] - (\\d{4}-\\d{2}-\\d{2})$`, 'm'))?.[1];
+  assert.ok(datum, 'CHANGELOG.md');
+  const zitat = read('CITATION.cff');
+  assert.equal(zitat.match(/^version: (.*)$/m)?.[1], VERSION, 'CITATION.cff: version');
+  assert.equal(zitat.match(/^date-released: (.*)$/m)?.[1], datum, 'CITATION.cff: date-released wie in CHANGELOG.md');
   assert.match(sw, /^import \{ VERSION \} from '\.\/src\/version\.ts';$/m);
 });
 

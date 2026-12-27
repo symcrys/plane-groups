@@ -61,9 +61,13 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
   function oeffnen(n: number) {
     z.einheit = n;
     teil = 0; reiter = 'lesen'; datenReiter = 'kenndaten';
-    element('#m-einheiten', HTMLDetailsElement).open = false;
+    const menue = element('#m-einheiten', HTMLDetailsElement);
+    const verschwindet = menue.contains(document.activeElement) || document.activeElement === $('e-frei');
+    menue.open = false;
     startbild = n > 0;
     aktualisieren();
+    // der Knopf ist mit dem Menü bzw. der Einheit verschwunden; am Telefon steckt „Einheiten“ hinter „Menü“
+    if (verschwindet) [menue.querySelector('summary'), $('menue-knopf')].find((x) => x && x.getClientRects().length > 0)?.focus();
   }
   let startbild = false;
 
@@ -209,7 +213,9 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
     if (b instanceof HTMLElement) { teil = Number(b.dataset.teil); abschnittZeigen(); }
   });
   $('e-weiter').addEventListener('click', () => {
-    if (teil < teile().length - 1) { teil += 1; abschnittZeigen(); } else { reiter = mitExperiment() ? 'probieren' : 'pruefen'; rechts(); }
+    if (teil < teile().length - 1) { teil += 1; abschnittZeigen(); return; }
+    reiter = mitExperiment() ? 'probieren' : 'pruefen'; rechts();
+    element(`#e-reiter [data-r="${reiter}"]`).focus(); // „Weiter“ ist mit dem Lesetext verschwunden
   });
 
   // ------------------------------------------------------------------ Ausprobieren: Experimente
