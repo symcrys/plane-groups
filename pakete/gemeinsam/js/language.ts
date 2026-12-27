@@ -2,7 +2,9 @@
 // choice and reloads. So texts can be written where they are used, both languages side by side: t('German', 'English').
 //
 // Order: override for tests and tools (globalThis.LANGUAGE_OVERRIDE), then ?lang=de|en in the address (stored), then the
-// stored choice, else English. The storage name is "<data-app>-language" (<html data-app="…">).
+// stored choice, else English. A page with its own file per language (<html data-other="…">) keeps its language instead
+// as long as nothing was chosen, so that a shared link to it stays what it is. The storage name is
+// "<data-app>-language" (<html data-app="…">).
 
 export type Language = 'en' | 'de';
 
@@ -14,8 +16,9 @@ export const languageKey = (): string => {
   return app ? `${app}-language` : 'language';
 };
 
-function store(lang: Language) {
-  try { globalThis.localStorage?.setItem(languageKey(), lang); } catch { /* go on without storage */ }
+/** Remember the choice; false if the browser gives no storage. */
+function store(lang: Language): boolean {
+  try { globalThis.localStorage.setItem(languageKey(), lang); return true; } catch { return false; }
 }
 
 function detect(): Language {
@@ -28,7 +31,8 @@ function detect(): Language {
     const stored = globalThis.localStorage.getItem(languageKey());
     if (isLanguage(stored)) return stored;
   } catch { /* go on without storage */ }
-  return 'en';
+  const html = globalThis.document.documentElement;
+  return html?.dataset?.other && isLanguage(html.lang) ? html.lang : 'en';
 }
 
 export const LANG: Language = detect();
@@ -41,22 +45,31 @@ const ATTRIBUTES = ['title', 'aria-label', 'data-tip', 'placeholder', 'content',
 
 /**
  * Put the German texts of a static page in place. The HTML is written in English; German stands next to it in data-de
- * (text), data-de-html (with markup) and data-de-<attribute>.
+ * (text) and data-de-<attribute>.
  */
 function translate(root: Document) {
   root.documentElement.lang = LANG;
   if (LANG !== 'de') return;
   for (const el of root.querySelectorAll('[data-de]')) el.textContent = el.getAttribute('data-de');
-  for (const el of root.querySelectorAll('[data-de-html]')) el.innerHTML = el.getAttribute('data-de-html') ?? '';
   for (const name of ATTRIBUTES) {
     for (const el of root.querySelectorAll(`[data-de-${name}]`)) el.setAttribute(name, el.getAttribute(`data-de-${name}`) ?? '');
   }
 }
 
-/** Address of the current page without ?lang, on another file if given. */
-function address(file?: string) {
+/** The query of an address without ?lang, for links that others open with their own choice. */
+export function searchWithoutLanguage(search: string): string {
+  const p = new URLSearchParams(search);
+  if (!p.has('lang')) return search;
+  p.delete('lang');
+  const rest = p.toString();
+  return rest ? `?${rest}` : '';
+}
+
+/** Address of the current page without ?lang (or with the given one), on another file if given. */
+function address(file?: string, lang?: Language) {
   const u = new URL(globalThis.location.href);
-  u.searchParams.delete('lang');
+  u.search = searchWithoutLanguage(u.search);
+  if (lang) u.searchParams.set('lang', lang);
   if (file) u.pathname = u.pathname.replace(/[^/]*$/, file);
   return u.href;
 }
@@ -72,11 +85,18 @@ export function initLanguage() {
   const other = html.dataset.other;
   if (other && html.lang !== LANG) { location.replace(address(other)); return; }
   if (!other) translate(document);
+  // Leaving a page with its own language for the app keeps that language, unless one was chosen already
+  else document.addEventListener('click', (e) => {
+    const href = (e.target as Element).closest?.('a[href]')?.getAttribute('href') ?? '';
+    if (/^(index|quiz|hilfe)\.html/.test(href)) store(LANG);
+  }, true);
   for (const button of document.querySelectorAll('[data-lang-switch]')) {
     button.addEventListener('click', () => {
-      store(LANG === 'de' ? 'en' : 'de');
-      if (other) location.assign(address(other));
-      else if (new URLSearchParams(location.search).has('lang')) location.replace(address());
+      const next: Language = LANG === 'de' ? 'en' : 'de';
+      // without storage the address has to carry the choice
+      const param = store(next) ? undefined : next;
+      if (other) location.assign(address(other, param));
+      else if (param || new URLSearchParams(location.search).has('lang')) location.replace(address(undefined, param));
       else location.reload();
     });
   }

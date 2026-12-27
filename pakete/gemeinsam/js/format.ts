@@ -88,7 +88,7 @@ export function hklParts(hkl: Vec3, hex?: boolean): Teil[] {
  * Thomas, 8.11.2026: die Art ergibt sich aus dem Satz). Beispiel: (1̄10) → „1 quer, 1, 0“.
  */
 export const hklLabel = (hkl: Vec3, hex?: boolean) =>
-  indices(hkl, hex).map((x) => (x < 0 ? `${Math.abs(x)} quer` : String(x))).join(', ');
+  indices(hkl, hex).map((x) => (x < 0 ? t(`${Math.abs(x)} quer`, `${Math.abs(x)} bar`) : String(x))).join(', ');
 
 /**
  * (hkl) als HTML; br: Klammern, z. B. ['[', ']'] für eine Richtung. Die Ziffern stehen als Grafik mit Ansagetext aus

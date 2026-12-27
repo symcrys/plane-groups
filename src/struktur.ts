@@ -426,7 +426,7 @@ export function entwurfHTML(en: import('./zustand.ts').EntwurfZustand, farben: F
     teile.push(t(`<p class="note">Beim Übergang auf die konventionelle Zelle nach ITA umgestellt: ${[
       zelle ? `${zelle} der vorherigen Zelle` : '',
       umstellung.ursprung ? `neuer Ursprung bei ${koordText(umstellung.ursprung)} der vorherigen Zelle` : '',
-    ].filter(Boolean).join(', ')}. ${zelle ? 'Das Bild ist dabei gedreht, weil <i>b</i>′ waagrecht liegt.' : 'Das Bild ist dabei nur verschoben.'}</p>`, `<p class="note">Re-set on changing to the conventional cell of ITA: ${[
+    ].filter(Boolean).join(', ')}. ${zelle ? 'Das Bild ist dabei gedreht, weil <i>b</i>′ waagrecht liegt.' : 'Das Bild ist dabei nur verschoben.'}</p>`, `<p class="note">Converted to the conventional cell of ITA: ${[
       zelle ? `${zelle} of the previous cell` : '',
       umstellung.ursprung ? `new origin at ${koordText(umstellung.ursprung)} of the previous cell` : '',
     ].filter(Boolean).join(', ')}. ${zelle ? 'The picture is rotated in the process, because <i>b</i>′ lies horizontally.' : 'The picture is only shifted in the process.'}</p>`));
@@ -448,9 +448,9 @@ export function entwurfHTML(en: import('./zustand.ts').EntwurfZustand, farben: F
     const l = lage(g, e.p, 1e-4);
     const bilder = bilderMitOperation(g, M, e).length;
     const mehr = ueberlagerung(g, M, e);
-    return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIVE[e.motiv].name}${e.spiegel ? ' (gespiegelt)' : ''}</td><td data-titel="Eigene Symmetrie">${lageHTML(MOTIVE[e.motiv].symmetrie)}</td>
-      <td data-titel="Lage (x, y)">${koordText(e.p.map(mod1))}</td><td class="num" data-titel="Wyckoff-Lage">${l.zaehligkeit} <span class="wy">${l.buchstabe}</span></td><td data-titel="Lagesymmetrie">${lageHTML(l.symbol)}</td>
-      <td class="num" data-titel="Bilder je Zelle">${bilder}${mehr > 1 ? t(`, davon ${mehr} überlagert`, `, ${mehr} of them superimposed`) : ''}</td></tr>`;
+    return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIVE[e.motiv].name}${e.spiegel ? t(' (gespiegelt)', ' (mirrored)') : ''}</td><td data-titel="${t('Eigene Symmetrie', 'Own symmetry')}">${lageHTML(MOTIVE[e.motiv].symmetrie)}</td>
+      <td data-titel="${t('Lage (x, y)', 'Position (x, y)')}">${koordText(e.p.map(mod1))}</td><td class="num" data-titel="${t('Wyckoff-Lage', 'Wyckoff position')}">${l.zaehligkeit} <span class="wy">${l.buchstabe}</span></td><td data-titel="${t('Lagesymmetrie', 'Site symmetry')}">${lageHTML(l.symbol)}</td>
+      <td class="num" data-titel="${t('Bilder je Zelle', 'Images per cell')}">${bilder}${mehr > 1 ? t(`, davon ${mehr} überlagert`, `, ${mehr} of them superimposed`) : ''}</td></tr>`;
   }).join('');
   teile.push(t(`<h3>Motive</h3>
     <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>x</i>, <i>y</i>)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th><th>Bilder je Zelle</th></tr></thead><tbody>${zeilen}</tbody></table></div>`, `<h3>Motifs</h3>
@@ -480,9 +480,9 @@ export function strukturHTML(st: Struktur, r: Bestimmung | null, vorher: string 
     ? t(`<div class="erklaerbox"><strong>Geändert: ${symbolHTML(vorher)} → ${symbolHTML(r.symbol)}</strong> (Operationen je Zelle ${gruppe(vorher).ordnung} → ${r.ordnung})</div>`, `<div class="erklaerbox"><strong>Changed: ${symbolHTML(vorher)} → ${symbolHTML(r.symbol)}</strong> (operations per cell ${gruppe(vorher).ordnung} → ${r.ordnung})</div>`) : '';
   const zeilen = st.basis.map((e, k) => {
     const l = lagen[k];
-    return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIVE[e.motiv].name}${e.spiegel ? ' (gespiegelt)' : ''}</td><td data-titel="Eigene Symmetrie">${lageHTML(MOTIVE[e.motiv].symmetrie)}</td>
-      <td data-titel="Lage (a, b)">${koordText(e.p.map(mod1))}</td><td data-titel="Lage (a′, b′)">${koordText(l.x)}</td>
-      <td class="num" data-titel="Wyckoff-Lage">${l.zaehligkeit} <span class="wy">${l.buchstabe}</span></td><td data-titel="Lagesymmetrie">${lageHTML(l.symbol)}</td></tr>`;
+    return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIVE[e.motiv].name}${e.spiegel ? t(' (gespiegelt)', ' (mirrored)') : ''}</td><td data-titel="${t('Eigene Symmetrie', 'Own symmetry')}">${lageHTML(MOTIVE[e.motiv].symmetrie)}</td>
+      <td data-titel="${t('Lage (a, b)', 'Position (a, b)')}">${koordText(e.p.map(mod1))}</td><td data-titel="${t('Lage (a′, b′)', 'Position (a′, b′)')}">${koordText(l.x)}</td>
+      <td class="num" data-titel="${t('Wyckoff-Lage', 'Wyckoff position')}">${l.zaehligkeit} <span class="wy">${l.buchstabe}</span></td><td data-titel="${t('Lagesymmetrie', 'Site symmetry')}">${lageHTML(l.symbol)}</td></tr>`;
   }).join('');
   return t(`
     <div class="info-head">

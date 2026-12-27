@@ -13,7 +13,7 @@ export const EINHEITEN: readonly Einheit[] = [
   { kapitel: 3, titel: t('Punktgruppen in der Ebene', 'Point groups in the plane'), abschnitte: ['punktgruppen-ebene'] },
   { kapitel: 3, titel: t('Gitter und Motiv', 'Lattice and motif'), abschnitte: ['gitter-und-motiv', 'orientierung', 'zellwechsel'] },
   { kapitel: 4, titel: t('Gleitspiegelung und Operationen', 'Glide reflection and operations'), abschnitte: ['gleitung', 'operationen', 'ita-liste'] },
-  { kapitel: 4, titel: t('Operationen verknüpfen', 'Combining operations'), abschnitte: ['verknuepfung', 'mehr-elemente'] },
+  { kapitel: 4, titel: t('Operationen verknüpfen', 'Composing operations'), abschnitte: ['verknuepfung', 'mehr-elemente'] },
   { kapitel: 5, titel: t('Die 17 Ebenengruppen', 'The 17 plane groups'), abschnitte: ['siebzehn'] },
   { kapitel: 5, titel: t('Symbol, Diagramme, Punktgruppe', 'Symbol, diagrams, point group'), abschnitte: ['symbol', 'diagramme', 'punktgruppe-system'] },
   { kapitel: 6, titel: t('Allgemeine und spezielle Lagen', 'General and special positions'), abschnitte: ['allgemein-speziell', 'wyckoff'] },

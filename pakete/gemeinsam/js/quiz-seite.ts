@@ -2,7 +2,7 @@
 // Die Logik steht in quiz-core.ts; Fragen, Generatoren, Kapitel und Bilder liefert die App (initQuiz).
 // Stile in css/quiz.css; den Aufbau der Seite (IDs) zeigt vorlagen/quiz.html.
 
-import { t } from './language.ts';
+import { LANG, t } from './language.ts';
 import {
   STUFEN, kandidaten, zaehlen, ziehen, stellen, pruefen,
   fortschrittAus, leererFortschritt, vermerken, stand,
@@ -147,16 +147,17 @@ export function initQuiz({ bank, generatoren = [], kapitel, speicher, bild, app 
   // Tab (z. B. über die Links im Kopf). Es gilt nur für diesen Tab und endet mit der Auswertung.
   const LAUF = `${speicher}-lauf`;
   function laufSichern() {
-    try { sessionStorage.setItem(LAUF, JSON.stringify({ v: 1, runde, gewaehlt: [...gewaehlt], beantwortet })); } catch { /* ohne Speicher weiter */ }
+    try { sessionStorage.setItem(LAUF, JSON.stringify({ v: 1, lang: LANG, runde, gewaehlt: [...gewaehlt], beantwortet })); } catch { /* ohne Speicher weiter */ }
   }
   function laufLoeschen() {
     try { sessionStorage.removeItem(LAUF); } catch { /* ohne Speicher weiter */ }
   }
   function laufLaden() {
     try {
-      const l: { v: 1, runde: Runde, gewaehlt: number[], beantwortet: boolean } | null = JSON.parse((sessionStorage.getItem(LAUF) as string)); // nichts gespeichert: null
+      const l: { v: 1, lang: string, runde: Runde, gewaehlt: number[], beantwortet: boolean } | null = JSON.parse((sessionStorage.getItem(LAUF) as string)); // nichts gespeichert: null
       const r = l?.runde;
-      if (l?.v !== 1 || !Array.isArray(r?.fragen) || !Array.isArray(r.antworten) || !(r.i >= 0 && r.i < r.fragen.length)) return null;
+      // die Fragen sind mit ihren Texten gespeichert: nach einem Sprachwechsel beginnt das Quiz neu
+      if (l?.v !== 1 || l.lang !== LANG || !Array.isArray(r?.fragen) || !Array.isArray(r.antworten) || !(r.i >= 0 && r.i < r.fragen.length)) return null;
       return l;
     } catch { return null; }
   }

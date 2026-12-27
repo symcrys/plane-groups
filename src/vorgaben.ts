@@ -102,7 +102,7 @@ export const VORGABEN: Vorgabe[] = [
   // Muster (#86, Skript Kap. 8): Dreiergruppen um die Gitterpunkte auf der Lage 3c von p31m, (x, 0), (0, x), (−x, −x)
   { id: 'dreiergruppen', gruppe: 'Muster', name: t('Dreiergruppen', 'Groups of three'), gitter: H, basis: ([[0.3, 0], [0, 0.3], [-0.3, -0.3]] as Vec2[]).map((p) => atom(p)), erwartet: 'p31m' },
   // Ranken in allgemeiner Lage von p6 (Abb. 8.2f; früher als Tapete im Modus „Ebenengruppen“): die sechs Bilder einer Ranke, je um 60° gedreht
-  { id: 'ranken', gruppe: 'Muster', name: t('Ranken', 'Friezes'), gitter: H, basis: p6([0.12, 0.31]).map((p, k) => ({ motiv: 'ranke', farbe: 0, p, winkel: grad([0, 240, 120, 180, 60, 300][k]), groesse: 0.19 })), erwartet: 'p6' },
+  { id: 'ranken', gruppe: 'Muster', name: t('Ranken', 'Tendrils'), gitter: H, basis: p6([0.12, 0.31]).map((p, k) => ({ motiv: 'ranke', farbe: 0, p, winkel: grad([0, 240, 120, 180, 60, 300][k]), groesse: 0.19 })), erwartet: 'p6' },
 ];
 
 export const vorgabe = (id: string) => VORGABEN.find((v) => v.id === id);

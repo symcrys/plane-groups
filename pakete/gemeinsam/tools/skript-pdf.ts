@@ -102,7 +102,8 @@ export async function skriptPDF({
       for (const a of document.querySelectorAll('a[href]')) {
         const h = a.getAttribute('href');
         if (!h || h.startsWith('#') || /^[a-z]+:/i.test(h)) continue;
-        a.setAttribute('href', BASE + h);
+        // aus der deutschen Fassung öffnen App, Quiz und Hilfe deutsch
+        a.setAttribute('href', BASE + (deutsch ? h.replace(/^(index|quiz|hilfe)\.html(\?|(?=#)|$)/, (_, s, q) => `${s}.html?lang=de${q ? '&' : ''}`) : h));
         a.removeAttribute('target');
       }
       for (const id of interaktiv) {

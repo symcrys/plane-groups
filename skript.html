@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Notes: Symmetry in the Plane – the 17 plane groups</title>
 <meta name="description" content="Notes on crystallography: lattice and motif, lattice symmetry, glide reflection, the 17 plane groups and how to determine them, positions, wallpapers and art.">
-<!-- Auffindbarkeit (Leitfaden Abschn. 9): Titel und Beschreibung stehen gleich in Open Graph und JSON-LD (Test). -->
+<!-- Discoverability (Leitfaden sec. 9): title and description are repeated in Open Graph and JSON-LD (test). -->
 <link rel="canonical" href="https://manganite.github.io/plane-groups/skript.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
@@ -343,7 +343,7 @@
         </div>
         <div class="box app">
           <h4>In the app</h4>
-          <p>In the mode “Lattice and basis” the app checks after every change which translations the structure has. If the given cell contains more than one lattice point, the key data say so under “Conventional cell (ITA)”. The given cell is dashed when the app chooses a different cell. To try it out: in the preset “Lieb lattice” select the blue atom and choose “Remove the selected motif” (× in the dashed frame above the structure).</p>
+          <p>In the mode “Lattice and basis” the app checks after every change which translations the structure has. If the given cell contains more than one lattice point, the key data say so under “Conventional cell of ITA”. The given cell is dashed when the app chooses a different cell. To try it out: in the preset “Lieb lattice” select the blue atom and choose “Remove the selected motif” (× in the dashed frame above the structure).</p>
         </div>
       </section>
 
@@ -382,7 +382,7 @@
         <h4>Learning goals</h4>
         <ul>
           <li>to draw rotation points and mirror lines into a lattice and to give their symbols</li>
-          <li>to explain why a lattice has only 2-, 3-, 4- and 6-fold rotation points besides the identity</li>
+          <li>to explain why a lattice has only 1-, 2-, 3-, 4- and 6-fold rotation points</li>
           <li>to name the four crystal systems of the plane with their conditions on the metric</li>
           <li>to explain when a centred unit cell is chosen and to give the five Bravais lattices of the plane</li>
           <li>to distinguish the given cell from the conventional cell</li>
@@ -452,7 +452,7 @@
             </tbody>
           </table>
         </div>
-        <p>The five lattice types of the last column are called <span class="term">Bravais lattices</span>. Their names follow the International Tables: the first letter stands for the system (<i>m</i>, <i>o</i>, <i>t</i>, <i>h</i> after the three-dimensional counterparts monoclinic, orthorhombic, tetragonal, hexagonal), the second for primitive (<i>p</i>) or centred (<i>c</i>). The rectangular system has two Bravais lattices; why is shown in section 2.4. The point group names the symmetry about a lattice point: 2<i>mm</i>, for instance, means a 2-fold rotation point with two mirror lines through it (chapter 3). Borchardt-Ott calls the rectangular system “rechtwinklig”.</p>
+        <p>The five lattice types of the last column are called <span class="term">Bravais lattices</span>. Their names follow the International Tables: the first letter stands for the system (<i>m</i>, <i>o</i>, <i>t</i>, <i>h</i> after the three-dimensional counterparts monoclinic, orthorhombic, tetragonal, hexagonal), the second for primitive (<i>p</i>) or centred (<i>c</i>). The rectangular system has two Bravais lattices; why is shown in section 2.4. The point group names the symmetry about a lattice point: 2<i>mm</i>, for instance, means a 2-fold rotation point with two mirror lines through it (chapter 3). Borchardt-Ott, writing in German, calls the rectangular system <i>rechtwinklig</i> (“right-angled”).</p>
         <div class="fig-grid5">
           <figure class="fig-card" data-kind="app" data-tafel="a" data-app="#m=struktur&amp;v=schiefwinklig&amp;sbind=0" data-alt="Oblique lattice with 2-fold rotation points">
             <div class="fig-art"></div>
@@ -539,7 +539,7 @@
         </div>
         <div class="box app">
           <h4>In the app</h4>
-          <p>In the mode “Lattice and basis” the app draws the conventional cell with <i>a</i>′ and <i>b</i>′; the given cell is then dashed. Under “Conventional cell (ITA)” the key data give the lattice vectors <i>a</i>′, <i>b</i>′ in terms of <i>a</i> and <i>b</i>, and under “Bravais lattice” the abbreviation, for instance <i>oc</i>. To try it out: choose the preset “Square” and change the angle γ under “Lattice”; for <i>b</i>/<i>a</i> = 1 and an angle that is neither 90° nor 60° or 120°, the lattice becomes rectangular centred.</p>
+          <p>In the mode “Lattice and basis” the app draws the conventional cell with <i>a</i>′ and <i>b</i>′; the given cell is then dashed. Under “Conventional cell of ITA” the key data give the lattice vectors <i>a</i>′, <i>b</i>′ in terms of <i>a</i> and <i>b</i>, and under “Bravais lattice” the abbreviation, for instance <i>oc</i>. To try it out: choose the preset “Square” and change the angle γ under “Lattice”; for <i>b</i>/<i>a</i> = 1 and an angle that is neither 90° nor 60° or 120°, the lattice becomes rectangular centred.</p>
         </div>
       </section>
 
@@ -626,7 +626,7 @@
         </div>
         <div class="box vertiefung">
           <h4>In depth · <b>Point groups of the plane and polar point groups</b></h4>
-          <p>This in-depth part builds on the 32 point groups of space (<a href="https://manganite.github.io/stereography/skript.html#punktgruppe">notes “Stereographic Projection”, sections 3.3–3.4</a>) and shows which of them a plane pattern can have. If the pattern lies in a plane, a symmetry operation must not interchange above and below; it must leave the normal of the plane fixed. Only rotations about the normal and reflections in planes containing the normal do that. A rotation point of the plane is thus a rotation axis perpendicular to it, a mirror line a mirror plane through this axis. Mirror planes parallel to the plane, inversion centres, 2-fold rotation axes in the plane and rotoinversion axes do not occur. What remains are exactly the ten polar point groups 1, 2, 3, 4, 6, <i>m</i>, <i>mm</i>2, 3<i>m</i>, 4<i>mm</i>, 6<i>mm</i>, in which a crystal can have an electric dipole moment (<a href="https://manganite.github.io/stereography/skript.html#eigenschaften">ibid., section 5.5</a>); 2<i>mm</i> of the plane is called <i>mm</i>2 in space. In the app “Stereographic Projection” a pedion with a face pattern shows this symmetry (for 1 and <i>m</i> the symmetry framework); the key data of the plane groups link there.</p>
+          <p>This in-depth part builds on the 32 point groups of space (<a href="https://manganite.github.io/stereography/skript.html#punktgruppe">notes “Stereographic Projection”, sections 3.3–3.4</a>) and shows which of them a plane pattern can have. If the pattern lies in a plane, a symmetry operation must not interchange above and below; it must leave the normal of the plane fixed. Only rotations about the normal and reflections in planes containing the normal do that. A rotation point of the plane is thus a rotation axis perpendicular to it, a mirror line a mirror plane through this axis. Mirror planes parallel to the plane, inversion centres, 2-fold rotation axes in the plane and rotoinversion axes do not occur. What remains are exactly the ten polar point groups 1, 2, 3, 4, 6, <i>m</i>, <i>mm</i>2, 3<i>m</i>, 4<i>mm</i>, 6<i>mm</i>, in which a crystal can have an electric dipole moment (<a href="https://manganite.github.io/stereography/skript.html#eigenschaften">ibid., section 5.5</a>); 2<i>mm</i> of the plane is called <i>mm</i>2 in space. In the app “Stereographic Projection” a pedion with a face pattern shows this symmetry (for 1 and <i>m</i> the symmetry diagram); the key data of the plane groups link there.</p>
         </div>
       </section>
 
@@ -710,13 +710,13 @@
         <h3>When the conventional cell changes</h3>
         <p>Fig. 3.5b shows what easily confuses when a basis is changed: a small change of the structure can change its description considerably. This is because the conventional cell follows from the symmetry by fixed rules (section 2.5). Often only the plane group changes and the cell stays, as in Figs. 3.2 and 3.5a; only symmetry elements disappear. The cell itself can change in three ways.</p>
         <p><b>The cell becomes larger or smaller.</b> New translations make the primitive cell smaller (section 1.6, Fig. 3.3b). If the symmetry needs a centred cell, the conventional cell becomes twice as large as the primitive one (Figs. 2.4, 3.5b).</p>
-        <p><b>The axes are swapped or rotated.</b> For every plane group the International Tables prescribe how the symmetry elements lie with respect to the axes. In <i>pm</i>, for instance, the mirror line is parallel to <i>b</i>, that is, perpendicular to <i>a</i>. If the apexes of isosceles triangles point along <i>a</i>, the mirror line is parallel to <i>a</i>. The app then chooses <i>a</i>′ = <i>b</i> and <i>b</i>′ = −<i>a</i>: the cell stays the same, only its axes are renamed and rotated by 90° (Fig. 3.6).</p>
+        <p><b>The axes are swapped or rotated.</b> For every plane group the International Tables prescribe how the symmetry elements lie with respect to the axes. In <i>pm</i>, for instance, the mirror line is parallel to <i>b</i>, that is, perpendicular to <i>a</i>. If the tips of isosceles triangles point along <i>a</i>, the mirror line is parallel to <i>a</i>. The app then chooses <i>a</i>′ = <i>b</i> and <i>b</i>′ = −<i>a</i>: the cell stays the same, only its axes are renamed and rotated by 90° (Fig. 3.6).</p>
         <div class="fig-row">
-          <figure class="fig-card" data-kind="app" data-tafel="a" data-app="#m=struktur&amp;ba=1.35&amp;gamma=90&amp;basis=dreieck,0,0,0,90&amp;sbind=0" data-alt="Triangles with the apex along b: mirror line parallel to b">
+          <figure class="fig-card" data-kind="app" data-tafel="a" data-app="#m=struktur&amp;ba=1.35&amp;gamma=90&amp;basis=dreieck,0,0,0,90&amp;sbind=0" data-alt="Triangles with the tip along b: mirror line parallel to b">
             <div class="fig-art"></div>
             <figcaption><b>Fig. 3.6a</b> Apexes along <i>b</i>: the mirror line lies as in the International Tables, <i>a</i>′ = <i>a</i>, <i>b</i>′ = <i>b</i>.</figcaption>
           </figure>
-          <figure class="fig-card" data-kind="app" data-tafel="a" data-app="#m=struktur&amp;ba=1.35&amp;gamma=90&amp;basis=dreieck,0,0,0,0&amp;sbind=0" data-alt="Triangles with the apex along a: axes of the conventional cell swapped">
+          <figure class="fig-card" data-kind="app" data-tafel="a" data-app="#m=struktur&amp;ba=1.35&amp;gamma=90&amp;basis=dreieck,0,0,0,0&amp;sbind=0" data-alt="Triangles with the tip along a: axes of the conventional cell swapped">
             <div class="fig-art"></div>
             <figcaption><b>b</b> Apexes along <i>a</i>: the app chooses <i>a</i>′ = <i>b</i>, <i>b</i>′ = −<i>a</i>, so that the mirror line is again parallel to <i>b</i>′.</figcaption>
           </figure>
@@ -746,7 +746,7 @@
         </div>
         <div class="box app">
           <h4>In the app</h4>
-          <p>After every change in the mode “Lattice and basis” the key data give the old and the new plane group under “Changed”, the new axes under “Conventional cell (ITA)” and the new origin under “Origin (ITA)”. The table “Basis” gives the position of every motif in both cells. To try it out: preset “Square”, tap the atom, under “Basis” choose the motif “Island (elongated)” and slowly set the rotation from 0° to 45°. In between the pattern is <i>p</i>2; “Changed” always names only the last step, so at the end <i>p</i>2 → <i>c</i>2<i>mm</i>.</p>
+          <p>After every change in the mode “Lattice and basis” the key data give the old and the new plane group under “Changed”, the new axes under “Conventional cell of ITA” and the new origin under “Origin of ITA”. The table “Basis” gives the position of every motif in both cells. To try it out: preset “Square”, tap the atom, under “Basis” choose the motif “Island (elongated)” and slowly set the rotation from 0° to 45°. In between the pattern is <i>p</i>2; “Changed” always names only the last step, so at the end <i>p</i>2 → <i>c</i>2<i>mm</i>.</p>
         </div>
       </section>
 
@@ -825,7 +825,7 @@
         </div>
         <div class="box vertiefung">
           <h4>In depth · <b>Frieze groups</b></h4>
-          <p>This in-depth part builds on the footprints in Fig. 4.1 and shows how patterns that repeat in only one direction are classified. Such patterns are called friezes or band ornaments; they are found on borders, railings and cornices. Their symmetry groups, the <span class="term">frieze groups</span>, are simpler than the plane groups: every symmetry operation must map the centre line of the frieze onto itself; the direction of walking may be reversed. Rotation points can therefore only be 2-fold, mirror lines only along or across the direction of walking, glide lines only along it. There are seven frieze groups. Three of them are shown in Fig. 4.1: only translations (hopping), a mirror line along it (jumping), a glide line along it (walking). The other four have mirror lines across the direction of walking; 2-fold rotation points; mirror lines across and a glide line along; or mirror lines along and across. In the last two the 2-fold rotation points arise by themselves, by the rules of section 4.4.</p>
+          <p>This in-depth part builds on the footprints in Fig. 4.1 and shows how patterns that repeat in only one direction are classified. Such patterns are called friezes or band ornaments; they are found on borders, railings and cornices. Their symmetry groups, the <span class="term">frieze groups</span>, are simpler than the plane groups: every symmetry operation must map the centre line of the frieze onto itself; the direction of walking may be reversed. Rotation points can therefore only be 2-fold, mirror lines only along or across the direction of walking, glide lines only along it. There are seven frieze groups. Three of them are shown in Fig. 4.1: only translations (hopping), a mirror line along it (jumping), a glide line along it (walking). The other four have, respectively: mirror lines across the direction of walking; only 2-fold rotation points; mirror lines across and a glide line along it; or mirror lines along and across. In the last two the 2-fold rotation points arise by themselves, by the rules of section 4.4.</p>
         </div>
       </section>
 
@@ -997,12 +997,12 @@
         </div>
         <p class="fig-note"><b>Fig. 4.7</b> The diagonal glide lines of <i>p</i>4<i>mm</i> are not in the symbol but follow from reflection and translation.</p>
         <p><b><i>c</i>2<i>mm</i>.</b> Here the centring translation by (<i>a</i> + <i>b</i>)/2 is oblique to all mirror lines. By rule 3 there is therefore a glide line between every two parallel mirror lines, at <i>x</i> = ¼ and at <i>y</i> = ¼ (Fig. 4.6c). The same happens in Fig. 1.6b, plane group <i>cm</i>: the mirror lines through the triangles generate glide lines at <i>x</i> = ¼ and ¾ together with the centring; in the app they are seen with “Symmetry elements”. In <i>p</i>3<i>m</i>1, <i>p</i>31<i>m</i> and <i>p</i>6<i>mm</i> too, translations are oblique to the mirror lines; therefore a glide line runs between every two parallel mirror lines there. The symbols <i>cm</i>, <i>c</i>2<i>mm</i>, <i>p</i>4<i>mm</i>, <i>p</i>3<i>m</i>1, <i>p</i>31<i>m</i> and <i>p</i>6<i>mm</i> do not name these glide lines; which elements a symbol names is shown in chapter 5.</p>
-        <p><b>The triangle example.</b> If in Fig. 1.6b the triangle in the cell centre is turned round so that its apex points along −<i>b</i>, the shift by (<i>a</i> + <i>b</i>)/2 is no longer a symmetry operation. One might expect that only the mirror lines through the triangles remain. The app, however, finds the plane group <i>p</i>2<i>mg</i>, with 2-fold rotation points and glide lines that no one put in (Fig. 4.8).</p>
-        <p>The rotation by 180° about (¼,&nbsp;¼) takes the triangle at (0,&nbsp;0) to (½,&nbsp;½) and reverses its apex: exactly the turned triangle in the cell centre. In coordinates this is <span class="ov"><i>x</i></span>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span> + ½. Together with the reflection in the line through the triangles, <span class="ov"><i>x</i></span>, <i>y</i>, it gives by rule 4 an operation on a line perpendicular to it: first the reflection, then the rotation gives <i>x</i>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span> + ½. This is a glide reflection in the line <i>y</i> = ¼ with the glide component <i>a</i>/2. It too takes one triangle onto the other.</p>
+        <p><b>The triangle example.</b> If in Fig. 1.6b the triangle in the cell centre is turned round so that its tip points along −<i>b</i>, the shift by (<i>a</i> + <i>b</i>)/2 is no longer a symmetry operation. One might expect that only the mirror lines through the triangles remain. The app, however, finds the plane group <i>p</i>2<i>mg</i>, with 2-fold rotation points and glide lines that no one put in (Fig. 4.8).</p>
+        <p>The rotation by 180° about (¼,&nbsp;¼) takes the triangle at (0,&nbsp;0) to (½,&nbsp;½) and reverses its tip: exactly the turned triangle in the cell centre. In coordinates this is <span class="ov"><i>x</i></span>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span> + ½. Together with the reflection in the line through the triangles, <span class="ov"><i>x</i></span>, <i>y</i>, it gives by rule 4 an operation on a line perpendicular to it: first the reflection, then the rotation gives <i>x</i>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span> + ½. This is a glide reflection in the line <i>y</i> = ¼ with the glide component <i>a</i>/2. It too takes one triangle onto the other.</p>
         <p>The conventional cell therefore has its origin on the rotation point at (¼,&nbsp;¼), as the International Tables require for <i>p</i>2<i>mg</i> (“Origin at 2 1 <i>g</i>”; section 3.4).</p>
         <figure class="fig-card fig-mittel" data-kind="app" data-tafel="a" data-app="#m=struktur&amp;v=dreieck3" data-alt="Two triangles pointing in opposite directions in a rectangular cell with the symmetry diagram of p2mg">
           <div class="fig-art"></div>
-          <figcaption><b>Fig. 4.8</b> Triangles at (0,&nbsp;0) with the apex along <i>b</i> and at (½,&nbsp;½) with the apex along −<i>b</i>: <i>p</i>2<i>mg</i>. The conventional cell <i>a</i>′, <i>b</i>′ has its origin on the 2-fold rotation point at (¼,&nbsp;¼) of the given cell (dashed grey).</figcaption>
+          <figcaption><b>Fig. 4.8</b> Triangles at (0,&nbsp;0) with the tip along <i>b</i> and at (½,&nbsp;½) with the tip along −<i>b</i>: <i>p</i>2<i>mg</i>. The conventional cell <i>a</i>′, <i>b</i>′ has its origin on the 2-fold rotation point at (¼,&nbsp;¼) of the given cell (dashed grey).</figcaption>
         </figure>
         <div class="box merke">
           <h4>Remember</h4>
@@ -1010,7 +1010,7 @@
         </div>
         <div class="box app">
           <h4>In the app</h4>
-          <p>In the mode “Lattice and basis” choose under “Preset” (group “Triangle example”) “Step 3: apex in the centre reversed”; the key data show <i>p</i>2<i>mg</i>. The button “view in the mode ‘Plane groups’” opens the group, and “Origin of the elements” explains each of its elements.</p>
+          <p>In the mode “Lattice and basis” choose under “Preset” (group “Triangle example”) “Stage 3: tip in the centre reversed”; the key data show <i>p</i>2<i>mg</i>. The button “view in the mode ‘Plane groups’” opens the group, and “Origin of the elements” explains each of its elements.</p>
         </div>
       </section>
 
@@ -1156,10 +1156,10 @@
 
       <section id="symbol">
         <h3>Reading the symbol</h3>
-        <p>The symbol describes the symmetry along some distinguished directions, the <span class="term">viewing directions</span>. These are the directions along which symmetry elements can lie: perpendicular to the plane the rotation axis, in the plane the lattice directions to which mirror lines can be perpendicular, for example <i>a</i> and <i>b</i> in the rectangular system. Equivalent directions that a rotation carries into one another count as one viewing direction. The counting is the same as for the point groups of space (notes “Stereographic Projection”, <a href="https://manganite.github.io/stereography/skript.html#blick-def">section 5.1</a>): the 1st viewing direction is perpendicular to the plane, the 2nd and 3rd lie in it. Hoffmann calls the 2nd and 3rd viewing directions the primary and secondary direction.</p>
+        <p>The symbol describes the symmetry along some distinguished directions, the <span class="term">viewing directions</span>. These are the directions along which symmetry elements can lie: perpendicular to the plane the rotation axis, in the plane the lattice directions to which mirror lines can be perpendicular, for example <i>a</i> and <i>b</i> in the rectangular system. Equivalent directions that a rotation carries into one another count as one viewing direction. The counting is the same as for the point groups of space (notes “Stereographic Projection”, <a href="https://manganite.github.io/stereography/skript.html#blick-def">section 5.1</a>): the 1st viewing direction is perpendicular to the plane, the 2nd and 3rd lie in it. The International Tables call the 2nd and 3rd viewing directions the secondary and tertiary symmetry directions (the primary one belongs to the rotation point); Hoffmann, writing in German, calls them <i>Hauptrichtung</i> and <i>Nebenrichtung</i>.</p>
         <div class="tabwrap">
           <table class="tab">
-            <thead><tr><th>Crystal system</th><th>2nd viewing direction (primary direction)</th><th>3rd viewing direction (secondary direction)</th></tr></thead>
+            <thead><tr><th>Crystal system</th><th>2nd viewing direction (secondary direction)</th><th>3rd viewing direction (tertiary direction)</th></tr></thead>
             <tbody>
               <tr><td>oblique</td><td>–</td><td>–</td></tr>
               <tr><td>rectangular</td><td><i>a</i></td><td><i>b</i></td></tr>
@@ -1184,7 +1184,7 @@
           <li><i>c</i>2<i>mm</i>: centred cell, 2-fold rotation points, mirror lines perpendicular to <i>a</i> and to <i>b</i>. Perpendicular to <i>a</i> and <i>b</i> there are also glide lines; the symbol names only <i>m</i>.</li>
         </ul>
         <p>The last example shows: the symbol names only one sign for each viewing direction, not all symmetry elements. This suffices to fix the group; all further elements follow by the rules of section 4.4.</p>
-        <p>How much a single sign matters is shown by Fig. 5.2. <i>p</i>4<i>mm</i> and <i>p</i>4<i>gm</i> have the same square lattice and the same point group 4<i>mm</i>; the symbols differ only in the 2nd viewing direction. In <i>p</i>4<i>mm</i> all 4-fold rotation points lie on intersections of mirror lines. If a flag lies close to such a point, eight flags arise around it, four and their mirror images; the group is mirror-symmetric in itself. In <i>p</i>4<i>gm</i> no 4-fold rotation point lies on a mirror line. Only four flags arise around a rotation point, all with the same sense of rotation, as in a pinwheel. The mirror and glide lines map every pinwheel onto the neighbouring ones, and as mirror images: in the pattern pinwheels with opposite sense of rotation alternate.</p>
+        <p>How much a single sign matters is shown by Fig. 5.2. <i>p</i>4<i>mm</i> and <i>p</i>4<i>gm</i> have the same square lattice and the same point group 4<i>mm</i>; the symbols differ only in the 2nd viewing direction. In <i>p</i>4<i>mm</i> all 4-fold rotation points lie on intersections of mirror lines. If a flag lies close to such a point, eight flags arise around it, four and their mirror images; the cluster of eight is itself mirror-symmetric. In <i>p</i>4<i>gm</i> no 4-fold rotation point lies on a mirror line. Only four flags arise around a rotation point, all with the same sense of rotation, as in a pinwheel. The mirror and glide lines map every pinwheel onto the neighbouring ones, and as mirror images: in the pattern pinwheels with opposite sense of rotation alternate.</p>
         <div class="fig-row">
           <figure class="fig-card" data-kind="app" data-tafel="a" data-app="#m=eg&amp;g=p4mm&amp;x=0.4&amp;y=0.36&amp;zellen=2" data-alt="Pattern with symmetry elements of the plane group p4mm">
             <div class="fig-art"></div>
@@ -1210,7 +1210,7 @@
         <p class="fig-note"><b>Fig. 5.3</b> Two plane groups with the same point group 3<i>m</i>. The colour shows to which viewing direction a mirror line refers: green the 2nd, ochre the 3rd.</p>
         <div class="box merke">
           <h4>Remember</h4>
-          <p>Symbol = cell (<i>p</i>, <i>c</i>) + highest order + element perpendicular to the 2nd viewing direction (primary direction) + element perpendicular to the 3rd viewing direction (secondary direction). A 1 holds a place open; <i>m</i> takes precedence over <i>g</i>. The symbol names one sign per viewing direction, not all elements.</p>
+          <p>Symbol = cell (<i>p</i>, <i>c</i>) + highest order + element perpendicular to the 2nd viewing direction (secondary direction) + element perpendicular to the 3rd viewing direction (tertiary direction). A 1 holds a place open; <i>m</i> takes precedence over <i>g</i>. The symbol names one sign per viewing direction, not all elements.</p>
         </div>
         <div class="box app">
           <h4>In the app</h4>
@@ -1245,7 +1245,7 @@
 
       <section id="punktgruppe-system">
         <h3>From the plane group to the point group</h3>
-        <p>The point group of a plane group contains all its symmetry elements, but without the lattice translations and without the shift of the glide reflections. It is obtained from the symbol like this: omit the letter for the cell, replace every <i>g</i> by <i>m</i> and omit the ones, except for <i>p</i>1. Thus <i>p</i>2<i>mg</i> and <i>p</i>2<i>gg</i> become 2<i>mm</i>, <i>p</i>4<i>gm</i> becomes 4<i>mm</i>, <i>p</i>31<i>m</i> becomes 3<i>m</i>.</p>
+        <p>The point group of a plane group contains all its symmetry elements, but without the lattice translations and without the shift of the glide reflections. It is obtained from the symbol like this: omit the letter for the cell, replace every <i>g</i> by <i>m</i> and omit the 1s, except for <i>p</i>1. Thus <i>p</i>2<i>mg</i> and <i>p</i>2<i>gg</i> become 2<i>mm</i>, <i>p</i>4<i>gm</i> becomes 4<i>mm</i>, <i>p</i>31<i>m</i> becomes 3<i>m</i>.</p>
         <p>The point group can thereby contain operations that do not occur in the pattern at all: <i>pg</i> has no mirror line, yet its point group is <i>m</i>. This is no contradiction. The point group is the symmetry seen in the outer shape of a crystal. For it only the direction of the symmetry elements counts, not their position (section 2.1), and a glide line has the same direction as a mirror line (in-depth part in section 4.2). The crystal system follows from the point group (section 3.1).</p>
         <p>Conversely, several plane groups often belong to one point group: four to 2<i>mm</i>, three to <i>m</i>, two each to 4<i>mm</i> and 3<i>m</i> (table in section 5.1). The point group alone therefore does not fix the plane group.</p>
         <div class="box merke">
@@ -1262,7 +1262,7 @@
         <h4>Summary</h4>
         <ul>
           <li>There are 17 plane groups: 13 from point groups and lattices, 4 more with <i>g</i> in the symbol.</li>
-          <li>The symbol names the cell, the highest order and the elements perpendicular to the 2nd and 3rd viewing direction (primary and secondary direction); a 1 holds a place open. It does not name all elements.</li>
+          <li>The symbol names the cell, the highest order and the elements perpendicular to the 2nd and 3rd viewing direction (secondary and tertiary direction); a 1 holds a place open. It does not name all elements.</li>
           <li>The International Tables show for each group a diagram of the symmetry elements and one of the general position (circles, circles with a comma).</li>
           <li>Point group: omit the cell letter, replace <i>g</i> by <i>m</i>, omit the ones (except for <i>p</i>1); it determines the crystal system.</li>
         </ul>
@@ -1279,8 +1279,8 @@
         <h4>Sources</h4>
         <ul>
           <li>Borchardt-Ott &amp; Sowa (2018), sec. 10.2 (the 17 plane groups; symbols, rotation of highest order first; additional glide lines not in the symbol; Table 10.1, pp. 205–207).</li>
-          <li>F. Hoffmann, <i>Faszination Kristalle und Symmetrie</i>, Springer Fachmedien, Wiesbaden (2016), sec. 4.2 (plane group as a complete description of the symmetry of a periodic pattern, pp. 136–137), 4.2.1 (notation: centring, highest order, mirror or glide line with respect to the primary and secondary direction, 1 as placeholder; long and short form, Table 4.1; viewing directions, Table 4.2, pp. 137–138), 6.1.3 (circle with comma as mirror image in the diagram of the general position, Fig. 6.11, pp. 199–200).</li>
-          <li>International Tables for Crystallography, Vol. A (2006), sec. 2.2.4 (Hermann–Mauguin symbols; “viewing directions” after Heesch, symmetry directions of the lattices, Table 2.2.4.1, ones at the end are omitted, p. 18; short and full symbol differ in two dimensions only in the point group <i>m</i>; definition of “symmorphic”, p. 19), sec. 2.2.6.1 (two diagrams per plane group, symmetry elements on the left, general position on the right, <i>a</i> downwards, <i>b</i> to the right, p. 20), sec. 2.2.6.4 (origin at the top left, p. 22), sec. 4.1.2.3 (precedence of <i>m</i> over glide reflections in the symbol, p. 59), sec. 8.1.6 (the translations form a normal subgroup, their cosets correspond to the point group; the point group can contain operations that do not occur in the group; definition of symmorphic; <i>P</i>2, <i>Cm</i> symmorphic, <i>P</i>2<sub>1</sub>, <i>Pc</i> not, pp. 724–725), Part 6 (the 17 plane groups, pp. 92–109; <i>p</i>2<i>mg</i>, p. 98; <i>p</i>3<i>m</i>1, p. 105; <i>p</i>31<i>m</i>, p. 106).</li>
+          <li>F. Hoffmann, <i>Faszination Kristalle und Symmetrie</i>, Springer Fachmedien, Wiesbaden (2016), sec. 4.2 (plane group as a complete description of the symmetry of a periodic pattern, pp. 136–137), 4.2.1 (notation: centring, highest order, mirror or glide line with respect to the two directions in the plane, 1 as placeholder; long and short form, Table 4.1; viewing directions, Table 4.2, pp. 137–138), 6.1.3 (circle with comma as mirror image in the diagram of the general position, Fig. 6.11, pp. 199–200).</li>
+          <li>International Tables for Crystallography, Vol. A (2006), sec. 2.2.4 (Hermann–Mauguin symbols; “viewing directions” after Heesch, symmetry directions of the lattices, Table 2.2.4.1, 1s at the end are omitted, p. 18; short and full symbol differ in two dimensions only in the point group <i>m</i>; definition of “symmorphic”, p. 19), sec. 2.2.6.1 (two diagrams per plane group, symmetry elements on the left, general position on the right, <i>a</i> downwards, <i>b</i> to the right, p. 20), sec. 2.2.6.4 (origin at the top left, p. 22), sec. 4.1.2.3 (precedence of <i>m</i> over glide reflections in the symbol, p. 59), sec. 8.1.6 (the translations form a normal subgroup, their cosets correspond to the point group; the point group can contain operations that do not occur in the group; definition of symmorphic; <i>P</i>2, <i>Cm</i> symmorphic, <i>P</i>2<sub>1</sub>, <i>Pc</i> not, pp. 724–725), Part 6 (the 17 plane groups, pp. 92–109; <i>p</i>2<i>mg</i>, p. 98; <i>p</i>3<i>m</i>1, p. 105; <i>p</i>31<i>m</i>, p. 106).</li>
           <li>D. Schwarzenbach, <i>Kristallographie</i>, Springer, Berlin (2001), sec. 2.4 (cosets with respect to the group of translations, point group isomorphic to the factor group, a plane group as an example, pp. 45–46), 2.5.1 (cosets not to be confused with conjugacy classes, p. 46).</li>
         </ul>
       </div>
@@ -1307,7 +1307,7 @@
 
       <section id="allgemein-speziell">
         <h3>General and special position</h3>
-        <p>If a flag is put into a cell of the plane group <i>p</i>2<i>mm</i> and all operations are applied, four flags arise per cell (Fig. 6.1a), one for each of the four operations (as in section 4.3; the coordinates for <i>p</i>2<i>mm</i> are given in the table in section 6.2). The number of equivalent points in the unit cell is called the <span class="term">multiplicity</span> of the position; Hoffmann says Multiplizität. (The word order, by contrast, belongs to a rotation point: the number of rotations up to the full turn.) The flag can be moved freely in the cell, in two directions; the number of flags stays four. The operations that leave a point in its place form its <span class="term">site symmetry</span>, a point group of the plane (section 3.1). Its order is the number of these operations: 1 for the site symmetry 1, 2 for <i>m</i>, 4 for 2<i>mm</i>. If apart from the identity no operation holds the flag fixed, its site symmetry is 1, and the position is called a <span class="term">general position</span>. It then has two <span class="term">degrees of freedom</span>, <i>x</i> and <i>y</i>.</p>
+        <p>If a flag is put into a cell of the plane group <i>p</i>2<i>mm</i> and all operations are applied, four flags arise per cell (Fig. 6.1a), one for each of the four operations (as in section 4.3; the coordinates for <i>p</i>2<i>mm</i> are given in the table in section 6.2). The number of equivalent points in the unit cell is called the <span class="term">multiplicity</span> of the position. (Do not confuse it with the <i>order</i> of a rotation point, the number of rotations up to the full turn.) The flag can be moved freely in the cell, in two directions; the number of flags stays four. The operations that leave a point in its place form its <span class="term">site symmetry</span>, a point group of the plane (section 3.1). Its order is the number of these operations: 1 for the site symmetry 1, 2 for <i>m</i>, 4 for 2<i>mm</i>. If apart from the identity no operation holds the flag fixed, its site symmetry is 1, and the position is called a <span class="term">general position</span>. It then has two <span class="term">degrees of freedom</span>, <i>x</i> and <i>y</i>.</p>
         <p>If the flag is pushed onto the mirror line at <i>x</i> = ½, its mirror image moves towards it; on the line the two coincide (Fig. 6.1b). Two each of the four flags now lie on top of each other, and two places per cell remain: (½,&nbsp;<i>y</i>) and (½,&nbsp;<span class="ov"><i>y</i></span>). The position has multiplicity 2, its site symmetry is <i>m</i>, and it has only one degree of freedom left: the flag may only move along the line, otherwise the copies separate again. On the intersection of two mirror lines at (½,&nbsp;½) all four coincide (Fig. 6.1c): multiplicity 1, site symmetry 2<i>mm</i>, no degree of freedom. Positions with a site symmetry higher than 1 are called <span class="term">special positions</span>.</p>
         <div class="fig-row fig-row3">
           <figure class="fig-card" data-kind="app" data-tafel="a" data-app="#m=eg&amp;g=p2mm&amp;x=0.15&amp;y=0.3" data-alt="Unit cell of p2mm with four flags in general position">
@@ -1339,7 +1339,7 @@
         </div>
         <div class="box app">
           <h4>In the app</h4>
-          <p>In the mode “Plane groups” with “Object in general position”, drag the flag in the symmetry framework. With “Snap” (the magnet above the symmetry framework) it jumps to nearby rotation points and mirror lines. A box in the key data names position, multiplicity and site symmetry, for a special position also the degrees of freedom, and works out the multiplicity.</p>
+          <p>In the mode “Plane groups” with “Object in general position”, drag the flag in the symmetry diagram. With “Snap” (the magnet above the symmetry diagram) it jumps to nearby rotation points and mirror lines. A box in the key data names position, multiplicity and site symmetry, for a special position also the degrees of freedom, and works out the multiplicity.</p>
         </div>
       </section>
 
@@ -1398,7 +1398,7 @@
         <p>In Fig. 6.1a a single flag determines the other three. It therefore suffices to know a quarter of the cell; the operations produce the rest. A smallest connected part of the cell which, mapped by all operations of the group, fills the plane without gaps and without overlap is called an <span class="term">asymmetric unit</span>, in mathematics a fundamental domain. No two points in its interior are equivalent. Its area is therefore</p>
         <p class="formel">Area of the asymmetric unit = area of the cell / multiplicity of the general position.</p>
         <p>For <i>p</i>2<i>mm</i> this is a quarter of the cell, for <i>p</i>4<i>mm</i> an eighth, for <i>p</i>6<i>mm</i> a twelfth. In <i>c</i>2<i>mm</i> the centring counts: an eighth.</p>
-        <p>The International Tables give the asymmetric unit as inequalities in <i>x</i> and <i>y</i>. For <i>p</i>2<i>mm</i> it reads 0&nbsp;≤&nbsp;<i>x</i>&nbsp;≤&nbsp;½; 0&nbsp;≤&nbsp;<i>y</i>&nbsp;≤&nbsp;½. Each inequality cuts off the cell along a line: <i>x</i>&nbsp;≤&nbsp;½ keeps the upper half (<i>a</i> points downwards), <i>y</i>&nbsp;≤&nbsp;½ the left one. What remains is the quarter at the top left (Fig. 6.4). Its edges are mirror lines, its corners intersections of mirror lines. This is no accident: the two sides of a mirror line are mirror images of each other. If the line passed through the asymmetric unit, the unit would contain equivalent points; the mirror line must therefore lie on the boundary. Likewise rotation points always lie on the boundary, in a corner or, if they are 2-fold, also in the middle of an edge. Glide lines, by contrast, may pass through the asymmetric unit.</p>
+        <p>The International Tables give the asymmetric unit as inequalities in <i>x</i> and <i>y</i>. For <i>p</i>2<i>mm</i> it reads 0&nbsp;≤&nbsp;<i>x</i>&nbsp;≤&nbsp;½; 0&nbsp;≤&nbsp;<i>y</i>&nbsp;≤&nbsp;½. Each inequality cuts off part of the cell along a line: <i>x</i>&nbsp;≤&nbsp;½ keeps the upper half (<i>a</i> points downwards), <i>y</i>&nbsp;≤&nbsp;½ the left one. What remains is the quarter at the top left (Fig. 6.4). Its edges are mirror lines, its corners intersections of mirror lines. This is no accident: the two sides of a mirror line are mirror images of each other. If the line passed through the asymmetric unit, the unit would contain equivalent points; the mirror line must therefore lie on the boundary. Likewise rotation points always lie on the boundary, in a corner or, if they are 2-fold, also in the middle of an edge. Glide lines, by contrast, may pass through the asymmetric unit.</p>
         <figure class="fig-card fig-mittel" data-kind="app" data-tafel="a" data-app="#m=eg&amp;g=p2mm&amp;ae=1" data-alt="Unit cell of p2mm with the asymmetric unit highlighted in the quarter at the top left">
           <div class="fig-art"></div>
           <figcaption><b>Fig. 6.4</b> <i>p</i>2<i>mm</i>: the asymmetric unit 0&nbsp;≤&nbsp;<i>x</i>&nbsp;≤&nbsp;½; 0&nbsp;≤&nbsp;<i>y</i>&nbsp;≤&nbsp;½ (blue) is the quarter at the top left. The flag in it produces the three others.</figcaption>
@@ -1423,7 +1423,7 @@
         </div>
         <div class="box app">
           <h4>In the app</h4>
-          <p>Switch on “Asymmetric unit”. If one of its conditions in the key data is tapped, the symmetry framework shows the region in which it holds. Under “Display”, “Fill asymmetric unit” colours it and shows its copies. In the mode “Design a pattern” one can also draw in it: strokes drawn with the tool “Draw” appear with all operations of the group, and one sees the pattern arise.</p>
+          <p>Switch on “Asymmetric unit”. If one of its conditions in the key data is tapped, the symmetry diagram shows the region in which it holds. Under “Display”, “Fill asymmetric unit” colours it and shows its copies. In the mode “Design a pattern” one can also draw in it: strokes drawn with the tool “Draw” appear with all operations of the group, and one sees the pattern arise.</p>
         </div>
       </section>
 
@@ -1513,7 +1513,7 @@
         </ul>
         <h5>In depth</h5>
         <ul>
-          <li>The origin lies on a rotation point of highest order, without rotation points on a mirror or glide line.</li>
+          <li>The origin lies on a rotation point of highest order; if there are no rotation points, on a mirror line or glide line.</li>
         </ul>
       </div>
 
@@ -1596,7 +1596,7 @@
 
       <section id="mauerwerk">
         <h3>Brickwork and paving</h3>
-        <p>How bricks are set into a wall decides not only its appearance but also its strength. If the courses are set exactly on top of each other, the joints run vertically through the whole wall, and there it breaks easily. So every second course is offset by half a brick length; according to Hoffmann this already creates “a glide-reflection motif in the brickwork”. Bricks lying lengthwise in the wall are called stretchers, those lying crosswise and showing only their end face are called headers. Depending on how they are mixed and offset, one obtains the many bonds of the bricklayer’s craft, from the simple running bond to ornamental bonds such as the Märkischer, Flemish or Gothic bond.</p>
+        <p>How bricks are set into a wall decides not only its appearance but also its strength. If the courses are set exactly on top of each other, the joints run vertically through the whole wall, and there it breaks easily. So every second course is offset by half a brick length; according to Hoffmann this already creates “a glide-reflection motif in the brickwork”. Bricks lying lengthwise in the wall are called stretchers, those lying crosswise and showing only their end face are called headers. Depending on how they are mixed and offset, one obtains the many bonds of the bricklayer’s craft, from the simple running bond to ornamental bonds such as the Märkisch, Flemish or Gothic bond.</p>
         <p>Fig. 7.3 shows five bonds made of identical bricks, as known from paving and parquet. In the app the bricks, joint included, are twice as long as wide. Without offset (Fig. 7.3a) the bricks lie in rows and columns; mirror lines run through the middles of the bricks and along the joints, in both directions: <i>p</i>2<i>mm</i>, as with the elongated island in Fig. 3.2c. If every second row is offset by half a brick length, the running bond arises (Fig. 7.3b), with the plane group <i>c</i>2<i>mm</i>. The vertical mirror lines run through the middles of the bricks and through the vertical joints, the horizontal ones through the middles of the rows. The horizontal joints are not mirror lines, because the rows above and below are offset against each other; if one reflects in such a joint and shifts by half a brick length, however, the pattern is brought into coincidence. That is the glide-reflection motif Hoffmann speaks of (Fig. 7.4a). If every row is offset against the previous one by a third of the brick length, always in the same direction, no mirror lines remain, only 2-fold rotation points: <i>p</i>2 (Fig. 7.3c).</p>
         <div class="fig-row fig-row3">
           <figure class="fig-card" data-kind="app" data-tafel="b" data-app="#m=struktur&amp;v=reihen" data-viewbox="24 24 472 472" data-alt="Bricks in rows and columns without offset">
@@ -1734,7 +1734,7 @@
         <h4>Sources</h4>
         <ul>
           <li>The plane groups of all patterns in this chapter (bonds, tilings, chessboard) were computed by the app with its symmetry determination (presets in the mode “Lattice and basis”).</li>
-          <li>F. Hoffmann, <i>Faszination Kristalle und Symmetrie</i>, Springer Fachmedien, Wiesbaden (2016), sec. 4.2 (Fedorov derives the 17 plane groups in 1891, p. 136), 4.2.3 (plane symmetry in everyday life; <i>wallpaper group</i> more widespread in English than <i>plane symmetry group</i>, p. 141; brickwork bonds: offset rows against predetermined breaking points, “glide-reflection motif”, stretchers and headers, ornamental bonds, Fig. 4.19, pp. 142–143; Islamic art and Alhambra, World Heritage Site since 1984, dispute about the 17 groups, pp. 143–144; Escher: first visit to the Alhambra 1922, lion-like figure 1926, second visit in May 1936, articles from crystallographic journals on the recommendation of his half-brother, pp. 144–146), 6.1.4 (chessboard, Fig. 6.13, pp. 202–203; solution <i>p</i>4<i>mm</i>, appendix, pp. 314–315), 8.2 (tilings only with polygons of order 1 to 4 and 6, Fig. 8.3, p. 269).</li>
+          <li>F. Hoffmann, <i>Faszination Kristalle und Symmetrie</i>, Springer Fachmedien, Wiesbaden (2016), sec. 4.2 (Fedorov derives the 17 plane groups in 1891, p. 136), 4.2.3 (plane symmetry in everyday life; <i>wallpaper group</i> more widespread in English than <i>plane symmetry group</i>, p. 141; brickwork bonds: offset rows against predetermined breaking points, “glide-reflection motif”, stretchers and headers, ornamental bonds, Fig. 4.19, pp. 142–143; Islamic art and Alhambra, World Heritage Site since 1984, dispute about the 17 groups, pp. 143–144; Escher: first visit to the Alhambra 1922, lion-like figure 1926, second visit in May 1936, articles from crystallographic journals on the recommendation of his half-brother, pp. 144–146), 6.1.4 (chessboard, Fig. 6.13, pp. 202–203; solution <i>p</i>4<i>mm</i>, appendix, pp. 314–315), 8.2 (tilings only with polygons of rotational symmetry 1 to 4 and 6, Fig. 8.3, p. 269).</li>
           <li>B. Grünbaum, What symmetry groups are present in the Alhambra?, <i>Notices of the American Mathematical Society</i> 53, 670–673 (2006); E. A. Müller, doctoral thesis, University of Zurich (1944); both after Hoffmann, literature on ch. 4.</li>
           <li>D. Schattschneider, <i>M.&nbsp;C. Escher: Visions of Symmetry</i>, 2nd ed., Harry N. Abrams, New York (2004). Images: <a href="https://mcescher.com/gallery/symmetry/">mcescher.com, gallery “Symmetry”</a>.</li>
           <li>Lexikon der Geowissenschaften, entry “Antisymmetriegruppen”, Spektrum Akademischer Verlag (2000), <a href="https://www.spektrum.de/lexikon/geowissenschaften/antisymmetriegruppen/802">spektrum.de</a> (46 antisymmetry groups from the 17 plane groups; with one-colour and grey groups 80; grey groups; application to antiferromagnetic structures).</li>

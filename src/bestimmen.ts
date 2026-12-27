@@ -16,7 +16,7 @@ export type Knoten = string | { frage: 'n', zweige: Record<'6' | '4' | '3' | '2'
 
 /** Die Leitfragen: lang für den Text, kurz für das Diagramm (Zeilen getrennt durch \n). */
 export const LEITFRAGEN: Record<Leitfrage, { lang: string, kurz: string }> = {
-  n: { lang: t('Welche Zähligkeit hat der Drehpunkt höchster Zähligkeit (1, wenn es keinen gibt)?', 'What is the order of the highest-order rotation point (1 if there is none)?'), kurz: t('höchste\nZähligkeit?', 'highest\norder?') },
+  n: { lang: t('Welche Zähligkeit hat der Drehpunkt höchster Zähligkeit (1, wenn es keinen gibt)?', 'What is the order of the rotation point of highest order (1 if there is none)?'), kurz: t('höchste\nZähligkeit?', 'highest\norder?') },
   m: { lang: t('Gibt es eine Spiegellinie?', 'Is there a mirror line?'), kurz: t('Spiegellinie?', 'Mirror line?') },
   g: { lang: t('Gibt es eine Gleitspiegellinie?', 'Is there a glide line?'), kurz: t('Gleitspiegel-\nlinie?', 'Glide\nline?') },
   nichtAuf: { lang: t('Gibt es einen Drehpunkt, der auf keiner Spiegellinie liegt?', 'Is there a rotation point that lies on no mirror line?'), kurz: t('Drehpunkt\nnicht auf m?', 'Rotation point\nnot on m?') },

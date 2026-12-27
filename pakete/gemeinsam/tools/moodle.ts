@@ -5,6 +5,7 @@
 // Ohne entwurf nur geprüfte Fragen (status 'geprüft'); erzeugte Fragen einmal je Parameter.
 // Kategorien: <Kurs> / Kap. n … / Stufe s.
 
+import { t } from '../js/language.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -86,8 +87,8 @@ export function frageXML(q: Frageinhalt & { id: string, kapitel: number }, { kap
     return `<answer fraction="${frac}" format="html"><text>${cdata(html(a))}</text>${fb}</answer>`;
   });
   const kap = (kapitel.find((k) => k.nr === q.kapitel) as KapitelName);
-  const ziel = q.lernziel ? `<p><small>Lernziel (Kap. ${kap.nr}): ${html(q.lernziel)}</small></p>` : '';
-  const allgemein = `<p>${html(q.erklaerung)}</p>${ziel}<p><small>Skript: Kap. ${kap.nr} ${xmlEsc(kap.titel)} · Quelle: ${xmlEsc(q.quelle)}</small></p>`;
+  const ziel = q.lernziel ? `<p><small>${t('Lernziel (Kap.', 'Learning goal (ch.')} ${kap.nr}): ${html(q.lernziel)}</small></p>` : '';
+  const allgemein = `<p>${html(q.erklaerung)}</p>${ziel}<p><small>${t('Skript: Kap.', 'Notes: ch.')} ${kap.nr} ${xmlEsc(kap.titel)} · ${t('Quelle', 'Source')}: ${xmlEsc(q.quelle)}</small></p>`;
   return `<question type="multichoice">
 <name><text>${xmlEsc(q.id)}</text></name>
 <questiontext format="html"><text>${cdata(text)}</text>${files.join('')}</questiontext>
@@ -115,7 +116,7 @@ export function moodleXML({ bank, generatoren = [], kapitel, kurs, bildSVG, entw
   let kat = null;
   for (const q of fragen) {
     const kap = (kapitel.find((k) => k.nr === q.kapitel) as KapitelName);
-    const k = `$course$/top/${kurs}/Kap. ${kap.nr} ${kap.titel}/Stufe ${q.stufe}`;
+    const k = `$course$/top/${kurs}/${t('Kap.', 'Ch.')} ${kap.nr} ${kap.titel}/${t('Stufe', 'Level')} ${q.stufe}`;
     if (k !== kat) {
       out.push(`<question type="category"><category><text>${xmlEsc(k)}</text></category></question>`);
       kat = k;
