@@ -1,8 +1,8 @@
 # Symmetry in the Plane
 
-[![CI](https://github.com/manganite/plane-groups/actions/workflows/ci.yml/badge.svg)](https://github.com/manganite/plane-groups/actions/workflows/ci.yml)
-[![Deploy](https://github.com/manganite/plane-groups/actions/workflows/deploy.yml/badge.svg)](https://github.com/manganite/plane-groups/actions/workflows/deploy.yml)
-[![Release](https://img.shields.io/github/v/release/manganite/plane-groups)](https://github.com/manganite/plane-groups/releases)
+[![CI](https://github.com/symcrys/plane-groups/actions/workflows/ci.yml/badge.svg)](https://github.com/symcrys/plane-groups/actions/workflows/ci.yml)
+[![Deploy](https://github.com/symcrys/plane-groups/actions/workflows/deploy.yml/badge.svg)](https://github.com/symcrys/plane-groups/actions/workflows/deploy.yml)
+[![Release](https://img.shields.io/github/v/release/symcrys/plane-groups)](https://github.com/symcrys/plane-groups/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Interactive learning app for an introduction to crystallography, which grew out of the crystallography lecture at ETH Zurich: the symmetry of periodic patterns in the plane, from lattice and unit cell to the 17 plane groups with Wyckoff positions and asymmetric unit. It comes with notes and a practice quiz. For laptop, iPad and phone; runs in the browser, as a web app on the home screen and offline.
@@ -271,7 +271,7 @@ The tag starts two workflows: `release.yml` creates the GitHub release with the 
 If `deploy.yml` fails in the step “Deploy to GitHub Pages” with “Fetching artifact metadata failed” although “Upload artifact” succeeded, “Re-run” does not help: the repeated job (in the same run) uploads the artifact once more and then fails with “Multiple artifacts named "github-pages"”. Instead, start a new run on the tag: under Actions choose the workflow “Deploy to GitHub Pages”, “Run workflow”, under “Use workflow from” the tag under “Tags”, or with
 
 ```bash
-gh api -X POST repos/manganite/plane-groups/actions/workflows/deploy.yml/dispatches -f ref=vX.Y.Z   # answer 204 without content
+gh api -X POST repos/symcrys/plane-groups/actions/workflows/deploy.yml/dispatches -f ref=vX.Y.Z   # answer 204 without content
 ```
 
 (happened with the release of 12 November 2026, crystallography-common#142).
@@ -291,7 +291,7 @@ The domain author is Thomas Lottermoser (ETH Zurich). Code, notes and quiz were 
 
 ## Feedback
 
-Please report errors, remarks on the subject matter of notes and quiz and suggestions as an [issue](https://github.com/manganite/plane-groups/issues/new/choose). Do not report security vulnerabilities publicly but as described in [SECURITY.md](SECURITY.md).
+Please report errors, remarks on the subject matter of notes and quiz and suggestions as an [issue](https://github.com/symcrys/plane-groups/issues/new/choose). Do not report security vulnerabilities publicly but as described in [SECURITY.md](SECURITY.md).
 
 ## Citing
 
