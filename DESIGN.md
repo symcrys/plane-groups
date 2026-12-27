@@ -11,5 +11,6 @@ here. This file holds only what is specific to this app.
   for the mirror image.
 - Diagrams follow International Tables for Crystallography, Vol. A: *a* points down, *b* to the
   right, origin top left.
-- Layout of side bar and panels, zoom and explanations: [`GUIDE.md`](GUIDE.md), "Seitenleiste und
+- The layout of this app is not final: it is to be optimised, and is no pattern for other apps yet.
+- Present layout of side bar and panels, zoom and explanations: [`GUIDE.md`](GUIDE.md), "Seitenleiste und
   Tafel" and "Zeichnung, Erklärungen, Zoom".
