@@ -100,7 +100,7 @@ export const CONCEPTS: HelpText[] = [
 
 /** Entries that are the same in several modes. */
 const EXPERIMENTS_E = { id: 'experiments', showIt: '#sec-experiments > summary', name: t('Experimente', 'Experiments'), text: t('Kleine Versuche zum Modus: erst vermuten, dann ausprobieren. Das Blatt bleibt offen, während man die Zeichnung bedient.', 'Small trials for this mode: guess first, then try it out. The sheet stays open while you work with the drawing.') };
-const RESET_E = { showIt: '#reset-all', name: t('Zurücksetzen', 'Reset'), text: t('Alle Einstellungen auf den Startzustand der App; ein zweiter Klick bestätigt. Quiz und Experimente bleiben. Auf dem Handy im ☰-Menü.', 'All settings back to the start state of the app; a second click confirms. Quiz and experiments are kept. On the phone in the ☰ menu.') };
+const RESET_E = { showIt: '#reset-all', name: t('Zurücksetzen', 'Reset'), text: t('Alle Einstellungen auf den Startzustand der App; ein zweiter Klick bestätigt. Quiz und Experimente bleiben. Auf dem Handy und in einer Einheit steht der Knopf in der Kopfzeile bzw. im ☰-Menü.', 'All settings back to the start state of the app; a second click confirms. Quiz and experiments are kept. On the phone and in a unit the button is in the header or the ☰ menu.') };
 const SHARE_E = { showIt: '#m-share > summary', name: t('Menü „Teilen“', '“Share” menu'), text: t('Link auf diese Ansicht und die Zeichnungen als Bild.', 'Link to this view and the drawings as images.') };
 const MODES_E = { showIt: '.header .tabs', name: t('Modi', 'Modes'), text: t('Ebenengruppen, Gitter und Basis, Muster entwerfen. Jeder Modus behält seinen Stand.', 'Plane groups, Lattice and basis, Design a pattern. Each mode keeps its state.') };
 const FULLSCREEN_E = { showIt: '#fullscreen-on', name: t('Vollbild', 'Full screen'), text: t('Die Zeichnungen so gross wie möglich, mit der Werkzeugzeile; in den Modi mit Basis öffnet „Motiv“ Basis und Gitter. „Zurück“ oder Esc beendet es.', 'The drawings as large as possible, with the toolbar; in the modes with a basis, “Motif” opens basis and lattice. “Back” or Esc ends it.') };
@@ -157,7 +157,7 @@ export const AREAS: HelpArea[] = [
     id: 'bars', mode: 'group', title: t('Leisten oben', 'Bars at the top'), viewport: '.bars',
     entryList: [
       { id: 'group', showIt: '#m-group > summary', name: t('Ebenengruppe', 'Plane group'), text: t('Menü mit einem Knopf je Gruppe, geordnet nach Kristallsystem; ‹ und › gehen zur vorigen bzw. nächsten.', 'Menu with one button per group, ordered by crystal system; ‹ and › go to the previous or next one.') },
-      { showIt: '#content .chips', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, Objekt und asymmetrische Einheit ein- und ausblenden; ▾ daneben öffnet die Optionen dazu.', 'Show and hide symmetry elements, object and asymmetric unit; ▾ next to each opens its options.') },
+      { showIt: '#content .chips', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, Objekt und asymmetrische Einheit ein- und ausblenden; ▾ neben jedem öffnet die Optionen dazu.', 'Show and hide symmetry elements, object and asymmetric unit; ▾ next to each opens its options.') },
       { showIt: '#m-lattice > summary', name: t('Menü „Gitter“', '“Lattice” menu'), text: t('Achsenverhältnis und Winkel.', 'Axis ratio and angle.') },
       RESET_E, SHARE_E, FULLSCREEN_E,
     ],
@@ -171,7 +171,7 @@ export const AREAS: HelpArea[] = [
     id: 'panel-a', mode: 'group', title: t('Symmetriegerüst', 'Symmetry diagram'), viewport: '.figs', urlState: '#m=group&step=2',
     entryList: [
       { showIt: '#m-explanation > summary', name: t('Erklärung', 'Explanation'), text: t('„Schritt für Schritt“, „Aufbau aus Erzeugenden“, „Herkunft der Elemente“; höchstens eine ist gewählt (siehe Bedienkonzepte).', '“Step by step”, “Build from generators”, “Origin of the elements”; at most one is selected (see “How the controls work”).') },
-      { showIt: '.p-a .headChip', name: '2 × 2', text: t('Vier Elementarzellen statt einer.', 'Four unit cells instead of one.') },
+      { showIt: '.p-a .headChip', name: '2 × 2', text: t('Vier Elementarzellen statt einer. Auf dem Handy unter ▾ neben „Elemente“.', 'Four unit cells instead of one. On the phone under ▾ next to “Elements”.') },
       SNAP, LARGE_A,
       { showIt: '#image-a', name: t('Symmetriegerüst', 'Symmetry diagram'), text: t('Eine Elementarzelle mit allen Symmetrieelementen und dem Objekt mit seinen Bildern. Das Objekt lässt sich ziehen; eine Stelle antippen setzt es dorthin.', 'One unit cell with all symmetry elements and the object with its images. The object can be dragged; tapping a place puts it there.') },
       { showIt: '#explain-bar', name: t('Leiste der Erklärung', 'Bar of the explanation'), text: t('Schritt zurück und weiter, die Nummer des Schritts, „Abspielen“ und Schliessen; nur, solange eine Erklärung gewählt ist.', 'Step back and forward, the number of the step, “Play” and close; only while an explanation is selected.') },
@@ -202,7 +202,7 @@ export const AREAS: HelpArea[] = [
     id: 'bars', mode: 'structure', title: t('Leisten oben', 'Bars at the top'), viewport: '.bars',
     entryList: [
       { id: 'structure', showIt: '#s-preset', name: t('Vorgabe', 'Preset'), text: t('Eine fertige Struktur laden; ↺ stellt sie wieder her.', 'Load a ready-made structure; ↺ restores it.') },
-      { showIt: '#content .chips', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, konventionelle Zelle, asymmetrische Einheit und Bindungen ein- und ausblenden; ▾ daneben öffnet die Optionen dazu.', 'Show and hide symmetry elements, conventional cell, asymmetric unit and bonds; ▾ next to each opens its options.') },
+      { showIt: '#content .chips', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, konventionelle Zelle, asymmetrische Einheit und Bindungen ein- und ausblenden; ▾ neben „Elemente“ und „Asym. Einheit“ öffnet Optionen.', 'Show and hide symmetry elements, conventional cell, asymmetric unit and bonds; ▾ next to “Elements” and “Asym. unit” opens options.') },
       RESET_E, SHARE_E, FULLSCREEN_E,
     ],
   },
@@ -244,7 +244,7 @@ export const AREAS: HelpArea[] = [
     id: 'bars', mode: 'design', title: t('Leisten oben', 'Bars at the top'), viewport: '.bars', urlState: DESIGN,
     entryList: [
       { id: 'designGroup', showIt: '#m-design-group > summary', name: t('Ebenengruppe', 'Plane group'), text: t('Die Gruppe des Entwurfs; ‹ und › gehen zur vorigen bzw. nächsten.', 'The group of the design; ‹ and › go to the previous or next one.') },
-      { showIt: '#content .chips', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, asymmetrische Einheit und Bindungen ein- und ausblenden; ▾ daneben öffnet die Optionen dazu.', 'Show and hide symmetry elements, asymmetric unit and bonds; ▾ next to each opens its options.') },
+      { showIt: '#content .chips', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, asymmetrische Einheit und Bindungen ein- und ausblenden; ▾ neben „Elemente“ und „Asym. Einheit“ öffnet Optionen.', 'Show and hide symmetry elements, asymmetric unit and bonds; ▾ next to “Elements” and “Asym. unit” opens options.') },
       RESET_E, SHARE_E, FULLSCREEN_E,
     ],
   },

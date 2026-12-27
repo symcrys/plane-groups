@@ -29,8 +29,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - **Notes, quiz and help** have background, cards, links and selected controls in the colours of the app.
 - **New layout** of the full app: one view per screen. The header is one line with the modes. One toolbar holds the
   choice of group or preset (a menu with ‹ and ›), the switches with their options (▾), “Lattice”, “Reset” (a second
-  click confirms), “Share” and “Full screen”. Legend and cards below the drawings have a fixed height, so the drawings
-  have the same size in all modes and sliders do not move while they are dragged.
+  click confirms), “Share” and “Full screen”. Legend and cards below the drawings have a fixed height, so the cards
+  start at the same place in all modes and sliders do not move while they are dragged.
 - **Full screen** keeps the toolbar; in the modes with a basis “Motif” opens basis and lattice over the drawings.
 - **Language button** labelled “DE” or “EN”. Titles and headings are set in the sans serif, the serif is for symbols
   and formulas only.

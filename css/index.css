@@ -44,7 +44,7 @@ h1, h2, h3 { text-wrap: balance; }
 .menu .stack { gap: 10px; }
 .menu .sect + .sect, .menu .sect ~ .sect { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
 /* “Practise”: side sheet on the right below the toolbar, stays open while the drawing is being used */
-#m-practise > .menu { position: fixed; top: calc(var(--header) + 60px); right: 0; bottom: 0; width: 360px; max-height: none; border-radius: 0; border-width: 0 0 0 1px; }
+#m-practise > .menu { z-index: 29; position: fixed; top: calc(var(--header) + 60px); right: 0; bottom: 0; width: 360px; max-height: none; border-radius: 0; border-width: 0 0 0 1px; }
 #m-practise .intro { margin: 0 0 12px; padding: 10px 12px; }
 .sheet-to { display: flex; justify-content: flex-end; margin: -2px 0 6px; }
 
@@ -139,6 +139,7 @@ body.large-a .figs > .panel, body.large-b .figs > .panel { grid-column: 1 / -1; 
 .panel-head button.sym { min-width: var(--target, 30px); padding: 2px 4px; }
 .panel-head button.sym svg, .zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .panel-head [aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.headerButtons .only-menu { display: none; }
 .headerButtons .headChip { flex: 0 0 auto; min-height: var(--target, 28px); box-sizing: border-box; padding: 2px 9px; font-size: 12px; white-space: nowrap; }
 .image { display: block; width: 100%; height: auto; aspect-ratio: 1; user-select: none; -webkit-user-select: none; border-radius: 0 0 12px 12px; }
 #image-a { touch-action: none; cursor: crosshair; }
@@ -291,8 +292,11 @@ body:not(.mode-structure):not(.mode-design) .only-construction { display: none !
 /* Legend and cards have a fixed height: the cards start at the same place in all modes and do not move while a slider
    is dragged */
 @media (min-width: 720px) {
-  .figs > .legend { height: 40px; overflow: auto; align-content: flex-start; font-size: 11.5px; line-height: 1.35; }
+  .figs > .legend { height: 68px; overflow: auto; align-content: flex-start; gap: 1px 8px; padding: 3px 4px; font-size: 11px; line-height: 1.3; }
   body:not(.in-unit) .cards, body:not(.in-unit) .construction { height: 200px; }
+}
+@media (min-width: 1340px) {
+  .figs > .legend { height: 50px; }
 }
 @media (min-width: 720px) and (max-width: 999px) {
   body:not(.mode-structure):not(.mode-design):not(.in-unit):not(.fullscreen) .figs > .panel > .image { aspect-ratio: auto; height: calc((100vw - 36px) / 2 + 52px); }
@@ -325,7 +329,6 @@ body:not(.mode-structure):not(.mode-design) .only-construction { display: none !
   body[data-fig="a"] .figs > .p-b, body[data-fig="b"] .figs > .p-a { display: none; }
   .image { width: min(100%, 46svh); margin-inline: auto; }
   .cards, .construction, .pair { grid-template-columns: minmax(0, 1fr); }
-  body:not(.in-unit) .cards > .card { height: 200px; }
   .construction > .card { overflow: visible; }
   .construction .suffix { flex-wrap: wrap; }
   .wz { min-width: 0; }
@@ -347,14 +350,14 @@ body.fullscreen .work { height: 100%; max-width: none; padding: 8px; }
 body.fullscreen #motif-button { display: inline-flex; }
 body.fullscreen #motif-button[aria-expanded="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
 body.fullscreen.motif-open .construction.only-construction { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 0;
-  position: fixed; z-index: 30; top: 56px; right: 8px; width: min(500px, calc(100vw - 16px)); height: auto; max-height: calc(100dvh - 70px);
+  position: fixed; z-index: 28; top: calc(var(--bar-bottom, 52px) + 6px); right: 8px; width: min(500px, calc(100vw - 16px)); height: auto; max-height: calc(var(--tools-top, 100dvh) - var(--bar-bottom, 52px) - 12px);
   overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.25); }
 body.fullscreen .construction > .card { overflow: visible; }
 body.fullscreen .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 body.fullscreen .links { min-height: 0; }
 body.fullscreen .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
 body.fullscreen .figs > .panel { min-height: 0; grid-row: 1; }
-body.fullscreen .figs > .legend { height: auto; max-height: 40px; }
+body.fullscreen .figs > .legend { height: auto; min-height: 0; max-height: 72px; overflow: auto; }
 body.fullscreen .image { flex: 1; min-height: 0; height: 0; max-height: none; aspect-ratio: auto; }
 @media (orientation: portrait) and (min-width: 720px) {
   body.fullscreen:not(.large-a):not(.large-b) .figs { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
@@ -531,6 +534,11 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   .figs > .figswitch { margin: 0 0 6px; justify-self: start; }
   .figs > .panel > .panel-head { position: absolute; right: 0; bottom: calc(100% + 6px); padding: 0; border: 0; }
   #m-share { display: none; } /* export and “Copy link” are dropped on the phone (shared guide §5.1) */
+}
+/* narrow phones: switch and “Explanation” share the line */
+@media (max-width: 379px) {
+  .figs > .figswitch button { padding-inline: 6px; font-size: 12px; }
+  #m-explanation > summary { padding-inline: 5px; font-size: 12px; }
 }
 @media (max-width: 719px) and (orientation: portrait) {
   body:has(#m-practise[open], #m-elements[open], #m-object[open], #m-au[open]) .image { width: min(100%, 36svh); }

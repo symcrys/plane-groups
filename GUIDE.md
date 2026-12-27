@@ -150,11 +150,12 @@ appears with all operations; the app does not determine the symmetry of the patt
 
 ## Sidebar and panel (family guide, section 5.1)
 
-- **Fixed heights** (from 720 px width): the legend and the cards below the drawings keep their height, so the
-  drawings are the same size in all modes and a slider stays under the finger while it is dragged. A row that does
-  not apply stays in its place, hidden.
+- **Fixed heights:** from 720 px width the legend and the cards below the drawings keep their height in all modes, so
+  the cards start at the same place and a slider stays under the finger while it is dragged; a legend that needs more
+  scrolls. On the phone the same holds for the modes with a basis. A row that does not apply stays in its place,
+  hidden.
 - **Toolbar as symbols** above panel A; snapping as a switch and zoom next to the title, in all modes. On
-  the iPad in landscape it may wrap into two lines.
+  the iPad in landscape it stays in one line; in a unit below 1000 px it may wrap into two.
 - **Undo** for motifs and strokes, one history per mode, only for the session; group, lattice and display options
   are not part of it. A history belongs to one state object; preset, transfer and link start a new one.
   Choosing a group in the design keeps it and only discards states that exceeded the limit.

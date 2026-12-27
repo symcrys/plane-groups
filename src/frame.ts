@@ -60,10 +60,19 @@ export function setUpFrame(redraw: () => void) {
   setUpPhonePlacement();
 
   // Full screen, modes with a basis: basis and lattice as a panel over the drawings
+  // the panel lies between the toolbar and the tools below the drawings, both of which stay usable
+  const placeMotifPanel = () => {
+    const root = document.documentElement.style;
+    root.setProperty('--bar-bottom', `${element('.line.modes', HTMLElement).getBoundingClientRect().bottom}px`);
+    const tools = element('.toolbar', HTMLElement).getBoundingClientRect();
+    root.setProperty('--tools-top', tools.height ? `${tools.top}px` : '100dvh');
+  };
   const motifPanel = (an: boolean) => {
+    if (an) placeMotifPanel();
     document.body.classList.toggle('motif-open', an);
     button('motif-button').setAttribute('aria-expanded', String(an));
   };
+  window.addEventListener('resize', () => { if (document.body.classList.contains('motif-open')) placeMotifPanel(); });
   button('motif-button').addEventListener('click', () => motifPanel(!document.body.classList.contains('motif-open')));
 
   const largeButtons = elements('[data-large]');
@@ -134,7 +143,10 @@ function setUpGroupMenus() {
   }
 }
 
-/** Phone: the modes are a menu in the header, and “Reset” lies in the main menu. */
+/**
+ * Phone: the modes are a menu in the header, “Reset” lies in the main menu and “2 × 2” in the options of the elements.
+ * In a unit “Reset” lies in the header as well: the toolbar is full there.
+ */
 function setUpPhonePlacement() {
   const phone = matchMedia('(max-width: 719px)');
   const slot = $('mode-slot');
@@ -142,16 +154,35 @@ function setUpPhonePlacement() {
   const tabs = element('#mode-slot .tabs', HTMLElement);
   const reset = button('reset-all');
   const headtools = element('.headtools', HTMLElement);
+  const cells = (element('#opt-cells', HTMLInputElement).closest('label') as HTMLLabelElement);
+  const cellsHome = (cells.parentElement as HTMLElement);
+  const cellsNext = cells.nextSibling;
+  const placeReset = () => {
+    const target = phone.matches || document.body.classList.contains('in-unit') ? headtools : $('reset-slot');
+    if (reset.parentElement !== target) target.append(reset);
+  };
+  new MutationObserver(placeReset).observe(document.body, { attributeFilter: ['class'] });
   const summary = (menu.querySelector('summary') as HTMLElement);
   const show = () => { summary.textContent = tabs.querySelector('[aria-selected="true"]')?.textContent ?? ''; };
   new MutationObserver(show).observe(tabs, { subtree: true, childList: true, attributeFilter: ['aria-selected'] });
-  tabs.addEventListener('click', () => { menu.open = false; });
+  // a tap or Enter closes the menu; the arrow keys (a scripted click, modeTabs) leave it open and keep the focus
+  tabs.addEventListener('click', (e) => {
+    if (!e.isTrusted || !menu.open) return;
+    const inside = menu.contains(document.activeElement);
+    menu.open = false;
+    if (inside) summary.focus();
+  });
   const place = () => {
     if (phone.matches) (menu.querySelector('.menu') as HTMLElement).append(tabs);
     else slot.append(tabs);
     menu.hidden = !phone.matches;
     menu.open = false;
-    (phone.matches ? headtools : $('reset-slot')).append(reset);
+    placeReset();
+    // next to the drawing there is no room for it on the phone
+    if (phone.matches) $('sec-elements').append(cells);
+    else cellsHome.insertBefore(cells, cellsNext);
+    cells.classList.toggle('chip', !phone.matches);
+    cells.classList.toggle('headChip', !phone.matches);
     show();
   };
   phone.addEventListener('change', place);
@@ -166,11 +197,22 @@ export function confirmTwice(control: HTMLButtonElement, question: () => string,
     clearTimeout(timer); timer = 0;
     control.classList.remove('armed'); control.textContent = label;
   };
-  control.addEventListener('click', () => {
-    if (timer) { disarm(); act(); return; }
+  let armedAt = 0;
+  control.setAttribute('aria-live', 'polite');
+  control.addEventListener('click', (e) => {
+    if (timer) {
+      // the second click of a double click is no answer
+      if (e.detail > 1 || e.timeStamp - armedAt < 500) return;
+      disarm(); act(); return;
+    }
     label = control.textContent ?? '';
+    armedAt = e.timeStamp;
     control.classList.add('armed'); control.textContent = question();
     timer = window.setTimeout(disarm, 4000);
+  });
+  control.addEventListener('keydown', (e) => {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); // a held key is one press
+    if (e.key === 'Escape' && timer) { e.stopPropagation(); disarm(); }
   });
   document.addEventListener('pointerdown', (e) => { if (!control.contains((e.target as Node))) disarm(); });
   control.addEventListener('blur', disarm);
