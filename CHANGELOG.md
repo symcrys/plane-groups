@@ -27,9 +27,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
   of the app family are packages (crystallography-common#174). Views and offline use
   stay the same.
 - **Notes, quiz and help** have background, cards, links and selected controls in the colours of the app.
-- **New layout** of the full app: one view per screen, menus “Display” and “Share”, full screen.
-- **Phone:** header in one line with “Menu”, the groups as a strip to swipe, menus as sheets that leave the drawing
-  visible; in landscape the drawing fills the height.
+- **New layout** of the full app: one view per screen. The header is one line with the modes. One toolbar holds the
+  choice of group or preset (a menu with ‹ and ›), the switches with their options (▾), “Lattice”, “Reset” (a second
+  click confirms), “Share” and “Full screen”. Legend and cards below the drawings have a fixed height, so the drawings
+  have the same size in all modes and sliders do not move while they are dragged.
+- **Full screen** keeps the toolbar; in the modes with a basis “Motif” opens basis and lattice over the drawings.
+- **Language button** labelled “DE” or “EN”. Titles and headings are set in the sans serif, the serif is for symbols
+  and formulas only.
+- **Phone:** header in one line with the modes as a menu and “Menu”, menus as sheets that leave the drawing visible;
+  in landscape the drawing fills the height.
 - **Calculation core** on symcrys v0.20.0 (by way of v0.19.0): symcrys now also provides the point on a Wyckoff position (#198), the text and conditions of the asymmetric unit (#195) and the notation of the operations after the International Tables (#196), until now a transcription and calculation of the app's own. Nothing changes in the app.
 - **Origin of the elements:** whether an operation belongs to a mirror line or a glide line comes from symcrys instead of from a calculation of the app (#194). The display stays the same.
 - **Rules after the project standard** (crystallography-common#172): `AGENTS.md` and `GUIDE.md` instead of the previous `CLAUDE.md`, literature in `docs/literatur.md`. Nothing changes in the app.

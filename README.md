@@ -15,7 +15,7 @@ Part of a family of learning apps with a shared basis: [crystallography-common](
 
 ## Features
 
-Three modes with one question each: understand (“Plane groups”), analyse (“Lattice and basis”), create (“Design a pattern”). The settings are on the left; on the right the symmetry diagram or the structure and the pattern, with the key data below them.
+Three modes with one question each: understand (“Plane groups”), analyse (“Lattice and basis”), create (“Design a pattern”). A toolbar above the drawings holds the choice of group or preset, the switches with their options and the menus. The symmetry diagram or the structure and the pattern are side by side, with the key data next to or below them.
 
 ### Plane groups
 
@@ -24,7 +24,7 @@ Three modes with one question each: understand (“Plane groups”), analyse (�
 <tr><td>“Step by step” in <i>p</i>4<i>mm</i></td><td>“Origin of the elements” in <i>p</i>4<i>gm</i></td><td>Pattern with symmetry elements</td></tr>
 </table>
 
-Choice of the 17 plane groups by crystal system.
+Choice of the 17 plane groups in a menu ordered by crystal system, with ‹ and › for the previous and next one.
 
 - **Symmetry diagram:** unit cell (optionally 2 × 2 cells) with all symmetry elements and the symbols of the International Tables for Crystallography, Vol. A. This includes the glide lines that the symbol does not name (e.g. in c2mm and p4mm). Optionally coloured by viewing direction.
 - **Object in general position** (flag, or circle with comma as in ITA) with all its images, draggable. Near a rotation point or a mirror line it snaps in. The key data then name the Wyckoff position, site symmetry and multiplicity.
@@ -62,7 +62,9 @@ Design a pattern of your own in a given plane group. You choose the group (butto
 ### In all modes
 
 - **Pattern as wallpaper:** the pattern without cell and elements; free zoom. Ornaments (leaf, drop, tendril) exist as motifs in “Design a pattern” and “Lattice and basis”.
-- **“Display” in all modes:** colour by viewing direction, symmetry elements in the pattern, pattern as wallpaper (in “Plane groups” in one colour, in “Lattice and basis” in the colours of the motifs), fill the asymmetric unit (in “Lattice and basis” that of the determined group, not possible without motifs).
+- **Display options in all modes:** colour by viewing direction and symmetry elements in the pattern (▾ next to “Elements”), fill the asymmetric unit (▾ next to “Asym. unit”; in “Lattice and basis” that of the determined group, not possible without motifs), pattern as wallpaper (“Wallpaper” above the pattern; in “Plane groups” in one colour, in “Lattice and basis” in the colours of the motifs).
+- **Full screen:** the drawings with the toolbar; in the two modes with a basis, “Motif” opens basis and lattice over the drawings.
+- **Reset** in the toolbar (on the phone in “Menu”) deletes all settings after a second click; quiz and experiments stay.
 - **Zoom and pan** (#162, in all modes): both panels with the mouse wheel, two fingers or −, + and fit in the panel header (on the phone two fingers only). Panel A up to 8 times, centred on the object or the chosen motif unless the view has been moved; the view is moved with space + drag, two fingers, dragging on empty space with “Select and drag”, and the arrow keys (panel A in focus). During an explanation the zoom of panel A is suspended.
 - **Key data** with Schoenflies symbol and Conway signature.
 - **Copy and save** per panel: image to the clipboard, as SVG or PNG.
@@ -160,7 +162,7 @@ In the mode “Lattice and basis” (`m=structure`):
 | `scell` | conventional cell | `0`, **`1`** |
 | `sau` | asymmetric unit | **`0`**, `1` |
 | `sbonds` | bonds between nearest neighbours | `0`, **`1`** |
-| `col`, `pe`, `wall`, `fill`, `snap`, `zoomA`, `zoomB` | “Display” and zoom: the same keys and values as in the mode `group` (above); `fill` fills the asymmetric unit of the determined group | as above |
+| `col`, `pe`, `wall`, `fill`, `snap`, `zoomA`, `zoomB` | display options and zoom: the same keys and values as in the mode `group` (above); `fill` fills the asymmetric unit of the determined group | as above |
 
 In the mode “Design a pattern” (`m=design`; without a valid group `g` the empty design in *p*4*mm*, without reinterpretation):
 
@@ -172,7 +174,7 @@ In the mode “Design a pattern” (`m=design`; without a valid group `g` the em
 | `el` | symmetry elements | `0`, **`1`** |
 | `au` | asymmetric unit | **`0`**, `1` |
 | `bonds` | bonds between nearest neighbours (atoms of all images) | `0`, **`1`** |
-| `col`, `pe`, `wall`, `fill`, `snap`, `zoomA`, `zoomB` | “Display” and zoom as above; `fill` fills the asymmetric unit of the chosen group | as above |
+| `col`, `pe`, `wall`, `fill`, `snap`, `zoomA`, `zoomB` | display options and zoom as above; `fill` fills the asymmetric unit of the chosen group | as above |
 
 ## Conventions
 

@@ -100,11 +100,10 @@ export const CONCEPTS: HelpText[] = [
 
 /** Entries that are the same in several modes. */
 const EXPERIMENTS_E = { id: 'experiments', showIt: '#sec-experiments > summary', name: t('Experimente', 'Experiments'), text: t('Kleine Versuche zum Modus: erst vermuten, dann ausprobieren. Das Blatt bleibt offen, während man die Zeichnung bedient.', 'Small trials for this mode: guess first, then try it out. The sheet stays open while you work with the drawing.') };
-const DISPLAY_E = { id: 'display', showIt: '#sec-view > summary', name: t('Darstellung', 'Display'), text: t('Gleich in allen Modi: nach Blickrichtung färben, Symmetrieelemente im Muster, Muster als Tapete, asymmetrische Einheit füllen.', 'The same in all modes: colour by viewing direction, symmetry elements in the pattern, pattern as wallpaper, fill the asymmetric unit.') };
-const RESET_E = { showIt: '#reset-all', name: t('Alle Einstellungen zurücksetzen', 'Reset all settings'), text: t('Startzustand der App; Quiz und Experimente bleiben.', 'Start state of the app; quiz and experiments are kept.') };
-const MODES_E = { showIt: '#content .tabs', name: t('Modi', 'Modes'), text: t('Ebenengruppen, Gitter und Basis, Muster entwerfen. Jeder Modus behält seinen Stand.', 'Plane groups, Lattice and basis, Design a pattern. Each mode keeps its state.') };
-const DISPLAY_M = { showIt: '#m-display > summary', name: t('Menü „Darstellung“', '“Display” menu'), text: t('Färbung, Muster und weitere Einstellungen.', 'Colouring, pattern and further settings.') };
-const FULLSCREEN_E = { showIt: '#fullscreen-on', name: t('Vollbild', 'Full screen'), text: t('Nur die Zeichnungen, mit der Wahl darüber; „Zurück“ oder Esc beendet es.', 'Only the drawings, with the choice above them; “Back” or Esc ends it.') };
+const RESET_E = { showIt: '#reset-all', name: t('Zurücksetzen', 'Reset'), text: t('Alle Einstellungen auf den Startzustand der App; ein zweiter Klick bestätigt. Quiz und Experimente bleiben. Auf dem Handy im ☰-Menü.', 'All settings back to the start state of the app; a second click confirms. Quiz and experiments are kept. On the phone in the ☰ menu.') };
+const SHARE_E = { showIt: '#m-share > summary', name: t('Menü „Teilen“', '“Share” menu'), text: t('Link auf diese Ansicht und die Zeichnungen als Bild.', 'Link to this view and the drawings as images.') };
+const MODES_E = { showIt: '.header .tabs', name: t('Modi', 'Modes'), text: t('Ebenengruppen, Gitter und Basis, Muster entwerfen. Jeder Modus behält seinen Stand.', 'Plane groups, Lattice and basis, Design a pattern. Each mode keeps its state.') };
+const FULLSCREEN_E = { showIt: '#fullscreen-on', name: t('Vollbild', 'Full screen'), text: t('Die Zeichnungen so gross wie möglich, mit der Werkzeugzeile; in den Modi mit Basis öffnet „Motiv“ Basis und Gitter. „Zurück“ oder Esc beendet es.', 'The drawings as large as possible, with the toolbar; in the modes with a basis, “Motif” opens basis and lattice. “Back” or Esc ends it.') };
 const LARGE_A = { showIt: '.p-a [data-large]', name: t('Allein zeigen', 'Show alone'), text: t('⤢ zeigt diese Zeichnung allein und gross, ein zweiter Klick wieder beide.', '⤢ shows this drawing alone and large, a second click both again.') };
 const ZOOM = { name: t('Zoom', 'Zoom'), text: t('Mit zwei Fingern oder dem Mausrad. Mit Zoom verschieben zwei Finger, Leertaste + Ziehen oder die Pfeiltasten den Ausschnitt; „Ganze Zeichnung“ bzw. „Startgrösse“ erscheint dann unten rechts. Für die Tastatur erscheinen dort auch + und −, sobald einer den Fokus hat.', 'With two fingers or the mouse wheel. When zoomed, two fingers, space + drag or the arrow keys move the view; “Fit” or “Initial size” then appears at the bottom right. For the keyboard, + and − also appear there as soon as one of them has the focus.') };
 const SNAP = { showIt: '#tool-snap', name: t('Einrasten', 'Snap'), text: t('Schalter: beim Ziehen auf besondere Stellen springen (siehe Bedienkonzepte).', 'Switch: jump to special places while dragging (see “How the controls work”).') };
@@ -115,15 +114,16 @@ const DESIGN = '#m=design&g=p4mm&basis=flag,0,1/10,1/5,0';
 const menus = (mode: 'group' | 'structure' | 'design'): HelpArea[] => [
   { id: 'practise', mode: mode, title: t('Blatt „Üben“', '“Practise” sheet'), viewport: '#m-practise > .menu', entryList: [EXPERIMENTS_E] },
   {
-    id: 'menu-display', mode: mode, title: t('Menü „Darstellung“', '“Display” menu'), viewport: '#m-display > .menu',
-    entryList: [
-      DISPLAY_E,
-      ...(mode === 'group' ? [
-        { showIt: '#opt-cells', name: t('Zellen und Objekt', 'Cells and object'), text: t('2 × 2 Zellen, Form des Objekts (Fähnchen oder Kreis mit Komma) und Bilder rund um die Zelle wie in den International Tables.', '2 × 2 cells, shape of the object (flag or circle with comma) and images around the cell as in the International Tables.') },
-        { id: 'object', showIt: '#sec-object > summary', name: t('Objekt', 'Object'), text: t('Lage x, y in Bruchteilen der Zelle und Grösse des Objekts.', 'Position x, y in fractions of the cell and size of the object.') },
-      ] : []),
-      RESET_E,
-    ],
+    id: 'menu-elements', mode: mode, title: t('Optionen „Elemente“', '“Elements” options'), viewport: '#m-elements > .menu',
+    entryList: [{ id: 'elements', showIt: '#sec-elements > summary', name: t('Elemente', 'Elements'), text: t('Gleich in allen Modi: nach Blickrichtung färben, Symmetrieelemente auch im Muster.', 'The same in all modes: colour by viewing direction, symmetry elements in the pattern too.') }],
+  },
+  ...(mode === 'group' ? [{
+    id: 'menu-object', mode: mode, title: t('Optionen „Objekt“', '“Object” options'), viewport: '#m-object > .menu',
+    entryList: [{ id: 'object', showIt: '#sec-object > summary', name: t('Objekt', 'Object'), text: t('Form (Fähnchen oder Kreis mit Komma), Lage x, y in Bruchteilen der Zelle, Grösse, Bilder rund um die Zelle wie in den International Tables und „Objekt zurücksetzen“.', 'Shape (flag or circle with comma), position x, y in fractions of the cell, size, images around the cell as in the International Tables, and “Reset object”.') }],
+  }] : []),
+  {
+    id: 'menu-au', mode: mode, title: t('Optionen „Asym. Einheit“', '“Asym. unit” options'), viewport: '#m-au > .menu',
+    entryList: [{ id: 'au', showIt: '#sec-au > summary', name: t('Füllen', 'Fill'), text: t('Die asymmetrische Einheit füllen und mit allen Operationen vervielfältigen.', 'Fill the asymmetric unit and reproduce it with all operations.') }],
   },
   {
     id: 'share', mode: mode, title: t('Menü „Teilen“', '“Share” menu'), viewport: '#m-share > .menu',
@@ -136,6 +136,7 @@ const menus = (mode: 'group' | 'structure' | 'design'): HelpArea[] => [
 ];
 /** The pattern is the same in all modes; one area per mode, so that it comes after the drawing. */
 const PANEL_B: HelpEntry[] = [
+  { showIt: '.p-b .headChip', name: t('Tapete', 'Wallpaper'), text: t('Das Muster ohne Zelle und Symmetrieelemente.', 'The pattern without cell and symmetry elements.') },
   { showIt: '.p-b [data-large]', name: t('Allein zeigen', 'Show alone'), text: t('⤢ zeigt das Muster allein und gross, ein zweiter Klick wieder beide.', '⤢ shows the pattern alone and large, a second click both again.') },
   { showIt: '#image-b', name: t('Muster', 'Pattern'), text: t('Ausschnitt des unendlichen Musters; hervorgehoben ist die Elementarzelle bzw. in „Gitter und Basis“ die konventionelle Zelle.', 'Part of the infinite pattern; the unit cell is highlighted, or in “Lattice and basis” the conventional cell.') },
   ZOOM,
@@ -145,14 +146,20 @@ const PANEL_B: HelpEntry[] = [
 export const AREAS: HelpArea[] = [
   // plane groups
   {
-    id: 'bars', mode: 'group', title: t('Leisten oben', 'Bars at the top'), viewport: '.bars',
+    id: 'header', mode: 'group', title: t('Kopfzeile', 'Header'), viewport: '.header',
     entryList: [
       MODES_E,
-      { id: 'group', showIt: '#ctl-group > h2', name: t('Ebenengruppe', 'Plane group'), text: t('Ein Knopf je Gruppe, geordnet nach Kristallsystem.', 'One button per group, ordered by crystal system.') },
-      { showIt: '#content .chips.only-group', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, Objekt und asymmetrische Einheit ein- und ausblenden.', 'Show and hide symmetry elements, object and asymmetric unit.') },
-      DISPLAY_M,
+      { showIt: '#m-units > summary', name: t('Einheiten', 'Units'), text: t('Der Stoff in 18 Portionen (siehe Bedienkonzepte).', 'The material in 18 portions (see “How the controls work”).') },
+      { showIt: '#m-practise > summary', name: t('Üben', 'Practise'), text: t('Experimente zum Modus.', 'Experiments for the mode.') },
+    ],
+  },
+  {
+    id: 'bars', mode: 'group', title: t('Leisten oben', 'Bars at the top'), viewport: '.bars',
+    entryList: [
+      { id: 'group', showIt: '#m-group > summary', name: t('Ebenengruppe', 'Plane group'), text: t('Menü mit einem Knopf je Gruppe, geordnet nach Kristallsystem; ‹ und › gehen zur vorigen bzw. nächsten.', 'Menu with one button per group, ordered by crystal system; ‹ and › go to the previous or next one.') },
+      { showIt: '#content .chips', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, Objekt und asymmetrische Einheit ein- und ausblenden; ▾ daneben öffnet die Optionen dazu.', 'Show and hide symmetry elements, object and asymmetric unit; ▾ next to each opens its options.') },
       { showIt: '#m-lattice > summary', name: t('Menü „Gitter“', '“Lattice” menu'), text: t('Achsenverhältnis und Winkel.', 'Axis ratio and angle.') },
-      FULLSCREEN_E,
+      RESET_E, SHARE_E, FULLSCREEN_E,
     ],
   },
   ...menus('group'),
@@ -164,6 +171,7 @@ export const AREAS: HelpArea[] = [
     id: 'panel-a', mode: 'group', title: t('Symmetriegerüst', 'Symmetry diagram'), viewport: '.figs', urlState: '#m=group&step=2',
     entryList: [
       { showIt: '#m-explanation > summary', name: t('Erklärung', 'Explanation'), text: t('„Schritt für Schritt“, „Aufbau aus Erzeugenden“, „Herkunft der Elemente“; höchstens eine ist gewählt (siehe Bedienkonzepte).', '“Step by step”, “Build from generators”, “Origin of the elements”; at most one is selected (see “How the controls work”).') },
+      { showIt: '.p-a .headChip', name: '2 × 2', text: t('Vier Elementarzellen statt einer.', 'Four unit cells instead of one.') },
       SNAP, LARGE_A,
       { showIt: '#image-a', name: t('Symmetriegerüst', 'Symmetry diagram'), text: t('Eine Elementarzelle mit allen Symmetrieelementen und dem Objekt mit seinen Bildern. Das Objekt lässt sich ziehen; eine Stelle antippen setzt es dorthin.', 'One unit cell with all symmetry elements and the object with its images. The object can be dragged; tapping a place puts it there.') },
       { showIt: '#explain-bar', name: t('Leiste der Erklärung', 'Bar of the explanation'), text: t('Schritt zurück und weiter, die Nummer des Schritts, „Abspielen“ und Schliessen; nur, solange eine Erklärung gewählt ist.', 'Step back and forward, the number of the step, “Play” and close; only while an explanation is selected.') },
@@ -193,10 +201,9 @@ export const AREAS: HelpArea[] = [
   {
     id: 'bars', mode: 'structure', title: t('Leisten oben', 'Bars at the top'), viewport: '.bars',
     entryList: [
-      MODES_E,
-      { id: 'structure', showIt: '#ctl-structure > h2', name: t('Vorgabe', 'Preset'), text: t('Eine fertige Struktur laden und wiederherstellen.', 'Load a ready-made structure and restore it.') },
-      { showIt: '#content .chips.only-structure', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, konventionelle Zelle, asymmetrische Einheit und Bindungen ein- und ausblenden.', 'Show and hide symmetry elements, conventional cell, asymmetric unit and bonds.') },
-      DISPLAY_M, FULLSCREEN_E,
+      { id: 'structure', showIt: '#s-preset', name: t('Vorgabe', 'Preset'), text: t('Eine fertige Struktur laden; ↺ stellt sie wieder her.', 'Load a ready-made structure; ↺ restores it.') },
+      { showIt: '#content .chips', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, konventionelle Zelle, asymmetrische Einheit und Bindungen ein- und ausblenden; ▾ daneben öffnet die Optionen dazu.', 'Show and hide symmetry elements, conventional cell, asymmetric unit and bonds; ▾ next to each opens its options.') },
+      RESET_E, SHARE_E, FULLSCREEN_E,
     ],
   },
   ...menus('structure'),
@@ -236,10 +243,9 @@ export const AREAS: HelpArea[] = [
   {
     id: 'bars', mode: 'design', title: t('Leisten oben', 'Bars at the top'), viewport: '.bars', urlState: DESIGN,
     entryList: [
-      MODES_E,
-      { id: 'designGroup', showIt: '#ctl-design > h2', name: t('Ebenengruppe', 'Plane group'), text: t('Die Gruppe des Entwurfs.', 'The group of the design.') },
-      { showIt: '#content .chips.only-design', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, asymmetrische Einheit und Bindungen ein- und ausblenden.', 'Show and hide symmetry elements, asymmetric unit and bonds.') },
-      DISPLAY_M, FULLSCREEN_E,
+      { id: 'designGroup', showIt: '#m-design-group > summary', name: t('Ebenengruppe', 'Plane group'), text: t('Die Gruppe des Entwurfs; ‹ und › gehen zur vorigen bzw. nächsten.', 'The group of the design; ‹ and › go to the previous or next one.') },
+      { showIt: '#content .chips', name: t('Anzeigen', 'Show'), text: t('Symmetrieelemente, asymmetrische Einheit und Bindungen ein- und ausblenden; ▾ daneben öffnet die Optionen dazu.', 'Show and hide symmetry elements, asymmetric unit and bonds; ▾ next to each opens its options.') },
+      RESET_E, SHARE_E, FULLSCREEN_E,
     ],
   },
   ...menus('design'),
@@ -310,7 +316,7 @@ export const GUIDES: Walkthrough[] = [
   {
     id: 'draw', mode: 'design', title: t('Ein Muster in einer Gruppe zeichnen', 'Draw a pattern in a group'),
     steps: [
-      { question: t('<b>Gruppe wählen.</b> Gruppe und Zelle bleiben danach fest.', '<b>Choose a group.</b> Group and cell then stay fixed.'), action: { text: t('<i>p</i>4<i>gm</i> wählen', 'Choose <i>p</i>4<i>gm</i>'), hash: '#m=design&g=p4gm' }, showIt: '#ctl-design > h2' },
+      { question: t('<b>Gruppe wählen.</b> Gruppe und Zelle bleiben danach fest.', '<b>Choose a group.</b> Group and cell then stay fixed.'), action: { text: t('<i>p</i>4<i>gm</i> wählen', 'Choose <i>p</i>4<i>gm</i>'), hash: '#m=design&g=p4gm' }, showIt: '#m-design-group > summary' },
       { question: t('<b>Werkzeug „Zeichnen“ wählen</b> und eine Farbe (Atomsorte) im Abschnitt „Basis“.', '<b>Choose the tool “Draw”</b> and a colour (atom type) in the section “Basis”.'), previous: [{ click: '#s-tool-draw' }], showIt: '#s-tool-draw' },
       { question: t('<b>In der Zelle ziehen.</b> Jeder Strich erscheint sofort mit allen Operationen der Gruppe, in der Zelle und im Muster.', '<b>Drag in the cell.</b> Each stroke appears at once with all operations of the group, in the cell and in the pattern.'), previous: STROKE, showIt: '#image-a' },
       { question: t('<b>Korrigieren.</b> „Radieren“ entfernt überfahrene Stücke, „Rückgängig“ den letzten Schritt. Eine andere Gruppe wählen behält die Striche; ihre Bilder entstehen neu.', '<b>Correct.</b> “Erase” removes the parts you pass over, “Undo” the last step. Choosing another group keeps the strokes; their images are created anew.'), previous: STROKE, showIt: '#undo' },
@@ -355,7 +361,7 @@ export const QUESTIONS: HelpQuestion[] = [
   },
   {
     id: 'back', question: t('Wie komme ich zur Ausgangsansicht zurück?', 'How do I get back to the initial view?'),
-    answer: t('<p>„Ganze Zeichnung zeigen“ bzw. „Startgrösse“ unten rechts in einer Zeichnung setzt den Zoom zurück. „Objekt zurücksetzen“, „Gitter zurücksetzen“ und „Vorgabe wiederherstellen“ wirken auf ihren Abschnitt, „Alle Einstellungen zurücksetzen“ im Menü „Darstellung“ auf die ganze App.</p>', '<p>“Fit” or “Initial size” at the bottom right of a drawing resets the zoom. “Reset object”, “Reset lattice” and “Restore preset” act on their section, “Reset all settings” in the “Display” menu on the whole app.</p>'),
+    answer: t('<p>„Ganze Zeichnung zeigen“ bzw. „Startgrösse“ unten rechts in einer Zeichnung setzt den Zoom zurück. „Objekt zurücksetzen“, „Gitter zurücksetzen“ und „Vorgabe wiederherstellen“ wirken auf ihren Abschnitt, „Zurücksetzen“ in der Werkzeugzeile (auf dem Handy im ☰-Menü) auf die ganze App.</p>', '<p>“Fit” or “Initial size” at the bottom right of a drawing resets the zoom. “Reset object”, “Reset lattice” and “Restore preset” act on their section, “Reset” in the toolbar (on the phone in the ☰ menu) on the whole app.</p>'),
   },
 ];
 

@@ -63,7 +63,7 @@ zoom buttons, subgrid) is outdated: for that, the app is what holds ([#4](https:
   - **One lattice range for all modes** (`LATTICE_RANGE` in `src/state.ts`: *b*/*a* 0.5–2, γ 60–150°). In
     “Plane groups” the group stays the chosen one even if the metric happens to be higher; the hint in the section
     “Lattice” says so.
-  - **“Display” the same in all modes:** a card at the bottom of the sidebar, the same switches, fields and
+  - **Display options the same in all modes** (at “Elements”, at “Asym. unit” and above the pattern): the same switches, fields and
     link keys (`COMMON_TOGGLES` in `src/state.ts`), plus snapping; switches that only “Plane groups” has
     are not in the link of the other modes. Start value `col=1`; figures in notes and quiz state
     `colors: false` explicitly. The wallpaper shows neither cell nor symmetry elements; bonds follow their
@@ -150,6 +150,9 @@ appears with all operations; the app does not determine the symmetry of the patt
 
 ## Sidebar and panel (family guide, section 5.1)
 
+- **Fixed heights** (from 720 px width): the legend and the cards below the drawings keep their height, so the
+  drawings are the same size in all modes and a slider stays under the finger while it is dragged. A row that does
+  not apply stays in its place, hidden.
 - **Toolbar as symbols** above panel A; snapping as a switch and zoom next to the title, in all modes. On
   the iPad in landscape it may wrap into two lines.
 - **Undo** for motifs and strokes, one history per mode, only for the session; group, lattice and display options

@@ -45,6 +45,11 @@ async function open_(hash: string) {
 /** Short text of the page. */
 const text = (sel: string) => page.locator(sel).first().innerText();
 // The zoom buttons only show with keyboard focus; therefore they are operated with the Enter key.
+/** Choose the group of the design in its menu. */
+async function chooseGroup(g: string) {
+  await page.locator('#m-design-group > summary').click();
+  await page.locator(`#e-picker [data-g="${g}"]`).click();
+}
 /** Current link address. */
 const urlState = () => page.evaluate(() => decodeURIComponent(location.hash));
 
@@ -82,7 +87,7 @@ try {
   check_(/\b8\b/.test(await text('#info table')), 'click: key data name 8 images per cell');
 
   // 3. choice of p6mm: hexagonal lattice, group in the address, representative stays
-  await page.locator('#e-picker .pgb[data-g="p6mm"]').click();
+  await chooseGroup('p6mm');
   await page.waitForTimeout(250);
   const a3 = await urlState();
   check_(a3.includes('g=p6mm') && a3.includes('basis='), 'group p6mm: address with group and representative');
@@ -154,17 +159,17 @@ try {
   const m = await screen([0.7, 0.6]); await page.mouse.click(m.x, m.y); await page.waitForTimeout(300);
   check_((await urlState()).includes('basis=') && await strokes() === nA, 'motif and strokes side by side');
   // choosing a group keeps the history (Thomas, 12.11.2026)
-  await page.locator('#e-picker [data-g="p4"]').click(); await page.waitForTimeout(300);
+  await chooseGroup('p4'); await page.waitForTimeout(300);
   check_(await page.locator('#undo').isEnabled(), 'choice of a group: undo stays available');
   await page.locator('#undo').click(); await page.waitForTimeout(200);
   check_(!(await urlState()).includes('basis=') && /[&#]g=p4(&|$)/.test(await urlState()), 'undo after the choice of a group takes back the motif, the group stays');
   check_(await strokes() > 0, 'the strokes stay');
-  await page.locator('#e-picker [data-g="p4mm"]').click(); await page.waitForTimeout(300);
+  await chooseGroup('p4mm'); await page.waitForTimeout(300);
   await page.mouse.click(m.x, m.y); await page.waitForTimeout(300);
   // strokes survive reloading (storage) and the change of group
   await page.reload(); await page.waitForTimeout(400);
   check_(await strokes() === nA, 'reload: strokes from the storage');
-  await page.locator('#e-picker [data-g="p4gm"]').click(); await page.waitForTimeout(300);
+  await chooseGroup('p4gm'); await page.waitForTimeout(300);
   check_(await strokes() >= 8, 'change of group keeps the strokes (multiplied anew)');
   await page.locator('#strokes-remove').click(); await page.waitForTimeout(200);
   check_(await strokes() === 0 && (await urlState()).includes('basis='), 'delete all strokes (the motifs stay)');
