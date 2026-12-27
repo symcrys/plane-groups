@@ -113,8 +113,9 @@ export function setUpFrame(redraw: () => void) {
  */
 function holdLegend() {
   const legend = element('#legend', HTMLElement);
-  const release = () => { legend.style.height = ''; };
-  window.addEventListener('pointerdown', () => { legend.style.height = `${legend.getBoundingClientRect().height}px`; }, true);
+  // only the first finger counts: a second one lifting does not release the hold of a running drag
+  const release = (e: PointerEvent) => { if (e.isPrimary) legend.style.height = ''; };
+  window.addEventListener('pointerdown', (e) => { if (e.isPrimary) legend.style.height = `${legend.getBoundingClientRect().height}px`; }, true);
   window.addEventListener('pointerup', release, true);
   window.addEventListener('pointercancel', release, true);
 }
