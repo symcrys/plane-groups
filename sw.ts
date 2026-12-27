@@ -31,7 +31,7 @@ const CACHE = `ebenengruppen-${VERSION}-${checksum(JSON.stringify(LIST))}`;
 const FILES = ['./', ...LIST.map((e) => e.url)];
 
 /** Eigenständige Seiten; jeder andere Seitenaufruf (z. B. ./ oder ?sw) führt zur App. */
-const PAGES = ['index.html', 'skript.html', 'skript.de.html', 'quiz.html', 'hilfe.html'];
+const PAGES = ['index.html', 'notes.html', 'notes.de.html', 'quiz.html', 'help.html'];
 
 self.addEventListener('install', (event) => {
   // cache: 'reload' umgeht den HTTP-Cache des Browsers, damit keine Dateien der Vorversion übernommen werden
@@ -53,7 +53,7 @@ self.addEventListener('fetch', (event) => {
   // Seitenaufrufe (auch mit Suchparametern) liefern ihre Seite, sonst index.html; alles andere aus dem Cache, sonst Netz
   const path = new URL(req.url).pathname;
   const page = PAGES.find((p) => path.endsWith('/' + p));
-  // Dateien wie skript.pdf kommen aus dem Netz, nicht als index.html
+  // Dateien wie notes.pdf kommen aus dem Netz, nicht als index.html
   const file = /\.[a-z0-9]+$/i.test(path) && !path.endsWith('.html');
   const key = req.mode === 'navigate' && !file ? page || 'index.html' : req;
   event.respondWith(

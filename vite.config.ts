@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   base: './', // die App läuft unter jeder Adresse, auch in einem Unterordner
   build: {
-    rolldownOptions: { input: ['index.html', 'skript.html', 'skript.de.html', 'quiz.html', 'hilfe.html'] },
+    rolldownOptions: { input: ['index.html', 'notes.html', 'notes.de.html', 'quiz.html', 'help.html'] },
     chunkSizeWarningLimit: 700,
   },
   // symcrys findet sein WebAssembly neben den eigenen Dateien; der Entwicklungsserver darf es nicht bündeln

@@ -1,6 +1,6 @@
 // Abschrift der International Tables, Vol. A (2006), Part 6 (Ebenengruppe Nr. n auf S. 91 + n, Nr. 17 auf
-// S. 108–109), bis crystallography-common#171 Teil der Tabelle der App (src/ebenengruppen.ts). Sie ist die unabhängige
-// Gegenprobe zu symcrys (dort eigene Transkription der ITA 2016, Kap. 2.2) in tests/kern.test.ts; die App selbst nutzt
+// S. 108–109), bis crystallography-common#171 Teil der Tabelle der App (src/plane-groups.ts). Sie ist die unabhängige
+// Gegenprobe zu symcrys (dort eigene Transkription der ITA 2016, Kap. 2.2) in tests/core.test.ts; die App selbst nutzt
 // sie nicht.
 //
 // Koordinaten in Bruchteilen der Gittervektoren, a nach unten, b nach rechts (ITA Abschn. 2.2.6.1).
@@ -13,8 +13,8 @@
 //   ecken       Ecken des Polygons der asymmetrischen Einheit, im Gegenuhrzeigersinn ab der untersten
 //   wyckoff     Buchstabe, Zähligkeit, orientierte Lagesymmetrie, Koordinaten (nur der (0,0)+ Satz)
 
-import type { Vec2 } from 'kristallographie-gemeinsam/js/typen.ts';
-import type { Wyckoff } from '../src/ebenengruppen.ts';
+import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Wyckoff } from '../src/plane-groups.ts';
 export type Transcript = {
   symbol: string;
   ops: string[];

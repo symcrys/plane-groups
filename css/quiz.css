@@ -1,8 +1,8 @@
 /* Stile von quiz.html: zuerst die gemeinsamen, danach die eigenen (sie überschreiben). */
-@import 'kristallographie-gemeinsam/fonts/fonts.css';
-@import 'kristallographie-gemeinsam/css/base.css';
-@import 'kristallographie-gemeinsam/css/quiz.css';
-@import './familie.css';
+@import 'crystallography-shared/fonts/fonts.css';
+@import 'crystallography-shared/css/base.css';
+@import 'crystallography-shared/css/quiz.css';
+@import './family.css';
 /* Karten, gewählte Bedienelemente und Knöpfe in den Farben der Familie */
 .card, a.linkcopy, button.linkcopy { background: var(--karte); }
 .seg input:checked + span, .tabs button[aria-selected="true"] { background: var(--ctl); color: var(--ctl-ink); }

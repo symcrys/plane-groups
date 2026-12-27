@@ -60,7 +60,7 @@ jobs:
         run: npx playwright install chromium
       - name: Skript als PDF
         continue-on-error: true
-        run: node tools/skript-pdf.ts "Plane-groups-notes-${GITHUB_REF_NAME}.pdf"
+        run: node tools/notes-pdf.ts "Plane-groups-notes-${GITHUB_REF_NAME}.pdf"
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:

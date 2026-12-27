@@ -1,12 +1,12 @@
-// Fragen des Quiz (handgeschrieben). Aufbau siehe pakete/gemeinsam/js/quiz-core.ts.
+// Fragen des Quiz (handgeschrieben). Aufbau siehe packages/shared/js/quiz-core.ts.
 // Nur Fragen mit status 'geprüft' erscheinen; Entwürfe zeigt quiz.html?entwurf.
 // id wie im Stereo-Quiz: Kürzel des Kapitels, Stufe, laufende Nummer je Kürzel und Stufe (z. B. gl-2-03).
 // Wechselt eine Frage die Stufe, bekommt sie die nächste freie Nummer der neuen Stufe; die übrigen IDs bleiben.
 // lernziel steht wörtlich in den Lernzielen oder der Zusammenfassung des Kapitels (Test).
-// Bildangaben: Link-Adresse der App (Tafel A) oder „B#…“ (Tafel B, das Muster); siehe quiz-bild.ts.
+// Bildangaben: Link-Adresse der App (Tafel A) oder „B#…“ (Tafel B, das Muster); siehe quiz-image.ts.
 
-import { t } from 'kristallographie-gemeinsam/js/language.ts';
-import type { Question } from 'kristallographie-gemeinsam/js/quiz-core.ts';
+import { t } from 'crystallography-shared/js/language.ts';
+import type { Question } from 'crystallography-shared/js/quiz-core.ts';
 
 const ov = (s: string) => `<i><span class="ov">${s}</span></i>`;
 const sym = (s: string) => s.replace(/([a-z])/g, '<i>$1</i>');

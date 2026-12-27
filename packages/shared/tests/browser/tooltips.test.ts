@@ -1,0 +1,58 @@
+// Tooltips im Browser (#114): der Prüfhelfer für die Apps (tools/check-tooltips.ts) und Tooltips an gesperrten
+// Knöpfen in Chromium, Firefox und WebKit (Safari), soweit diese Browser installiert sind; ein Browser, der sich nicht
+// starten lässt, wird mit Grund übersprungen. In der CI: Chromium und Firefox im Job „browser“ (Ubuntu), WebKit im Job
+// „webkit“ (macOS, dort startet WebKit ohne Pakete aus apt). Lokal: node --test tests/browser/*.test.ts.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium, firefox, webkit } from 'playwright';
+import { server } from '../../tools/server.ts';
+import { missingTooltips } from '../../tools/check-tooltips.ts';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+let srv: import('node:http').Server;
+let url = '';
+before(async () => {
+  srv = await server(ROOT);
+  url = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/tests/browser/help.html`;
+});
+after(() => { srv?.close(); });
+
+const startRun = (art: import('playwright').BrowserType) => art === chromium
+  ? chromium.launch(process.env.CHROMIUM_PFAD ? { executablePath: process.env.CHROMIUM_PFAD } : { channel: 'chromium' })
+  : art.launch();
+
+test('fehlendeTooltips: meldet nur Bedienelemente ohne Tooltip, die keine Ausnahme sind', async () => {
+  const b = await startRun(chromium);
+  try {
+    const p = await b.newPage();
+    await p.goto(url);
+    await p.waitForSelector('body[data-bereit]');
+    // nicht gemeldet: Knöpfe mit Tooltip (auch gesperrt, ohne id, im Code erzeugt, in Abschnitten), Link, Experiment
+    // (geprüft im Bereich #tipprobe; die übrigen Karten der Testseite dienen anderen Tests)
+    const inRange = (l: string[]) => l.filter((x) => x.includes('#tipprobe'));
+    assert.deepEqual(inRange(await missingTooltips(p)), ['button in #tipprobe „Fehlt“']);
+    assert.deepEqual(inRange(await missingTooltips(p, { ohne: ['[data-art="b"]'] })), []);
+  } finally { await b.close(); }
+});
+
+for (const [name, art] of ([['Chromium', chromium], ['Firefox', firefox], ['WebKit (Safari)', webkit]] as const)) {
+  test(`Tooltip an einem gesperrten Knopf mit der Maus: ${name}`, async (t) => {
+    let b: import('playwright').Browser;
+    try { b = await startRun(art); } catch (e) {
+      t.skip(`${name} lässt sich nicht starten: ${String(e).split('\n').slice(0, 4).join(' ')}`);
+      return;
+    }
+    try {
+      const p = await b.newPage();
+      await p.goto(url);
+      await p.waitForSelector('body[data-bereit]');
+      const box = ((await p.locator('#gesperrt').boundingBox()) as { x: number, y: number, width: number, height: number });
+      await p.mouse.move(box.x - 20, box.y - 20);
+      await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+      await p.waitForFunction(() => document.getElementById('tip')?.hidden === false, null, { timeout: 3000 }).catch(() => {});
+      assert.equal(await p.evaluate(() => document.getElementById('tip')?.hidden === false ? document.getElementById('tip')?.textContent : null), 'Tooltip des gesperrten Knopfs.');
+    } finally { await b.close(); }
+  });
+}

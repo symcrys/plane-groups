@@ -1,24 +1,24 @@
 // Erzeugte Fragen: aus den Daten der App, die schon getestet sind, mit sicherer richtiger Antwort.
 // Ein Generator: { id, kapitel, stufen, status, params(stufe) → Parameter, make(param, stufe) → Frage }.
 // Die Frage hat denselben Aufbau wie in quiz-bank.ts (ohne id, stufe, kapitel, status; die setzt quiz-core.ts).
-// Bildangaben: Link-Adresse der App (Tafel A) oder „B#…“ (Tafel B, das Muster); siehe quiz-bild.ts.
+// Bildangaben: Link-Adresse der App (Tafel A) oder „B#…“ (Tafel B, das Muster); siehe quiz-image.ts.
 
-import { t } from 'kristallographie-gemeinsam/js/language.ts';
-import { PLANE_GROUPS, SYSTEMS as SYSTEMNAMEN, planeGroup } from './ebenengruppen.ts';
-import { group, pointOnPosition, pos, elements, art, equalModLattice } from './symmetrie.ts';
-import { coordText } from './zustand.ts';
+import { t } from 'crystallography-shared/js/language.ts';
+import { PLANE_GROUPS, SYSTEMS as SYSTEMNAMEN, planeGroup } from './plane-groups.ts';
+import { group, pointOnPosition, pos, elements, art, equalModLattice } from './symmetry.ts';
+import { coordText } from './state.ts';
 import { symbolHTML } from './text.ts';
-import { PRESETS, preset } from './vorgaben.ts';
-import { OPERATIONS, composeWith, isGroup, notFinished, subsets, subgroups, symbolOf } from './punktoperationen.ts';
-import { FLOWCHART } from './bestimmen.ts';
+import { PRESETS, preset } from './presets.ts';
+import { OPERATIONS, composeWith, isGroup, notFinished, subsets, subgroups, symbolOf } from './point-operations.ts';
+import { FLOWCHART } from './determine.ts';
 
-import type { Vec2, Mat2 } from 'kristallographie-gemeinsam/js/typen.ts';
-import type { Generator, Level, Status } from 'kristallographie-gemeinsam/js/quiz-core.ts';
-import type { Op } from './symmetrie.ts';
-import type { System, Wyckoff } from './ebenengruppen.ts';
-import type { Preset } from './vorgaben.ts';
-import type { PG } from './punktoperationen.ts';
-import type { Node, KeyQuestion } from './bestimmen.ts';
+import type { Vec2, Mat2 } from 'crystallography-shared/js/types.ts';
+import type { Generator, Level, Status } from 'crystallography-shared/js/quiz-core.ts';
+import type { Op } from './symmetry.ts';
+import type { System, Wyckoff } from './plane-groups.ts';
+import type { Preset } from './presets.ts';
+import type { PG } from './point-operations.ts';
+import type { Node, KeyQuestion } from './determine.ts';
 /**
  * Element an gegebener Lage (Kap. 4): Spiegel- oder Gleitspiegellinie x = c bzw. y = c, Drehpunkt.
  */
@@ -59,7 +59,7 @@ export function groupDistractors(symbol: string, n: number = 3, except: readonly
   const d = planeGroup(symbol);
   const other = PLANE_GROUPS.filter((x) => x.symbol !== symbol && !except.includes(x.symbol));
   const out: string[] = [];
-  const take = (list: import('./ebenengruppen.ts').PlaneGroup[]) => { for (const x of list) if (out.length < n && !out.includes(x.symbol)) out.push(x.symbol); };
+  const take = (list: import('./plane-groups.ts').PlaneGroup[]) => { for (const x of list) if (out.length < n && !out.includes(x.symbol)) out.push(x.symbol); };
   take(other.filter((x) => (PREFERENCE[symbol] || []).includes(x.symbol)).sort((a, b) => PREFERENCE[symbol].indexOf(a.symbol) - PREFERENCE[symbol].indexOf(b.symbol)));
   take(other.filter((x) => x.punktgruppe === d.punktgruppe));
   take(other.filter((x) => x.system === d.system));
@@ -313,7 +313,7 @@ export const TILING = structureGenerator({
 });
 
 // ------------------------------------------------------------------ Untergruppen der Punktgruppen (Kap. 4)
-// Operationen und Verknüpfungen aus punktoperationen.ts (Test: Gruppentafel 3m = Tafel im Skript).
+// Operationen und Verknüpfungen aus point-operations.ts (Test: Gruppentafel 3m = Tafel im Skript).
 // Ohne 2mm und ohne die Untergruppen m: Jede Menge {1, X} mit X ∘ X = 1 ist eine Gruppe; die richtige
 // Antwort wäre dort die einzige zweielementige Menge mit der Identität.
 const PG_ROW: PG[] = ['4', '3m', '4mm', '6', '6mm'];
@@ -405,7 +405,7 @@ export const SUBGROUP = {
 // Nach Borchardt-Ott, Aufg. 10.1 („nach Kockel“): das Muster aus Fähnchen ohne Symmetrieelemente,
 // die Elementarzelle hervorgehoben. Spiegelbildliche Fähnchen haben eine andere Farbe (wie in der App).
 // Lage des Fähnchens je Gruppe: allgemeine Lage mit möglichst grossem Abstand zwischen den Kopien
-// (Raster 1/40, gesucht mit bahn() aus symmetrie.ts). Wo die Kopien trotzdem eng liegen, ist das
+// (Raster 1/40, gesucht mit bahn() aus symmetry.ts). Wo die Kopien trotzdem eng liegen, ist das
 // Fähnchen kleiner (MUSTER_GROESSE, Link „og“), damit sich die Fähnchen nicht überdecken.
 const ROTATION_ONLY = ['p1', 'p2', 'p3', 'p4', 'p6'];
 const ROTATION_DISTRACTORS: Record<string, string[]> = { p1: ['p2', 'p3', 'p4'], p2: ['p1', 'p4', 'p6'], p3: ['p6', 'p1', 'p2'], p4: ['p2', 'p6', 'p3'], p6: ['p3', 'p2', 'p4'] };
@@ -573,7 +573,7 @@ export const UNNAMED_GLIDES = {
 } satisfies Generator;
 
 // ------------------------------------------------------------------ Kommt es auf die Reihenfolge an? (Kap. 4)
-// Borchardt-Ott S. 264 ff. (abelsche Gruppen). Aus punktoperationen.ts.
+// Borchardt-Ott S. 264 ff. (abelsche Gruppen). Aus point-operations.ts.
 const PG_ALL: PG[] = ['2mm', '4', '6', '3m', '4mm', '6mm'];
 /** Erstes Paar (A, B) mit A ∘ B ≠ B ∘ A oder null. */
 export function notCommuting(pg: PG): [number, number] | null {
@@ -617,9 +617,9 @@ export const SEQUENCE = {
 } satisfies Generator;
 
 // ------------------------------------------------------------------ Antworten auf die Leitfragen → Ebenengruppe (Kap. 8)
-// Ein Muster ist nur durch die Antworten auf die Leitfragen beschrieben, die das Flussdiagramm (src/bestimmen.ts)
+// Ein Muster ist nur durch die Antworten auf die Leitfragen beschrieben, die das Flussdiagramm (src/determine.ts)
 // auf dem Weg zu seiner Gruppe stellt; gesucht ist die Gruppe. Die Antworten jeder Gruppe kommen aus ihren
-// Symmetrieelementen (src/symmetrie.ts), wie in tests/bestimmen.test.ts. Ablenker: die Gruppen, deren eigene
+// Symmetrieelementen (src/symmetry.ts), wie in tests/determine.test.ts. Ablenker: die Gruppen, deren eigene
 // Antworten auf diese Fragen am wenigsten abweichen, zuerst die mit gleicher höchster Zähligkeit, dann aus demselben
 // Kristallsystem, dann die mit bzw. ohne Drehpunkte wie die Gruppe; der Hinweis nennt
 // die erste Leitfrage, die sie anders beantworten.

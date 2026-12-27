@@ -66,7 +66,7 @@ Ein eigenes Muster in einer gegebenen Ebenengruppe gestalten. Die Gruppe wählt 
 - **Zoom und Verschieben** (#162, in allen Modi): beide Tafeln mit Mausrad, zwei Fingern oder −, + und Einpassen im Kopf der Tafel (auf dem Telefon nur zwei Finger). Tafel A bis 8-fach, ohne eigene Mitte um das Objekt bzw. das gewählte Motiv; den Ausschnitt verschieben Leertaste + Ziehen, zwei Finger, Ziehen ins Leere mit „Wählen und ziehen“ und die Pfeiltasten (Tafel A mit dem Fokus). Während einer Erklärung ruht der Zoom von Tafel A.
 - **Kenndaten** mit Schoenflies-Symbol und Signatur nach Conway.
 - **Kopieren und Speichern** je Tafel: Bild in die Zwischenablage, als SVG oder PNG.
-- **Hilfen:** Erste Schritte je Modus beim ersten Aufruf, Experimente zum Vermuten und Ausprobieren, Tooltips und ⓘ-Erklärungen; „?“ führt zur [Hilfeseite](https://manganite.github.io/plane-groups/hilfe.html), einer Anleitung zur Bedienung (Überblick, Bedienkonzepte, je Modus Seitenleiste, Tafeln und Kenndaten mit nummerierten Bildern, Anleitungen, Experimente, typische Fragen, Link, Speicher und Geräte); jedes ⓘ verweist an die passende Stelle.
+- **Hilfen:** Erste Schritte je Modus beim ersten Aufruf, Experimente zum Vermuten und Ausprobieren, Tooltips und ⓘ-Erklärungen; „?“ führt zur [Hilfeseite](https://manganite.github.io/plane-groups/help.html), einer Anleitung zur Bedienung (Überblick, Bedienkonzepte, je Modus Seitenleiste, Tafeln und Kenndaten mit nummerierten Bildern, Anleitungen, Experimente, typische Fragen, Link, Speicher und Geräte); jedes ⓘ verweist an die passende Stelle.
 
 ### Skript, Quiz und Hilfe
 
@@ -75,7 +75,7 @@ Ein eigenes Muster in einer gegebenen Ebenengruppe gestalten. Die Gruppe wählt 
 <tr><td>Skript zum Nachlesen, mit Lernzielen je Kapitel</td><td>Quiz in drei Stufen</td><td>Hilfeseite: Anleitung zur Bedienung</td></tr>
 </table>
 
-- **[Skript](https://manganite.github.io/plane-groups/skript.html)** mit neun Kapiteln: Gitter, Elementarzelle und Basis; Symmetrie des Gitters; Gitter und Motiv; Gleitspiegelung und Verknüpfung; die 17 Ebenengruppen; Punktlagen; Tapeten, Ornamente und Kunst; Ebenengruppen bestimmen; die Signatur nach Conway (Vertiefung). Die Abbildungen zeichnet der Code der App, jede mit Link in die App; Vertiefungen sind gekennzeichnet. Auch als [PDF](https://manganite.github.io/plane-groups/skript.pdf) und als Anhang jedes Releases.
+- **[Skript](https://manganite.github.io/plane-groups/notes.html)** mit neun Kapiteln: Gitter, Elementarzelle und Basis; Symmetrie des Gitters; Gitter und Motiv; Gleitspiegelung und Verknüpfung; die 17 Ebenengruppen; Punktlagen; Tapeten, Ornamente und Kunst; Ebenengruppen bestimmen; die Signatur nach Conway (Vertiefung). Die Abbildungen zeichnet der Code der App, jede mit Link in die App; Vertiefungen sind gekennzeichnet. Auch als [PDF](https://manganite.github.io/plane-groups/notes.pdf) und als Anhang jedes Releases.
 - **[Quiz](https://manganite.github.io/plane-groups/quiz.html)** zu allen Kapiteln in drei Stufen (1 Grundlagen, 2 Anwendung, 3 Vertiefung; Stufe 3 bedeutet mehr Stoff, nicht unbedingt schwierigere Fragen): handgeschriebene Fragen und Fragengeneratoren, Bilder aus dem Code der App, sofortige Rückmeldung mit Link ins Skript und in die passende Ansicht der App. Standardmässig erscheinen nur fachlich geprüfte Fragen; „Auch ungeprüfte Fragen zeigen“ (oder `quiz.html?entwurf`) nimmt die Entwürfe dazu. Der Stand bleibt nur im Browser.
 
 ## Nutzung
@@ -116,11 +116,11 @@ Die gebaute Fassung, wie sie ausgeliefert wird: `npm run build`, dann `npm run p
 
 ## Sprachen
 
-Die App startet englisch; der Knopf in der Kopfzeile stellt auf Deutsch um, unter derselben Adresse. Die Wahl bleibt im Browser gespeichert (`ebenen-language`). `?lang=de` bzw. `?lang=en` vor dem `#` wählt die Sprache mit dem Link, z. B. `?lang=de#m=eg&g=p4gm`. Das Skript hat je Sprache eine Seite und ein PDF: `skript.html` und `skript.pdf` (englisch), `skript.de.html` und `skript.de.pdf` (deutsch).
+Die App startet englisch; der Knopf in der Kopfzeile stellt auf Deutsch um, unter derselben Adresse. Die Wahl bleibt im Browser gespeichert (`ebenen-language`). `?lang=de` bzw. `?lang=en` vor dem `#` wählt die Sprache mit dem Link, z. B. `?lang=de#m=eg&g=p4gm`. Das Skript hat je Sprache eine Seite und ein PDF: `notes.html` und `notes.pdf` (englisch), `notes.de.html` und `notes.de.pdf` (deutsch).
 
 ## Link-Adressen
 
-Der Zustand steht lesbar in der Adresse, z. B. `#m=eg&g=p4gm&x=0.12&y=0.31`. Geschrieben wird nur, was vom Startzustand abweicht; Schalter mit `1` (ein) und `0` (aus). Die Link-Adressen sind eine Schnittstelle (Skript, Quiz, andere Apps der Familie; Test `tests/zustand.test.ts`). Solange die App in Entwicklung ist, dürfen sie sich ändern: Ein Schlüssel, der seine Bedeutung ändert, bekommt einen neuen Namen, und alte Links ergeben den Startwert (Leitfaden Abschn. 8). Stabil werden sie erst mit der endgültigen Form der App.
+Der Zustand steht lesbar in der Adresse, z. B. `#m=eg&g=p4gm&x=0.12&y=0.31`. Geschrieben wird nur, was vom Startzustand abweicht; Schalter mit `1` (ein) und `0` (aus). Die Link-Adressen sind eine Schnittstelle (Skript, Quiz, andere Apps der Familie; Test `tests/state.test.ts`). Solange die App in Entwicklung ist, dürfen sie sich ändern: Ein Schlüssel, der seine Bedeutung ändert, bekommt einen neuen Namen, und alte Links ergeben den Startwert (Leitfaden Abschn. 8). Stabil werden sie erst mit der endgültigen Form der App.
 
 | Schlüssel | Bedeutung | Werte (Startwert fett) |
 |---|---|---|
@@ -153,9 +153,9 @@ Im Modus „Gitter und Basis“ (`m=struktur`):
 
 | Schlüssel | Bedeutung | Werte (Startwert fett) |
 |---|---|---|
-| `v` | Vorgabe, von der die Struktur ausgeht (Ziel von „Zurücksetzen“); von der App immer geschrieben, fehlt es, gilt `dreieck1` | Kennung aus `src/vorgaben.ts`, z. B. `graphen`, `a33434`, `asi-pinwheel`; **`dreieck1`** |
+| `v` | Vorgabe, von der die Struktur ausgeht (Ziel von „Zurücksetzen“); von der App immer geschrieben, fehlt es, gilt `dreieck1` | Kennung aus `src/presets.ts`, z. B. `graphen`, `a33434`, `asi-pinwheel`; **`dreieck1`** |
 | `ba`, `gamma` | Gitter, wenn Gitter oder Basis von der Vorgabe abweichen | 0.5–2 bzw. 60–150 |
-| `basis` | Basis, wenn verändert: Motive durch `;` getrennt, je `motiv,farbe,x,y,winkel[,grösse][,m][,f]`; `m`: gespiegelt (vor der Drehung, nur bei Fähnchen und Windrädern; ohne `m` nicht gespiegelt); `f`: mit Fuge (nur beim Ziegel; ohne `f` füllt er sein Rechteck lückenlos) | z. B. `atom,0,1/3,2/3,0;atom,1,2/3,1/3,0` (h-BN), `fahne,0,1/5,3/10,30;fahne,0,4/5,3/10,150,m` (*pm*); Motive wie in `src/motive.ts`, Farbe `0`–`3`, Winkel in Grad |
+| `basis` | Basis, wenn verändert: Motive durch `;` getrennt, je `motiv,farbe,x,y,winkel[,grösse][,m][,f]`; `m`: gespiegelt (vor der Drehung, nur bei Fähnchen und Windrädern; ohne `m` nicht gespiegelt); `f`: mit Fuge (nur beim Ziegel; ohne `f` füllt er sein Rechteck lückenlos) | z. B. `atom,0,1/3,2/3,0;atom,1,2/3,1/3,0` (h-BN), `fahne,0,1/5,3/10,30;fahne,0,4/5,3/10,150,m` (*pm*); Motive wie in `src/motifs.ts`, Farbe `0`–`3`, Winkel in Grad |
 | `sel` | Symmetrieelemente | `0`, **`1`** |
 | `szelle` | konventionelle Zelle | `0`, **`1`** |
 | `sae` | asymmetrische Einheit | **`0`**, `1` |
@@ -191,39 +191,39 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 | Datei | Inhalt |
 |---|---|
 | `index.html`, `src/main.ts` | Oberfläche und Steuerung der App: Zustand, Bedienelemente, Tafeln, Kenndaten |
-| `src/zustand.ts` | Zustand und Link-Adresse (Schnittstelle, siehe oben) |
+| `src/state.ts` | Zustand und Link-Adresse (Schnittstelle, siehe oben) |
 | `src/zoom.ts` | Zoom und Verschieben der Tafeln (Mausrad, zwei Finger, Knöpfe, Leertaste, Pfeiltasten) |
-| `src/ebenengruppen.ts` | Die 17 Ebenengruppen nach ITA Part 6: die Angaben, die symcrys nicht hat (Nummer, Namen, Kristallsystem, Gitter, Seite, Ursprung) |
-| `src/symmetrie.ts` | Ebenengruppen, wie die App mit ihnen rechnet: Operationen und ihre Verknüpfung, Symmetrieelemente in der Zelle, Lagen; die Kristallographie dahinter kommt aus symcrys (`src/kern.ts`) |
-| `src/kern.ts` | Ebenengruppen aus dem Rechenkern [symcrys](https://github.com/manganite/symcrys) (npm-Paket, Version in `package.json`) in der Form der App |
-| `src/asymmetrie.ts` | Asymmetrische Einheit: der Bereich, den ihre Bedingungen (aus symcrys) zulassen |
-| `src/zeichnung.ts` | SVG-Zeichnungen: Symmetriegerüst (Tafel A) und Muster (Tafel B), ohne DOM |
-| `src/text.ts`, `src/symbole.ts` | Schreibweise der Kenndaten wie in ITA; Schoenflies-Symbole und Signaturen nach Conway |
-| `src/schritte.ts`, `src/herkunft.ts`, `src/herkunft-text.ts` | „Schritt für Schritt“, „Aufbau aus Erzeugenden“ und „Herkunft der Elemente“ |
-| `src/punktoperationen.ts` | Operationen der Punktgruppen der Ebene mit Namen wie im Skript |
-| `src/struktur.ts`, `src/struktur-ui.ts`, `src/bestimmung.ts`, `src/motive.ts`, `src/vorgaben.ts` | Modus „Gitter und Basis“: Tafeln und Kenndaten, Bedienung, Bestimmung der Ebenengruppe, Motive, Vorgaben |
-| `src/bestimmen.ts` | Leitfragen und Flussdiagramm nach Sanderson (Skript Kap. 8), geprüft gegen die Symmetrieelemente aller 17 Gruppen |
-| `src/verweise.ts` | Links in die App „Stereographische Projektion“ (Punktgruppe einer Ebenengruppe) |
-| `src/hilfetexte.ts` | Texte der Tooltips und ⓘ-Erklärungen, Erste Schritte und Experimente |
-| `hilfe.html`, `src/hilfe.ts`, `src/hilfe-daten.ts`, `public/hilfe/` | Hilfeseite: Erste Schritte als Anleitungen mit Bildern, Experimente als Liste (Reihenfolge `EXPERIMENTE` auch für die App); Bilder mit `npm run hilfe-bilder` |
-| `tools/readme-bilder.ts`, `docs/screenshot.png`, `docs/readme/` | Bilder dieses README: Bildschirmfoto und Bilder zu den Funktionen, je eine Ansicht der App (`BILDER`); neu mit `node tools/readme-bilder.ts` |
-| `skript.html` (englisch), `skript.de.html` (deutsch), `src/skript.ts`, `src/skizzen.ts` | Skript; Abbildungen aus Link-Adressen der App, Skizzen für Skript und Quiz |
-| `quiz.html`, `src/quiz.ts`, `src/quiz-kapitel.ts` | Quiz: Ablauf aus `pakete/gemeinsam/`, Kapitel und Speicher dieser App |
-| `src/quiz-bank.ts`, `src/quiz-gen.ts`, `src/quiz-bild.ts` | Handgeschriebene Fragen (mit Quelle und Prüfstatus), Generatoren für erzeugte Fragen, Bilder aus der App |
-| `tools/moodle-export.ts`, `tools/skript-pdf.ts` | Moodle-Export und PDF des Skripts |
-| `tools/entwurf-pruefen.ts` | Browserlauf für „Muster entwerfen“ (Bedienung mit der Maus) |
-| `tools/quiz-quelle.ts` | Fragen und Bilder für die gemeinsame Fragenliste der App-Familie (crystallography-common, `fragenliste/`) |
+| `src/plane-groups.ts` | Die 17 Ebenengruppen nach ITA Part 6: die Angaben, die symcrys nicht hat (Nummer, Namen, Kristallsystem, Gitter, Seite, Ursprung) |
+| `src/symmetry.ts` | Ebenengruppen, wie die App mit ihnen rechnet: Operationen und ihre Verknüpfung, Symmetrieelemente in der Zelle, Lagen; die Kristallographie dahinter kommt aus symcrys (`src/core.ts`) |
+| `src/core.ts` | Ebenengruppen aus dem Rechenkern [symcrys](https://github.com/manganite/symcrys) (npm-Paket, Version in `package.json`) in der Form der App |
+| `src/asymmetric-unit.ts` | Asymmetrische Einheit: der Bereich, den ihre Bedingungen (aus symcrys) zulassen |
+| `src/drawing.ts` | SVG-Zeichnungen: Symmetriegerüst (Tafel A) und Muster (Tafel B), ohne DOM |
+| `src/text.ts`, `src/symbols.ts` | Schreibweise der Kenndaten wie in ITA; Schoenflies-Symbole und Signaturen nach Conway |
+| `src/steps.ts`, `src/derivation.ts`, `src/derivation-text.ts` | „Schritt für Schritt“, „Aufbau aus Erzeugenden“ und „Herkunft der Elemente“ |
+| `src/point-operations.ts` | Operationen der Punktgruppen der Ebene mit Namen wie im Skript |
+| `src/structure.ts`, `src/structure-ui.ts`, `src/determination.ts`, `src/motifs.ts`, `src/presets.ts` | Modus „Gitter und Basis“: Tafeln und Kenndaten, Bedienung, Bestimmung der Ebenengruppe, Motive, Vorgaben |
+| `src/determine.ts` | Leitfragen und Flussdiagramm nach Sanderson (Skript Kap. 8), geprüft gegen die Symmetrieelemente aller 17 Gruppen |
+| `src/references.ts` | Links in die App „Stereographische Projektion“ (Punktgruppe einer Ebenengruppe) |
+| `src/help-texts.ts` | Texte der Tooltips und ⓘ-Erklärungen, Erste Schritte und Experimente |
+| `help.html`, `src/help-main.ts`, `src/help-data.ts`, `public/help/` | Hilfeseite: Erste Schritte als Anleitungen mit Bildern, Experimente als Liste (Reihenfolge `EXPERIMENTE` auch für die App); Bilder mit `npm run help-images` |
+| `tools/readme-images.ts`, `docs/screenshot.png`, `docs/readme/` | Bilder dieses README: Bildschirmfoto und Bilder zu den Funktionen, je eine Ansicht der App (`BILDER`); neu mit `node tools/readme-images.ts` |
+| `notes.html` (englisch), `notes.de.html` (deutsch), `src/notes.ts`, `src/sketches.ts` | Skript; Abbildungen aus Link-Adressen der App, Skizzen für Skript und Quiz |
+| `quiz.html`, `src/quiz.ts`, `src/quiz-chapters.ts` | Quiz: Ablauf aus `packages/shared/`, Kapitel und Speicher dieser App |
+| `src/quiz-bank.ts`, `src/quiz-gen.ts`, `src/quiz-image.ts` | Handgeschriebene Fragen (mit Quelle und Prüfstatus), Generatoren für erzeugte Fragen, Bilder aus der App |
+| `tools/moodle-export.ts`, `tools/notes-pdf.ts` | Moodle-Export und PDF des Skripts |
+| `tools/check-design.ts` | Browserlauf für „Muster entwerfen“ (Bedienung mit der Maus) |
+| `tools/quiz-source.ts` | Fragen und Bilder für die gemeinsame Fragenliste der App-Familie (crystallography-common, `fragenliste/`) |
 | `src/version.ts`, `sw.ts` | Versionsnummer, Service Worker für den Offline-Betrieb (die Liste der Dateien schreibt der Build) |
-| `public/` | Dateien, die unverändert ausgeliefert werden: Web-Manifest, Icons und Vorschaubild geteilter Links (`vorschau.png`, Open Graph), Bilder der Hilfeseite, Lizenztexte, Kopfzeilen für Cloudflare |
-| `pakete/gemeinsam/` | Gemeinsame Grundlage der App-Familie als eigenes Paket (`kristallographie-gemeinsam`, npm-Workspace): Stile, Schriften, Hilfen, Quiz, Skript-Bausteine, Formatierung, Werkzeuge, Tests |
-| `tests/` | Automatische Tests (Node, ohne Test-Bibliothek); gemeinsame Helfer in `tests/hilfen.ts` |
+| `public/` | Dateien, die unverändert ausgeliefert werden: Web-Manifest, Icons und Vorschaubild geteilter Links (`preview.png`, Open Graph), Bilder der Hilfeseite, Lizenztexte, Kopfzeilen für Cloudflare |
+| `packages/shared/` | Gemeinsame Grundlage der App-Familie als eigenes Paket (`crystallography-shared`, npm-Workspace): Stile, Schriften, Hilfen, Quiz, Skript-Bausteine, Formatierung, Werkzeuge, Tests |
+| `tests/` | Automatische Tests (Node, ohne Test-Bibliothek); gemeinsame Helfer in `tests/helpers.ts` |
 | `vite.config.ts`, `tsconfig.json`, `eslint.config.mjs` | Build, Typprüfung (TypeScript, strict), ESLint |
 | `docs/` | Konzepte der App (`konzept-2d-app.md`, `konzept-muster-entwerfen.md`), Bilder für README und GitHub, Testadresse über Cloudflare (`cloudflare.md`) |
 | `wrangler.jsonc` | Ausliefern von `dist/` über Cloudflare; hochgeladen wird von GitHub (`.github/workflows/ci.yml`) |
 
 ### Gemeinsame Grundlage
 
-Die App gehört zu einer Familie von Lern-Apps mit gleichem Aussehen, gleicher Bedienung und gleich aufgebautem Skript und Quiz; der [Leitfaden](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md) steht in [crystallography-common](https://github.com/manganite/crystallography-common). Was sich teilen lässt, liegt hier im Paket `pakete/gemeinsam/`, übernommen aus crystallography-common v0.26.0 (Commit 8b0f1ee) und seither nach TypeScript umgeschrieben. Die App bindet es als `kristallographie-gemeinsam/…` ein.
+Die App gehört zu einer Familie von Lern-Apps mit gleichem Aussehen, gleicher Bedienung und gleich aufgebautem Skript und Quiz; der [Leitfaden](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md) steht in [crystallography-common](https://github.com/manganite/crystallography-common). Was sich teilen lässt, liegt hier im Paket `packages/shared/`, übernommen aus crystallography-common v0.26.0 (Commit 8b0f1ee) und seither nach TypeScript umgeschrieben. Die App bindet es als `crystallography-shared/…` ein.
 
 Der Rechenkern [symcrys](https://github.com/manganite/symcrys) kommt als npm-Paket in fester Version; eine neue Version: `npm install symcrys@X.Y.Z --save-exact`. Änderungen an Berechnungen gehören nach symcrys.
 
@@ -233,22 +233,22 @@ Der Rechenkern [symcrys](https://github.com/manganite/symcrys) kommt als npm-Pak
 npm test
 ```
 
-Geprüft werden die Daten aller 17 Ebenengruppen gegen die Rechnung (ITA Part 6), die Zeichnungen (Metrik, Zuordnung der Linien zu den Blickrichtungen), Schoenflies-Symbole und Signaturen, „Schritt für Schritt“, die Herkunft der Elemente aus den Erzeugenden, „Zeichnen“ im Modus „Muster entwerfen“, der Modus „Gitter und Basis“ (Strukturen aus allen 17 Gruppen werden wiedererkannt, auch mit verschobenem Ursprung und anderem Massstab; Toleranzen knapp neben speziellen Metriken und Lagen), die Link-Adressen (hin und zurück), die Quizfragen (Aufbau, Bezug zum Skript, Bilder, Antworten nach Büchern nachgerechnet, Moodle-Export) sowie die Release-Konsistenz (Version, Changelog, Seiten des Builds), das gemeinsame Paket, die Ebenengruppen aus symcrys gegen die Abschrift der ITA (2006, `tests/ita2006.ts`) und die frühere Rechnung der App (`tests/bisher.ts`) und dass App, Skript und README keine Verweise auf Lehrveranstaltungen enthalten. Dieselben Tests laufen bei jedem Pull Request in GitHub Actions, zusammen mit Typprüfung, ESLint, Build, Prüfung der Offline-Liste, der PDF-Fassung des Skripts und der Bedienung im Browser.
+Geprüft werden die Daten aller 17 Ebenengruppen gegen die Rechnung (ITA Part 6), die Zeichnungen (Metrik, Zuordnung der Linien zu den Blickrichtungen), Schoenflies-Symbole und Signaturen, „Schritt für Schritt“, die Herkunft der Elemente aus den Erzeugenden, „Zeichnen“ im Modus „Muster entwerfen“, der Modus „Gitter und Basis“ (Strukturen aus allen 17 Gruppen werden wiedererkannt, auch mit verschobenem Ursprung und anderem Massstab; Toleranzen knapp neben speziellen Metriken und Lagen), die Link-Adressen (hin und zurück), die Quizfragen (Aufbau, Bezug zum Skript, Bilder, Antworten nach Büchern nachgerechnet, Moodle-Export) sowie die Release-Konsistenz (Version, Changelog, Seiten des Builds), das gemeinsame Paket, die Ebenengruppen aus symcrys gegen die Abschrift der ITA (2006, `tests/ita2006.ts`) und die frühere Rechnung der App (`tests/previous.ts`) und dass App, Skript und README keine Verweise auf Lehrveranstaltungen enthalten. Dieselben Tests laufen bei jedem Pull Request in GitHub Actions, zusammen mit Typprüfung, ESLint, Build, Prüfung der Offline-Liste, der PDF-Fassung des Skripts und der Bedienung im Browser.
 
 Weitere Befehle (Versionen der Werkzeuge in `package.json`):
 
 ```bash
-npm run typen            # Typprüfung (tsc)
-npm run lint             # ESLint, Regeln in pakete/gemeinsam/tools/eslint-basis.mjs
+npm run typecheck            # Typprüfung (tsc)
+npm run lint             # ESLint, Regeln in packages/shared/tools/eslint-base.mjs
 npm run build            # baut nach dist/
-node tools/bau-pruefen.ts   # Offline-Liste deckt die gebaute App ab
+node tools/check-build.ts   # Offline-Liste deckt die gebaute App ab
 ```
 
 - Skript als PDF: `npm run pdf` (nach dem Build; braucht Playwright mit Chromium)
-- Bilder der Hilfeseite: `npm run hilfe-bilder`
+- Bilder der Hilfeseite: `npm run help-images`
 - Browser-Tests der gemeinsamen Bausteine: `npm run test:browser`
 - Quiz für Moodle: `node tools/moodle-export.ts quiz.xml` (englisch; deutsch mit `--lang de`; mit `--entwurf` auch die ungeprüften Fragen)
-- Bedienung im Browser prüfen: `npm run build`, dann `npm run pruefen:browser` (Klicks und Ziehen mit der Maus, Link, Kenndaten, Konsole; braucht Playwright mit Chromium). Läuft auch in der CI.
+- Bedienung im Browser prüfen: `npm run build`, dann `npm run check:browser` (Klicks und Ziehen mit der Maus, Link, Kenndaten, Konsole; braucht Playwright mit Chromium). Läuft auch in der CI.
 - Prüfung und Rückmeldungen zum Quiz: in der gemeinsamen Fragenliste der App-Familie (crystallography-common, `fragenliste/`). Eine Frage wird erst „geprüft“, wenn sie dort fachlich freigegeben ist.
 
 ### Versionen und Releases
@@ -298,4 +298,4 @@ Wer die App in Lehre oder Publikationen nennt, findet die Angaben in [`CITATION.
 
 ## Lizenz
 
-Die App steht unter der MIT-Lizenz ([`LICENSE`](LICENSE)). Die Schriften in `pakete/gemeinsam/fonts/` stehen unter der SIL Open Font License 1.1 (Lizenztexte liegen bei).
+Die App steht unter der MIT-Lizenz ([`LICENSE`](LICENSE)). Die Schriften in `packages/shared/fonts/` stehen unter der SIL Open Font License 1.1 (Lizenztexte liegen bei).

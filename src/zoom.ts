@@ -1,14 +1,14 @@
 // Zoom und Verschieben der Tafeln (#162, Leitfaden Abschn. 5.1): Mausrad und Zwei-Finger-Geste über der Zeichnung,
 // Knöpfe − / + / Einpassen im Kopf jeder Tafel; Tafel A zusätzlich verschieben: zwei Finger, Leertaste + Ziehen,
-// Ziehen ins Leere (Werkzeug „Wählen und ziehen“, über struktur-ui.ts) und Pfeiltasten, wenn die Zeichnung den Fokus hat.
+// Ziehen ins Leere (Werkzeug „Wählen und ziehen“, über structure-ui.ts) und Pfeiltasten, wenn die Zeichnung den Fokus hat.
 // Zustand: z.zoomA, z.zoomB (Link und Speicher), z.ausschnitt[modus] (Mitte von Tafel A, nur im Speicher).
 
-import { ZOOM_A_RANGE, ZOOM_RANGE } from './zustand.ts';
-import { $, button, graphic } from 'kristallographie-gemeinsam/js/seite.ts';
+import { ZOOM_A_RANGE, ZOOM_RANGE } from './state.ts';
+import { $, button, graphic } from 'crystallography-shared/js/page.ts';
 
-import type { Vec2 } from 'kristallographie-gemeinsam/js/typen.ts';
-import type { View } from './zeichnung.ts';
-import type { AppState } from './zustand.ts';
+import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { View } from './drawing.ts';
+import type { AppState } from './state.ts';
 
 /** Faktor je Klick auf − / + und je Tastendruck. */
 export const ZOOM_STEP = 1.25;

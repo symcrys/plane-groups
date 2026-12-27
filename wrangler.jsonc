@@ -9,7 +9,7 @@
   "routes": [{ "pattern": "test.symcrys.org", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
-    // Adressen bleiben wie im Repository (skript.html bleibt skript.html). Die Vorgabe würde auf /skript umleiten,
+    // Adressen bleiben wie im Repository (notes.html bleibt notes.html). Die Vorgabe würde auf /skript umleiten,
     // und umgeleitete Antworten kann der Service Worker offline nicht für einen Seitenaufruf verwenden.
     "html_handling": "none"
   }

@@ -1,13 +1,13 @@
 // Schreibweise der Kenndaten wie in ITA: Koordinaten mit Querstrich und Brüchen, Operationen,
 // Lagesymmetrie. Ohne DOM (Tests in Node).
 
-import { t } from 'kristallographie-gemeinsam/js/language.ts';
-import { viewDirection } from './zeichnung.ts';
-import { SYMMETRY_DIRECTIONS } from './ebenengruppen.ts';
+import { t } from 'crystallography-shared/js/language.ts';
+import { viewDirection } from './drawing.ts';
+import { SYMMETRY_DIRECTIONS } from './plane-groups.ts';
 
-import type { Vec2 } from 'kristallographie-gemeinsam/js/typen.ts';
-import type { Colors } from './zeichnung.ts';
-import type { System } from './ebenengruppen.ts';
+import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Colors } from './drawing.ts';
+import type { System } from './plane-groups.ts';
 
 const FRACTIONS: Record<string, string> = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/6': '⅙', '5/6': '⅚' };
 
@@ -90,7 +90,7 @@ export const directionHTML = (d: readonly number[]) => `[${d.map((x) => (x < 0 ?
 /**
  * Einträge der Legende für „Nach Blickrichtung färben“: je Position im Hermann-Mauguin-Symbol (2, 3), an der
  * Linien der Gruppe stehen, die Farbe und die Richtungen der Normalen. Im schiefwinkligen System ohne Einträge.
- * Gemeinsam für „Ebenengruppen“ (main.ts) und „Gitter und Basis“ (struktur-ui.ts).
+ * Gemeinsam für „Ebenengruppen“ (main.ts) und „Gitter und Basis“ (structure-ui.ts).
  * @param reference_ HTML hinter den Richtungen, z. B. wenn sie sich auf eine andere Zelle als die gegebene beziehen
  */
 export function directionsLegend(system: System, lines: readonly { normale: Vec2 }[], colors: Colors, reference_: string = ''): string[] {

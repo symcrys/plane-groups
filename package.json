@@ -11,16 +11,16 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --import ./tests/german.ts --test tests/*.test.ts pakete/gemeinsam/tests/*.test.ts",
-    "typen": "tsc -p .",
+    "test": "node --import ./tests/german.ts --test tests/*.test.ts packages/shared/tests/*.test.ts",
+    "typecheck": "tsc -p .",
     "lint": "eslint .",
-    "pdf": "node tools/skript-pdf.ts",
-    "hilfe-bilder": "vite build && node pakete/gemeinsam/tools/hilfe-bilder.ts && node pakete/gemeinsam/tools/hilfe-bilder.ts --lang de",
-    "pruefen:browser": "node tools/entwurf-pruefen.ts",
-    "test:browser": "node --test pakete/gemeinsam/tests/browser/*.test.ts"
+    "pdf": "node tools/notes-pdf.ts",
+    "help-images": "vite build && node packages/shared/tools/help-images.ts && node packages/shared/tools/help-images.ts --lang de",
+    "check:browser": "node tools/check-design.ts",
+    "test:browser": "node --test packages/shared/tests/browser/*.test.ts"
   },
   "dependencies": {
-    "kristallographie-gemeinsam": "*",
+    "crystallography-shared": "*",
     "symcrys": "0.20.0"
   },
   "devDependencies": {
@@ -42,6 +42,6 @@
     }
   },
   "workspaces": [
-    "pakete/gemeinsam"
+    "packages/shared"
   ]
 }

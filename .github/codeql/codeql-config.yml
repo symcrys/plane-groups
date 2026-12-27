@@ -2,4 +2,4 @@
 # Tests und Fremdcode.
 paths-ignore:
   - tests
-  - pakete/gemeinsam/tests
+  - packages/shared/tests

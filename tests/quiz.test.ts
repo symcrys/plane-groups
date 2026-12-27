@@ -8,24 +8,24 @@ import {
   GENERATORS, DIAGRAM, POINT_GROUP, POSITION, STRUCTURE, BOND, TILING, FEATURES, groupDistractors,
   pointGroupFromSymbol, systemFromPointGroup, posPoint,
 } from '../src/quiz-gen.ts';
-import { imageContent, decompose, colorsOff, isSketch } from '../src/quiz-bild.ts';
-import { CHAPTERS, STORAGE } from '../src/quiz-kapitel.ts';
+import { imageContent, decompose, colorsOff, isSketch } from '../src/quiz-image.ts';
+import { CHAPTERS, STORAGE } from '../src/quiz-chapters.ts';
 import {
   candidates, count_, drag, spots, check, rng, GEN_SHARE, GEN_TOTAL,
-} from 'kristallographie-gemeinsam/js/quiz-core.ts';
-import { PLANE_GROUPS } from '../src/ebenengruppen.ts';
-import { group, elements, pos } from '../src/symmetrie.ts';
-import { startState, applyHash } from '../src/zustand.ts';
-import { PRESETS } from '../src/vorgaben.ts';
-import { structureSymmetry } from '../src/struktur.ts';
+} from 'crystallography-shared/js/quiz-core.ts';
+import { PLANE_GROUPS } from '../src/plane-groups.ts';
+import { group, elements, pos } from '../src/symmetry.ts';
+import { startState, applyHash } from '../src/state.ts';
+import { PRESETS } from '../src/presets.ts';
+import { structureSymmetry } from '../src/structure.ts';
 import { moodleXML } from '../tools/moodle-export.ts';
-import { there } from './hilfen.ts';
+import { there } from './helpers.ts';
 
-import type { Vec2 } from 'kristallographie-gemeinsam/js/typen.ts';
-import type { Question, Generator, Chapter, Level } from 'kristallographie-gemeinsam/js/quiz-core.ts';
-import type { Line } from '../src/symmetrie.ts';
-import type { Determination } from '../src/bestimmung.ts';
-import type { Preset } from '../src/vorgaben.ts';
+import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Question, Generator, Chapter, Level } from 'crystallography-shared/js/quiz-core.ts';
+import type { Line } from '../src/symmetry.ts';
+import type { Determination } from '../src/determination.ts';
+import type { Preset } from '../src/presets.ts';
 /**
  * Angaben für die Nachrechnung, wie sie in src/quiz-bank.ts stehen (Frage.pruefung lässt den Aufbau offen; die
  * Typangabe prüft tsc nicht, dass sie passt, das tut der Test selbst).
@@ -34,7 +34,7 @@ export type Recheck = { art: 'zaehligkeit' | 'freiheitsgrade', gruppe: string, p
   | { art: 'flaeche', a: number, b: number, gamma: number, value_: string }
   | { art: 'abstand', a: number, gamma: number, p1: Vec2, p2: Vec2, value_: string };
 
-const notes = readFileSync(new URL('../skript.de.html', import.meta.url), 'utf8');
+const notes = readFileSync(new URL('../notes.de.html', import.meta.url), 'utf8');
 const K = '#336699';
 const F = colorsOff(new Proxy({}, { get: () => K }));
 const text = (h: string) => h.replace(/<span class="ov">(?:<i>)?([^<]*)(?:<\/i>)?<\/span>/g, '‾$1').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
@@ -177,7 +177,7 @@ test('Erzeugte Fragen: richtige Antworten aus den Daten der App', () => {
     assert.equal(q.checkRun?.letter, b, p);
     const z = startState(); applyHash(z, decompose((q.bild as string)).hash);
     const l = pos(group(symbol), z.punkt);
-    const w = (group(symbol).wyckoff.find((x) => x.b === b) as import('../src/ebenengruppen.ts').Wyckoff);
+    const w = (group(symbol).wyckoff.find((x) => x.b === b) as import('../src/plane-groups.ts').Wyckoff);
     assert.equal(l.letter, b, p);
     assert.equal(l.zaehligkeit, w.n, p);
     assert.match(text(q.antworten[0]), new RegExp(`^Zähligkeit ${w.n}, Lagesymmetrie ${w.sym.replace(/\./g, '') || '1'}$`), p);
@@ -391,7 +391,7 @@ test('Fragen: nachgerechnete Antworten (Zähligkeit, Freiheitsgrade, Gruppe eine
 });
 
 test('Seite: Links aus dem Quiz ins Skript und in die App öffnen einen neuen Tab', () => {
-  const js = readFileSync(new URL('../pakete/gemeinsam/js/quiz-seite.ts', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../packages/shared/js/quiz-page.ts', import.meta.url), 'utf8');
   const links = [...js.matchAll(/<a href="\$\{(?:skript|app)\}[^>]*>/g)].map((m) => m[0]);
   assert.ok(links.length >= 2);
   for (const a of links) assert.match(a, /target="_blank" rel="noopener"/, a);
@@ -399,7 +399,7 @@ test('Seite: Links aus dem Quiz ins Skript und in die App öffnen einen neuen Ta
 
 test('Seite: Schalter „Auch ungeprüfte Fragen zeigen“, ?entwurf schaltet ein; ohne Schalter nur geprüfte Fragen', () => {
   const html = readFileSync(new URL('../quiz.html', import.meta.url), 'utf8');
-  const js = readFileSync(new URL('../pakete/gemeinsam/js/quiz-seite.ts', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../packages/shared/js/quiz-page.ts', import.meta.url), 'utf8');
   assert.match(html, /<input type="checkbox" id="entwurf-schalter">/);
   assert.ok(html.indexOf('id="entwurf-schalter"') > html.indexOf('</form>'));
   assert.match(js, /let showDrafts = START\.has\('entwurf'\);/);
@@ -441,7 +441,7 @@ test('Fragen: auch auf Englisch verrät die Länge die richtige Antwort nicht', 
 
 test('Fragentexte: keine Block-Elemente (sie dürfen nicht in einem Absatz stehen, Prüfliste und Moodle setzen <p>)', () => {
   const block = /<(table|tbody|tr|td|div|p|ul|ol|li|h\d|figure)[\s>]/i;
-  const check_ = (q: Question | import('kristallographie-gemeinsam/js/quiz-core.ts').QuestionContent & { id: string }) => {
+  const check_ = (q: Question | import('crystallography-shared/js/quiz-core.ts').QuestionContent & { id: string }) => {
     for (const t of ([q.frage, q.erklaerung, ...(q.notes_ || []), ...q.antworten.map((a) => (typeof a === 'string' ? a : ''))].filter(Boolean) as string[])) {
       assert.ok(!block.test(t), `${q.id}: Block-Element in „${t.slice(0, 60)}…“`);
     }

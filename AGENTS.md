@@ -11,9 +11,9 @@ Ordner: `https://github.com/manganite/crystallography-common` daneben klonen.
 
 - Einrichten: `npm ci`; lokal ansehen: `npm run dev`
 - Tests: `npm test`
-- Typen und Lint: `npm run typen`, `npm run lint`
+- Typen und Lint: `npm run typecheck`, `npm run lint`
 - Build und Offline-Liste: `npm run build`, `node tools/bau-pruefen.ts`
-- Bedienung im Browser (nach dem Build): `npm run pruefen:browser` (Playwright)
+- Bedienung im Browser (nach dem Build): `npm run check:browser` (Playwright)
 
 ## Regeln, die immer gelten
 

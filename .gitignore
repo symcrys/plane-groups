@@ -1,5 +1,5 @@
 # Build (npm run build) und PDF des Skripts
-skript.pdf
+notes.pdf
 node_modules/
 # gebaute App
 dist/

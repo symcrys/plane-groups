@@ -1,43 +1,43 @@
 // Steuerung der App: Zustand, Bedienelemente, Zeichnen der Tafeln, Kenndaten.
 
 // Schriften für den Bildexport: Der Build setzt die Adresse der gebauten Datei ein
-import { initLanguage, searchWithoutLanguage, t } from 'kristallographie-gemeinsam/js/language.ts';
-import sans400 from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
-import sans400kursiv from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import sans600 from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
-import serif500 from 'kristallographie-gemeinsam/fonts/source-serif-4-latin-500-normal.woff2?url';
-import { initHelp, setTip } from 'kristallographie-gemeinsam/js/help.ts';
+import { initLanguage, searchWithoutLanguage, t } from 'crystallography-shared/js/language.ts';
+import sans400 from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
+import sans400kursiv from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
+import sans600 from 'crystallography-shared/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
+import serif500 from 'crystallography-shared/fonts/source-serif-4-latin-500-normal.woff2?url';
+import { initHelp, setTip } from 'crystallography-shared/js/help.ts';
 import { setUpZoom } from './zoom.ts';
-import { walkthroughCard } from 'kristallographie-gemeinsam/js/ablauf.ts';
-import { offline, limitEnterKey, resetAllSettings, $, input_, button, section, element, elements, graphic, exportMenu, download, toClipboard } from 'kristallographie-gemeinsam/js/seite.ts';
-import { TIPS, SECTIONS, LABELS, FIRST_STEPS, LATTICE_FIXED, FIG_TIPS } from './hilfetexte.ts';
-import { EXPERIMENTS } from './hilfe-daten.ts';
-import { CHAPTERS } from './quiz-kapitel.ts';
-import { experimentFromUrl } from 'kristallographie-gemeinsam/js/hilfe-seite.ts';
+import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
+import { offline, limitEnterKey, resetAllSettings, $, input_, button, section, element, elements, graphic, exportMenu, download, toClipboard } from 'crystallography-shared/js/page.ts';
+import { TIPS, SECTIONS, LABELS, FIRST_STEPS, LATTICE_FIXED, FIG_TIPS } from './help-texts.ts';
+import { EXPERIMENTS } from './help-data.ts';
+import { CHAPTERS } from './quiz-chapters.ts';
+import { experimentFromUrl } from 'crystallography-shared/js/help-page.ts';
 import { VERSION } from './version.ts';
-import { PLANE_GROUPS, planeGroup, SYSTEMS, BRAVAIS, ORIGIN } from './ebenengruppen.ts';
-import { group as gruppeVon, pos, mod1, pointGroup, pointOnPosition } from './symmetrie.ts';
-import { panelA, panelB, OBJECT_OUTLINE, explaining, stepActs, rotSymbol, elementsInRange, visible, metric, startPlace, stepData, opNumber, degrees } from './zeichnung.ts';
-import { derivation, elementKey, classKeys } from './herkunft.ts';
-import { explanationHTML, elementName } from './herkunft-text.ts';
-import { startState, hashOf, applyHash, FREE, LATTICE_START, LATTICE_RANGE, likePreset, fromStorage, storageState, introSeen } from './zustand.ts';
-import { structureUI } from './struktur-ui.ts';
-import { setUpFrame } from './rahmen.ts';
-import { setUpUnit } from './einheit.ts';
+import { PLANE_GROUPS, planeGroup, SYSTEMS, BRAVAIS, ORIGIN } from './plane-groups.ts';
+import { group as gruppeVon, pos, mod1, pointGroup, pointOnPosition } from './symmetry.ts';
+import { panelA, panelB, OBJECT_OUTLINE, explaining, stepActs, rotSymbol, elementsInRange, visible, metric, startPlace, stepData, opNumber, degrees } from './drawing.ts';
+import { derivation, elementKey, classKeys } from './derivation.ts';
+import { explanationHTML, elementName } from './derivation-text.ts';
+import { startState, hashOf, applyHash, FREE, LATTICE_START, LATTICE_RANGE, likePreset, fromStorage, storageState, introSeen } from './state.ts';
+import { structureUI } from './structure-ui.ts';
+import { setUpFrame } from './frame.ts';
+import { setUpUnit } from './unit.ts';
 import { aeHTML, coordHTML, opHTML, posHTML, symbolHTML, numberText, coordText, decimal, directionsLegend } from './text.ts';
-import { stereoLink, stereoNote } from './verweise.ts';
-import { stepHTML } from './schritte.ts';
-import { schoenfliesHTML, CONWAY, CONWAY_NOTE } from './symbole.ts';
+import { stereoLink, stereoNote } from './references.ts';
+import { stepHTML } from './steps.ts';
+import { schoenfliesHTML, CONWAY, CONWAY_NOTE } from './symbols.ts';
 
-import type { Vec2 } from 'kristallographie-gemeinsam/js/typen.ts';
-import type { Colors, View, Explanation, VisibleRotationPoint, VisibleLine } from './zeichnung.ts';
-import type { Group } from './symmetrie.ts';
-import type { ToggleField } from './zustand.ts';
-import type { ElementSpec } from './herkunft-text.ts';
+import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Colors, View, Explanation, VisibleRotationPoint, VisibleLine } from './drawing.ts';
+import type { Group } from './symmetry.ts';
+import type { ToggleField } from './state.ts';
+import type { ElementSpec } from './derivation-text.ts';
 
 initLanguage(); // vor allem, was Texte der Seite liest oder setzt
 
-// Elemente der Seite (index.html) über die geprüften Helfer aus pakete/gemeinsam/js/seite.ts
+// Elemente der Seite (index.html) über die geprüften Helfer aus packages/shared/js/page.ts
 // ($, eingabe, knopf, element, elemente, grafik)
 const REPO = 'https://github.com/symcrys/plane-groups';
 // Touch nach dem zuletzt benutzten Gerät (`data-zeiger` aus help.ts, Leitfaden 5.2), vor der ersten Eingabe nach der Media Query
@@ -48,7 +48,7 @@ const coarse = { get matches() { const g = document.documentElement.dataset.zeig
 const STORAGE = 'ebenen-zustand';
 let stored: unknown = null;
 try { stored = JSON.parse(localStorage.getItem(STORAGE) || 'null'); } catch { /* ohne Speicher weiter */ }
-// Speicher und Link durch dieselben Prüfungen (zustand.ts, Leitfaden Abschn. 5.2)
+// Speicher und Link durch dieselben Prüfungen (state.ts, Leitfaden Abschn. 5.2)
 const z = fromStorage(stored);
 if (location.hash.length > 1) applyHash(z, location.hash); // Link hat Vorrang
 
@@ -140,7 +140,7 @@ async function imagePNG(svgText: string): Promise<Blob> {
   (cv.getContext('2d') as CanvasRenderingContext2D).drawImage(img, 0, 0, px, px);
   return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error(t('PNG fehlgeschlagen', 'PNG failed')))), 'image/png'));
 }
-/** Export je Tafel als ein Knopf mit Menü (pakete/gemeinsam/js/seite.ts, Leitfaden Abschn. 4). Das Bild entsteht beim Klick, damit es die Ansicht dann zeigt. */
+/** Export je Tafel als ein Knopf mit Menü (packages/shared/js/page.ts, Leitfaden Abschn. 4). Das Bild entsteht beim Klick, damit es die Ansicht dann zeigt. */
 function exportButtons() {
   for (const panel of ['a', 'b']) {
     exportMenu(button(`export-${panel}`), [
@@ -168,7 +168,7 @@ function syncSelection() {
 const systemNow = () => planeGroup(z.gruppe).system;
 /** „Herkunft der Elemente“ wirkt: gewählt und mit Symmetrieelementen (ohne diese ruht es, bleibt aber gewählt). */
 const derivationActive = () => z.herkunft && z.elemente;
-/** Grund, wenn Füllen und Zoom ruhen (erklaerend in zeichnung.ts). */
+/** Grund, wenn Füllen und Zoom ruhen (erklaerend in drawing.ts). */
 const WHILE_EXPLAINING = t('solange „Schritt für Schritt“, der Aufbau oder „Herkunft der Elemente“ aktiv ist', 'while “Step by step”, the build-up or “Origin of the elements” is active');
 /**
  * Erklärungen in Tafel A (#162, Leitfaden Abschn. 5.1): Auswahl „Schritt für Schritt“, „Aufbau aus Erzeugenden“ oder
@@ -284,7 +284,7 @@ function syncControls() {
 let viewA: View | null = null;
 /** Massstab des Objekts in Tafel A (tafelA, objektMassstab), für den Treffer beim Ziehen. */
 let scaleObjectA = 1;
-/** Zoom von Tafel A ruht: in „Ebenengruppen“ während einer Erklärung (erklaerend in zeichnung.ts). */
+/** Zoom von Tafel A ruht: in „Ebenengruppen“ während einer Erklärung (erklaerend in drawing.ts). */
 const zoomIdle = () => z.modus === 'eg' && explaining(z);
 /** Ansicht von Tafel A, die beim Ziehen des Objekts stehen bleibt, bis man loslässt. */
 let fixedA: View | null = null;
@@ -479,7 +479,7 @@ function keyData() {
       <div><dt>Kristallsystem</dt><dd>${SYSTEMS[d.system].name}</dd></div>
       <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Punktgruppe</dt><dd>${pgLink} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.punktgruppe)})</span></dd></div>
-      <div><dt><a class="skript-term" href="skript.html#conway">Signatur nach Conway</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
+      <div><dt><a class="skript-term" href="notes.html#conway">Signatur nach Conway</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
       <div><dt>Operationen je Zelle</dt><dd class="num">${g.ordering}</dd></div>
       <div><dt>Ursprung</dt><dd>${originHTML(d.origin)}</dd></div>
       <div class="wide"><dt>Asymmetrische Einheit</dt><dd>${aeConditions(g)}</dd></div>
@@ -502,7 +502,7 @@ function keyData() {
       <div><dt>Crystal system</dt><dd>${SYSTEMS[d.system].name}</dd></div>
       <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Point group</dt><dd>${pgLink} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.punktgruppe)})</span></dd></div>
-      <div><dt><a class="skript-term" href="skript.html#conway">Conway signature</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
+      <div><dt><a class="skript-term" href="notes.html#conway">Conway signature</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
       <div><dt>Operations per cell</dt><dd class="num">${g.ordering}</dd></div>
       <div><dt>Origin</dt><dd>${originHTML(d.origin)}</dd></div>
       <div class="wide"><dt>Asymmetric unit</dt><dd>${aeConditions(g)}</dd></div>
@@ -555,7 +555,7 @@ function nearObject(e: TouchEvent | MouseEvent) {
   const [x0, y0, x1, y1] = OBJECT_OUTLINE; const dx = (s[0] - q[0]) / scaleObjectA; const dy = (s[1] - q[1]) / scaleObjectA;
   return Math.hypot(s[0] - q[0], s[1] - q[1]) < r || (dx >= x0 && dx <= x1 && dy >= y0 && dy <= y1);
 }
-/** Die in Tafel A sichtbaren Elemente (zeichnung.ts), mit dem aktuellen Schritt im Aufbau. */
+/** Die in Tafel A sichtbaren Elemente (drawing.ts), mit dem aktuellen Schritt im Aufbau. */
 const visibleElements = (g: Group, n: number = z.zellen) => visible(g, n, z.aufbau);
 
 /** Element unter dem Zeiger wählen (Drehpunkte vor Linien), sonst die Auswahl aufheben. */
@@ -857,8 +857,8 @@ function init() {
   };
   elements('.figswitch button').forEach((b) => b.addEventListener('click', () => showPanel(b.dataset.fig ?? 'a')));
   // Erste Schritte je Modus: beim ersten Aufruf eines Modus, wegklickbar; nicht für den Modus, in dem ein Link die
-  // App öffnet (für die Sitzung, nicht gespeichert). Gespeichert: die gesehenen Modi (introGesehen in zustand.ts).
-  // „?“ führt zur Hilfeseite (hilfe.html), dort stehen sie als Anleitung.
+  // App öffnet (für die Sitzung, nicht gespeichert). Gespeichert: die gesehenen Modi (introGesehen in state.ts).
+  // „?“ führt zur Hilfeseite (help.html), dort stehen sie als Anleitung.
   const INTRO = 'ebenen-intro';
   let seen: Set<string> = new Set();
   try { seen = introSeen(localStorage.getItem(INTRO)); } catch { /* ohne Speicher weiter */ }
@@ -879,18 +879,18 @@ function init() {
   };
   let introMode: string | null = location.hash.length > 1 ? z.modus : null;
   // Erste Schritte (kurz, zur Bedienung) und Experimente (eigener Abschnitt) mit derselben Mechanik
-  // (pakete/gemeinsam/js/ablauf.ts): Handlungen setzen den Zustand über die Link-Adresse; am Telefon zeigt die App
+  // (packages/shared/js/walkthrough.ts): Handlungen setzen den Zustand über die Link-Adresse; am Telefon zeigt die App
   // danach die Tafel mit dem Symmetriegerüst bzw. der Struktur
   // Handlungen aus Experimenten, Skript und Fragen: Die gezeigte Einheit bleibt.
   const applyTo = (h: string) => { const e = z.unit; applyHash(z, h); z.unit = e; showPanel('a'); update(); };
   const urlState = () => hashOf(z);
-  const notesUrl = (anchor: string) => `skript.html#${anchor}`;
+  const notesUrl = (anchor: string) => `notes.html#${anchor}`;
   const acts = {
     hinzufuegen: () => { sUI.setTool('hinzufuegen'); showPanel('a'); update(); },
     experimente: () => { section('m-ueben').open = true; const d = section('sec-experimente'); d.open = true; d.scrollIntoView({ block: 'nearest' }); },
   };
   const firstSteps = walkthroughCard($('ablauf'), FIRST_STEPS, { applyTo, urlState, acts, notesUrl, liste: false, onCompletion: () => closeIntro() });
-  // Reihenfolge nach den Kapiteln des Skripts (EXPERIMENTE in src/hilfe-daten.ts, gleich auf der Hilfeseite), gegliedert nach KAPITEL
+  // Reihenfolge nach den Kapiteln des Skripts (EXPERIMENTE in src/help-data.ts, gleich auf der Hilfeseite), gegliedert nach KAPITEL
   const experiments = walkthroughCard($('experimente'), EXPERIMENTS, { applyTo, urlState, acts, notesUrl, speicher: 'ebenen-experimente', kapitel: CHAPTERS });
   firstSteps.modus(z.modus); experiments.modus(z.modus);
   syncIntro = () => {

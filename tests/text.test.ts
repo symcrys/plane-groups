@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { aeHTML, coordHTML, opHTML, numberText, posHTML, coordText, decimal, directionHTML, directionsLegend } from '../src/text.ts';
-import { group } from '../src/symmetrie.ts';
-import { elementsInRange } from '../src/zeichnung.ts';
+import { group } from '../src/symmetry.ts';
+import { elementsInRange } from '../src/drawing.ts';
 
 // Querstrich als kombinierendes Zeichen, verglichen in Normalform NFC (ȳ ist auch vorkomponiert)
 const withoutTags = (s: string) => s.replace(/<span class="ov"><i>([xy])<\/i><\/span>/g, '$1̄').replace(/<[^>]+>/g, '').normalize('NFC');
@@ -58,8 +58,8 @@ test('Zahlen, Lagesymmetrie', () => {
 });
 
 test('Verweis in die Stereo-App: Pedion mit Flächenmuster, Blick senkrecht auf die Fläche (1 und m: Punktgruppe)', async () => {
-  const { stereoLink, stereoNote, STEREO_HASH } = await import('../src/verweise.ts');
-  const { PLANE_GROUPS } = await import('../src/ebenengruppen.ts');
+  const { stereoLink, stereoNote, STEREO_HASH } = await import('../src/references.ts');
+  const { PLANE_GROUPS } = await import('../src/plane-groups.ts');
   assert.equal(Object.keys(STEREO_HASH).length, 11, '10 Punktgruppen, 3m in zwei Aufstellungen');
   for (const d of PLANE_GROUPS) {
     const l = stereoLink(d);
@@ -68,11 +68,11 @@ test('Verweis in die Stereo-App: Pedion mit Flächenmuster, Blick senkrecht auf 
     if (l.includes('m=form')) assert.match(l, /f=[0-9a-z]+:a1&blick=[123]&muster=1&kugel=0&ns=0&ebene=0&strahlen=0&normalen=0&pole=0&achsen=1$/, d.symbol);
     assert.ok(!/undefined/.test(stereoNote(d)), d.symbol);
   }
-  const l = (s: string) => stereoLink((PLANE_GROUPS.find((d) => d.symbol === s) as import('../src/ebenengruppen.ts').PlaneGroup));
+  const l = (s: string) => stereoLink((PLANE_GROUPS.find((d) => d.symbol === s) as import('../src/plane-groups.ts').PlaneGroup));
   assert.equal(l('p31m'), 'https://manganite.github.io/stereography/index.html#m=form&sys=trigonal&f=31m:a1&blick=1&muster=1&kugel=0&ns=0&ebene=0&strahlen=0&normalen=0&pole=0&achsen=1');
   assert.match(l('p3m1'), /f=3m1:a1/);
   assert.equal(l('pm'), 'https://manganite.github.io/stereography/index.html#m=pg&g=mb&blick=3&kugel=0&ns=0&ebene=0&strahlen=0&achsen=1');
-  assert.match(stereoNote((PLANE_GROUPS.find((d) => d.symbol === 'pm') as import('../src/ebenengruppen.ts').PlaneGroup)), /um 90° gedreht/);
+  assert.match(stereoNote((PLANE_GROUPS.find((d) => d.symbol === 'pm') as import('../src/plane-groups.ts').PlaneGroup)), /um 90° gedreht/);
   assert.equal(l('p1'), 'https://manganite.github.io/stereography/index.html#m=pg&g=1&blick=3&kugel=0&ns=0&ebene=0&strahlen=0&achsen=1');
 });
 

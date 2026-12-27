@@ -50,8 +50,8 @@ jobs:
       - name: Tests
         run: npm test
       - name: Build
-        run: npm run build && node tools/bau-pruefen.ts
-      # PDF-Fassung des Skripts (tools/skript-pdf.ts), verlinkt im Kopf des Skripts
+        run: npm run build && node tools/check-build.ts
+      # PDF-Fassung des Skripts (tools/notes-pdf.ts), verlinkt im Kopf des Skripts
       - name: Chromium
         continue-on-error: true
         # ohne --with-deps: kein apt (Ausfall der Ubuntu-Paketquellen 11.11.2026, crystallography-common#128); die Bibliotheken sind auf dem Runner

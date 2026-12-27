@@ -21,7 +21,7 @@ test('Version: semver, gleich in src/version.ts, package.json, CHANGELOG.md und 
   assert.match(sw, /^import \{ VERSION \} from '\.\/src\/version\.ts';$/m);
 });
 
-// Die Offline-Liste schreibt der Build (vite.config.ts); dass sie die gebaute App ganz abdeckt, prüft tools/bau-pruefen.ts.
+// Die Offline-Liste schreibt der Build (vite.config.ts); dass sie die gebaute App ganz abdeckt, prüft tools/check-build.ts.
 test('Service Worker: Die Offline-Liste erfasst jede Art von Datei in public/', () => {
   const pattern = read('vite.config.ts').match(/globPatterns: \['\*\*\/\*\.\{([^}]+)\}'\]/);
   assert.ok(pattern, 'globPatterns in vite.config.ts');
@@ -31,7 +31,7 @@ test('Service Worker: Die Offline-Liste erfasst jede Art von Datei in public/', 
     return statSync(join(ROOT, p)).isDirectory() ? walk(p) : [p];
   });
   for (const p of walk('public')) {
-    if (/public[\\/](_headers|_redirects|lizenzen[\\/])/.test(p)) continue; // Anweisungen an Cloudflare, Lizenztexte
+    if (/public[\\/](_headers|_redirects|licenses[\\/])/.test(p)) continue; // Anweisungen an Cloudflare, Lizenztexte
     assert.ok(extensions.includes(p.split('.').pop() ?? ''), `nicht offline: ${p}`);
   }
 });
@@ -46,14 +46,14 @@ test('Jede Seite wird gebaut und bei Seitenaufrufen aus ihrem eigenen Cache-Eint
 });
 
 test('Skript als PDF: Werkzeug, Link im Skript, Erzeugen bei Deploy und Release', () => {
-  assert.match(read('pakete/gemeinsam/tools/skript-pdf.ts'), /outline: true/);
-  assert.match(read('tools/skript-pdf.ts'), /from 'kristallographie-gemeinsam\/tools\/skript-pdf\.ts'/);
-  assert.match(read('skript.html'), /<a class="linkcopy" href="skript\.pdf"/);
-  assert.match(read('skript.de.html'), /<a class="linkcopy" href="skript\.de\.pdf"/);
+  assert.match(read('packages/shared/tools/notes-pdf.ts'), /outline: true/);
+  assert.match(read('tools/notes-pdf.ts'), /from 'crystallography-shared\/tools\/notes-pdf\.ts'/);
+  assert.match(read('notes.html'), /<a class="linkcopy" href="notes\.pdf"/);
+  assert.match(read('notes.de.html'), /<a class="linkcopy" href="notes\.de\.pdf"/);
   assert.match(read('.github/workflows/deploy.yml'), /npm run build[\s\S]*npm run pdf/);
   const rel = read('.github/workflows/release.yml');
-  assert.match(rel, /npm run build[\s\S]*node tools\/skript-pdf\.ts "Plane-groups-notes-\$\{GITHUB_REF_NAME\}\.pdf"/);
+  assert.match(rel, /npm run build[\s\S]*node tools\/notes-pdf\.ts "Plane-groups-notes-\$\{GITHUB_REF_NAME\}\.pdf"/);
   assert.match(rel, /files: Plane-groups-notes-\$\{\{ github\.ref_name \}\}\*\.pdf/);
-  // Der Service Worker liefert Dateien wie skript.pdf aus dem Netz, nicht die Startseite
+  // Der Service Worker liefert Dateien wie notes.pdf aus dem Netz, nicht die Startseite
   assert.match(sw, /const file = /);
 });
