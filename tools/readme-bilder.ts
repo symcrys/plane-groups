@@ -17,85 +17,85 @@ import { server } from 'kristallographie-gemeinsam/tools/server.ts';
  * ausschnitt: Selektor, sonst das ganze Fenster; hoehe: höchstens so viele CSS-Pixel von oben (Ausschnitt bzw. Fenster);
  * vorher: Klick auf einen Selektor oder Ziehen über Punkte in Bruchteilen eines Elements.
  */
-export type Handlung = { klick: string } | { ziehen: string, punkte: [number, number][] };
-export type Bild = { datei: string, seite?: string, adresse: string, ausschnitt?: string, hoehe?: number, breite?: number,
-  vorher?: Handlung[] };
+export type Action = { klick: string } | { drag: string, points: [number, number][] };
+export type Figure = { file: string, page?: string, urlState: string, ausschnitt?: string, height?: number, width?: number,
+  previous?: Action[] };
 
 /** Ein Strich im Entwurf (Werkzeug „Zeichnen“), Punkte in Bruchteilen von Tafel A. */
-const STRICHE: Handlung[] = [
+const STROKES: Action[] = [
   { klick: '#s-werkzeug-zeichnen' },
-  { ziehen: '#bild-a', punkte: [[0.36, 0.3], [0.44, 0.33], [0.5, 0.4], [0.52, 0.5], [0.5, 0.58]] },
-  { ziehen: '#bild-a', punkte: [[0.6, 0.32], [0.62, 0.38], [0.6, 0.44], [0.56, 0.47]] },
+  { drag: '#bild-a', points: [[0.36, 0.3], [0.44, 0.33], [0.5, 0.4], [0.52, 0.5], [0.5, 0.58]] },
+  { drag: '#bild-a', points: [[0.6, 0.32], [0.62, 0.38], [0.6, 0.44], [0.56, 0.47]] },
   { klick: '#s-werkzeug-verschieben' },
 ];
-const ENTWURF = '#m=entwurf&g=p4gm&basis=blatt,1,1/5,1/8,30;atom,2,1/2,0,0';
+const DESIGN = '#m=entwurf&g=p4gm&basis=blatt,1,1/5,1/8,30;atom,2,1/2,0,0';
 
-export const BILDER: Bild[] = [
-  { datei: 'docs/screenshot.png', adresse: '#m=eg&g=p4gm' },
+export const IMAGES: Figure[] = [
+  { file: 'docs/screenshot.png', urlState: '#m=eg&g=p4gm' },
   // Ebenengruppen
-  { datei: 'docs/readme/eg-schritt.png', adresse: '#m=eg&g=p4mm&schritt=4', ausschnitt: '#bild-a' },
-  { datei: 'docs/readme/eg-herkunft.png', adresse: '#m=eg&g=p4gm&herkunft=1&erkl=4;0,0', ausschnitt: '#bild-a' },
-  { datei: 'docs/readme/eg-muster.png', adresse: '#m=eg&g=p4gm&mel=1', ausschnitt: '#bild-b' },
+  { file: 'docs/readme/eg-schritt.png', urlState: '#m=eg&g=p4mm&schritt=4', ausschnitt: '#bild-a' },
+  { file: 'docs/readme/eg-herkunft.png', urlState: '#m=eg&g=p4gm&herkunft=1&erkl=4;0,0', ausschnitt: '#bild-a' },
+  { file: 'docs/readme/eg-muster.png', urlState: '#m=eg&g=p4gm&mel=1', ausschnitt: '#bild-b' },
   // Gitter und Basis
-  { datei: 'docs/readme/struktur-hbn.png', adresse: '#m=struktur&v=hbn', ausschnitt: '#bild-a' },
-  { datei: 'docs/readme/struktur-parkett.png', adresse: '#m=struktur&v=a3464', ausschnitt: '#bild-b' },
-  { datei: 'docs/readme/struktur-mauer.png', adresse: '#m=struktur&v=fisch', ausschnitt: '#bild-b' },
+  { file: 'docs/readme/struktur-hbn.png', urlState: '#m=struktur&v=hbn', ausschnitt: '#bild-a' },
+  { file: 'docs/readme/struktur-parkett.png', urlState: '#m=struktur&v=a3464', ausschnitt: '#bild-b' },
+  { file: 'docs/readme/struktur-mauer.png', urlState: '#m=struktur&v=fisch', ausschnitt: '#bild-b' },
   // Muster entwerfen
-  { datei: 'docs/readme/entwurf-zeichnen.png', adresse: ENTWURF, vorher: STRICHE, ausschnitt: '.p-a', hoehe: 530 },
-  { datei: 'docs/readme/entwurf-muster.png', adresse: `${ENTWURF}&tap=1`, vorher: STRICHE, ausschnitt: '#bild-b' },
-  { datei: 'docs/readme/entwurf-ranken.png', adresse: '#m=entwurf&g=p6&basis=ranke,1,1/3,1/8,20;tropfen,2,3/5,1/3,40&tap=1', ausschnitt: '#bild-b' },
+  { file: 'docs/readme/entwurf-zeichnen.png', urlState: DESIGN, previous: STROKES, ausschnitt: '.p-a', height: 530 },
+  { file: 'docs/readme/entwurf-muster.png', urlState: `${DESIGN}&tap=1`, previous: STROKES, ausschnitt: '#bild-b' },
+  { file: 'docs/readme/entwurf-ranken.png', urlState: '#m=entwurf&g=p6&basis=ranke,1,1/3,1/8,20;tropfen,2,3/5,1/3,40&tap=1', ausschnitt: '#bild-b' },
   // Skript, Quiz, Hilfe
-  { datei: 'docs/readme/skript.png', seite: 'skript.html', adresse: '#gleitspiegelung', breite: 1280, hoehe: 800 },
-  { datei: 'docs/readme/quiz.png', seite: 'quiz.html', adresse: '', breite: 1280, hoehe: 800 },
-  { datei: 'docs/readme/hilfe.png', seite: 'hilfe.html', adresse: '#entwurf-tafel-a', breite: 1280, hoehe: 800 },
+  { file: 'docs/readme/skript.png', page: 'skript.html', urlState: '#gleitspiegelung', width: 1280, height: 800 },
+  { file: 'docs/readme/quiz.png', page: 'quiz.html', urlState: '', width: 1280, height: 800 },
+  { file: 'docs/readme/hilfe.png', page: 'hilfe.html', urlState: '#entwurf-tafel-a', width: 1280, height: 800 },
 ];
 
-const BREITE = 1440, HOEHE = 860;
+const WIDTH = 1440, HEIGHT = 860;
 
-export async function readmeBilder(root: string, bilder: Bild[], chrome: string | undefined = process.env.CHROMIUM_PFAD) {
+export async function readmeImages(root: string, images: Figure[], chrome: string | undefined = process.env.CHROMIUM_PFAD) {
   const require = createRequire(import.meta.url);
   const { chromium }: typeof import('playwright') = require('playwright');
   const srv = await server(root);
   const basis = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/`;
   const browser = await chromium.launch({ ...(chrome ? { executablePath: chrome } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
-    for (const b of bilder) {
-      const ctx = await browser.newContext({ colorScheme: 'light', viewport: { width: b.breite ?? BREITE, height: HOEHE }, deviceScaleFactor: 1.5, serviceWorkers: 'block', reducedMotion: 'reduce' });
+    for (const b of images) {
+      const ctx = await browser.newContext({ colorScheme: 'light', viewport: { width: b.width ?? WIDTH, height: HEIGHT }, deviceScaleFactor: 1.5, serviceWorkers: 'block', reducedMotion: 'reduce' });
       try {
         const page = await ctx.newPage();
-        const fehler: string[] = [];
-        page.on('pageerror', (e) => fehler.push(e.message));
-        await page.goto(basis + (b.seite ?? 'index.html') + b.adresse, { waitUntil: 'load' });
+        const error: string[] = [];
+        page.on('pageerror', (e) => error.push(e.message));
+        await page.goto(basis + (b.page ?? 'index.html') + b.urlState, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
         // Erste Schritte nicht im Bild
         await page.evaluate(() => document.querySelectorAll('#intro').forEach((e) => e.remove()));
         await page.waitForTimeout(400);
-        for (const h of b.vorher ?? []) {
+        for (const h of b.previous ?? []) {
           if ('klick' in h) { await page.click(h.klick, { timeout: 5000 }); continue; }
-          const box = await page.locator(h.ziehen).boundingBox();
-          if (!box) throw new Error(`${b.datei}: ${h.ziehen} nicht sichtbar`);
-          const [x0, y0] = h.punkte[0];
+          const box = await page.locator(h.drag).boundingBox();
+          if (!box) throw new Error(`${b.file}: ${h.drag} nicht sichtbar`);
+          const [x0, y0] = h.points[0];
           await page.mouse.move(box.x + x0 * box.width, box.y + y0 * box.height);
           await page.mouse.down();
-          for (const [x, y] of h.punkte.slice(1)) await page.mouse.move(box.x + x * box.width, box.y + y * box.height, { steps: 8 });
+          for (const [x, y] of h.points.slice(1)) await page.mouse.move(box.x + x * box.width, box.y + y * box.height, { steps: 8 });
           await page.mouse.up();
         }
         await page.mouse.move(0, 0);
         await page.waitForTimeout(300);
-        if (fehler.length) throw new Error(`${b.datei}: ${fehler.join('; ')}`);
-        const pfad = join(root, b.datei);
-        mkdirSync(dirname(pfad), { recursive: true });
+        if (error.length) throw new Error(`${b.file}: ${error.join('; ')}`);
+        const path_ = join(root, b.file);
+        mkdirSync(dirname(path_), { recursive: true });
         if (b.ausschnitt) {
           const el = page.locator(b.ausschnitt).first();
           await el.scrollIntoViewIfNeeded();
           const r = await el.boundingBox();
-          if (!r) throw new Error(`${b.datei}: ${b.ausschnitt} nicht sichtbar`);
-          const clip = { x: r.x, y: r.y, width: r.width, height: Math.min(r.height, b.hoehe ?? r.height) };
-          await page.screenshot({ path: pfad, clip, animations: 'disabled' });
+          if (!r) throw new Error(`${b.file}: ${b.ausschnitt} nicht sichtbar`);
+          const clip = { x: r.x, y: r.y, width: r.width, height: Math.min(r.height, b.height ?? r.height) };
+          await page.screenshot({ path: path_, clip, animations: 'disabled' });
         } else {
-          await page.screenshot({ path: pfad, clip: { x: 0, y: 0, width: b.breite ?? BREITE, height: Math.min(b.hoehe ?? HOEHE, HOEHE) }, animations: 'disabled' });
+          await page.screenshot({ path: path_, clip: { x: 0, y: 0, width: b.width ?? WIDTH, height: Math.min(b.height ?? HEIGHT, HEIGHT) }, animations: 'disabled' });
         }
-        console.log(b.datei);
+        console.log(b.file);
       } finally {
         await ctx.close();
       }
@@ -107,5 +107,5 @@ export async function readmeBilder(root: string, bilder: Bild[], chrome: string 
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  await readmeBilder(join(dirname(fileURLToPath(import.meta.url)), '..'), BILDER);
+  await readmeImages(join(dirname(fileURLToPath(import.meta.url)), '..'), IMAGES);
 }

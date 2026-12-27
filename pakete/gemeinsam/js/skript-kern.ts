@@ -3,17 +3,17 @@
 // Die Abbildungen selbst zeichnet jede App mit ihrem eigenen Code. Stile in css/skript.css.
 
 import { t } from './language.ts';
-import { elemente } from './seite.ts';
+import { elements } from './seite.ts';
 
 /**
  * „In der App öffnen“ an die Bildunterschrift einer Abbildung mit data-app (Link-Adresse der App).
  */
-export function appLink(fig: HTMLElement, seite: string = 'index.html') {
+export function appLink(fig: HTMLElement, page: string = 'index.html') {
   const cap = fig.querySelector('figcaption');
   if (!cap || cap.querySelector('.to-app')) return;
   const a = document.createElement('a');
   a.className = 'to-app';
-  a.href = seite + fig.dataset.app;
+  a.href = page + fig.dataset.app;
   a.textContent = fig.closest('.fig-grid5') ? t('App', 'App') : t('In der App öffnen', 'Open in the app');
   cap.append(' ', a);
 }
@@ -23,35 +23,35 @@ export function appLink(fig: HTMLElement, seite: string = 'index.html') {
 // Safari auf iPhone/iPad etwa 8). Nur Abbildungen in der Nähe des sichtbaren Bereichs leben: beim Hineinscrollen
 // zeigen(fig), beim Verlassen freigeben(fig). Rückgabe: lebt(fig), z. B. um nach einem asynchronen Laden zu prüfen,
 // ob die Abbildung inzwischen wieder aus dem Bild gescrollt ist.
-export function nachladen(figs: Element[], { zeigen, freigeben, fehlertext = t('Die Abbildung konnte nicht geladen werden.', 'The figure could not be loaded.'), rand = '300px 0px' }: { zeigen: (fig: Element) => unknown, freigeben: (fig: Element) => void, fehlertext?: string, rand?: string }): { lebt: (fig: Element) => boolean } {
+export function reload(figs: Element[], { zeigen: show, release, errorText = t('Die Abbildung konnte nicht geladen werden.', 'The figure could not be loaded.'), edge = '300px 0px' }: { zeigen: (fig: Element) => unknown, release: (fig: Element) => void, errorText?: string, edge?: string }): { alive: (fig: Element) => boolean } {
   const live: Set<Element> = new Set();
-  const lebt = (fig: Element) => live.has(fig);
-  if (!figs.length) return { lebt };
+  const alive = (fig: Element) => live.has(fig);
+  if (!figs.length) return { alive };
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
-      if (!e.isIntersecting) { live.delete(e.target); freigeben(e.target); continue; }
+      if (!e.isIntersecting) { live.delete(e.target); release(e.target); continue; }
       if (live.has(e.target)) continue;
       live.add(e.target);
       let p;
-      try { p = Promise.resolve(zeigen(e.target)); } catch (err) { p = Promise.reject(err); }
+      try { p = Promise.resolve(show(e.target)); } catch (err) { p = Promise.reject(err); }
       p.catch((err) => {
         const art = e.target.querySelector('.fig-art');
-        if (art) art.innerHTML = `<p class="fig-err">${fehlertext}</p>`;
+        if (art) art.innerHTML = `<p class="fig-err">${errorText}</p>`;
         console.error(err);
       });
     }
-  }, { rootMargin: rand });
+  }, { rootMargin: edge });
   figs.forEach((f) => io.observe(f));
-  return { lebt };
+  return { alive };
 }
 
 // ------------------------------------------------------------------ Querstriche in gezeichneten Abbildungen
 // In SVG-Text sitzt text-decoration: overline auf Höhe der Oberlänge, deutlich zu hoch, und läuft über
 // benachbarte Ziffern durch. Deshalb eigene Striche knapp über jeder Ziffer
 // (<tspan class="ovs">); Lage aus der gerenderten Schrift, Farbe wie der Text.
-export function querstriche() {
+export function overbars() {
   for (const old of document.querySelectorAll('.ovs-bar')) old.remove();
-  for (const text of elemente('figure svg text', SVGTextElement)) {
+  for (const text of elements('figure svg text', SVGTextElement)) {
     const marked = [...text.querySelectorAll('tspan.ovs')];
     if (!marked.length) continue;
     const cs = getComputedStyle(text);
@@ -80,10 +80,10 @@ export function querstriche() {
 }
 
 // ------------------------------------------------------------------ Inhaltsverzeichnis
-export function inhaltsverzeichnis() {
+export function toc() {
   const links = [...document.querySelectorAll('.toc a[href^="#"]')];
   const byId = new Map(links.map((a) => [(a.getAttribute('href') ?? '').slice(1), a]));
-  const secs = elemente('main section[id]').filter((s) => byId.has(s.id));
+  const secs = elements('main section[id]').filter((s) => byId.has(s.id));
   if (!secs.length) return;
   // Vertiefungen im Inhaltsverzeichnis kennzeichnen; die Einstufung steht nur am Abschnitt (data-level)
   for (const s of secs) {
@@ -123,94 +123,94 @@ export function inhaltsverzeichnis() {
 // - ein Zitat „Werk, Abschn. x.y“ (Komma davor) oder mit Seitenangabe („Abschn. 7.2, S. 104“).
 // Die Tests der Apps prüfen mit pruefeAbschnittsverweise, dass jeder Verweis einen Abschnitt trifft.
 
-const ZAHL = String.raw`\d+\.\d+(?![.\d]*\d)`;
-const VERWEIS = new RegExp(String.raw`(?:Abschnitt(?:e|en|s)?|Abschn\.|\b[Ss]ections?)\s+${ZAHL}(?:\s*(?:,|und|bis|and|to|–|-)\s*${ZAHL})*`, 'g');
+const NUMBER = String.raw`\d+\.\d+(?![.\d]*\d)`;
+const REFERENCE = new RegExp(String.raw`(?:Abschnitt(?:e|en|s)?|Abschn\.|\b[Ss]ections?)\s+${NUMBER}(?:\s*(?:,|und|bis|and|to|–|-)\s*${NUMBER})*`, 'g');
 /** Werke, deren Abschnitte ein Skript zitiert; ein Verweis im selben Satz ohne Zitierform wird gemeldet. */
-const WERKE = /Borchardt|Hoffmann|Kleber|Schwarzenbach|Conway|Paufler|Brückler|Rosebrock|Glosauer|Wipf|Wagner|Schattschneider|Grünbaum|ebenda/;
+const WORKS = /Borchardt|Hoffmann|Kleber|Schwarzenbach|Conway|Paufler|Brückler|Rosebrock|Glosauer|Wipf|Wagner|Schattschneider|Grünbaum|ebenda/;
 
 /** Grenze zwischen zwei Textknoten bzw. Elementen im Text, den abschnitte() und skriptGliederung() bilden. */
-const GRENZE = '\u0001';
-const OHNE_GRENZE = new RegExp(GRENZE, 'g');
+const LIMIT = '\u0001';
+const NO_LIMIT = new RegExp(LIMIT, 'g');
 
 /**
  * Verweise auf eigene Abschnitte in einem Text, je Nummer ein Treffer. Der erste Treffer eines Verweises beginnt
  * beim Wort („Abschnitt 4.2“), weitere stehen nur auf ihrer Nummer („und 3.4“); `einzeln` heisst: ein Verweis mit nur
  * einer Nummer. Zitate anderer Werke (Komma davor, Seitenangabe danach) zählen nicht.
  */
-export function abschnittsverweise(text: string): { start: number, ende: number, nummer: string, einzeln: boolean }[] {
-  const treffer: { start: number, ende: number, nummer: string, einzeln: boolean }[] = [];
-  for (const m of text.matchAll(VERWEIS)) {
+export function sectionLinks(text: string): { start: number, ende: number, number_: string, single: boolean }[] {
+  const hit: { start: number, ende: number, number_: string, single: boolean }[] = [];
+  for (const m of text.matchAll(REFERENCE)) {
     const start = m.index ?? 0;
     const ende = start + m[0].length;
-    if (/,\s*$/.test(text.slice(Math.max(0, start - 20), start).replace(OHNE_GRENZE, ''))) continue;
-    if (/^,\s*(?:S\.|pp?\.)\s/.test(text.slice(ende, ende + 20).replace(OHNE_GRENZE, ''))) continue;
-    const zahlen = [...m[0].matchAll(new RegExp(ZAHL, 'g'))];
-    zahlen.forEach((z, i) => {
+    if (/,\s*$/.test(text.slice(Math.max(0, start - 20), start).replace(NO_LIMIT, ''))) continue;
+    if (/^,\s*(?:S\.|pp?\.)\s/.test(text.slice(ende, ende + 20).replace(NO_LIMIT, ''))) continue;
+    const nums = [...m[0].matchAll(new RegExp(NUMBER, 'g'))];
+    nums.forEach((z, i) => {
       const s = start + (z.index ?? 0);
-      treffer.push({ start: i ? s : start, ende: s + z[0].length, nummer: z[0], einzeln: zahlen.length === 1 });
+      hit.push({ start: i ? s : start, ende: s + z[0].length, number_: z[0], single: nums.length === 1 });
     });
   }
-  return treffer;
+  return hit;
 }
 
-const LEER = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+const EMPTY = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const BLOCK = new Set(['p', 'li', 'ul', 'ol', 'dl', 'dt', 'dd', 'div', 'section', 'article', 'figure', 'figcaption',
   'table', 'caption', 'tr', 'td', 'th', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'nav', 'header', 'footer', 'main', 'aside', 'details', 'summary']);
-const ENTITAETEN: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", ndash: '–', mdash: '—', thinsp: ' ' };
-const entschluesseln = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (e, n) => {
+const ENTITIES: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", ndash: '–', mdash: '—', thinsp: ' ' };
+const decode = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (e, n) => {
   if (n[0] === '#') return String.fromCodePoint(n[1] === 'x' || n[1] === 'X' ? parseInt(n.slice(2), 16) : Number(n.slice(1)));
-  return ENTITAETEN[n] ?? e;
+  return ENTITIES[n] ?? e;
 });
 
 /**
  * Gliederung und Text eines Skripts aus dem HTML, ohne Browser (für die Tests der Apps): Nummern der Abschnitte wie
  * abschnitte() sie vergibt, und der Text des Artikels, in dem Links und .quellen durch Platzhalter ersetzt sind.
  */
-export function skriptGliederung(html: string): { nummern: Map<string, { id: string, titel: string }>, text: string } {
-  const nummern: Map<string, { id: string, titel: string }> = new Map();
-  const stapel: { tag: string, klasse: string, id: string, kapitel?: { nr: string, n: number } }[] = [];
+export function notesOutline(html: string): { numbers: Map<string, { id: string, titel: string }>, text: string } {
+  const numbers: Map<string, { id: string, titel: string }> = new Map();
+  const pile: { tag: string, cls: string, id: string, kapitel?: { nr: string, n: number } }[] = [];
   let text = '';
-  let kapitelNr: { nr: string, n: number } | null = null; // Kapitel, dessen <h2> gerade gelesen wird
-  let nrText = '';
-  let h3: { nummer: string, id: string } | null = null;
+  let chapterNo: { nr: string, n: number } | null = null; // Kapitel, dessen <h2> gerade gelesen wird
+  let noText = '';
+  let h3: { number_: string, id: string } | null = null;
   let h3Text = '';
   const tok = /<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<(\/?)([a-zA-Z][a-zA-Z0-9]*)((?:[^>"']|"[^"]*"|'[^']*')*)>|([^<]+)/g;
   for (const m of html.matchAll(tok)) {
-    const [, , zu, name, attr = '', roh] = m;
-    if (roh !== undefined) {
-      if (!stapel.some((e) => e.tag === 'article')) continue;
-      const t = entschluesseln(roh);
-      const gesperrt = stapel.some((e) => ['a', 'h1', 'h2', 'h3', 'svg'].includes(e.tag) || /\bquellen\b/.test(e.klasse));
-      text += gesperrt ? '\u0000'.repeat(t.length) : t;
-      if (stapel.some((e) => e.klasse.split(/\s+/).includes('nr')) && kapitelNr) nrText += t;
+    const [, , to_, name, attr = '', raw] = m;
+    if (raw !== undefined) {
+      if (!pile.some((e) => e.tag === 'article')) continue;
+      const t = decode(raw);
+      const locked = pile.some((e) => ['a', 'h1', 'h2', 'h3', 'svg'].includes(e.tag) || /\bquellen\b/.test(e.cls));
+      text += locked ? '\u0000'.repeat(t.length) : t;
+      if (pile.some((e) => e.cls.split(/\s+/).includes('nr')) && chapterNo) noText += t;
       if (h3) h3Text += t;
       continue;
     }
     if (!name) continue;
     const tag = name.toLowerCase();
-    text += BLOCK.has(tag) ? '\n' : GRENZE;
-    if (zu) {
-      const i = stapel.map((e) => e.tag).lastIndexOf(tag);
+    text += BLOCK.has(tag) ? '\n' : LIMIT;
+    if (to_) {
+      const i = pile.map((e) => e.tag).lastIndexOf(tag);
       if (i < 0) continue;
-      if (tag === 'h2' && kapitelNr) { kapitelNr.nr = nrText.trim(); kapitelNr = null; }
-      if (tag === 'h3' && h3) { nummern.set(h3.nummer, { id: h3.id, titel: h3Text.replace(/\s+/g, ' ').trim() }); h3 = null; }
-      stapel.length = i;
+      if (tag === 'h2' && chapterNo) { chapterNo.nr = noText.trim(); chapterNo = null; }
+      if (tag === 'h3' && h3) { numbers.set(h3.number_, { id: h3.id, titel: h3Text.replace(/\s+/g, ' ').trim() }); h3 = null; }
+      pile.length = i;
       continue;
     }
-    if (LEER.has(tag) || /\/\s*$/.test(attr)) continue;
-    const klasse = attr.match(/(?:^|\s)class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/)?.slice(1).find((x) => x !== undefined) ?? '';
+    if (EMPTY.has(tag) || /\/\s*$/.test(attr)) continue;
+    const cls = attr.match(/(?:^|\s)class\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/)?.slice(1).find((x) => x !== undefined) ?? '';
     const id = attr.match(/(?:^|\s)id\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/)?.slice(1).find((x) => x !== undefined) ?? '';
-    const oben = stapel[stapel.length - 1];
-    const eintrag: { tag: string, klasse: string, id: string, kapitel?: { nr: string, n: number } } = { tag, klasse, id };
-    if (tag === 'section' && oben?.tag === 'article') eintrag.kapitel = { nr: '', n: 0 };
-    if (tag === 'h2' && oben?.kapitel) { kapitelNr = oben.kapitel; nrText = ''; }
-    if (tag === 'h3' && oben?.tag === 'section') {
-      const kap = stapel[stapel.length - 2]?.kapitel;
-      if (kap?.nr) { h3 = { nummer: `${kap.nr}.${++kap.n}`, id: oben.id }; h3Text = ''; }
+    const top_ = pile[pile.length - 1];
+    const entry: { tag: string, cls: string, id: string, kapitel?: { nr: string, n: number } } = { tag, cls, id };
+    if (tag === 'section' && top_?.tag === 'article') entry.kapitel = { nr: '', n: 0 };
+    if (tag === 'h2' && top_?.kapitel) { chapterNo = top_.kapitel; noText = ''; }
+    if (tag === 'h3' && top_?.tag === 'section') {
+      const ch = pile[pile.length - 2]?.kapitel;
+      if (ch?.nr) { h3 = { number_: `${ch.nr}.${++ch.n}`, id: top_.id }; h3Text = ''; }
     }
-    stapel.push(eintrag);
+    pile.push(entry);
   }
-  return { nummern, text };
+  return { numbers, text };
 }
 
 /**
@@ -218,48 +218,48 @@ export function skriptGliederung(html: string): { nummern: Map<string, { id: str
  * und steht nicht im selben Satz wie ein zitiertes Werk (dort gehört die Zitierform „Werk, Abschn. x.y“ hin).
  * Rückgabe: Befunde (leer, wenn alles stimmt) und die Zahl der Verweise.
  */
-export function pruefeAbschnittsverweise(html: string): { befunde: string[], verweise: number } {
-  const { nummern, text } = skriptGliederung(html);
-  const befunde: string[] = [];
-  for (const [nummer, { id, titel }] of nummern) if (!id) befunde.push(`Abschnitt ${nummer} „${titel}“ hat keine id; Verweise darauf werden kein Link`);
-  const treffer = abschnittsverweise(text);
+export function checkSectionLinks(html: string): { findings: string[], links_: number } {
+  const { numbers, text } = notesOutline(html);
+  const findings: string[] = [];
+  for (const [number_, { id, titel: title }] of numbers) if (!id) findings.push(`Abschnitt ${number_} „${title}“ hat keine id; Verweise darauf werden kein Link`);
+  const hit = sectionLinks(text);
   // Verweise, die über eine Elementgrenze reichen („Abschnitt <b>4.5</b>“), verlinkt abschnitte() nicht
-  const ohne = abschnittsverweise(text.replace(OHNE_GRENZE, '')).map((t) => t.nummer);
-  for (const t of treffer) ohne.splice(ohne.indexOf(t.nummer), 1);
-  for (const n of ohne) befunde.push(`Verweis auf Abschnitt ${n} über eine Elementgrenze (Wort und Nummer im selben Text schreiben)`);
-  for (const t of treffer) {
-    const umfeld = text.slice(Math.max(0, t.start - 40), t.ende + 20).replaceAll('\u0000', '').replaceAll(GRENZE, '').replace(/\s+/g, ' ');
-    if (!nummern.has(t.nummer)) befunde.push(`Abschnitt ${t.nummer} gibt es nicht: „…${umfeld}…“`);
+  const without = sectionLinks(text.replace(NO_LIMIT, '')).map((t) => t.number_);
+  for (const t of hit) without.splice(without.indexOf(t.number_), 1);
+  for (const n of without) findings.push(`Verweis auf Abschnitt ${n} über eine Elementgrenze (Wort und Nummer im selben Text schreiben)`);
+  for (const t of hit) {
+    const environment = text.slice(Math.max(0, t.start - 40), t.ende + 20).replaceAll('\u0000', '').replaceAll(LIMIT, '').replace(/\s+/g, ' ');
+    if (!numbers.has(t.number_)) findings.push(`Abschnitt ${t.number_} gibt es nicht: „…${environment}…“`);
     // den Titel setzt abschnitte() selbst dazu; von Hand geschrieben stünde er doppelt
-    else if (t.einzeln && /^\s*[„“"]/.test(text.slice(t.ende, t.ende + 3).replace(OHNE_GRENZE, ''))) befunde.push(`Abschnitt ${t.nummer}: Titel steht schon im Text (setzt das Skript selbst dazu): „…${umfeld}…“`);
-    const satz = text.slice(0, t.start).split(/[.!?]\s|\n/).pop() ?? '';
-    if (WERKE.test(satz)) befunde.push(`Abschnitt ${t.nummer} im Satz eines zitierten Werks (Zitierform „Werk, Abschn. x.y“?): „…${umfeld}…“`);
+    else if (t.single && /^\s*[„“"]/.test(text.slice(t.ende, t.ende + 3).replace(NO_LIMIT, ''))) findings.push(`Abschnitt ${t.number_}: Titel steht schon im Text (setzt das Skript selbst dazu): „…${environment}…“`);
+    const sentence = text.slice(0, t.start).split(/[.!?]\s|\n/).pop() ?? '';
+    if (WORKS.test(sentence)) findings.push(`Abschnitt ${t.number_} im Satz eines zitierten Werks (Zitierform „Werk, Abschn. x.y“?): „…${environment}…“`);
   }
-  return { befunde, verweise: treffer.length };
+  return { findings, links_: hit.length };
 }
 
 /**
  * Abschnittsnummern in Überschriften und Inhaltsverzeichnis schreiben und Verweise im Text verlinken (#85). Vor
  * inhaltsverzeichnis() aufrufen. Rückgabe: Nummer → Abschnitt.
  */
-export function abschnitte(): Map<string, HTMLElement> {
-  const nummern: Map<string, HTMLElement> = new Map();
-  const artikel = document.querySelector('main article');
-  if (!artikel) return nummern;
-  for (const kap of artikel.querySelectorAll(':scope > section')) {
-    const nr = kap.querySelector(':scope > h2 .nr')?.textContent?.trim();
-    if (!nr) continue;
+export function sections(): Map<string, HTMLElement> {
+  const numbers: Map<string, HTMLElement> = new Map();
+  const article = document.querySelector('main article');
+  if (!article) return numbers;
+  for (const ch of article.querySelectorAll(':scope > section')) {
+    const no_ = ch.querySelector(':scope > h2 .nr')?.textContent?.trim();
+    if (!no_) continue;
     let n = 0;
-    for (const s of kap.querySelectorAll(':scope > section')) {
+    for (const s of ch.querySelectorAll(':scope > section')) {
       const h = s.querySelector(':scope > h3');
       if (!(s instanceof HTMLElement) || !h) continue;
-      const nummer = `${nr}.${++n}`;
-      nummern.set(nummer, s);
+      const number_ = `${no_}.${++n}`;
+      numbers.set(number_, s);
       if (h.querySelector(':scope > .nr')) continue;
       s.dataset.titel = (h.textContent ?? '').replace(/\s+/g, ' ').trim();
       const span = document.createElement('span');
       span.className = 'nr';
-      span.textContent = nummer;
+      span.textContent = number_;
       // Leerzeichen nach der Nummer, damit Lesezeichen im PDF und vorgelesener Text „8.2 Titel“ lauten
       h.prepend(span, ' ');
       const toc = s.id ? document.querySelector(`.toc a[href="#${CSS.escape(s.id)}"]`) : null;
@@ -267,39 +267,39 @@ export function abschnitte(): Map<string, HTMLElement> {
     }
   }
   // Text des Artikels am Stück, damit Komma und Seitenangabe über Grenzen von Elementen hinweg erkannt werden
-  const teile: { node: Text, start: number }[] = [];
+  const parts: { node: Text, start: number }[] = [];
   let text = '';
   let block: Element | null = null;
-  const w = document.createTreeWalker(artikel, NodeFilter.SHOW_TEXT);
+  const w = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
   for (let node = (w.nextNode() as Text | null); node; node = (w.nextNode() as Text | null)) {
     const el = node.parentElement;
     const b = el?.closest(`${[...BLOCK].join(',')}`) ?? null;
-    text += b !== block ? '\n' : GRENZE;
+    text += b !== block ? '\n' : LIMIT;
     block = b;
     const t = node.data;
     if (el?.closest('a, .quellen, h1, h2, h3, svg, script, style')) { text += '\u0000'.repeat(t.length); continue; }
-    teile.push({ node, start: text.length });
+    parts.push({ node, start: text.length });
     text += t;
   }
-  const treffer = abschnittsverweise(text);
-  for (let i = teile.length - 1; i >= 0; i--) {
-    const { node, start } = teile[i];
+  const hit = sectionLinks(text);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const { node, start } = parts[i];
     const ende = start + node.data.length;
-    for (const t of treffer.filter((x) => x.start >= start && x.ende <= ende).reverse()) { // Treffer liegen nie über einer Grenze
-      const ziel = nummern.get(t.nummer);
-      if (!ziel?.id) continue;
+    for (const t of hit.filter((x) => x.start >= start && x.ende <= ende).reverse()) { // Treffer liegen nie über einer Grenze
+      const target_ = numbers.get(t.number_);
+      if (!target_?.id) continue;
       const rest = node.splitText(t.start - start);
       rest.splitText(t.ende - t.start);
       const a = document.createElement('a');
       a.className = 'abschnitt-link';
-      a.href = `#${ziel.id}`;
+      a.href = `#${target_.id}`;
       // Wort und Nummer nicht trennen; der Titel danach darf umbrechen
       rest.data = rest.data.replace(/\s+(?=\d)/, '\u00a0');
       rest.replaceWith(a);
       a.append(rest);
-      if (t.einzeln) a.append(artikel.closest('[lang]')?.getAttribute('lang') === 'en' ? ` “${ziel.dataset.titel ?? ''}”` : ` „${ziel.dataset.titel ?? ''}“`);
-      else a.title = `${t.nummer} ${ziel.dataset.titel ?? ''}`;
+      if (t.single) a.append(article.closest('[lang]')?.getAttribute('lang') === 'en' ? ` “${target_.dataset.titel ?? ''}”` : ` „${target_.dataset.titel ?? ''}“`);
+      else a.title = `${t.number_} ${target_.dataset.titel ?? ''}`;
     }
   }
-  return nummern;
+  return numbers;
 }

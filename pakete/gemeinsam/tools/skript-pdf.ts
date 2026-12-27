@@ -45,7 +45,7 @@ const PRINT_CSS = `
   *, *::before, *::after { animation: none !important; transition: none !important; }
 `;
 
-const kopf = (links: string, rechts: string) => `<div style="font: 7.5pt sans-serif; color:#7a8794; width:100%; padding:0 18mm; display:flex; justify-content:space-between;"><span>${links}</span><span>${rechts}</span></div>`;
+const header_ = (links: string, right_: string) => `<div style="font: 7.5pt sans-serif; color:#7a8794; width:100%; padding:0 18mm; display:flex; justify-content:space-between;"><span>${links}</span><span>${right_}</span></div>`;
 
 /**
  * root: Ordner der App; out: Ausgabedatei; base: veröffentlichte Adresse (mit / am Ende); titel: Name der App;
@@ -55,79 +55,79 @@ const kopf = (links: string, rechts: string) => `<div style="font: 7.5pt sans-se
  * interaktiv: IDs interaktiver Abbildungen (Hinweis auf die Online-Version); css: zusätzliche Druckstile.
  * @param optionen.chrome Pfad eines vorhandenen Chromium (Standard: CHROMIUM_PFAD, sonst der von Playwright)
  */
-export async function skriptPDF({
-  root, out, base, titel, version, seite = 'skript.html', vorbereiten = async () => {},
-  statisch = 'figure[data-kind="3d"]', reste = '.lbl3d', interaktiv = [], css = '', chrome = process.env.CHROMIUM_PFAD,
-}: { root: string; out: string; base: string; titel: string; version: string; seite?: string; vorbereiten?: (page: import('playwright').Page) => Promise<void>; statisch?: string; reste?: string; interaktiv?: string[]; css?: string; chrome?: string }): Promise<{ anzahl: number, fehler: string[] }> {
+export async function notesPDF({
+  root, out, base, titel: title, version, page: htmlFile = 'skript.html', prepare = async () => {},
+  statisch = 'figure[data-kind="3d"]', remainders = '.lbl3d', interactive = [], css = '', chrome = process.env.CHROMIUM_PFAD,
+}: { root: string; out: string; base: string; titel: string; version: string; page?: string; prepare?: (page: import('playwright').Page) => Promise<void>; statisch?: string; remainders?: string; interactive?: string[]; css?: string; chrome?: string }): Promise<{ anzahl: number, fehler: string[] }> {
   const { chromium }: typeof import('playwright') = require('playwright');
   const srv = await server(root);
-  const url = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/${seite}`;
+  const url = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/${htmlFile}`;
   const browser = await chromium.launch({ ...(chrome ? { executablePath: chrome } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const fehler: string[] = [];
-  let anzahl: number;
+  const error: string[] = [];
+  let count: number;
   try {
     const ctx = await browser.newContext({ viewport: { width: 1180, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', serviceWorkers: 'block' });
     const page = await ctx.newPage();
-    page.on('pageerror', (e) => fehler.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
+    page.on('pageerror', (e) => error.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') error.push(m.text()); });
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.waitForTimeout(1500);
 
-    await vorbereiten(page);
+    await prepare(page);
 
     // Abbildungen mit WebGL einzeln zeichnen lassen (die Seite hält nur die sichtbaren live) und festhalten
-    const bilder: string[] = [];
+    const images: string[] = [];
     for (const fig of await page.$$(statisch)) {
       await fig.scrollIntoViewIfNeeded();
       const art = ((await fig.$('.fig-art')) as import('playwright').ElementHandle);
       await page.waitForFunction((el) => (el as Element).querySelector('canvas'), art, { timeout: 20000 });
       await page.waitForTimeout(700);
-      bilder.push((await art.screenshot({ type: 'png' })).toString('base64'));
+      images.push((await art.screenshot({ type: 'png' })).toString('base64'));
     }
-    anzahl = bilder.length;
+    count = images.length;
 
-    const deutsch = await page.evaluate(() => document.documentElement.lang !== 'en');
-    await page.evaluate(({ bilder, BASE, SEITE, PRINT_CSS, statisch, reste, interaktiv, deutsch }) => {
+    const german = await page.evaluate(() => document.documentElement.lang !== 'en');
+    await page.evaluate(({ images, BASE, PAGE, PRINT_CSS, statisch, remainders, interactive, german }) => {
       [...(document.querySelectorAll(statisch) as NodeListOf<HTMLElement>)].forEach((fig, i) => {
-        const neu = document.createElement('div');
-        neu.className = 'fig-art static3d';
+        const fresh_ = document.createElement('div');
+        fresh_.className = 'fig-art static3d';
         const img = document.createElement('img');
         img.alt = fig.dataset.alt || '';
-        img.src = `data:image/png;base64,${bilder[i]}`;
-        neu.appendChild(img);
-        (fig.querySelector('.fig-art') as Element).replaceWith(neu);
+        img.src = `data:image/png;base64,${images[i]}`;
+        fresh_.appendChild(img);
+        (fig.querySelector('.fig-art') as Element).replaceWith(fresh_);
         fig.removeAttribute('data-kind');
       });
-      if (reste) document.querySelectorAll(reste).forEach((e) => { if (!e.closest('.static3d')) e.remove(); });
+      if (remainders) document.querySelectorAll(remainders).forEach((e) => { if (!e.closest('.static3d')) e.remove(); });
       for (const a of document.querySelectorAll('a[href]')) {
         const h = a.getAttribute('href');
         if (!h || h.startsWith('#') || /^[a-z]+:/i.test(h)) continue;
         // aus der deutschen Fassung öffnen App, Quiz und Hilfe deutsch
-        a.setAttribute('href', BASE + (deutsch ? h.replace(/^(index|quiz|hilfe)\.html(\?|(?=#)|$)/, (_, s, q) => `${s}.html?lang=de${q ? '&' : ''}`) : h));
+        a.setAttribute('href', BASE + (german ? h.replace(/^(index|quiz|hilfe)\.html(\?|(?=#)|$)/, (_, s, q) => `${s}.html?lang=de${q ? '&' : ''}`) : h));
         a.removeAttribute('target');
       }
-      for (const id of interaktiv) {
+      for (const id of interactive) {
         const cap = document.querySelector(`#${id} figcaption`);
-        const ziel = `${BASE}${SEITE}#${id}`;
-        if (cap) cap.insertAdjacentHTML('beforeend', deutsch ? ` <i class="pdfnote">Im PDF ein fester Zustand; interaktiv in der <a href="${ziel}">Online-Version</a>.</i>` : ` <i class="pdfnote">A fixed state in the PDF; interactive in the <a href="${ziel}">online version</a>.</i>`);
+        const target_ = `${BASE}${PAGE}#${id}`;
+        if (cap) cap.insertAdjacentHTML('beforeend', german ? ` <i class="pdfnote">Im PDF ein fester Zustand; interaktiv in der <a href="${target_}">Online-Version</a>.</i>` : ` <i class="pdfnote">A fixed state in the PDF; interactive in the <a href="${target_}">online version</a>.</i>`);
       }
       const el = document.createElement('style');
       el.textContent = PRINT_CSS;
       document.head.appendChild(el);
       document.documentElement.dataset.theme = 'light';
-    }, { bilder, BASE: base, SEITE: seite, PRINT_CSS: PRINT_CSS + css, statisch, reste, interaktiv, deutsch });
+    }, { images, BASE: base, PAGE: htmlFile, PRINT_CSS: PRINT_CSS + css, statisch, remainders, interactive, german });
 
     await page.emulateMedia({ media: 'print', colorScheme: 'light' });
     await page.waitForTimeout(800);
     await page.pdf({
       path: out, format: 'A4', printBackground: true, preferCSSPageSize: true, outline: true, tagged: true,
       displayHeaderFooter: true,
-      headerTemplate: kopf(`${titel} · ${deutsch ? 'Skript' : 'Notes'}`, `Version ${version}`),
-      footerTemplate: kopf(base.replace(/^https?:\/\//, '').replace(/\/$/, ''), deutsch ? 'Seite <span class="pageNumber"></span> von <span class="totalPages"></span>' : 'Page <span class="pageNumber"></span> of <span class="totalPages"></span>'),
+      headerTemplate: header_(`${title} · ${german ? 'Skript' : 'Notes'}`, `Version ${version}`),
+      footerTemplate: header_(base.replace(/^https?:\/\//, '').replace(/\/$/, ''), german ? 'Seite <span class="pageNumber"></span> von <span class="totalPages"></span>' : 'Page <span class="pageNumber"></span> of <span class="totalPages"></span>'),
     });
   } finally {
     await browser.close();
     srv.close();
   }
-  return { anzahl, fehler };
+  return { anzahl: count, fehler: error };
 }

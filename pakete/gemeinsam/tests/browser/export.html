@@ -21,17 +21,17 @@
   <button type="button" id="danach">Danach</button>
 </main>
 <script type="module">
-  import { exportMenue } from '/js/seite.ts';
-  window.aufrufe = [];
-  window.exportMenue = exportMenue; // für den Test eines zweiten Aufrufs
-  exportMenue(/** @type {HTMLButtonElement} */ (document.getElementById('export')), [
-    { text: 'Kopieren (PNG)', tun: () => { window.aufrufe.push('kopieren'); return Promise.resolve(); }, erfolg: 'Kopiert' },
-    { text: 'SVG-Datei speichern', tun: () => { window.aufrufe.push('svg'); } },
-    { text: 'PNG-Datei speichern', tun: () => { window.aufrufe.push('png'); return Promise.reject(new Error('nein')); } },
+  import { exportMenu } from '/js/seite.ts';
+  window.calls = [];
+  window.exportMenu = exportMenu; // für den Test eines zweiten Aufrufs
+  exportMenu(/** @type {HTMLButtonElement} */ (document.getElementById('export')), [
+    { text: 'Kopieren (PNG)', tun: () => { window.calls.push('kopieren'); return Promise.resolve(); }, success: 'Kopiert' },
+    { text: 'SVG-Datei speichern', tun: () => { window.calls.push('svg'); } },
+    { text: 'PNG-Datei speichern', tun: () => { window.calls.push('png'); return Promise.reject(new Error('nein')); } },
     { text: 'Wirft', tun: () => { throw new Error('sofort'); } },
   ]);
-  exportMenue(/** @type {HTMLButtonElement} */ (document.getElementById('export2')), [
-    { text: 'Nur einer', tun: () => { window.aufrufe.push('zweites'); } },
+  exportMenu(/** @type {HTMLButtonElement} */ (document.getElementById('export2')), [
+    { text: 'Nur einer', tun: () => { window.calls.push('zweites'); } },
   ]);
   document.body.dataset.bereit = '1';
 </script>

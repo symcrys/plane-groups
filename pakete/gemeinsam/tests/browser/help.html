@@ -45,7 +45,7 @@
       { heading: '#sect-symbol > summary', ids: ['knopf3'] },
     ],
     // Modus beim Aufklappen (Verweis auf die Hilfeseite, #114); zum Test über data-modus am body umschaltbar
-    hilfeModus: () => document.body.dataset.modus ?? 'a',
+    helpMode: () => document.body.dataset.modus ?? 'a',
   });
   // im Code erzeugtes Bedienelement mit Tooltip (setTip)
   const { setTip } = await import('/js/help.ts');

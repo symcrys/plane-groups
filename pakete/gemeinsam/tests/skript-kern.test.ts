@@ -2,29 +2,29 @@
 // tests/browser/skript.test.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abschnittsverweise, skriptGliederung, pruefeAbschnittsverweise } from '../js/skript-kern.ts';
+import { sectionLinks, notesOutline, checkSectionLinks } from '../js/skript-kern.ts';
 
-const nummern = (t: string) => abschnittsverweise(t).map((x) => x.nummer);
-const texte = (t: string) => abschnittsverweise(t).map((x) => t.slice(x.start, x.ende));
+const numbers = (t: string) => sectionLinks(t).map((x) => x.number_);
+const texts = (t: string) => sectionLinks(t).map((x) => t.slice(x.start, x.ende));
 
 test('abschnittsverweise: Formen eines Verweises', () => {
-  assert.deepEqual(texte('wie in Abschnitt 4.2 gezeigt'), ['Abschnitt 4.2']);
-  assert.deepEqual(texte('(Abschn. 4.2)'), ['Abschn. 4.2']);
-  assert.deepEqual(texte('Abschnitt 1.2.'), ['Abschnitt 1.2'], 'Punkt am Satzende gehört nicht dazu');
-  assert.deepEqual(texte('Abschnitte 3.3–3.4'), ['Abschnitte 3.3', '3.4']);
-  assert.deepEqual(texte('Abschnitte 2.5 und 3.4, Kapitel 5'), ['Abschnitte 2.5', '3.4']);
-  assert.deepEqual(texte('Abschnitte 2.5, 3.1 und 10.12'), ['Abschnitte 2.5', '3.1', '10.12']);
-  assert.deepEqual(abschnittsverweise('Abschnitt 4.2 und Abschnitte 1.1–1.2').map((x) => x.einzeln), [true, false, false]);
-  assert.deepEqual(texte('des Abschnitts 3.1 und in den Abschnitten 3.1 und 3.2'), ['Abschnitts 3.1', 'Abschnitten 3.1', '3.2']);
+  assert.deepEqual(texts('wie in Abschnitt 4.2 gezeigt'), ['Abschnitt 4.2']);
+  assert.deepEqual(texts('(Abschn. 4.2)'), ['Abschn. 4.2']);
+  assert.deepEqual(texts('Abschnitt 1.2.'), ['Abschnitt 1.2'], 'Punkt am Satzende gehört nicht dazu');
+  assert.deepEqual(texts('Abschnitte 3.3–3.4'), ['Abschnitte 3.3', '3.4']);
+  assert.deepEqual(texts('Abschnitte 2.5 und 3.4, Kapitel 5'), ['Abschnitte 2.5', '3.4']);
+  assert.deepEqual(texts('Abschnitte 2.5, 3.1 und 10.12'), ['Abschnitte 2.5', '3.1', '10.12']);
+  assert.deepEqual(sectionLinks('Abschnitt 4.2 und Abschnitte 1.1–1.2').map((x) => x.single), [true, false, false]);
+  assert.deepEqual(texts('des Abschnitts 3.1 und in den Abschnitten 3.1 und 3.2'), ['Abschnitts 3.1', 'Abschnitten 3.1', '3.2']);
 });
 
 test('abschnittsverweise: keine Verweise auf andere Werke', () => {
-  assert.deepEqual(nummern('Borchardt-Ott & Sowa, Abschn. 7.1, Abb. 7.12'), [], 'Zitierform mit Komma');
-  assert.deepEqual(nummern('Hoffmann (2016),\n        Abschn. 4.2'), [], 'Komma vor einem Zeilenumbruch mit Einrückung');
-  assert.deepEqual(nummern('umgekehrt (Abschn. 7.2, S. 104, Fussnote 6)'), [], 'Seitenangabe');
-  assert.deepEqual(nummern('Schraubenachse (Abschn. 2.2.7)'), [], 'drei Stufen');
-  assert.deepEqual(nummern('Abschnitt 4'), [], 'Kapitel ohne Abschnitt');
-  assert.deepEqual(nummern('Abb. 4.2 und Kap. 3.1'), []);
+  assert.deepEqual(numbers('Borchardt-Ott & Sowa, Abschn. 7.1, Abb. 7.12'), [], 'Zitierform mit Komma');
+  assert.deepEqual(numbers('Hoffmann (2016),\n        Abschn. 4.2'), [], 'Komma vor einem Zeilenumbruch mit Einrückung');
+  assert.deepEqual(numbers('umgekehrt (Abschn. 7.2, S. 104, Fussnote 6)'), [], 'Seitenangabe');
+  assert.deepEqual(numbers('Schraubenachse (Abschn. 2.2.7)'), [], 'drei Stufen');
+  assert.deepEqual(numbers('Abschnitt 4'), [], 'Kapitel ohne Abschnitt');
+  assert.deepEqual(numbers('Abb. 4.2 und Kap. 3.1'), []);
 });
 
 const HTML = `<!doctype html><html><body>
@@ -46,16 +46,16 @@ const HTML = `<!doctype html><html><body>
 </article></main></body></html>`;
 
 test('skriptGliederung: Nummern je Kapitel, Vertiefungen zählen mit', () => {
-  const { nummern: n, text } = skriptGliederung(HTML);
+  const { numbers: n, text } = notesOutline(HTML);
   assert.deepEqual([...n].map(([k, v]) => `${k} ${v.id} ${v.titel}`), ['1.1 a Erster & bester', '1.2 b Zweiter', '2.1 c Dritter', '2.2  Ohne id']);
   assert.ok(!text.includes('7.7') && !text.includes('4.2') && !text.includes('5.5'), 'Links und Quellen sind gesperrt');
   assert.equal(text.match(/Abschnitt 1\.1/g)?.length, 1, 'Text in SVG ist gesperrt (nur der Verweis in Abschnitt 2.1 zählt)');
 });
 
 test('pruefeAbschnittsverweise: fehlender Abschnitt und Verweis im Satz eines Werks', () => {
-  const { befunde, verweise } = pruefeAbschnittsverweise(HTML);
-  assert.equal(verweise, 6);
-  assert.deepEqual(befunde.map((b) => b.replace(/:.*/, '')), [
+  const { findings, links_ } = checkSectionLinks(HTML);
+  assert.equal(links_, 6);
+  assert.deepEqual(findings.map((b) => b.replace(/:.*/, '')), [
     'Abschnitt 2.2 „Ohne id“ hat keine id; Verweise darauf werden kein Link',
     'Verweis auf Abschnitt 1.1 über eine Elementgrenze (Wort und Nummer im selben Text schreiben)',
     'Abschnitt 9.9 gibt es nicht',
@@ -63,6 +63,6 @@ test('pruefeAbschnittsverweise: fehlender Abschnitt und Verweis im Satz eines We
     'Abschnitt 2.1 im Satz eines zitierten Werks (Zitierform „Werk, Abschn. x.y“?)',
     'Abschnitt 1.1',
   ]);
-  assert.match(befunde[5], /Titel steht schon im Text/);
-  assert.ok(befunde.every((b) => !b.includes('\u0000') && !b.includes('\u0001')), 'keine Steuerzeichen in den Befunden');
+  assert.match(findings[5], /Titel steht schon im Text/);
+  assert.ok(findings.every((b) => !b.includes('\u0000') && !b.includes('\u0001')), 'keine Steuerzeichen in den Befunden');
 });

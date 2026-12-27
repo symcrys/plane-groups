@@ -12,14 +12,14 @@
 // ⊥ b (bzw. ⊥ c), die Ebenengruppen pm, pg, cm nach ITA haben Spiegellinien ⊥ a (Tooltip).
 
 import { t } from 'kristallographie-gemeinsam/js/language.ts';
-import type { Ebenengruppe } from './ebenengruppen.ts';
+import type { PlaneGroup } from './ebenengruppen.ts';
 
 export const STEREO = 'https://manganite.github.io/stereography/index.html';
 
 /** Aufgeräumte Ansicht: ohne Umkugel, Pole, Äquatorebene, Strahlen; mit Kristallachsen. */
-const OHNE = 'kugel=0&ns=0&ebene=0&strahlen=0';
+const WITHOUT = 'kugel=0&ns=0&ebene=0&strahlen=0';
 /** Für das Pedion: Muster an (sonst zeigt die App eine andere Form), ohne Normalen und Pole. */
-const PEDION_ZUSATZ = `muster=1&${OHNE}&normalen=0&pole=0&achsen=1`;
+const PEDION_SUFFIX = `muster=1&${WITHOUT}&normalen=0&pole=0&achsen=1`;
 
 /** Punktgruppe der Ebene → Hash in der Stereo-App (ohne die festen Zusätze). */
 export const STEREO_HASH: Record<string, string> = {
@@ -37,22 +37,22 @@ export const STEREO_HASH: Record<string, string> = {
 };
 
 /** Schlüssel in STEREO_HASH: die Punktgruppe, bei 3m nach der Aufstellung der Ebenengruppe. */
-function schluessel(daten: Ebenengruppe) {
-  if (daten.punktgruppe === '3m') return daten.symbol === 'p31m' ? '31m' : '3m1';
-  return String(daten.punktgruppe);
+function key_(data: PlaneGroup) {
+  if (data.punktgruppe === '3m') return data.symbol === 'p31m' ? '31m' : '3m1';
+  return String(data.punktgruppe);
 }
 
 /** Link in die Stereo-App für die Punktgruppe einer Ebenengruppe. */
-export function stereoLink(daten: Ebenengruppe) {
-  const h = STEREO_HASH[schluessel(daten)];
-  const zusatz = h.startsWith('m=form') ? PEDION_ZUSATZ : `${OHNE}&achsen=1`;
-  return `${STEREO}#${h}&${zusatz}`;
+export function stereoLink(data: PlaneGroup) {
+  const h = STEREO_HASH[key_(data)];
+  const suffix = h.startsWith('m=form') ? PEDION_SUFFIX : `${WITHOUT}&achsen=1`;
+  return `${STEREO}#${h}&${suffix}`;
 }
 
 /** Hinweis zum Link (Tooltip). */
-export function stereoHinweis(daten: Ebenengruppe) {
+export function stereoNote(data: PlaneGroup) {
   const app = t('in der App „Stereographische Projektion“ öffnen', 'open in the app “Stereographic Projection”');
-  const k = schluessel(daten);
+  const k = key_(data);
   if (k === '1' || k === 'm') {
     return t(`Punktgruppe ${k} ${app}: Symmetriegerüst und Objekt, Blick entlang c${k === 'm' ? '. Die Spiegelebene steht dort ⊥ b und erscheint als Linie entlang a; hier liegen die Spiegellinien nach ITA ⊥ a, also um 90° gedreht' : ''}.`, `Point group ${k} ${app}: symmetry diagram and object, viewed along c${k === 'm' ? '. The mirror plane stands there ⊥ b and appears as a line along a; here the mirror lines following ITA are ⊥ a, i.e. rotated by 90°' : ''}.`);
   }

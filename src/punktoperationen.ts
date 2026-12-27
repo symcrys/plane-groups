@@ -12,45 +12,45 @@
 // Bei Spiegelungen zusätzlich index (Text im Index, Buchstaben kursiv) und zeichen ('⊥', '∥' oder '').
 
 import { t } from 'kristallographie-gemeinsam/js/language.ts';
-import type { Grad } from 'kristallographie-gemeinsam/js/typen.ts';
+import type { Degrees } from 'kristallographie-gemeinsam/js/typen.ts';
 /**
  * Operation einer Punktgruppe (siehe oben).
  */
-export type Punktoperation = { name: string, html: string, art: 'd' | 'm', w: Grad, index?: string | number, zeichen?: string };
+export type PointOperation = { name: string, html: string, art: 'd' | 'm', w: Degrees, index?: string | number, char?: string };
 
 /** Winkel x modulo n Grad, in [0, n). */
-const mod = (x: number, n: number) => ((((x % n) + n) % n) as Grad);
-const D: (w: number, name: string) => Punktoperation = (w, name) => ({ name, html: name, art: 'd', w: mod(w, 360) });
-const TIEF = '₀₁₂₃₄₅₆₇₈₉';
+const mod = (x: number, n: number) => ((((x % n) + n) % n) as Degrees);
+const D: (w: number, name: string) => PointOperation = (w, name) => ({ name, html: name, art: 'd', w: mod(w, 360) });
+const DEEP = '₀₁₂₃₄₅₆₇₈₉';
 /** Index als HTML: Buchstaben kursiv, Ziffern und Zeichen aufrecht. */
 export const indexHTML = (t: string) => t.replace(/[a-z]/g, (c) => `<i>${c}</i>`);
-const M: (w: number, index: string | number, zeichen?: string) => Punktoperation = (w, index, zeichen = '') => ({
-  name: `m${index}${zeichen}`,
-  html: `<i>m</i>${/^\d$/.test(String(index)) ? TIEF[Number(index)] : `<sub>${indexHTML(String(index))}</sub>`}${zeichen ? `<sup>${zeichen}</sup>` : ''}`,
-  art: 'm', w: mod(w, 180), index, zeichen,
+const M: (w: number, index: string | number, char?: string) => PointOperation = (w, index, char = '') => ({
+  name: `m${index}${char}`,
+  html: `<i>m</i>${/^\d$/.test(String(index)) ? DEEP[Number(index)] : `<sub>${indexHTML(String(index))}</sub>`}${char ? `<sup>${char}</sup>` : ''}`,
+  art: 'm', w: mod(w, 180), index, char,
 });
 
 const E = D(0, '1');
-const ZWEI = D(180, '2');
-const DREH = { 3: [D(120, '+3'), D(240, '−3')], 4: [D(90, '+4'), D(270, '−4')], 6: [D(60, '+6'), D(300, '−6')] };
+const TWO = D(180, '2');
+const ROTATION = { 3: [D(120, '+3'), D(240, '−3')], 4: [D(90, '+4'), D(270, '−4')], 6: [D(60, '+6'), D(300, '−6')] };
 
 /** Punktgruppen mit mindestens einer echten Untergruppe ausser 1, in der Reihenfolge der Systeme. */
-export const OPERATIONEN = {
-  4: [E, ZWEI, ...DREH[4]],
-  '2mm': [E, ZWEI, M(0, 'a'), M(90, 'b')],
-  '3m': [E, ...DREH[3], M(30, 1), M(150, 2), M(90, 3)],
-  '4mm': [E, ZWEI, ...DREH[4], M(0, 'a'), M(90, 'b'), M(45, 'a+b'), M(135, 'a−b')],
-  6: [E, ZWEI, ...DREH[3], ...DREH[6]],
-  '6mm': [E, ZWEI, ...DREH[3], ...DREH[6], M(150, 'a1', '⊥'), M(90, 'a2', '⊥'), M(30, 'a3', '⊥'), M(60, 'a1', '∥'), M(0, 'a2', '∥'), M(120, 'a3', '∥')],
-} satisfies Record<string, Punktoperation[]>;
+export const OPERATIONS = {
+  4: [E, TWO, ...ROTATION[4]],
+  '2mm': [E, TWO, M(0, 'a'), M(90, 'b')],
+  '3m': [E, ...ROTATION[3], M(30, 1), M(150, 2), M(90, 3)],
+  '4mm': [E, TWO, ...ROTATION[4], M(0, 'a'), M(90, 'b'), M(45, 'a+b'), M(135, 'a−b')],
+  6: [E, TWO, ...ROTATION[3], ...ROTATION[6]],
+  '6mm': [E, TWO, ...ROTATION[3], ...ROTATION[6], M(150, 'a1', '⊥'), M(90, 'a2', '⊥'), M(30, 'a3', '⊥'), M(60, 'a1', '∥'), M(0, 'a2', '∥'), M(120, 'a3', '∥')],
+} satisfies Record<string, PointOperation[]>;
 
 /** Punktgruppe mit Untergruppen, als Text („4“, „2mm“). */
-export type PG = `${keyof typeof OPERATIONEN}`;
+export type PG = `${keyof typeof OPERATIONS}`;
 
 /**
  * Verknüpfung A ∘ B (zuerst B, dann A) als { art, w }.
  */
-function verkn(A: Punktoperation, B: Punktoperation): Pick<Punktoperation, 'art' | 'w'> {
+function compose_(A: PointOperation, B: PointOperation): Pick<PointOperation, 'art' | 'w'> {
   if (A.art === 'd' && B.art === 'd') return { art: 'd', w: mod(A.w + B.w, 360) };
   if (A.art === 'd') return { art: 'm', w: mod(B.w + A.w / 2, 180) };
   if (B.art === 'd') return { art: 'm', w: mod(A.w - B.w / 2, 180) };
@@ -58,31 +58,31 @@ function verkn(A: Punktoperation, B: Punktoperation): Pick<Punktoperation, 'art'
 }
 
 /** Index von A ∘ B in der Punktgruppe pg (Indizes in OPERATIONEN[pg]). */
-export function verknuepfe(pg: PG, a: number, b: number) {
-  const ops = OPERATIONEN[pg];
-  const c = verkn(ops[a], ops[b]);
+export function composeWith(pg: PG, a: number, b: number) {
+  const ops = OPERATIONS[pg];
+  const c = compose_(ops[a], ops[b]);
   const k = ops.findIndex((o) => o.art === c.art && Math.abs(o.w - c.w) < 1e-9);
   if (k < 0) throw new Error(t(`${pg}: ${ops[a].name} ∘ ${ops[b].name} nicht in der Gruppe`, `${pg}: ${ops[a].name} ∘ ${ops[b].name} is not in the group`));
   return k;
 }
 
 /** Gruppentafel: Zeile A, Spalte B, Eintrag A ∘ B (Namen). */
-export const gruppentafel = (pg: PG) => OPERATIONEN[pg].map((_, a) => OPERATIONEN[pg].map((__, b) => OPERATIONEN[pg][verknuepfe(pg, a, b)].name));
+export const groupTable = (pg: PG) => OPERATIONS[pg].map((_, a) => OPERATIONS[pg].map((__, b) => OPERATIONS[pg][composeWith(pg, a, b)].name));
 
 /**
  * Erstes Paar [A, B] aus der Menge (Indizes), dessen Verknüpfung nicht in der Menge liegt; Quadrate zuerst.
  */
-export function nichtAbgeschlossen(pg: PG, menge: readonly number[]): [number, number] | null {
-  for (const a of menge) if (!menge.includes(verknuepfe(pg, a, a))) return [a, a];
-  for (const a of menge) for (const b of menge) if (!menge.includes(verknuepfe(pg, a, b))) return [a, b];
+export function notFinished(pg: PG, set_: readonly number[]): [number, number] | null {
+  for (const a of set_) if (!set_.includes(composeWith(pg, a, a))) return [a, a];
+  for (const a of set_) for (const b of set_) if (!set_.includes(composeWith(pg, a, b))) return [a, b];
   return null;
 }
 
 /** Ist die Menge (Indizes) eine Gruppe? Bei endlichen Mengen genügen die Identität und die Abgeschlossenheit. */
-export const istGruppe = (pg: PG, menge: readonly number[]) => menge.includes(0) && !nichtAbgeschlossen(pg, menge);
+export const isGroup = (pg: PG, set_: readonly number[]) => set_.includes(0) && !notFinished(pg, set_);
 
 /** Alle Teilmengen (Indizes, aufsteigend) mit Grösse zwischen lo und hi. */
-export function teilmengen(n: number, lo: number, hi: number) {
+export function subsets(n: number, lo: number, hi: number) {
   const out: number[][] = [];
   for (let bits = 1; bits < 1 << n; bits++) {
     const s: number[] = [];
@@ -93,14 +93,14 @@ export function teilmengen(n: number, lo: number, hi: number) {
 }
 
 /** Echte Untergruppen ausser {1}, nach Grösse. */
-export const untergruppen = (pg: PG) => {
-  const n = OPERATIONEN[pg].length;
-  return teilmengen(n, 2, n - 1).filter((s) => istGruppe(pg, s)).sort((x, y) => x.length - y.length);
+export const subgroups = (pg: PG) => {
+  const n = OPERATIONS[pg].length;
+  return subsets(n, 2, n - 1).filter((s) => isGroup(pg, s)).sort((x, y) => x.length - y.length);
 };
 
 /** Symbol der Punktgruppe, die eine Menge von Operationen bildet (z. B. „2mm“, „3“). */
-export function symbolVon(pg: PG, menge: readonly number[]) {
-  const ops = menge.map((i) => OPERATIONEN[pg][i]);
+export function symbolOf(pg: PG, set_: readonly number[]) {
+  const ops = set_.map((i) => OPERATIONS[pg][i]);
   const n = ops.filter((o) => o.art === 'd').length;
   const m = ops.length - n;
   if (!m) return String(n);

@@ -2,36 +2,36 @@
 // muss einen Fehler melden, sonst schlägt die Typprüfung fehl. So bleibt belegt, dass die gekennzeichneten Typen
 // Vertauschungen erkennen.
 
-import type { Vec2, Vec3, Mat3, Richtung, Normale, Grad, Bogenmass, Fraktional, Kartesisch } from '../js/typen.ts';
+import type { Vec2, Vec3, Mat3, Richtung, Normal, Degrees, Radians, Fractional, Cartesian } from '../js/typen.ts';
 
-const nimmRichtung = (r: Richtung) => r;
-const nimmNormale = (n: Normale) => n;
-const nimmVec3 = (v: Vec3) => v;
-const nimmMat3 = (m: Mat3) => m;
-const nimmBogenmass = (x: Bogenmass) => x;
-const nimmFraktional = (p: Fraktional<Vec2>) => p;
+const takeDirection = (r: Richtung) => r;
+const takeNormal = (n: Normal) => n;
+const takeVec3 = (v: Vec3) => v;
+const takeMat3 = (m: Mat3) => m;
+const takeRadians = (x: Radians) => x;
+const takeFractional = (p: Fractional<Vec2>) => p;
 
 const r = ([1, 1, 0] as Richtung);
-const n = ([1, 1, 0] as Normale);
-const g = (90 as Grad);
-const k = ([0.5, 0.5] as Kartesisch<Vec2>);
+const n = ([1, 1, 0] as Normal);
+const g = (90 as Degrees);
+const k = ([0.5, 0.5] as Cartesian<Vec2>);
 
-nimmRichtung(r);
-nimmNormale(n);
-nimmVec3(r); // eine Richtung ist ein Vec3
-nimmBogenmass((((g * Math.PI) / 180) as Bogenmass));
+takeDirection(r);
+takeNormal(n);
+takeVec3(r); // eine Richtung ist ein Vec3
+takeRadians((((g * Math.PI) / 180) as Radians));
 
 // @ts-expect-error Normale statt Richtung
-nimmRichtung(n);
+takeDirection(n);
 // @ts-expect-error Richtung statt Normale
-nimmNormale(r);
+takeNormal(r);
 // @ts-expect-error ungekennzeichneter Vektor statt Richtung
-nimmRichtung([1, 1, 0]);
+takeDirection([1, 1, 0]);
 // @ts-expect-error 2D statt 3D
-nimmVec3([1, 0]);
+takeVec3([1, 0]);
 // @ts-expect-error Vektor statt Matrix
-nimmMat3([1, 0, 0]);
+takeMat3([1, 0, 0]);
 // @ts-expect-error Grad statt Bogenmass
-nimmBogenmass(g);
+takeRadians(g);
 // @ts-expect-error kartesisch statt fraktional
-nimmFraktional(k);
+takeFractional(k);

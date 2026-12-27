@@ -1,30 +1,30 @@
 // Rahmen der Oberfläche: Menüs (details.ausklapp), eine Zeichnung allein zeigen, Vollbild. Ohne Fachlogik.
 
-import { elemente, knopf } from 'kristallographie-gemeinsam/js/seite.ts';
+import { elements, button } from 'kristallographie-gemeinsam/js/seite.ts';
 
-const menues = (): HTMLDetailsElement[] => (elemente('details.ausklapp') as HTMLDetailsElement[]);
+const menus = (): HTMLDetailsElement[] => (elements('details.ausklapp') as HTMLDetailsElement[]);
 
 /** Alle Menüs schliessen ausser denen, die `behalten` enthalten; „Üben“ (.bleibt) bleibt offen, ausser mit `auchBleibende`. */
-function schliessen(behalten: Node | null = null, auchBleibende = false) {
-  for (const m of menues()) if (m.open && !(behalten && m.contains(behalten)) && (auchBleibende || !m.classList.contains('bleibt'))) m.open = false;
+function close_(keep: Node | null = null, alsoRemaining = false) {
+  for (const m of menus()) if (m.open && !(keep && m.contains(keep)) && (alsoRemaining || !m.classList.contains('bleibt'))) m.open = false;
 }
 
-/** @param neuZeichnen nach einer Änderung der Grösse der Zeichnungen */
-export function rahmenEinrichten(neuZeichnen: () => void) {
+/** @param redraw nach einer Änderung der Grösse der Zeichnungen */
+export function setUpFrame(redraw: () => void) {
   // Ausserhalb getippt: Menüs zu. pointerdown, damit auch ein Ziehen auf der Zeichnung schliesst.
-  document.addEventListener('pointerdown', (e) => schliessen((e.target as Node)));
-  for (const m of menues()) {
-    m.addEventListener('toggle', () => { if (m.open && !m.classList.contains('bleibt')) schliessen(m); });
+  document.addEventListener('pointerdown', (e) => close_((e.target as Node)));
+  for (const m of menus()) {
+    m.addEventListener('toggle', () => { if (m.open && !m.classList.contains('bleibt')) close_(m); });
   }
   // Erklärung gewählt: Menü zu, die Zeichnung ist wieder frei
-  const erkl = (document.getElementById('m-erklaerung') as HTMLDetailsElement);
-  erkl.querySelector('.menue')?.addEventListener('click', (e) => {
+  const explain = (document.getElementById('m-erklaerung') as HTMLDetailsElement);
+  explain.querySelector('.menue')?.addEventListener('click', (e) => {
     if (!(e.target as Element).closest('button')) return;
-    const drin = erkl.contains(document.activeElement);
-    erkl.open = false;
-    if (drin) erkl.querySelector('summary')?.focus(); // der Knopf ist mit dem Menü verschwunden
+    const inside = explain.contains(document.activeElement);
+    explain.open = false;
+    if (inside) explain.querySelector('summary')?.focus(); // der Knopf ist mit dem Menü verschwunden
   });
-  for (const b of elemente('[data-schliessen]')) {
+  for (const b of elements('[data-schliessen]')) {
     b.addEventListener('click', () => {
       const m = (document.getElementById(b.dataset.schliessen ?? '') as HTMLDetailsElement);
       m.open = false;
@@ -33,65 +33,65 @@ export function rahmenEinrichten(neuZeichnen: () => void) {
   }
 
   // Telefon: „Menü“ zeigt die Wege und Menüs des Kopfs; wird eines davon geöffnet oder etwas gewählt, klappt es zu
-  const kopf = (document.querySelector('.kopf') as HTMLElement);
-  const hauptmenue = (an: boolean) => {
-    kopf.classList.toggle('offen', an);
-    knopf('menue-knopf').setAttribute('aria-expanded', String(an));
+  const header_ = (document.querySelector('.kopf') as HTMLElement);
+  const mainMenu = (an: boolean) => {
+    header_.classList.toggle('offen', an);
+    button('menue-knopf').setAttribute('aria-expanded', String(an));
   };
-  knopf('menue-knopf').addEventListener('click', () => {
-    const an = !kopf.classList.contains('offen');
-    if (an) schliessen(null, true);
-    hauptmenue(an);
+  button('menue-knopf').addEventListener('click', () => {
+    const an = !header_.classList.contains('offen');
+    if (an) close_(null, true);
+    mainMenu(an);
   });
-  document.addEventListener('pointerdown', (e) => { if (!kopf.contains((e.target as Node))) hauptmenue(false); });
-  for (const m of kopf.querySelectorAll('details.ausklapp')) {
-    m.addEventListener('toggle', () => { if ((m as HTMLDetailsElement).open) hauptmenue(false); });
+  document.addEventListener('pointerdown', (e) => { if (!header_.contains((e.target as Node))) mainMenu(false); });
+  for (const m of header_.querySelectorAll('details.ausklapp')) {
+    m.addEventListener('toggle', () => { if ((m as HTMLDetailsElement).open) mainMenu(false); });
   }
 
   // Telefon: Zu den Blättern, die auf die Zeichnung wirken, rückt die Zeichnung nach oben und bleibt neben dem Blatt sichtbar
-  for (const m of elemente('#m-ueben, #m-darstellung, #m-gitter')) {
+  for (const m of elements('#m-ueben, #m-darstellung, #m-gitter')) {
     m.addEventListener('toggle', () => {
       if ((m as HTMLDetailsElement).open && matchMedia('(max-width: 719px), (max-height: 500px)').matches) document.querySelector('.figs')?.scrollIntoView({ block: 'start' });
     });
   }
 
   // Ist die Wahl der Gruppe ein Band zum Wischen (Telefon), bleibt die gewählte Gruppe im Blick
-  for (const band of elemente('#picker, #e-picker')) {
-    const zeigen = () => {
-      const k = (band.querySelector('[aria-pressed="true"]') as HTMLElement | null);
-      if (!k || band.scrollWidth <= band.clientWidth) return;
-      const links = k.getBoundingClientRect().left - band.getBoundingClientRect().left;
-      if (links < 0 || links + k.offsetWidth > band.clientWidth - 24) band.scrollLeft += links - (band.clientWidth - k.offsetWidth) / 2;
+  for (const strip of elements('#picker, #e-picker')) {
+    const show = () => {
+      const k = (strip.querySelector('[aria-pressed="true"]') as HTMLElement | null);
+      if (!k || strip.scrollWidth <= strip.clientWidth) return;
+      const links = k.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+      if (links < 0 || links + k.offsetWidth > strip.clientWidth - 24) strip.scrollLeft += links - (strip.clientWidth - k.offsetWidth) / 2;
     };
-    new MutationObserver(zeigen).observe(band, { subtree: true, childList: true, attributeFilter: ['aria-pressed'] });
-    new ResizeObserver(zeigen).observe(band);
+    new MutationObserver(show).observe(strip, { subtree: true, childList: true, attributeFilter: ['aria-pressed'] });
+    new ResizeObserver(show).observe(strip);
   }
 
-  const grossKnoepfe = elemente('[data-gross]');
-  const gross = (tafel: string | null) => {
-    for (const t of ['a', 'b']) document.body.classList.toggle(`gross-${t}`, t === tafel);
-    for (const b of grossKnoepfe) b.setAttribute('aria-pressed', String(b.dataset.gross === tafel));
-    neuZeichnen();
+  const largeButtons = elements('[data-gross]');
+  const large = (panel: string | null) => {
+    for (const t of ['a', 'b']) document.body.classList.toggle(`gross-${t}`, t === panel);
+    for (const b of largeButtons) b.setAttribute('aria-pressed', String(b.dataset.gross === panel));
+    redraw();
   };
-  for (const b of grossKnoepfe) {
-    b.addEventListener('click', () => gross(b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.gross ?? null));
+  for (const b of largeButtons) {
+    b.addEventListener('click', () => large(b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.gross ?? null));
   }
 
-  const vollbild = (an: boolean) => {
-    schliessen(null, true);
+  const fullscreen = (an: boolean) => {
+    close_(null, true);
     document.body.classList.toggle('vollbild', an);
-    neuZeichnen();
-    knopf(an ? 'vollbild-zu' : 'vollbild-an').focus();
+    redraw();
+    button(an ? 'vollbild-zu' : 'vollbild-an').focus();
   };
-  knopf('vollbild-an').addEventListener('click', () => vollbild(true));
-  knopf('vollbild-zu').addEventListener('click', () => vollbild(false));
+  button('vollbild-an').addEventListener('click', () => fullscreen(true));
+  button('vollbild-zu').addEventListener('click', () => fullscreen(false));
 
   // Escape: erst das offene Menü, dann das Vollbild
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (kopf.classList.contains('offen')) { hauptmenue(false); knopf('menue-knopf').focus(); return; }
-    const offen = menues().find((m) => m.open);
-    if (offen) { offen.open = false; (offen.querySelector('summary') as HTMLElement | null)?.focus(); return; }
-    if (document.body.classList.contains('vollbild')) vollbild(false);
+    if (header_.classList.contains('offen')) { mainMenu(false); button('menue-knopf').focus(); return; }
+    const opened = menus().find((m) => m.open);
+    if (opened) { opened.open = false; (opened.querySelector('summary') as HTMLElement | null)?.focus(); return; }
+    if (document.body.classList.contains('vollbild')) fullscreen(false);
   });
 }

@@ -3,9 +3,9 @@
 
 import { t } from 'kristallographie-gemeinsam/js/language.ts';
 
-export type Einheit = { kapitel: number, titel: string, abschnitte: string[] };
+export type Unit = { kapitel: number, titel: string, abschnitte: string[] };
 
-export const EINHEITEN: readonly Einheit[] = [
+export const UNITS: readonly Unit[] = [
   { kapitel: 1, titel: t('Muster, Gitter, Elementarzelle', 'Pattern, lattice, unit cell'), abschnitte: ['muster', 'gitter', 'elementarzelle'] },
   { kapitel: 1, titel: t('Koordinaten, Basis, Gitter und Basis', 'Coordinates, basis, lattice and basis'), abschnitte: ['koordinaten', 'basis', 'basis-gitter'] },
   { kapitel: 2, titel: t('Drehpunkte und Zähligkeit', 'Rotation points and order'), abschnitte: ['drehpunkte', 'zaehligkeit'] },
@@ -27,37 +27,37 @@ export const EINHEITEN: readonly Einheit[] = [
 ];
 
 /** Nummer (ab 1) der Einheit mit dem Abschnitt, sonst 0. */
-export const einheitVonAbschnitt = (anker: string | undefined) => (anker ? EINHEITEN.findIndex((e) => e.abschnitte.includes(anker)) + 1 : 0);
+export const unitOfSection = (anchor: string | undefined) => (anchor ? UNITS.findIndex((e) => e.abschnitte.includes(anchor)) + 1 : 0);
 
 /** Erste Einheit eines Kapitels (für Anker, die keine Einheit nennen). */
-const ersteDesKapitels = (kapitel: number) => EINHEITEN.findIndex((e) => e.kapitel === kapitel) + 1;
+const firstOfChapter = (chapter: number) => UNITS.findIndex((e) => e.kapitel === chapter) + 1;
 
 /**
  * Einheit eines Experiments: nach dem ersten Abschnitt, auf den seine Schritte verweisen, sonst nach dem Kapitel.
  */
-export function einheitVonExperiment(x: import('kristallographie-gemeinsam/js/ablauf.ts').Experiment) {
-  const schritte = 'schritte' in x ? x.schritte : x.make(x.params()[0]);
-  for (const s of schritte) {
-    const n = einheitVonAbschnitt(s.skript);
+export function unitOfExperiment(x: import('kristallographie-gemeinsam/js/ablauf.ts').Experiment) {
+  const steps = 'schritte' in x ? x.schritte : x.make(x.params()[0]);
+  for (const s of steps) {
+    const n = unitOfSection(s.skript);
     if (n) return n;
   }
-  return ersteDesKapitels(x.kapitel ?? 1);
+  return firstOfChapter(x.kapitel ?? 1);
 }
 
 /**
  * Fragen je Einheit (Schlüssel wie im Quiz): handgeschriebene nach ihrem Abschnitt, erzeugte nach dem Abschnitt
  * des Generators.
  */
-export function fragenJeEinheit(kandidaten: readonly import('kristallographie-gemeinsam/js/quiz-core.ts').Kandidat[]): Map<number, import('kristallographie-gemeinsam/js/quiz-core.ts').Kandidat[]> {
-  const aus: Map<number, import('kristallographie-gemeinsam/js/quiz-core.ts').Kandidat[]> = new Map(EINHEITEN.map((_, i) => [i + 1, []]));
+export function questionsPerUnit(candidates: readonly import('kristallographie-gemeinsam/js/quiz-core.ts').Candidate[]): Map<number, import('kristallographie-gemeinsam/js/quiz-core.ts').Candidate[]> {
+  const from_: Map<number, import('kristallographie-gemeinsam/js/quiz-core.ts').Candidate[]> = new Map(UNITS.map((_, i) => [i + 1, []]));
   const generator: Map<string, string | undefined> = new Map();
-  for (const k of kandidaten) {
-    let anker = k.frage?.skript;
+  for (const k of candidates) {
+    let anchor = k.frage?.skript;
     if (k.gen) {
       if (!generator.has(k.gen.id)) generator.set(k.gen.id, k.gen.make((k.param as string), k.stufe).skript);
-      anker = generator.get(k.gen.id);
+      anchor = generator.get(k.gen.id);
     }
-    aus.get(einheitVonAbschnitt(anker) || ersteDesKapitels(k.kapitel))?.push(k);
+    from_.get(unitOfSection(anchor) || firstOfChapter(k.kapitel))?.push(k);
   }
-  return aus;
+  return from_;
 }

@@ -4,18 +4,18 @@
 import { t } from 'kristallographie-gemeinsam/js/language.ts';
 
 /** Kapitel des Skripts mit Anker (skript.html#…); kurz: Name auf den Auswahlknöpfen des Quiz. */
-export const KAPITEL = [
-  { nr: 1, titel: t('Gitter, Elementarzelle und Basis', 'Lattice, unit cell and basis'), kurz: t('Gitter und Basis', 'Lattice and basis'), anker: 'gitter-basis' },
-  { nr: 2, titel: t('Symmetrie des Gitters', 'Symmetry of the lattice'), kurz: t('Gittersymmetrie', 'Lattice symmetry'), anker: 'gittersymmetrie' },
-  { nr: 3, titel: t('Gitter und Motiv', 'Lattice and motif'), kurz: t('Gitter und Motiv', 'Lattice and motif'), anker: 'gitter-motiv' },
-  { nr: 4, titel: t('Gleitspiegelung und Verknüpfung', 'Glide reflection and composition'), kurz: t('Gleitspiegelung', 'Glide reflection'), anker: 'gleitspiegelung' },
-  { nr: 5, titel: t('Die 17 Ebenengruppen', 'The 17 plane groups'), kurz: t('17 Ebenengruppen', '17 plane groups'), anker: 'ebenengruppen' },
-  { nr: 6, titel: t('Punktlagen', 'Positions'), kurz: t('Punktlagen', 'Positions'), anker: 'punktlagen' },
-  { nr: 7, titel: t('Tapeten, Ornamente und Kunst', 'Wallpapers, ornaments and art'), kurz: t('Tapeten und Kunst', 'Wallpapers and art'), anker: 'kunst' },
-  { nr: 8, titel: t('Ebenengruppen bestimmen', 'Determining plane groups'), kurz: t('Bestimmen', 'Determination'), anker: 'bestimmen' },
-  { nr: 9, titel: t('Die Signatur nach Conway', 'The signature after Conway'), kurz: t('Signatur nach Conway', 'Conway signature'), anker: 'conway' },
+export const CHAPTERS = [
+  { nr: 1, titel: t('Gitter, Elementarzelle und Basis', 'Lattice, unit cell and basis'), short: t('Gitter und Basis', 'Lattice and basis'), anchor: 'gitter-basis' },
+  { nr: 2, titel: t('Symmetrie des Gitters', 'Symmetry of the lattice'), short: t('Gittersymmetrie', 'Lattice symmetry'), anchor: 'gittersymmetrie' },
+  { nr: 3, titel: t('Gitter und Motiv', 'Lattice and motif'), short: t('Gitter und Motiv', 'Lattice and motif'), anchor: 'gitter-motiv' },
+  { nr: 4, titel: t('Gleitspiegelung und Verknüpfung', 'Glide reflection and composition'), short: t('Gleitspiegelung', 'Glide reflection'), anchor: 'gleitspiegelung' },
+  { nr: 5, titel: t('Die 17 Ebenengruppen', 'The 17 plane groups'), short: t('17 Ebenengruppen', '17 plane groups'), anchor: 'ebenengruppen' },
+  { nr: 6, titel: t('Punktlagen', 'Positions'), short: t('Punktlagen', 'Positions'), anchor: 'punktlagen' },
+  { nr: 7, titel: t('Tapeten, Ornamente und Kunst', 'Wallpapers, ornaments and art'), short: t('Tapeten und Kunst', 'Wallpapers and art'), anchor: 'kunst' },
+  { nr: 8, titel: t('Ebenengruppen bestimmen', 'Determining plane groups'), short: t('Bestimmen', 'Determination'), anchor: 'bestimmen' },
+  { nr: 9, titel: t('Die Signatur nach Conway', 'The signature after Conway'), short: t('Signatur nach Conway', 'Conway signature'), anchor: 'conway' },
 ];
 
 /** Präfix der Einträge im Browser: <Präfix>-v1 (Fortschritt), -entwurf (Schalter), -lauf (laufendes Quiz).
  *  Einmal festlegen, nicht ohne Grund ändern (Leitfaden Abschn. 7, 8). */
-export const SPEICHER = 'ebenen-quiz';
+export const STORAGE = 'ebenen-quiz';

@@ -29,34 +29,34 @@ g.document = {
 /** Nachgebildete Art als Art des DOM (nur für die Typprüfung). */
 const art = (k: unknown) => (k as new () => Element);
 
-const { nachId, $, eingabe, auswahl, knopf, abschnitt, grafik, element, elemente, alleEinstellungenZuruecksetzen } = await import('../js/seite.ts');
+const { byId_, $, input_, selection, button, section, graphic, element, elements, resetAllSettings } = await import('../js/seite.ts');
 
 test('Elemente nach ID: richtige Art wird zurückgegeben', () => {
-  assert.equal(eingabe('feld'), ids.feld);
-  assert.equal(auswahl('wahl'), ids.wahl);
-  assert.equal(knopf('los'), ids.los);
-  assert.equal(abschnitt('mehr'), ids.mehr);
-  assert.equal(grafik('bild'), ids.bild);
+  assert.equal(input_('feld'), ids.feld);
+  assert.equal(selection('wahl'), ids.wahl);
+  assert.equal(button('los'), ids.los);
+  assert.equal(section('mehr'), ids.mehr);
+  assert.equal(graphic('bild'), ids.bild);
   assert.equal($('info'), ids.info);
   assert.equal($('feld'), ids.feld, 'ein Eingabefeld ist auch ein HTML-Element');
 });
 
 test('Elemente nach ID: fehlendes Element oder falsche Art wirft einen Fehler mit der ID', () => {
   assert.throws(() => $('gibtsnicht'), /#gibtsnicht fehlt/);
-  assert.throws(() => eingabe('los'), /#los ist HTMLButtonElement_, erwartet HTMLInputElement_/);
+  assert.throws(() => input_('los'), /#los ist HTMLButtonElement_, erwartet HTMLInputElement_/);
   assert.throws(() => $('bild'), /#bild ist SVGSVGElement_, erwartet HTMLElement_/);
-  assert.throws(() => grafik('info'), /#info ist HTMLElement_, erwartet SVGSVGElement_$/);
-  assert.equal(nachId('los', art(HTMLButtonElement_)), ids.los);
-  assert.throws(() => nachId('los', art(HTMLSelectElement_)), /#los ist HTMLButtonElement_, erwartet HTMLSelectElement_$/);
+  assert.throws(() => graphic('info'), /#info ist HTMLElement_, erwartet SVGSVGElement_$/);
+  assert.equal(byId_('los', art(HTMLButtonElement_)), ids.los);
+  assert.throws(() => byId_('los', art(HTMLSelectElement_)), /#los ist HTMLButtonElement_, erwartet HTMLSelectElement_$/);
 });
 
 test('Gleicher Name, andere Art (anderes Fenster oder Dokument): Meldung sagt es', () => {
-  const fremd = class HTMLInputElement {};
-  ids.fremd = (new fremd() as Element_);
-  assert.throws(() => eingabe('fremd'), /ist HTMLInputElement, erwartet HTMLInputElement_$/);
+  const foreign = class HTMLInputElement {};
+  ids.fremd = (new foreign() as Element_);
+  assert.throws(() => input_('fremd'), /ist HTMLInputElement, erwartet HTMLInputElement_$/);
   g.HTMLInputElement = class HTMLInputElement extends HTMLElement_ {};
   try {
-    assert.throws(() => eingabe('fremd'), /ist HTMLInputElement, erwartet HTMLInputElement \(aus einem anderen Fenster oder Dokument\)/);
+    assert.throws(() => input_('fremd'), /ist HTMLInputElement, erwartet HTMLInputElement \(aus einem anderen Fenster oder Dokument\)/);
   } finally { g.HTMLInputElement = HTMLInputElement_; delete ids.fremd; }
 });
 
@@ -65,21 +65,21 @@ test('Elemente zum Selektor: geprüft, elemente() erlaubt eine leere Liste', () 
   assert.throws(() => element('.leer'), /Kein Element zu \.leer/);
   assert.throws(() => element('.bild'), /zu \.bild ist SVGSVGElement_, erwartet HTMLElement_$/);
   assert.equal(element('.bild', art(SVGSVGElement_)), sel['.bild'][0]);
-  assert.deepEqual(elemente('.zeile'), sel['.zeile']);
-  assert.ok(Array.isArray(elemente('.zeile')));
-  assert.equal(elemente('.leer').length, 0);
-  assert.throws(() => elemente('.bild'), /zu \.bild ist SVGSVGElement_, erwartet HTMLElement_$/);
-  assert.equal(elemente('.bild', art(SVGSVGElement_)).length, 1);
-  assert.throws(() => elemente('.zeile', art(HTMLButtonElement_)), /zu \.zeile ist HTMLElement_, erwartet HTMLButtonElement_$/);
+  assert.deepEqual(elements('.zeile'), sel['.zeile']);
+  assert.ok(Array.isArray(elements('.zeile')));
+  assert.equal(elements('.leer').length, 0);
+  assert.throws(() => elements('.bild'), /zu \.bild ist SVGSVGElement_, erwartet HTMLElement_$/);
+  assert.equal(elements('.bild', art(SVGSVGElement_)).length, 1);
+  assert.throws(() => elements('.zeile', art(HTMLButtonElement_)), /zu \.zeile ist HTMLElement_, erwartet HTMLButtonElement_$/);
 });
 
 /**
  * Globale Eigenschaften für einen Test ersetzen und danach wiederherstellen; über Beschreibungen, weil Node
  * (ab Version 25) localStorage selbst als Eigenschaft mit Getter mitbringt.
  */
-function mitGlobalen(neu: Record<string, PropertyDescriptor>, f: () => void) {
-  const alt = Object.fromEntries(Object.keys(neu).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
-  for (const [k, d] of Object.entries(neu)) Object.defineProperty(globalThis, k, { configurable: true, ...d });
+function withGlobals(fresh_: Record<string, PropertyDescriptor>, f: () => void) {
+  const alt = Object.fromEntries(Object.keys(fresh_).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  for (const [k, d] of Object.entries(fresh_)) Object.defineProperty(globalThis, k, { configurable: true, ...d });
   try { f(); } finally {
     for (const [k, d] of Object.entries(alt)) {
       if (d) Object.defineProperty(globalThis, k, d); else delete g[k];
@@ -88,40 +88,40 @@ function mitGlobalen(neu: Record<string, PropertyDescriptor>, f: () => void) {
 }
 
 test('Alle Einstellungen zurücksetzen: löscht die Einträge der App ausser dem Lernstand (Quiz, Experimente), lädt ohne Hash neu, löscht beim Verlassen nochmals', () => {
-  const speicher: Map<string, string> = new Map([['app-zustand', '{}'], ['app-intro', 'a'], ['app-quiz', '{}'], ['app-quiz-lauf', '1'], ['app-experimente', '{}'], ['app-experimente-alt', '{}'],
+  const storage: Map<string, string> = new Map([['app-zustand', '{}'], ['app-intro', 'a'], ['app-quiz', '{}'], ['app-quiz-lauf', '1'], ['app-experimente', '{}'], ['app-experimente-alt', '{}'],
     ['andere-zustand', '{}'], ['app', 'x'], ['appx-zustand', '{}']]);
-  const nachgebildet = {
-    get length() { return speicher.size; },
-    key: (i: number) => [...speicher.keys()][i] ?? null,
-    removeItem: (k: string) => { speicher.delete(k); },
+  const replica = {
+    get length() { return storage.size; },
+    key: (i: number) => [...storage.keys()][i] ?? null,
+    removeItem: (k: string) => { storage.delete(k); },
   };
-  const beimVerlassen: (() => void)[] = [];
-  const ziele: string[] = [];
-  mitGlobalen({
-    localStorage: { value: nachgebildet },
-    window: { value: { addEventListener: (typ: string, f: () => void) => { if (typ === 'pagehide') beimVerlassen.push(f); } } },
-    location: { value: { pathname: '/app/', search: '?sw', hash: '#m=a', replace: (z: string) => { ziele.push(z); } } },
+  const onLeave: (() => void)[] = [];
+  const goals: string[] = [];
+  withGlobals({
+    localStorage: { value: replica },
+    window: { value: { addEventListener: (typ: string, f: () => void) => { if (typ === 'pagehide') onLeave.push(f); } } },
+    location: { value: { pathname: '/app/', search: '?sw', hash: '#m=a', replace: (z: string) => { goals.push(z); } } },
   }, () => {
-    alleEinstellungenZuruecksetzen('app');
-    const bleibt = ['app-quiz', 'app-quiz-lauf', 'app-experimente', 'andere-zustand', 'app', 'appx-zustand'];
-    assert.deepEqual([...speicher.keys()], bleibt, 'Quiz, Experimente, andere Apps und Einträge ohne „app-“ bleiben');
-    assert.deepEqual(ziele, ['/app/?sw'], 'ohne Hash, Suchteil bleibt');
-    speicher.set('app-abschnitte', '[]'); // die App speichert beim Verlassen noch etwas
-    beimVerlassen.forEach((f) => f());
-    assert.deepEqual([...speicher.keys()], bleibt);
+    resetAllSettings('app');
+    const stays = ['app-quiz', 'app-quiz-lauf', 'app-experimente', 'andere-zustand', 'app', 'appx-zustand'];
+    assert.deepEqual([...storage.keys()], stays, 'Quiz, Experimente, andere Apps und Einträge ohne „app-“ bleiben');
+    assert.deepEqual(goals, ['/app/?sw'], 'ohne Hash, Suchteil bleibt');
+    storage.set('app-abschnitte', '[]'); // die App speichert beim Verlassen noch etwas
+    onLeave.forEach((f) => f());
+    assert.deepEqual([...storage.keys()], stays);
   });
   // Gesperrter Speicher: Schon der Zugriff auf localStorage wirft (SecurityError) bzw. removeItem wirft.
   // Kein Fehler, trotzdem neu laden.
   for (const localStorage of [{ get() { throw new Error('gesperrt'); } },
     { value: { length: 1, key: () => 'app-zustand', removeItem: () => { throw new Error('gesperrt'); } } }]) {
-    mitGlobalen({
+    withGlobals({
       localStorage,
       window: { value: { addEventListener: () => {} } },
-      location: { value: { pathname: '/app/', search: '', replace: (z: string) => { ziele.push(z); } } },
+      location: { value: { pathname: '/app/', search: '', replace: (z: string) => { goals.push(z); } } },
     }, () => {
-      const vorher = ziele.length;
-      assert.doesNotThrow(() => alleEinstellungenZuruecksetzen('app'));
-      assert.equal(ziele.length, vorher + 1);
+      const previous = goals.length;
+      assert.doesNotThrow(() => resetAllSettings('app'));
+      assert.equal(goals.length, previous + 1);
     });
   }
 });

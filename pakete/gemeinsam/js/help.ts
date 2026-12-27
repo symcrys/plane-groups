@@ -16,15 +16,15 @@ import { esc } from './format.ts';
  * „Mehr in der Hilfe“, #114); `{modus}` darin steht für den Modus beim Aufklappen (Anker eines Bereichs der Hilfeseite:
  * `{modus}-<id>`).
  */
-export type Abschnitt = { heading: string, intro?: string, ids: string[], hilfe?: string };
+export type Section = { heading: string, intro?: string, ids: string[], hilfe?: string };
 /** Element mit Tooltip (data-tip), auch in SVG. */
-export type MitTip = HTMLElement | SVGElement;
+export type WithTip = HTMLElement | SVGElement;
 /**
  * Texte der Hilfen (HTML) je Element-ID. hilfeModus: Kennung des Modus, der gerade gezeigt wird (für `{modus}` in
  * `Abschnitt.hilfe`; ohne: der Platzhalter wird leer).
  */
-export type Hilfetexte = { tips?: Record<string, string>, sections?: Abschnitt[], labels?: Record<string, string>,
-  hilfeModus?: () => string };
+export type HelpTexts = { tips?: Record<string, string>, sections?: Section[], labels?: Record<string, string>,
+  helpMode?: () => string };
 
 /**
  * Höchstlänge eines Tooltips in Zeichen (ohne Auszeichnung). Richtwert der Regel ist ein Satz (Leitfaden Abschn. 5.3,
@@ -32,15 +32,15 @@ export type Hilfetexte = { tips?: Record<string, string>, sections?: Abschnitt[]
  */
 export const TIP_MAX = 120;
 /** Höchstlänge eines Tooltips, den die App als Ausnahme nennt (`laenger` in `pruefeTooltips`, Leitfaden 5.3). */
-export const TIP_MAX_AUSNAHME = 160;
+export const TIP_MAX_EXCEPTION = 160;
 
 /**
  * Tags, die als Bedienelement einen Tooltip brauchen (mit id; input ausser type="hidden"). Attributwerte in
  * Anführungszeichen dürfen `>` enthalten. Ein HTML-Kommentar wird als Ganzes gefunden und übergangen (ohne Tag).
  */
-const BEDIENELEMENT = /<!--[\s\S]*?-->|<(button|input|select|textarea|a)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+const CONTROL = /<!--[\s\S]*?-->|<(button|input|select|textarea|a)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 /** Wert eines Attributs (in Anführungszeichen oder ohne), nicht eines gleich endenden wie data-id. */
-const attribut = (attrs: string, name: string) => {
+const attributeName = (attrs: string, name: string) => {
   const m = new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i').exec(attrs);
   return m ? (m[1] ?? m[2] ?? m[3]) : undefined;
 };
@@ -58,18 +58,18 @@ const attribut = (attrs: string, name: string) => {
  * @param html Inhalt von index.html
  * @param tips Texte der Tooltips je id (TIPS der App)
  */
-export function pruefeTooltips(html: string, tips: Record<string, string>, { ohne = [], max = TIP_MAX, laenger = [] }: { ohne?: string[], max?: number, laenger?: string[] } = {}): string[] {
+export function checkTooltips(html: string, tips: Record<string, string>, { ohne: without = [], max = TIP_MAX, longer = [] }: { ohne?: string[], max?: number, longer?: string[] } = {}): string[] {
   const f: string[] = [];
   const ids: Set<string> = new Set();
-  for (const [, tag, attrs] of html.matchAll(BEDIENELEMENT)) {
+  for (const [, tag, attrs] of html.matchAll(CONTROL)) {
     if (tag === undefined) continue; // Kommentar
-    const id = attribut(attrs, 'id');
-    if (!id || attribut(attrs, 'type')?.toLowerCase() === 'hidden') continue;
+    const id = attributeName(attrs, 'id');
+    if (!id || attributeName(attrs, 'type')?.toLowerCase() === 'hidden') continue;
     ids.add(id);
-    if (!(id in tips) && !ohne.includes(id)) f.push(`${tag.toLowerCase()}#${id}: kein Tooltip`);
-    if (id in tips && attribut(attrs, 'title') !== undefined) f.push(`${tag.toLowerCase()}#${id}: title und Tooltip (title entfernen)`);
+    if (!(id in tips) && !without.includes(id)) f.push(`${tag.toLowerCase()}#${id}: kein Tooltip`);
+    if (id in tips && attributeName(attrs, 'title') !== undefined) f.push(`${tag.toLowerCase()}#${id}: title und Tooltip (title entfernen)`);
   }
-  for (const id of ohne) {
+  for (const id of without) {
     if (!ids.has(id)) f.push(`${id}: Ausnahme, aber kein Bedienelement mit dieser id im HTML`);
     if (id in tips) f.push(`${id}: Ausnahme, hat aber einen Tooltip`);
   }
@@ -79,28 +79,28 @@ export function pruefeTooltips(html: string, tips: Record<string, string>, { ohn
     let t = text;
     for (let alt = ''; alt !== t;) { alt = t; t = t.replace(/<[^<>]*>/g, ''); }
     const n = [...t.replace(/[<>]/g, '').replace(/&(?:#\d+|#x[0-9a-f]+|[a-z][a-z0-9]*);/gi, '_').replace(/\p{M}/gu, '')].length;
-    const grenze = laenger.includes(id) ? TIP_MAX_AUSNAHME : max;
-    if (n > grenze) f.push(`${id}: Tooltip mit ${n} Zeichen, länger als ${grenze}`);
-    else if (laenger.includes(id) && n <= max) f.push(`${id}: Ausnahme der Länge, aber nur ${n} Zeichen (aus „laenger“ streichen)`);
+    const limit = longer.includes(id) ? TIP_MAX_EXCEPTION : max;
+    if (n > limit) f.push(`${id}: Tooltip mit ${n} Zeichen, länger als ${limit}`);
+    else if (longer.includes(id) && n <= max) f.push(`${id}: Ausnahme der Länge, aber nur ${n} Zeichen (aus „laenger“ streichen)`);
   }
-  for (const id of laenger) if (!(id in tips)) f.push(`${id}: Ausnahme der Länge ohne Tooltip`);
+  for (const id of longer) if (!(id in tips)) f.push(`${id}: Ausnahme der Länge ohne Tooltip`);
   return f;
 }
 
-let cfg: Required<Hilfetexte> = { tips: {}, sections: [], labels: {}, hilfeModus: () => '' };
+let cfg: Required<HelpTexts> = { tips: {}, sections: [], labels: {}, helpMode: () => '' };
 let tipEl: HTMLElement | null = null;
-let tipFor: MitTip | null = null;
+let tipFor: WithTip | null = null;
 let tipDesc: Element | null = null;
 let showTimer: ReturnType<typeof setTimeout> | undefined;
 /** Element, dessen Tooltip nach der Verzögerung erscheinen soll. */
-let geplant: MitTip | null = null;
+let planned: WithTip | null = null;
 // Ob Tooltips erscheinen, entscheidet das zuletzt benutzte Gerät, nicht das primäre Zeigegerät des Browsers
 // (Media Query): Laptops mit Touchscreen melden unter Windows oft `pointer: coarse`, auch mit angeschlossener Maus
 // (#114). Maus: Tooltip beim Überfahren; Tastatur: beim Fokus; Tippen auf dem Touchscreen: keiner.
 /** Kam die letzte Zeigerbewegung von einer Maus? */
-let maus: boolean = false;
+let mouse: boolean = false;
 /** Wurde seit dem letzten Tippen oder Klicken die Tastatur benutzt? */
-let tastatur: boolean = false;
+let keyboard: boolean = false;
 
 /**
  * Element, an dem der Tooltip einer ID erscheint (bei Eingaben die ganze Zeile).
@@ -114,7 +114,7 @@ function anchorOf(id: string): HTMLElement | null {
 /**
  * Tooltip-Text eines Elements setzen (auch für dynamisch erzeugte Buttons). HTML erlaubt.
  */
-export function setTip(el: MitTip | null, html: string) {
+export function setTip(el: WithTip | null, html: string) {
   if (!el) return;
   el.dataset.tip = html;
   el.removeAttribute('title'); // sonst zwei Tooltips
@@ -136,7 +136,7 @@ function place(tipEl: HTMLElement, x: number, y: number, below: { top: number, b
 /**
  * Tooltip an einem Element zeigen; die Beschreibung erhält das bediente Element (bei Fokus das Eingabefeld).
  */
-function showFor(el: MitTip, desc: Element = el) {
+function showFor(el: WithTip, desc: Element = el) {
   if (!tipEl) return;
   tipFor = el;
   tipDesc = desc;
@@ -151,7 +151,7 @@ function showFor(el: MitTip, desc: Element = el) {
  * Tooltip an einer Bildschirmposition zeigen (z. B. über einem Pol).
  */
 export function showTipAt(html: string, x: number, y: number) {
-  if (!tipEl || !maus) return;
+  if (!tipEl || !mouse) return;
   clearTimeout(showTimer);
   tipFor = null;
   tipEl.innerHTML = html;
@@ -161,7 +161,7 @@ export function showTipAt(html: string, x: number, y: number) {
 
 export function hideTip() {
   clearTimeout(showTimer);
-  geplant = null;
+  planned = null;
   if (!tipEl) return;
   tipEl.hidden = true;
   if (tipDesc) tipDesc.removeAttribute('aria-describedby');
@@ -171,9 +171,9 @@ export function hideTip() {
 /**
  * Element mit Tooltip, in dem ein Ereignis stattfand (das Ziel ist bei Zeiger und Fokus immer ein Element).
  */
-const tipVon = (ziel: EventTarget | null) => ((ziel as Element).closest('[data-tip]') as MitTip | null);
+const tipVon = (target_: EventTarget | null) => ((target_ as Element).closest('[data-tip]') as WithTip | null);
 
-function buildHelpBox(sec: Abschnitt) {
+function buildHelpBox(sec: Section) {
   const box = document.createElement('div');
   box.className = 'helpbox';
   const rows = sec.ids.map((id) => {
@@ -185,9 +185,9 @@ function buildHelpBox(sec: Abschnitt) {
   }).join('');
   // Verweis auf die Hilfeseite (#114), mit dem Modus in diesem Moment; ohne Modus auf den Anfang der Seite statt auf
   // einen Anker, den es nicht gibt
-  const modus = cfg.hilfeModus();
-  const anker = sec.hilfe && (!sec.hilfe.includes('{modus}') || modus) ? `#${encodeURIComponent(sec.hilfe.replace('{modus}', modus))}` : '';
-  const mehr = sec.hilfe ? t(`<p class="hilfe-verweis"><a href="${esc(`hilfe.html${anker}`)}">Mehr in der Hilfe</a></p>`, `<p class="hilfe-verweis"><a href="${esc(`hilfe.html${anker}`)}">More in Help</a></p>`) : '';
+  const mode = cfg.helpMode();
+  const anchor = sec.hilfe && (!sec.hilfe.includes('{modus}') || mode) ? `#${encodeURIComponent(sec.hilfe.replace('{modus}', mode))}` : '';
+  const mehr = sec.hilfe ? t(`<p class="hilfe-verweis"><a href="${esc(`hilfe.html${anchor}`)}">Mehr in der Hilfe</a></p>`, `<p class="hilfe-verweis"><a href="${esc(`hilfe.html${anchor}`)}">More in Help</a></p>`) : '';
   box.innerHTML = `${sec.intro ? `<p>${sec.intro}</p>` : ''}${rows ? `<dl>${rows}</dl>` : ''}${mehr}`;
   return box;
 }
@@ -198,26 +198,26 @@ function buildHelpBox(sec: Abschnitt) {
  * Element (z. B. einem Symbol), wird dieses als Ganzes mit dem ⓘ zusammengehalten; der Titel einer `summary` steht
  * deshalb als Text darin, nicht ganz in einem Element (sonst bräche er nicht mehr um).
  */
-function anheften(titel: HTMLElement, btn: HTMLElement) {
+function pin(title: HTMLElement, btn: HTMLElement) {
   const nobr = document.createElement('span');
   nobr.className = 'nobr';
-  let letzter = titel.lastChild;
+  let lastItem = title.lastChild;
   // Leerraum und Kommentare am Ende überspringen
-  while (letzter && (letzter.nodeType === Node.COMMENT_NODE || (letzter.nodeType === Node.TEXT_NODE && !letzter.textContent?.trim()))) {
-    const davor = letzter.previousSibling;
-    letzter.remove();
-    letzter = davor;
+  while (lastItem && (lastItem.nodeType === Node.COMMENT_NODE || (lastItem.nodeType === Node.TEXT_NODE && !lastItem.textContent?.trim()))) {
+    const before_ = lastItem.previousSibling;
+    lastItem.remove();
+    lastItem = before_;
   }
-  if (letzter && letzter.nodeType === Node.TEXT_NODE) {
-    const text = (letzter as Text);
+  if (lastItem && lastItem.nodeType === Node.TEXT_NODE) {
+    const text = (lastItem as Text);
     const t = text.data.trimEnd();
     const i = t.search(/\S+$/);
     text.data = t.slice(0, i);
     nobr.append(t.slice(i));
     if (!text.data) text.remove();
-  } else if (letzter) nobr.append(letzter);
+  } else if (lastItem) nobr.append(lastItem);
   nobr.append(btn);
-  titel.append(nobr);
+  title.append(nobr);
 }
 
 /**
@@ -226,8 +226,8 @@ function anheften(titel: HTMLElement, btn: HTMLElement) {
  * sections: je Abschnitt { heading: Selektor der Überschrift (h2 oder summary), intro?: Einleitungssatz, ids: [Element-IDs] }.
  * labels: Beschriftung je ID in der ⓘ-Erklärung, wo der Text des Elements nicht passt.
  */
-export function initHelp({ tips = {}, sections = [], labels = {}, hilfeModus = () => '' }: Hilfetexte = {}) {
-  cfg = { tips, sections, labels, hilfeModus };
+export function initHelp({ tips = {}, sections = [], labels = {}, helpMode = () => '' }: HelpTexts = {}) {
+  cfg = { tips, sections, labels, helpMode };
   const tip = document.createElement('div');
   tip.id = 'tip';
   tip.className = 'tip';
@@ -238,34 +238,34 @@ export function initHelp({ tips = {}, sections = [], labels = {}, hilfeModus = (
   for (const [id, text] of Object.entries(tips)) setTip(anchorOf(id), text);
 
   // Laptop: Maus (verzögert) und Tastaturfokus. Das Gerät zählt je Ereignis, nicht die Media Query.
-  const geraet = (e: PointerEvent) => {
-    maus = e.pointerType === 'mouse';
+  const device = (e: PointerEvent) => {
+    mouse = e.pointerType === 'mouse';
     // für CSS (.only-fine, .only-coarse, Touch-Ziele): nur bei einem Wechsel schreiben
-    const zeiger = maus ? 'maus' : 'touch';
+    const pointer = mouse ? 'maus' : 'touch';
     const d = document.documentElement.dataset;
-    if (d.zeiger !== zeiger) d.zeiger = zeiger;
+    if (d.zeiger !== pointer) d.zeiger = pointer;
   };
-  document.addEventListener('pointerdown', (e) => { geraet(e); tastatur = false; }, true);
-  document.addEventListener('keydown', () => { tastatur = true; }, true);
+  document.addEventListener('pointerdown', (e) => { device(e); keyboard = false; }, true);
+  document.addEventListener('keydown', () => { keyboard = true; }, true);
   /** Tooltip eines Elements nach der Verzögerung zeigen, wenn er nicht schon steht oder geplant ist. */
-  const planen = (el: MitTip | null) => {
-    if (el === tipFor || el === geplant) return;
+  const plan = (el: WithTip | null) => {
+    if (el === tipFor || el === planned) return;
     hideTip();
     if (!el) return;
-    geplant = el;
-    showTimer = setTimeout(() => { geplant = null; showFor(el); }, 450);
+    planned = el;
+    showTimer = setTimeout(() => { planned = null; showFor(el); }, 450);
   };
-  document.addEventListener('pointermove', (e) => { geraet(e); if (maus) planen(tipVon(e.target)); }, true);
+  document.addEventListener('pointermove', (e) => { device(e); if (mouse) plan(tipVon(e.target)); }, true);
   // kein Wechsel des Geräts hier (oben); nach einem Tippen erscheint ein Tooltip erst, wenn die Maus sich bewegt
-  document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && maus) planen(tipVon(e.target)); });
+  document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && mouse) plan(tipVon(e.target)); });
   document.addEventListener('pointerout', (e) => {
     const el = tipVon(e.target);
     if (el && !el.contains((e.relatedTarget as Node | null))) hideTip();
   });
   document.addEventListener('focusin', (e) => {
-    const ziel = (e.target as Element);
-    const el = tipVon(ziel);
-    if (el && ziel.matches(':focus-visible') && (maus || tastatur)) showFor(el, ziel);
+    const target_ = (e.target as Element);
+    const el = tipVon(target_);
+    if (el && target_.matches(':focus-visible') && (mouse || keyboard)) showFor(el, target_);
   });
   document.addEventListener('focusout', hideTip);
   document.addEventListener('pointerdown', hideTip, true);
@@ -305,14 +305,14 @@ export function initHelp({ tips = {}, sections = [], labels = {}, hilfeModus = (
     });
     if (h.tagName === 'SUMMARY') {
       // Titel (ohne .sumhint) in einem eigenen Element, das ⓘ fest am letzten Wort (#140)
-      const titel = document.createElement('span');
-      titel.className = 'sumtitel';
-      const hinweise = [...h.childNodes].filter((n) => n instanceof Element && n.classList.contains('sumhint'));
-      titel.append(...[...h.childNodes].filter((n) => !hinweise.includes(n)));
-      anheften(titel, btn);
+      const title = document.createElement('span');
+      title.className = 'sumtitel';
+      const notes_ = [...h.childNodes].filter((n) => n instanceof Element && n.classList.contains('sumhint'));
+      title.append(...[...h.childNodes].filter((n) => !notes_.includes(n)));
+      pin(title, btn);
       const label = document.createElement('span');
       label.className = 'sumlabel';
-      label.append(titel, ...hinweise);
+      label.append(title, ...notes_);
       h.append(label);
     } else h.append(btn);
   }

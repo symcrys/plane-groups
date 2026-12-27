@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
 import { server } from '../../tools/server.ts';
-import { fehlendeTooltips } from '../../tools/tooltips-pruefen.ts';
+import { missingTooltips } from '../../tools/tooltips-pruefen.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 let srv: import('node:http').Server;
@@ -19,28 +19,28 @@ before(async () => {
 });
 after(() => { srv?.close(); });
 
-const starten = (art: import('playwright').BrowserType) => art === chromium
+const startRun = (art: import('playwright').BrowserType) => art === chromium
   ? chromium.launch(process.env.CHROMIUM_PFAD ? { executablePath: process.env.CHROMIUM_PFAD } : { channel: 'chromium' })
   : art.launch();
 
 test('fehlendeTooltips: meldet nur Bedienelemente ohne Tooltip, die keine Ausnahme sind', async () => {
-  const b = await starten(chromium);
+  const b = await startRun(chromium);
   try {
     const p = await b.newPage();
     await p.goto(url);
     await p.waitForSelector('body[data-bereit]');
     // nicht gemeldet: Knöpfe mit Tooltip (auch gesperrt, ohne id, im Code erzeugt, in Abschnitten), Link, Experiment
     // (geprüft im Bereich #tipprobe; die übrigen Karten der Testseite dienen anderen Tests)
-    const imBereich = (l: string[]) => l.filter((x) => x.includes('#tipprobe'));
-    assert.deepEqual(imBereich(await fehlendeTooltips(p)), ['button in #tipprobe „Fehlt“']);
-    assert.deepEqual(imBereich(await fehlendeTooltips(p, { ohne: ['[data-art="b"]'] })), []);
+    const inRange = (l: string[]) => l.filter((x) => x.includes('#tipprobe'));
+    assert.deepEqual(inRange(await missingTooltips(p)), ['button in #tipprobe „Fehlt“']);
+    assert.deepEqual(inRange(await missingTooltips(p, { ohne: ['[data-art="b"]'] })), []);
   } finally { await b.close(); }
 });
 
 for (const [name, art] of ([['Chromium', chromium], ['Firefox', firefox], ['WebKit (Safari)', webkit]] as const)) {
   test(`Tooltip an einem gesperrten Knopf mit der Maus: ${name}`, async (t) => {
     let b: import('playwright').Browser;
-    try { b = await starten(art); } catch (e) {
+    try { b = await startRun(art); } catch (e) {
       t.skip(`${name} lässt sich nicht starten: ${String(e).split('\n').slice(0, 4).join(' ')}`);
       return;
     }

@@ -8,13 +8,13 @@ import { join } from 'node:path';
 import { server } from '../tools/server.ts';
 
 // Rohe Anfrage (fetch würde ../ in der Adresse selbst auflösen)
-const holen = (port: number, pfad: string, mitKopf: boolean = false): Promise<{ status?: number, body: string, location?: string }> => new Promise((ok, fehler) => {
-  const req = request({ host: '127.0.0.1', port, path: pfad }, (res) => {
+const fetch_ = (port: number, path_: string, withHeader: boolean = false): Promise<{ status?: number, body: string, location?: string }> => new Promise((ok, error) => {
+  const req = request({ host: '127.0.0.1', port, path: path_ }, (res) => {
     let body = '';
     res.on('data', (d) => { body += d; });
-    res.on('end', () => ok(mitKopf ? { status: res.statusCode, body, location: res.headers.location } : { status: res.statusCode, body }));
+    res.on('end', () => ok(withHeader ? { status: res.statusCode, body, location: res.headers.location } : { status: res.statusCode, body }));
   });
-  req.on('error', fehler);
+  req.on('error', error);
   req.end();
 });
 
@@ -28,9 +28,9 @@ test('Server: Dateien im Ordner ja, ausserhalb und im Nachbarordner nein', async
   const srv = await server(app);
   const port = (srv.address() as import('node:net').AddressInfo).port;
   try {
-    assert.deepEqual(await holen(port, '/'), { status: 200, body: 'start' });
+    assert.deepEqual(await fetch_(port, '/'), { status: 200, body: 'start' });
     for (const p of ['/%5c../app-privat/geheim.txt', '/../app-privat/geheim.txt', '/..%2fapp-privat/geheim.txt', '/%5c../aussen.txt', '/..%2f..%2fetc/passwd']) {
-      const r = await holen(port, p);
+      const r = await fetch_(port, p);
       assert.notEqual(r.status, 200, p);
       assert.ok(!['geheim', 'aussen'].includes(r.body), p);
     }
@@ -48,13 +48,13 @@ test('Server: Ordner liefern index.html, ohne Schrägstrich Umleitung', async ()
   const srv = await server(basis);
   const port = (srv.address() as import('node:net').AddressInfo).port;
   try {
-    assert.deepEqual(await holen(port, '/'), { status: 200, body: 'dach' });
-    assert.deepEqual(await holen(port, '/app/'), { status: 200, body: 'app' });
-    assert.equal((await holen(port, '/app', true)).location, '/app/');
-    const um = await holen(port, '/app?sw=1&blick=2', true);
-    assert.equal(um.status, 301);
-    assert.equal(um.location, '/app/?sw=1&blick=2');
-    assert.equal((await holen(port, '/fehlt/')).status, 404);
+    assert.deepEqual(await fetch_(port, '/'), { status: 200, body: 'dach' });
+    assert.deepEqual(await fetch_(port, '/app/'), { status: 200, body: 'app' });
+    assert.equal((await fetch_(port, '/app', true)).location, '/app/');
+    const around = await fetch_(port, '/app?sw=1&blick=2', true);
+    assert.equal(around.status, 301);
+    assert.equal(around.location, '/app/?sw=1&blick=2');
+    assert.equal((await fetch_(port, '/fehlt/')).status, 404);
   } finally {
     srv.close();
     rmSync(basis, { recursive: true, force: true });
@@ -67,8 +67,8 @@ test('Server: ungültig kodierte Adresse ergibt 400, der Server läuft weiter (#
   const srv = await server(basis);
   const port = (srv.address() as import('node:net').AddressInfo).port;
   try {
-    for (const p of ['/%ZZ', '/%E0%A4%A', '/app/%']) assert.equal((await holen(port, p)).status, 400, p);
-    assert.deepEqual(await holen(port, '/'), { status: 200, body: 'start' });
+    for (const p of ['/%ZZ', '/%E0%A4%A', '/app/%']) assert.equal((await fetch_(port, p)).status, 400, p);
+    assert.deepEqual(await fetch_(port, '/'), { status: 200, body: 'start' });
   } finally {
     srv.close();
     rmSync(basis, { recursive: true, force: true });

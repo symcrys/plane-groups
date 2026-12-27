@@ -13,26 +13,26 @@
 // `ohne` nennt weitere Ausnahmen der App als CSS-Selektoren (anders als bei pruefeTooltips, das IDs nimmt).
 
 /** Selektoren der Ausnahmen; ein Element in einem solchen Element ist ebenfalls ausgenommen. */
-export const AUSNAHMEN = ['a[href]', 'summary', '.intro-x', 'button[aria-label$="schliessen"]', '.exportknopf', '.exportmenue', '.ablauf-inhalt'];
+export const EXCEPTIONS = ['a[href]', 'summary', '.intro-x', 'button[aria-label$="schliessen"]', '.exportknopf', '.exportmenue', '.ablauf-inhalt'];
 
 /**
  * Sichtbare Bedienelemente ohne Tooltip, als kurze Beschreibung („button#id „Text““).
  * aufklappen: alle Abschnitte (details) öffnen, damit auch ihr Inhalt geprüft wird (Standard ja).
  */
-export async function fehlendeTooltips(page: import('playwright').Page, { ohne = [], aufklappen = true }: { ohne?: string[], aufklappen?: boolean } = {}): Promise<string[]> {
-  return page.evaluate(({ ausnahmen, aufklappen }) => {
-    if (aufklappen) for (const d of document.querySelectorAll('details')) (d as HTMLDetailsElement).open = true;
-    const sichtbar = (e: Element) => {
+export async function missingTooltips(page: import('playwright').Page, { ohne: without = [], expand = true }: { ohne?: string[], expand?: boolean } = {}): Promise<string[]> {
+  return page.evaluate(({ exceptions, expand }) => {
+    if (expand) for (const d of document.querySelectorAll('details')) (d as HTMLDetailsElement).open = true;
+    const visible = (e: Element) => {
       const r = e.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
     };
-    const aus = ausnahmen.join(', ');
+    const from_ = exceptions.join(', ');
     return [...document.querySelectorAll('button, input:not([type="hidden"]), select, textarea')]
-      .filter((e) => sichtbar(e) && !e.closest('[data-tip]') && !e.closest(aus))
+      .filter((e) => visible(e) && !e.closest('[data-tip]') && !e.closest(from_))
       .map((e) => {
         const name = (e.getAttribute('aria-label') ?? e.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
-        const ort = e.id ? `#${e.id}` : e.closest('[id]') ? ` in #${e.closest('[id]')?.id}` : '';
-        return `${e.tagName.toLowerCase()}${ort} „${name}“`;
+        const place_ = e.id ? `#${e.id}` : e.closest('[id]') ? ` in #${e.closest('[id]')?.id}` : '';
+        return `${e.tagName.toLowerCase()}${place_} „${name}“`;
       });
-  }, { ausnahmen: [...AUSNAHMEN, ...ohne], aufklappen });
+  }, { exceptions: [...EXCEPTIONS, ...without], expand });
 }

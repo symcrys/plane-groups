@@ -13,31 +13,31 @@ import { t } from './language.ts';
  * Fehler für ein Element der falschen Art. Gleicher Name, aber andere Art: das Element stammt aus einem anderen
  * Fenster oder Dokument (z. B. einem iframe), dort gelten eigene Arten.
  */
-const falscheArt = (wo: string, el: Element, art: { name: string }) => new Error(`${wo} ist ${el.constructor.name}, erwartet ${art.name}`
+const wrongKind = (where_: string, el: Element, art: { name: string }) => new Error(`${where_} ist ${el.constructor.name}, erwartet ${art.name}`
   + (el.constructor.name === art.name ? ' (aus einem anderen Fenster oder Dokument)' : ''));
 
 /**
  * Element der Seite nach ID, geprüft auf die erwartete Art.
  * @param art erwartete Art, z. B. HTMLInputElement
  */
-export function nachId<T extends Element = HTMLElement>(id: string, art: { new (): T }): T {
+export function byId_<T extends Element = HTMLElement>(id: string, art: { new (): T }): T {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Element #${id} fehlt`);
-  if (!(el instanceof art)) throw falscheArt(`Element #${id}`, el, art);
+  if (!(el instanceof art)) throw wrongKind(`Element #${id}`, el, art);
   return el;
 }
 /** HTML-Element nach ID. */
-export const $ = (id: string) => nachId(id, HTMLElement);
+export const $ = (id: string) => byId_(id, HTMLElement);
 /** Eingabefeld (input) nach ID. */
-export const eingabe = (id: string) => nachId(id, HTMLInputElement);
+export const input_ = (id: string) => byId_(id, HTMLInputElement);
 /** Auswahlfeld (select) nach ID. */
-export const auswahl = (id: string) => nachId(id, HTMLSelectElement);
+export const selection = (id: string) => byId_(id, HTMLSelectElement);
 /** Knopf (button) nach ID. */
-export const knopf = (id: string) => nachId(id, HTMLButtonElement);
+export const button = (id: string) => byId_(id, HTMLButtonElement);
 /** Aufklappbarer Abschnitt (details) nach ID. */
-export const abschnitt = (id: string) => nachId(id, HTMLDetailsElement);
+export const section = (id: string) => byId_(id, HTMLDetailsElement);
 /** SVG-Grafik (svg) nach ID. */
-export const grafik = (id: string) => nachId(id, SVGSVGElement);
+export const graphic = (id: string) => byId_(id, SVGSVGElement);
 
 /**
  * Erstes Element der Seite zum Selektor, geprüft auf die erwartete Art (ohne Angabe: HTML-Element).
@@ -45,20 +45,20 @@ export const grafik = (id: string) => nachId(id, SVGSVGElement);
 export function element<T extends Element = HTMLElement>(sel: string, art: { new (): T } = ((HTMLElement as unknown) as { new (): T })): T {
   const el = document.querySelector(sel);
   if (!el) throw new Error(`Kein Element zu ${sel}`);
-  if (!(el instanceof art)) throw falscheArt(`Element zu ${sel}`, el, art);
+  if (!(el instanceof art)) throw wrongKind(`Element zu ${sel}`, el, art);
   return el;
 }
 /**
  * Alle Elemente der Seite zum Selektor (auch keins), jedes geprüft auf die erwartete Art (ohne Angabe: HTML-Element).
  */
-export function elemente<T extends Element = HTMLElement>(sel: string, art: { new (): T } = ((HTMLElement as unknown) as { new (): T })): T[] {
-  const liste = [...document.querySelectorAll(sel)];
-  for (const el of liste) if (!(el instanceof art)) throw falscheArt(`Element zu ${sel}`, el, art);
-  return (liste as T[]);
+export function elements<T extends Element = HTMLElement>(sel: string, art: { new (): T } = ((HTMLElement as unknown) as { new (): T })): T[] {
+  const list = [...document.querySelectorAll(sel)];
+  for (const el of list) if (!(el instanceof art)) throw wrongKind(`Element zu ${sel}`, el, art);
+  return (list as T[]);
 }
 
 /** Versionsnummer in alle Elemente mit data-version schreiben. */
-export function versionEintragen(version: string) {
+export function insertVersion(version: string) {
   document.querySelectorAll('[data-version]').forEach((el) => { el.textContent = version; });
 }
 
@@ -70,12 +70,12 @@ export function versionEintragen(version: string) {
  * der Taste das neue Element nicht aus. Einmal je Seite aufrufen; im Quiz tut es initQuiz. Verhindert wird, was der
  * Browser auslöst; ein eigener keydown-Handler für die Eingabetaste muss `defaultPrevented` selbst beachten.
  */
-export function eingabetasteBegrenzen() {
-  let gedrueckt: EventTarget | null = null;
+export function limitEnterKey() {
+  let pressed: EventTarget | null = null;
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
-    if (!e.repeat) gedrueckt = e.target;
-    else if (e.target !== gedrueckt) e.preventDefault();
+    if (!e.repeat) pressed = e.target;
+    else if (e.target !== pressed) e.preventDefault();
   }, true);
 }
 
@@ -90,23 +90,23 @@ export function eingabetasteBegrenzen() {
  * Erste-Schritte-Karte erscheint wieder. Andere Apps derselben Adresse (manganite.github.io) haben eigene Präfixe.
  * Was die App beim Verlassen der Seite bis pagehide noch speichert, löscht pagehide wieder; danach (visibilitychange,
  * unload) darf sie nicht speichern.
- * @param praefix Präfix der App, z. B. 'stereo' (Leitfaden Abschn. 5.2)
+ * @param prefix Präfix der App, z. B. 'stereo' (Leitfaden Abschn. 5.2)
  */
-export function alleEinstellungenZuruecksetzen(praefix: string) {
-  const eigene = praefix + '-', quiz = praefix + '-quiz', experimente = praefix + '-experimente'; // Lernstand bleibt
-  const loeschen = () => {
+export function resetAllSettings(prefix: string) {
+  const owned = prefix + '-', quiz = prefix + '-quiz', experiments = prefix + '-experimente'; // Lernstand bleibt
+  const remove_ = () => {
     try {
-      const weg = [];
+      const way = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         // die gewählte Sprache ist keine Einstellung der Ansicht und bleibt
-        if (k !== null && k.startsWith(eigene) && !k.startsWith(quiz) && k !== experimente && k !== eigene + 'language') weg.push(k);
+        if (k !== null && k.startsWith(owned) && !k.startsWith(quiz) && k !== experiments && k !== owned + 'language') way.push(k);
       }
-      for (const k of weg) localStorage.removeItem(k);
+      for (const k of way) localStorage.removeItem(k);
     } catch { /* ohne Speicher weiter */ }
   };
-  loeschen();
-  window.addEventListener('pagehide', loeschen);
+  remove_();
+  window.addEventListener('pagehide', remove_);
   location.replace(location.pathname + location.search);
 }
 
@@ -117,17 +117,17 @@ export function alleEinstellungenZuruecksetzen(praefix: string) {
  * mit lokal: true auch lokal, wenn die Adresse ?sw enthält (zum Testen).
  * neuLaden: Übernimmt eine neue Version die Seite, lädt sie einmal neu (die App selbst; Skript und Quiz nicht).
  */
-export function offline({ datei = 'sw.js', lokal = false, neuLaden = false } = {}) {
+export function offline({ file = 'sw.js', local = false, reloadPage = false }: { file?: string, local?: boolean, reloadPage?: boolean } = {}) {
   if (!('serviceWorker' in navigator)) return;
-  if (!(location.protocol === 'https:' || (lokal && new URLSearchParams(location.search).has('sw')))) return;
-  if (neuLaden) {
+  if (!(location.protocol === 'https:' || (local && new URLSearchParams(location.search).has('sw')))) return;
+  if (reloadPage) {
     const hadController = !!navigator.serviceWorker.controller;
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (hadController && !reloaded) { reloaded = true; location.reload(); }
     });
   }
-  navigator.serviceWorker.register(datei).catch(() => { /* ohne Offline-Betrieb weiter */ });
+  navigator.serviceWorker.register(file).catch(() => { /* ohne Offline-Betrieb weiter */ });
 }
 
 // ------------------------------------------------------------------ Bildexport: ein Knopf mit Menü
@@ -136,7 +136,7 @@ export function offline({ datei = 'sw.js', lokal = false, neuLaden = false } = {
  * Ein Eintrag des Export-Menüs. tun läuft noch in der Klick-Behandlung (Safari verlangt das für die Zwischenablage);
  * scheitert es (Fehler oder abgelehntes Promise), zeigt der Knopf kurz „Nicht möglich“, sonst erfolg, falls angegeben.
  */
-export type ExportEintrag = { text: string, tun: () => (void | Promise<unknown>), erfolg?: string };
+export type ExportEntry = { text: string, tun: () => (void | Promise<unknown>), success?: string };
 
 /**
  * Export als ein Knopf mit Menü (Leitfaden Abschn. 4 und 5.1; Muster „Menu Button“ der WAI-ARIA Authoring
@@ -147,21 +147,21 @@ export type ExportEintrag = { text: string, tun: () => (void | Promise<unknown>)
  * für Screenreader in einer Statusmeldung; der Name des Knopfs (aria-label) bleibt dabei die Beschriftung.
  * Einmal je Knopf aufrufen (das Menü lebt so lange wie die Seite). Das Menü hängt unter dem Knopf in der Tafel, die mit
  * overflow: hidden abschneidet: für wenige Einträge gedacht, wie die drei des Bildexports.
- * @param knopf Knopf mit id und nur Text als Inhalt (die Rückmeldung ersetzt ihn kurz); das Menü
+ * @param button Knopf mit id und nur Text als Inhalt (die Rückmeldung ersetzt ihn kurz); das Menü
  *   entsteht als nächstes Geschwister (id: <knopf-id>-menue)
- * @param eintraege mindestens einer
+ * @param entryList mindestens einer
  */
-export function exportMenue(knopf: HTMLButtonElement, eintraege: ExportEintrag[]): { menue: HTMLElement, schliessen: () => void } {
-  if (!knopf.id) throw new Error('exportMenue: der Knopf braucht eine id');
-  if (knopf.hasAttribute('aria-controls')) throw new Error(`exportMenue: #${knopf.id} hat schon ein Menü`);
-  if (!eintraege.length) throw new Error('exportMenue: keine Einträge');
-  const menue = document.createElement('div');
-  menue.className = 'exportmenue';
-  menue.id = `${knopf.id}-menue`;
-  menue.setAttribute('role', 'menu');
-  menue.setAttribute('aria-labelledby', knopf.id);
-  menue.hidden = true;
-  const punkte = eintraege.map((e) => {
+export function exportMenu(button: HTMLButtonElement, entryList: ExportEntry[]): { menu: HTMLElement, close_: () => void } {
+  if (!button.id) throw new Error('exportMenue: der Knopf braucht eine id');
+  if (button.hasAttribute('aria-controls')) throw new Error(`exportMenue: #${button.id} hat schon ein Menü`);
+  if (!entryList.length) throw new Error('exportMenue: keine Einträge');
+  const menu = document.createElement('div');
+  menu.className = 'exportmenue';
+  menu.id = `${button.id}-menue`;
+  menu.setAttribute('role', 'menu');
+  menu.setAttribute('aria-labelledby', button.id);
+  menu.hidden = true;
+  const points = entryList.map((e) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('role', 'menuitem');
@@ -169,81 +169,81 @@ export function exportMenue(knopf: HTMLButtonElement, eintraege: ExportEintrag[]
     b.textContent = e.text;
     return b;
   });
-  menue.append(...punkte);
+  menu.append(...points);
   const status = document.createElement('span');
   status.className = 'sr';
   status.setAttribute('role', 'status');
-  knopf.after(menue, status);
-  knopf.setAttribute('aria-haspopup', 'menu');
-  knopf.setAttribute('aria-controls', menue.id);
-  knopf.setAttribute('aria-expanded', 'false');
+  button.after(menu, status);
+  button.setAttribute('aria-haspopup', 'menu');
+  button.setAttribute('aria-controls', menu.id);
+  button.setAttribute('aria-expanded', 'false');
 
-  const beschriftung = knopf.textContent ?? '';
-  knopf.setAttribute('aria-label', beschriftung);
-  let uhr: ReturnType<typeof setTimeout> | undefined;
+  const labelling = button.textContent ?? '';
+  button.setAttribute('aria-label', labelling);
+  let timer: ReturnType<typeof setTimeout> | undefined;
   /** Rückmeldung im Text des Knopfs und als Statusmeldung, nach 1,6 s wieder die Beschriftung. */
-  const melden = (text: string) => {
-    clearTimeout(uhr);
-    knopf.textContent = text;
+  const report = (text: string) => {
+    clearTimeout(timer);
+    button.textContent = text;
     status.textContent = text;
-    uhr = setTimeout(() => { knopf.textContent = beschriftung; status.textContent = ''; }, 1600);
+    timer = setTimeout(() => { button.textContent = labelling; status.textContent = ''; }, 1600);
   };
-  const offen = () => !menue.hidden;
-  const fokus = (i: number) => punkte[(i + punkte.length) % punkte.length]?.focus();
+  const opened = () => !menu.hidden;
+  const focusEl = (i: number) => points[(i + points.length) % points.length]?.focus();
   /** @param i Eintrag, der den Fokus bekommt */
-  const oeffnen = (i: number = 0) => {
-    menue.hidden = false;
-    knopf.setAttribute('aria-expanded', 'true');
+  const open_ = (i: number = 0) => {
+    menu.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
     // rechtsbündig unter dem Knopf; reicht der Platz links nicht (Knopf am Anfang einer Zeile), linksbündig, damit die
     // Tafel (overflow: hidden) nichts abschneidet
-    menue.classList.remove('links');
-    const rahmen = (knopf.closest('.panel') ?? document.documentElement).getBoundingClientRect();
-    if (menue.getBoundingClientRect().left < rahmen.left) menue.classList.add('links');
-    fokus(i);
+    menu.classList.remove('links');
+    const frame = (button.closest('.panel') ?? document.documentElement).getBoundingClientRect();
+    if (menu.getBoundingClientRect().left < frame.left) menu.classList.add('links');
+    focusEl(i);
   };
-  const schliessen = () => {
-    if (!offen()) return;
-    menue.hidden = true;
-    knopf.setAttribute('aria-expanded', 'false');
+  const close_ = () => {
+    if (!opened()) return;
+    menu.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
   };
 
-  knopf.addEventListener('click', () => { if (offen()) schliessen(); else oeffnen(); });
-  knopf.addEventListener('keydown', (e) => {
+  button.addEventListener('click', () => { if (opened()) close_(); else open_(); });
+  button.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      oeffnen(e.key === 'ArrowDown' ? 0 : -1);
+      open_(e.key === 'ArrowDown' ? 0 : -1);
     }
   });
-  menue.addEventListener('keydown', (e) => {
-    const i = punkte.findIndex((b) => b === document.activeElement);
-    const ziel: Record<string, number> = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: -1 };
-    if (e.key in ziel) { e.preventDefault(); fokus(ziel[e.key]); }
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); schliessen(); knopf.focus(); }
-    else if (e.key === 'Tab') schliessen();
+  menu.addEventListener('keydown', (e) => {
+    const i = points.findIndex((b) => b === document.activeElement);
+    const target_: Record<string, number> = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: -1 };
+    if (e.key in target_) { e.preventDefault(); focusEl(target_[e.key]); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close_(); button.focus(); }
+    else if (e.key === 'Tab') close_();
   });
   // Fokus verlässt Knopf und Menü (z. B. Klick oder Tippen anderswo): schliessen
-  menue.addEventListener('focusout', (e) => {
-    const nach = (e.relatedTarget as Node | null);
-    if (nach && (menue.contains(nach) || nach === knopf)) return;
-    if (nach) schliessen();
+  menu.addEventListener('focusout', (e) => {
+    const after_ = (e.relatedTarget as Node | null);
+    if (after_ && (menu.contains(after_) || after_ === button)) return;
+    if (after_) close_();
   });
   document.addEventListener('pointerdown', (e) => {
     const t = (e.target as Node);
-    if (offen() && !menue.contains(t) && !knopf.contains(t)) schliessen();
+    if (opened() && !menu.contains(t) && !button.contains(t)) close_();
   });
-  punkte.forEach((b, i) => b.addEventListener('click', () => {
-    schliessen();
-    knopf.focus();
-    const { tun, erfolg } = eintraege[i];
-    let ergebnis: void | Promise<unknown>;
-    try { ergebnis = tun(); } catch { melden(t('Nicht möglich', 'Not possible')); return; }
-    Promise.resolve(ergebnis).then(() => { if (erfolg) melden(erfolg); }, () => melden(t('Nicht möglich', 'Not possible')));
+  points.forEach((b, i) => b.addEventListener('click', () => {
+    close_();
+    button.focus();
+    const { tun, success } = entryList[i];
+    let result: void | Promise<unknown>;
+    try { result = tun(); } catch { report(t('Nicht möglich', 'Not possible')); return; }
+    Promise.resolve(result).then(() => { if (success) report(success); }, () => report(t('Nicht möglich', 'Not possible')));
   }));
-  return { menue, schliessen };
+  return { menu, close_ };
 }
 
 /** Datei herunterladen (Bildexport). */
-export function herunterladen(blob: Blob, name: string) {
+export function download(blob: Blob, name: string) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -256,7 +256,7 @@ export function herunterladen(blob: Blob, name: string) {
  * verlangt das, und das PNG geht deshalb als Promise an ClipboardItem. png erzeugt es erst, wenn die Zwischenablage da
  * ist (sonst bliebe ein Fehler beim Erzeugen unbehandelt).
  */
-export function inZwischenablage(png: () => Promise<Blob>) {
+export function toClipboard(png: () => Promise<Blob>) {
   if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') return Promise.reject(new Error('keine Zwischenablage für Bilder'));
   return navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]);
 }
@@ -271,39 +271,39 @@ export function inZwischenablage(png: () => Promise<Blob>) {
  * Nur der gewählte Tab ist im Fokus-Ablauf (tabindex); ist er gesperrt, der erste freie. Die App ruft
  * markieren(id) überall dort auf, wo ein Moduswechsel durchläuft (auch beim Laden aus Link oder Speicher),
  * statt aria-selected selbst zu setzen, und ruft modusTabs vor dem ersten Moduswechsel auf.
- * @param liste Element mit role="tablist"
- * @param inhalt Element mit role="tabpanel" (braucht eine id; nicht das <main>, sonst fehlt die
+ * @param list Element mit role="tablist"
+ * @param content Element mit role="tabpanel" (braucht eine id; nicht das <main>, sonst fehlt die
  *   Hauptlandmarke)
  */
-export function modusTabs(liste: HTMLElement, inhalt: HTMLElement): { markieren: (id: string) => void } {
-  const tabs = ([...liste.querySelectorAll('[role="tab"]')] as HTMLButtonElement[]);
-  if (!inhalt.id) throw new Error('modusTabs: das Element mit role="tabpanel" braucht eine id');
-  for (const t of tabs) t.setAttribute('aria-controls', inhalt.id);
-  const markieren = (id: string) => {
-    const gewaehlt = tabs.find((t) => t.id === id);
-    if (!gewaehlt) throw new Error(`modusTabs: kein Tab mit der id „${id}“`);
+export function modeTabs(list: HTMLElement, content: HTMLElement): { markIt: (id: string) => void } {
+  const tabs = ([...list.querySelectorAll('[role="tab"]')] as HTMLButtonElement[]);
+  if (!content.id) throw new Error('modusTabs: das Element mit role="tabpanel" braucht eine id');
+  for (const t of tabs) t.setAttribute('aria-controls', content.id);
+  const markIt = (id: string) => {
+    const selected = tabs.find((t) => t.id === id);
+    if (!selected) throw new Error(`modusTabs: kein Tab mit der id „${id}“`);
     // im Fokus-Ablauf: der gewählte Tab, wenn er gesperrt ist der erste freie
-    const fokus = gewaehlt.disabled ? (tabs.find((t) => !t.disabled) ?? gewaehlt) : gewaehlt;
+    const focusEl = selected.disabled ? (tabs.find((t) => !t.disabled) ?? selected) : selected;
     for (const t of tabs) {
-      t.setAttribute('aria-selected', String(t === gewaehlt));
-      t.tabIndex = t === fokus ? 0 : -1;
+      t.setAttribute('aria-selected', String(t === selected));
+      t.tabIndex = t === focusEl ? 0 : -1;
     }
-    inhalt.setAttribute('aria-labelledby', id);
+    content.setAttribute('aria-labelledby', id);
   };
-  liste.addEventListener('keydown', (ev) => {
+  list.addEventListener('keydown', (ev) => {
     const e = (ev as KeyboardEvent);
     if (e.altKey || e.ctrlKey || e.metaKey) return; // z. B. Alt+Pfeil links: zurück im Browser
-    const frei = tabs.filter((t) => !t.disabled);
-    const i = frei.findIndex((t) => t === document.activeElement);
-    if (i < 0 || !frei.length) return;
-    const ziel: Record<string, number> = { ArrowRight: (i + 1) % frei.length, ArrowLeft: (i - 1 + frei.length) % frei.length, Home: 0, End: frei.length - 1 };
-    if (!(e.key in ziel)) return;
+    const free = tabs.filter((t) => !t.disabled);
+    const i = free.findIndex((t) => t === document.activeElement);
+    if (i < 0 || !free.length) return;
+    const target_: Record<string, number> = { ArrowRight: (i + 1) % free.length, ArrowLeft: (i - 1 + free.length) % free.length, Home: 0, End: free.length - 1 };
+    if (!(e.key in target_)) return;
     e.preventDefault();
-    const t = frei[ziel[e.key]];
+    const t = free[target_[e.key]];
     t.focus();
     if (t.getAttribute('aria-selected') !== 'true') t.click();
   });
-  const gewaehlt = tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
-  if (gewaehlt) markieren(gewaehlt.id);
-  return { markieren };
+  const selected = tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
+  if (selected) markIt(selected.id);
+  return { markIt };
 }

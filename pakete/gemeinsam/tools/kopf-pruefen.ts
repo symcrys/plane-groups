@@ -10,29 +10,29 @@
 // übrigen Felder im JSON-LD (nur, dass sie da sind).
 
 /** Höchstlänge des Titels: Google zeigt etwa 60 Zeichen; was länger ist, wird abgeschnitten, nicht verworfen. */
-export const TITEL_MAX = 80;
+export const TITLE_MAX = 80;
 /** Länge der Beschreibung: kürzer sagt zu wenig, länger schneidet Google ab. */
-export const BESCHREIBUNG_MIN = 50;
-export const BESCHREIBUNG_MAX = 160;
+export const DESCRIPTION_MIN = 50;
+export const DESCRIPTION_MAX = 160;
 /** Sprache und Region der Seiten (Open Graph) je Sprache der Seite; Deutsch in Schweizer Schreibung (Leitfaden Abschn. 3). */
 export const OG_LOCALE: Record<string, string> = { de: 'de_CH', en: 'en_GB' };
 /** Das Vorschaubild geteilter Links, relativ zum Ordner der App. */
-export const VORSCHAUBILD = 'icons/vorschau.png';
+export const PREVIEW_IMAGE = 'icons/vorschau.png';
 /** Felder, die das JSON-LD jeder Seite ausser Name, Beschreibung, Adresse und Sprache haben muss. */
-export const LD_FELDER = ['learningResourceType', 'educationalLevel', 'author', 'license', 'isPartOf'];
+export const LD_FIELDS = ['learningResourceType', 'educationalLevel', 'author', 'license', 'isPartOf'];
 
-const BENANNT: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', ndash: '–', mdash: '—' };
+const NAMED: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', ndash: '–', mdash: '—' };
 
 /**
  * Entitäten als Zeichen: die benannten, die in Köpfen vorkommen, und alle numerischen.
  */
-function entitaeten(s: string) {
-  return s.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (ganz, e) => {
+function entities(s: string) {
+  return s.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (whole, e) => {
     if (e[0] === '#') {
       const code = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return Number.isInteger(code) && code <= 0x10ffff ? String.fromCodePoint(code) : ganz;
+      return Number.isInteger(code) && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
     }
-    return BENANNT[e.toLowerCase()] ?? ganz;
+    return NAMED[e.toLowerCase()] ?? whole;
   });
 }
 
@@ -42,7 +42,7 @@ function entitaeten(s: string) {
 function attribute(tag: string): Record<string, string> {
   const a: Record<string, string> = {};
   for (const m of tag.matchAll(/([a-zA-Z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) {
-    a[m[1].toLowerCase()] = entitaeten(m[2] ?? m[3] ?? m[4] ?? '');
+    a[m[1].toLowerCase()] = entities(m[2] ?? m[3] ?? m[4] ?? '');
   }
   return a;
 }
@@ -54,95 +54,95 @@ function attribute(tag: string): Record<string, string> {
  *   (Startseite der App mit Schrägstrich am Ende, nicht `index.html`); `sprachen`: Sprachen der Seite, zuerst die,
  *   in der das HTML geschrieben ist; weitere lassen sich auf derselben Adresse wählen (Vorgabe: nur Deutsch)
  */
-export function pruefeKopf(html: string, { adresse, sprachen = ['de'] }: { adresse: string, sprachen?: string[] }): string[] {
-  const sprache = sprachen[0];
-  const befunde: string[] = [];
+export function checkHead(html: string, { urlState, languages = ['de'] }: { urlState: string, languages?: string[] }): string[] {
+  const language = languages[0];
+  const findings: string[] = [];
   // Kommentare zählen nicht (zuerst entfernt, damit ein Kommentar mit „</head>“ den Kopf nicht abschneidet);
   // der Kopf endet mit </head> oder, wo es fehlt, mit <body>.
   // Bis nichts mehr zu entfernen ist, auch ein Kommentar ohne Ende (CodeQL: unvollständige Bereinigung).
-  let ohneKommentare = html;
-  for (let vorher = ''; vorher !== ohneKommentare; ) {
-    vorher = ohneKommentare;
-    ohneKommentare = ohneKommentare.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
+  let withoutComments = html;
+  for (let previous = ''; previous !== withoutComments; ) {
+    previous = withoutComments;
+    withoutComments = withoutComments.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
   }
-  const kopf = ohneKommentare.split(/<\/head\s*>|<body\b/i)[0] ?? '';
-  if (!new RegExp(`<html\\b[^>]*\\slang\\s*=\\s*["']?${sprache}["'\\s>]`, 'i').test(ohneKommentare)) befunde.push(`<html lang="${sprache}"> fehlt`);
+  const header_ = withoutComments.split(/<\/head\s*>|<body\b/i)[0] ?? '';
+  if (!new RegExp(`<html\\b[^>]*\\slang\\s*=\\s*["']?${language}["'\\s>]`, 'i').test(withoutComments)) findings.push(`<html lang="${language}"> fehlt`);
 
-  const titelTags = [...kopf.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/gi)];
-  if (titelTags.length > 1) befunde.push(`<title> steht ${titelTags.length}-mal im Kopf`);
-  const titel = entitaeten(titelTags[0]?.[1] ?? '').trim();
-  if (!titel) befunde.push('<title> fehlt oder ist leer');
-  else if (titel.length > TITEL_MAX) befunde.push(`Titel länger als ${TITEL_MAX} Zeichen (${titel.length}): ${titel}`);
+  const titleTags = [...header_.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/gi)];
+  if (titleTags.length > 1) findings.push(`<title> steht ${titleTags.length}-mal im Kopf`);
+  const title = entities(titleTags[0]?.[1] ?? '').trim();
+  if (!title) findings.push('<title> fehlt oder ist leer');
+  else if (title.length > TITLE_MAX) findings.push(`Titel länger als ${TITLE_MAX} Zeichen (${title.length}): ${title}`);
 
-  const metas = [...kopf.matchAll(/<meta\b[^>]*>/gi)].map((m) => attribute(m[0]));
-  const links = [...kopf.matchAll(/<link\b[^>]*>/gi)].map((m) => attribute(m[0]));
+  const metas = [...header_.matchAll(/<meta\b[^>]*>/gi)].map((m) => attribute(m[0]));
+  const links = [...header_.matchAll(/<link\b[^>]*>/gi)].map((m) => attribute(m[0]));
   /**
    * Der eine Wert eines Elements; mehrere sind ein Befund.
  */
-  const einer = (liste: Record<string, string>[], schluessel: string, name: string, wertattribut: string, was: string) => {
+  const oneOf = (list: Record<string, string>[], key_: string, name: string, valueAttribute: string, was: string) => {
     // rel ist eine Liste von Wörtern (rel="canonical nofollow"), die übrigen Schlüssel ein Wert
-    const passt = (w: string | undefined) =>
-      schluessel === 'rel' ? (w ?? '').toLowerCase().split(/\s+/).includes(name) : w?.toLowerCase() === name;
-    const treffer = liste.filter((a) => passt(a[schluessel]));
-    if (treffer.length > 1) befunde.push(`${was} steht ${treffer.length}-mal im Kopf`);
-    return treffer[0]?.[wertattribut];
+    const fits = (w: string | undefined) =>
+      key_ === 'rel' ? (w ?? '').toLowerCase().split(/\s+/).includes(name) : w?.toLowerCase() === name;
+    const hit = list.filter((a) => fits(a[key_]));
+    if (hit.length > 1) findings.push(`${was} steht ${hit.length}-mal im Kopf`);
+    return hit[0]?.[valueAttribute];
   };
 
-  const beschreibung = (einer(metas, 'name', 'description', 'content', '<meta name="description">') ?? '').trim();
-  if (!beschreibung) befunde.push('<meta name="description"> fehlt oder ist leer');
-  else if (beschreibung.length < BESCHREIBUNG_MIN || beschreibung.length > BESCHREIBUNG_MAX) {
-    befunde.push(`Beschreibung hat ${beschreibung.length} Zeichen, erwartet ${BESCHREIBUNG_MIN} bis ${BESCHREIBUNG_MAX}`);
+  const description = (oneOf(metas, 'name', 'description', 'content', '<meta name="description">') ?? '').trim();
+  if (!description) findings.push('<meta name="description"> fehlt oder ist leer');
+  else if (description.length < DESCRIPTION_MIN || description.length > DESCRIPTION_MAX) {
+    findings.push(`Beschreibung hat ${description.length} Zeichen, erwartet ${DESCRIPTION_MIN} bis ${DESCRIPTION_MAX}`);
   }
 
-  const kanonisch = einer(links, 'rel', 'canonical', 'href', '<link rel="canonical">');
-  if (kanonisch !== adresse) befunde.push(`<link rel="canonical"> ist ${kanonisch ?? 'nicht vorhanden'}, erwartet ${adresse}`);
+  const canonical = oneOf(links, 'rel', 'canonical', 'href', '<link rel="canonical">');
+  if (canonical !== urlState) findings.push(`<link rel="canonical"> ist ${canonical ?? 'nicht vorhanden'}, erwartet ${urlState}`);
 
-  const og = (name: string) => einer(metas, 'property', `og:${name}`, 'content', `og:${name}`);
-  const erwartet: [string, string][] = [
+  const og = (name: string) => oneOf(metas, 'property', `og:${name}`, 'content', `og:${name}`);
+  const expected: [string, string][] = [
     ['type', 'website'],
-    ['locale', OG_LOCALE[sprache]],
-    ['title', titel],
-    ['description', beschreibung],
-    ['url', adresse],
-    ['image', new URL(VORSCHAUBILD, adresse).href],
+    ['locale', OG_LOCALE[language]],
+    ['title', title],
+    ['description', description],
+    ['url', urlState],
+    ['image', new URL(PREVIEW_IMAGE, urlState).href],
   ];
-  for (const [name, wert] of erwartet) {
+  for (const [name, value_] of expected) {
     const ist = og(name);
-    if (ist !== wert) befunde.push(`og:${name} ist ${ist ?? 'nicht vorhanden'}, erwartet ${wert}`);
+    if (ist !== value_) findings.push(`og:${name} ist ${ist ?? 'nicht vorhanden'}, erwartet ${value_}`);
   }
-  if (!og('site_name')) befunde.push('og:site_name fehlt');
+  if (!og('site_name')) findings.push('og:site_name fehlt');
 
-  const bloecke = [...kopf.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)];
-  if (bloecke.length !== 1) befunde.push(`erwartet genau ein <script type="application/ld+json">, gefunden ${bloecke.length}`);
+  const blocks = [...header_.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)];
+  if (blocks.length !== 1) findings.push(`erwartet genau ein <script type="application/ld+json">, gefunden ${blocks.length}`);
   else {
-    let daten: unknown;
-    let gueltig = true;
+    let data: unknown;
+    let valid = true;
     try {
-      daten = JSON.parse(bloecke[0][1]);
+      data = JSON.parse(blocks[0][1]);
     } catch (e) {
-      gueltig = false;
-      befunde.push(`JSON-LD ist kein gültiges JSON: ${(e as Error).message}`);
+      valid = false;
+      findings.push(`JSON-LD ist kein gültiges JSON: ${(e as Error).message}`);
     }
-    if (gueltig && (daten === null || typeof daten !== 'object' || Array.isArray(daten))) {
-      befunde.push('JSON-LD ist kein Objekt');
-    } else if (gueltig) {
-      const ld = (daten as Record<string, unknown>);
-      const typen = [ld['@type']].flat();
-      if (ld['@context'] !== 'https://schema.org') befunde.push('JSON-LD: @context ist nicht https://schema.org');
-      if (!typen.includes('LearningResource')) befunde.push(`JSON-LD: @type enthält nicht LearningResource (${typen.join(', ')})`);
-      const felder: [string, unknown][] = [
-        ['name', titel],
-        ['description', beschreibung],
-        ['url', adresse],
-        ['inLanguage', sprachen.length > 1 ? sprachen : sprache],
+    if (valid && (data === null || typeof data !== 'object' || Array.isArray(data))) {
+      findings.push('JSON-LD ist kein Objekt');
+    } else if (valid) {
+      const ld = (data as Record<string, unknown>);
+      const types = [ld['@type']].flat();
+      if (ld['@context'] !== 'https://schema.org') findings.push('JSON-LD: @context ist nicht https://schema.org');
+      if (!types.includes('LearningResource')) findings.push(`JSON-LD: @type enthält nicht LearningResource (${types.join(', ')})`);
+      const fields: [string, unknown][] = [
+        ['name', title],
+        ['description', description],
+        ['url', urlState],
+        ['inLanguage', languages.length > 1 ? languages : language],
       ];
-      for (const [feld, wert] of felder) {
-        if (JSON.stringify(ld[feld]) !== JSON.stringify(wert)) befunde.push(`JSON-LD: ${feld} ist ${JSON.stringify(ld[feld])}, erwartet ${JSON.stringify(wert)}`);
+      for (const [field, value_] of fields) {
+        if (JSON.stringify(ld[field]) !== JSON.stringify(value_)) findings.push(`JSON-LD: ${field} ist ${JSON.stringify(ld[field])}, erwartet ${JSON.stringify(value_)}`);
       }
-      for (const feld of LD_FELDER) {
-        if (ld[feld] === undefined || ld[feld] === '') befunde.push(`JSON-LD: ${feld} fehlt`);
+      for (const field of LD_FIELDS) {
+        if (ld[field] === undefined || ld[field] === '') findings.push(`JSON-LD: ${field} fehlt`);
       }
     }
   }
-  return befunde;
+  return findings;
 }

@@ -25,8 +25,8 @@ after(async () => { await browser?.close(); srv?.close(); });
 
 test('abschnitte: Nummern und Links', async () => {
   const p = await browser.newPage();
-  const fehler: string[] = [];
-  p.on('pageerror', (e) => fehler.push(String(e)));
+  const error: string[] = [];
+  p.on('pageerror', (e) => error.push(String(e)));
   await p.goto(url);
   await p.waitForSelector('body[data-bereit]');
   const r = await p.evaluate(() => ({
@@ -55,6 +55,6 @@ test('abschnitte: Nummern und Links', async () => {
   // ein Link führt zum Abschnitt
   await p.click('#p1 a.abschnitt-link');
   assert.equal(await p.evaluate(() => location.hash), '#b');
-  assert.deepEqual(fehler, []);
+  assert.deepEqual(error, []);
   await p.close();
 });

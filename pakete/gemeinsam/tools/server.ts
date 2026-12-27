@@ -24,10 +24,10 @@ export function server(root: string, port: number = 0): Promise<import('node:htt
   root = resolve(root);
   const srv = createServer(async (req, res) => {
     // ungültige Adresse (z. B. /%ZZ): 400, statt dass der Fehler den Server beendet
-    let adresse, pfad, path;
+    let urlState, path_, path;
     try {
-      adresse = new URL(req.url ?? '/', 'http://x'); pfad = adresse.pathname;
-      path = normalize(decodeURIComponent(pfad)).replace(/^([/\\])+/, '');
+      urlState = new URL(req.url ?? '/', 'http://x'); path_ = urlState.pathname;
+      path = normalize(decodeURIComponent(path_)).replace(/^([/\\])+/, '');
     } catch { res.writeHead(400).end(); return; }
     let file = resolve(root, path || 'index.html');
     // nur Dateien innerhalb von root (auch kein Nachbarordner mit gleichem Namensanfang wie root-privat)
@@ -36,7 +36,7 @@ export function server(root: string, port: number = 0): Promise<import('node:htt
     try {
       if ((await stat(file)).isDirectory()) {
         // relative Links der Seite brauchen den Schrägstrich am Ende
-        if (!pfad.endsWith('/')) { res.writeHead(301, { Location: pfad + '/' + adresse.search }).end(); return; }
+        if (!path_.endsWith('/')) { res.writeHead(301, { Location: path_ + '/' + urlState.search }).end(); return; }
         file = join(file, 'index.html');
       }
       const data = await readFile(file);
@@ -49,7 +49,7 @@ export function server(root: string, port: number = 0): Promise<import('node:htt
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const ordner = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
-  const srv = await server(ordner, Number(process.argv[3] || 8000));
-  console.log(`${ordner} unter http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/ (Ende mit Ctrl+C)`);
+  const folder = resolve(process.argv[2] || join(dirname(fileURLToPath(import.meta.url)), '..', '..'));
+  const srv = await server(folder, Number(process.argv[3] || 8000));
+  console.log(`${folder} unter http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/ (Ende mit Ctrl+C)`);
 }

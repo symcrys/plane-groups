@@ -7,24 +7,24 @@
 import { t } from 'kristallographie-gemeinsam/js/language.ts';
 
 /** Schlüssel einer Leitfrage. */
-export type Leitfrage = 'n' | 'm' | 'g' | 'nichtAuf' | 'auf';
+export type KeyQuestion = 'n' | 'm' | 'g' | 'nichtAuf' | 'auf';
 /**
  * Knoten des Flussdiagramms: eine Frage mit Ja/Nein-Zweigen, die Frage nach der höchsten Zähligkeit mit
  * Zweigen je Zähligkeit, oder ein Blatt (Symbol der Ebenengruppe).
  */
-export type Knoten = string | { frage: 'n', zweige: Record<'6' | '4' | '3' | '2' | '1', Knoten> } | { frage: Exclude<Leitfrage, 'n'>, ja: Knoten, nein: Knoten };
+export type Node = string | { frage: 'n', zweige: Record<'6' | '4' | '3' | '2' | '1', Node> } | { frage: Exclude<KeyQuestion, 'n'>, ja: Node, nein: Node };
 
 /** Die Leitfragen: lang für den Text, kurz für das Diagramm (Zeilen getrennt durch \n). */
-export const LEITFRAGEN: Record<Leitfrage, { lang: string, kurz: string }> = {
-  n: { lang: t('Welche Zähligkeit hat der Drehpunkt höchster Zähligkeit (1, wenn es keinen gibt)?', 'What is the order of the rotation point of highest order (1 if there is none)?'), kurz: t('höchste\nZähligkeit?', 'highest\norder?') },
-  m: { lang: t('Gibt es eine Spiegellinie?', 'Is there a mirror line?'), kurz: t('Spiegellinie?', 'Mirror line?') },
-  g: { lang: t('Gibt es eine Gleitspiegellinie?', 'Is there a glide line?'), kurz: t('Gleitspiegel-\nlinie?', 'Glide\nline?') },
-  nichtAuf: { lang: t('Gibt es einen Drehpunkt, der auf keiner Spiegellinie liegt?', 'Is there a rotation point that lies on no mirror line?'), kurz: t('Drehpunkt\nnicht auf m?', 'Rotation point\nnot on m?') },
-  auf: { lang: t('Gibt es einen Drehpunkt, der auf einer Spiegellinie liegt?', 'Is there a rotation point that lies on a mirror line?'), kurz: t('Drehpunkt\nauf m?', 'Rotation point\non m?') },
+export const KEY_QUESTIONS: Record<KeyQuestion, { lang: string, short: string }> = {
+  n: { lang: t('Welche Zähligkeit hat der Drehpunkt höchster Zähligkeit (1, wenn es keinen gibt)?', 'What is the order of the rotation point of highest order (1 if there is none)?'), short: t('höchste\nZähligkeit?', 'highest\norder?') },
+  m: { lang: t('Gibt es eine Spiegellinie?', 'Is there a mirror line?'), short: t('Spiegellinie?', 'Mirror line?') },
+  g: { lang: t('Gibt es eine Gleitspiegellinie?', 'Is there a glide line?'), short: t('Gleitspiegel-\nlinie?', 'Glide\nline?') },
+  nichtAuf: { lang: t('Gibt es einen Drehpunkt, der auf keiner Spiegellinie liegt?', 'Is there a rotation point that lies on no mirror line?'), short: t('Drehpunkt\nnicht auf m?', 'Rotation point\nnot on m?') },
+  auf: { lang: t('Gibt es einen Drehpunkt, der auf einer Spiegellinie liegt?', 'Is there a rotation point that lies on a mirror line?'), short: t('Drehpunkt\nauf m?', 'Rotation point\non m?') },
 };
 
 /** Das Flussdiagramm: zuerst die höchste Zähligkeit, dann je Zweig die übrigen Fragen. */
-export const FLUSSDIAGRAMM: Knoten = {
+export const FLOWCHART: Node = {
   frage: 'n',
   zweige: {
     6: { frage: 'm', ja: 'p6mm', nein: 'p6' },

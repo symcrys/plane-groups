@@ -10,31 +10,31 @@
 // (Leitfaden Abschn. 9). Die Gitter entstehen wie in der App mit metrik() (|a| = 1, |b| = b/a, Winkel γ).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bestimme } from '../src/bestimmung.ts';
-import { EBENENGRUPPEN } from '../src/ebenengruppen.ts';
-import { gruppe, anwenden } from '../src/symmetrie.ts';
-import { metrik, grad } from '../src/zeichnung.ts';
-import { GITTER_START } from '../src/zustand.ts';
-import { strukturSymmetrie, basisLagen, istGegeben } from '../src/struktur.ts';
+import { determine } from '../src/bestimmung.ts';
+import { PLANE_GROUPS } from '../src/ebenengruppen.ts';
+import { group, applyTo } from '../src/symmetrie.ts';
+import { metric, degrees } from '../src/zeichnung.ts';
+import { LATTICE_START } from '../src/zustand.ts';
+import { structureSymmetry, basisPositions, isGiven } from '../src/struktur.ts';
 
-import type { Vec2, Mat2, Kartesisch } from 'kristallographie-gemeinsam/js/typen.ts';
-import type { Bestimmung, Strukturpunkt } from '../src/bestimmung.ts';
-import type { Basiseintrag, Struktur } from '../src/motive.ts';
+import type { Vec2, Mat2, Cartesian } from 'kristallographie-gemeinsam/js/typen.ts';
+import type { Determination, StructurePoint } from '../src/bestimmung.ts';
+import type { BasisEntry, Structure } from '../src/motive.ts';
 
 /** Gruppe der Struktur im Gitter (b/a, γ in Grad) wie in der App. */
-function symbol(ba: number, gamma: number, punkte: Strukturpunkt[]) {
-  const M = metrik({ ba, gamma: grad(gamma) });
-  return bestimme({ a: M.a, b: M.b, punkte })?.symbol;
+function symbol(ba: number, gamma: number, points: StructurePoint[]) {
+  const M = metric({ ba, gamma: degrees(gamma) });
+  return determine({ a: M.a, b: M.b, points })?.symbol;
 }
 
 /** Ein Punkt je Zelle: Die Gruppe ist die Holoedrie des Gitters. */
-const EIN_PUNKT: Strukturpunkt[] = [{ p: [0, 0], art: 'A' }];
+const ONE_POINT: StructurePoint[] = [{ p: [0, 0], art: 'A' }];
 
 // --------------------------------------------------------------------------- Metrik
 // Gitterart aus der reduzierten Basis u, v (|u| ≤ |v|, |u·v| ≤ |u|²/2): |u| = |v| und u ⊥ v quadratisch;
 // |u| = |v| und |u·v| = |u|²/2 hexagonal; u ⊥ v rechteckig; |u| = |v| oder 2|u·v| = |u|² zentriert
 // rechteckig (rhombisch); sonst schiefwinklig. Holoedrie: p4mm, p6mm, p2mm, c2mm, p2.
-for (const [name, faelle] of ([
+for (const [name, cases] of ([
   // b/a = 1, γ = 90°: quadratisch. Daneben ungleich lange Achsen (rechteckig) oder gleich lange schiefe
   // (rhombisch, also zentriert rechteckig wie im Test „Leeres Gitter“ in bestimmung.test.ts).
   ['quadratisch', [
@@ -76,16 +76,16 @@ for (const [name, faelle] of ([
   ]],
 ] as [string, [number, number, string][]][])) {
   test(`Metrik knapp neben einer speziellen (${name}): niedrigeres System, genau auf dem Wert das höhere`, () => {
-    for (const [ba, gamma, erwartet] of faelle) assert.equal(symbol(ba, gamma, EIN_PUNKT), erwartet, `b/a = ${ba}, γ = ${gamma}°`);
+    for (const [ba, gamma, expected] of cases) assert.equal(symbol(ba, gamma, ONE_POINT), expected, `b/a = ${ba}, γ = ${gamma}°`);
   });
 }
 
 test('Metrik mit Rundungsfehlern (10⁻¹² relativ) gilt als die spezielle', () => {
-  for (const [ba, gamma, erwartet] of ([
+  for (const [ba, gamma, expected] of ([
     [1 + 1e-12, 90, 'p4mm'], [1 - 1e-12, 90, 'p4mm'], [1, 90 + 1e-10, 'p4mm'],
     [1 + 1e-12, 120, 'p6mm'], [1, 120 - 1e-10, 'p6mm'],
     [2 * (1 + 1e-12), 60, 'p2mm'], [Math.sqrt(3) * (1 - 1e-12), 150, 'p6mm'],
-  ] as [number, number, string][])) assert.equal(symbol(ba, gamma, EIN_PUNKT), erwartet, `b/a = ${ba}, γ = ${gamma}°`);
+  ] as [number, number, string][])) assert.equal(symbol(ba, gamma, ONE_POINT), expected, `b/a = ${ba}, γ = ${gamma}°`);
 });
 
 // --------------------------------------------------------------------------- Lage
@@ -99,12 +99,12 @@ test('Lage knapp neben einem Drehpunkt (schiefe Zelle, b/a = 2, γ = 150°)', ()
   // (modulo Gitter) nur, wenn 2B ganzzahlig ist. Also p2 genau dann, wenn B auf einem Drehpunkt liegt, sonst p1.
   // Abweichung entlang a (|a| = 1) und entlang b (|b| = 2). Die Abstände liegen weit genug von TOL entfernt, dass
   // die Tests nicht unterscheiden, ob TOL in Bruchkoordinaten oder als Länge gilt; sie sichern die Grössenordnung.
-  const mitB = (b: Vec2) => symbol(2, 150, [{ p: [0, 0], art: 'A' }, { p: b, art: 'B' }]);
-  for (const [b, erwartet] of ([
+  const withB = (b: Vec2) => symbol(2, 150, [{ p: [0, 0], art: 'A' }, { p: b, art: 'B' }]);
+  for (const [b, expected] of ([
     [[0.5, 0], 'p2'], [[0, 0.5], 'p2'], [[0.5, 0.5], 'p2'],
     [[0.501, 0], 'p1'], [[0, 0.501], 'p1'], [[0.5, 0.499], 'p1'],
     [[0.500001, 0], 'p2'], [[0, 0.499999], 'p2'], [[0.500001, 0.499999], 'p2'],
-  ] as [Vec2, string][])) assert.equal(mitB(b), erwartet, `B = (${b})`);
+  ] as [Vec2, string][])) assert.equal(withB(b), expected, `B = (${b})`);
 });
 
 test('Lage knapp neben einer Spiegellinie (schiefe Zelle, b/a = 2, γ = 60°)', () => {
@@ -112,12 +112,12 @@ test('Lage knapp neben einer Spiegellinie (schiefe Zelle, b/a = 2, γ = 60°)', 
   // senkrecht zu a bildet a auf −a und b = (b − a) + a auf b − 2a ab, also (x, y) auf (−x − 2y, y); ihre Linie
   // ist x = −y, z. B. B = (0,7, 0,3) ≡ (−0,3, 0,3). Die Drehung um den Ursprung und die Spiegelung senkrecht zu
   // b − a bilden B = a + 0,3 (b − a) auf −0,3 (b − a) ab, das ist nicht B: Gruppe pm. Neben der Linie bleibt p1.
-  const mitB = (b: Vec2) => symbol(2, 60, [{ p: [0, 0], art: 'A' }, { p: b, art: 'B' }]);
-  for (const [b, erwartet] of ([
+  const withB = (b: Vec2) => symbol(2, 60, [{ p: [0, 0], art: 'A' }, { p: b, art: 'B' }]);
+  for (const [b, expected] of ([
     [[0.7, 0.3], 'pm'],
     [[0.701, 0.3], 'p1'], [[0.7, 0.299], 'p1'],
     [[0.700001, 0.3], 'pm'], [[0.7, 0.299999], 'pm'],
-  ] as [Vec2, string][])) assert.equal(mitB(b), erwartet, `B = (${b})`);
+  ] as [Vec2, string][])) assert.equal(withB(b), expected, `B = (${b})`);
 });
 
 test('Lage knapp neben einer Spiegellinie im rechteckigen Gitter: Zähligkeit wie in den Kenndaten', () => {
@@ -125,46 +125,46 @@ test('Lage knapp neben einer Spiegellinie im rechteckigen Gitter: Zähligkeit wi
   // eines Atoms anderer Farbe bei (δ, 0,3) unter p2mm. Mit δ = 0,001 (Schritt des Reglers) ist das eine
   // allgemeine Lage (Zähligkeit 4), mit δ = 10⁻⁶ fallen je zwei Bilder zusammen, das Atom liegt auf der
   // Spiegellinie x = 0 (Zähligkeit 2). Die Gruppe bleibt p2mm.
-  const g = gruppe('p2mm');
-  const st = (delta: number): Struktur => ({
-    ba: 1.35, gamma: grad(90),
+  const g = group('p2mm');
+  const st = (delta: number): Structure => ({
+    ba: 1.35, gamma: degrees(90),
     basis: [
-      ({ motiv: 'atom', farbe: 0, p: [0, 0] } as Basiseintrag),
-      ...g.alle.map((op) => ({ motiv: 'atom', farbe: 1, p: anwenden(op, [delta, 0.3]) } as Basiseintrag)),
+      ({ motiv: 'atom', farbe: 0, p: [0, 0] } as BasisEntry),
+      ...g.alle.map((op) => ({ motiv: 'atom', farbe: 1, p: applyTo(op, [delta, 0.3]) } as BasisEntry)),
     ],
   });
-  for (const [delta, zaehligkeit] of ([[0, 2], [0.001, 4], [1e-6, 2]] as [number, number][])) {
+  for (const [delta, foldness] of ([[0, 2], [0.001, 4], [1e-6, 2]] as [number, number][])) {
     const s = st(delta);
-    const r = (strukturSymmetrie(s) as Bestimmung);
+    const r = (structureSymmetry(s) as Determination);
     assert.equal(r.symbol, 'p2mm', `δ = ${delta}`);
-    const lagen = basisLagen(s, r);
-    assert.equal(lagen[0].zaehligkeit, 1, `δ = ${delta}: Atom im Ursprung`);
-    assert.ok(lagen.slice(1).every((l) => l.zaehligkeit === zaehligkeit), `δ = ${delta}: Zähligkeit ${lagen.slice(1).map((l) => l.zaehligkeit)}, erwartet ${zaehligkeit}`);
+    const positions = basisPositions(s, r);
+    assert.equal(positions[0].zaehligkeit, 1, `δ = ${delta}: Atom im Ursprung`);
+    assert.ok(positions.slice(1).every((l) => l.zaehligkeit === foldness), `δ = ${delta}: Zähligkeit ${positions.slice(1).map((l) => l.zaehligkeit)}, erwartet ${foldness}`);
   }
 });
 
 // --------------------------------------------------------------------------- Skalierung
 test('Skalierung: a und b mit einem gemeinsamen Faktor ergeben dieselbe Gruppe, Zelle und denselben Ursprung', () => {
-  for (const d of EBENENGRUPPEN) {
+  for (const d of PLANE_GROUPS) {
     // Struktur der Gruppe: Bahn eines Motivs ohne eigene Symmetrie (drei Punkte verschiedener Art) in
     // allgemeiner Lage, wie in bestimmung.test.ts
-    const g = gruppe(d.symbol);
-    const M = metrik(GITTER_START[d.system]);
-    const punkte: Strukturpunkt[] = [];
+    const g = group(d.symbol);
+    const M = metric(LATTICE_START[d.system]);
+    const points: StructurePoint[] = [];
     for (const op of g.alle) {
       for (const [dp, art] of ([[[0, 0], 'A'], [[0.031, 0.007], 'B'], [[-0.004, 0.043], 'C']] as [Vec2, string][])) {
-        punkte.push({ p: anwenden(op, [0.137 + dp[0], 0.291 + dp[1]]), art });
+        points.push({ p: applyTo(op, [0.137 + dp[0], 0.291 + dp[1]]), art });
       }
     }
-    const r0 = (bestimme({ a: M.a, b: M.b, punkte }) as Bestimmung);
+    const r0 = (determine({ a: M.a, b: M.b, points }) as Determination);
     assert.equal(r0.symbol, d.symbol);
     for (const f of [1e3, 1e-3, 7.3]) {
-      const mal = (v: Kartesisch<Vec2>) => ([f * v[0], f * v[1]] as Kartesisch<Vec2>);
-      const r = (bestimme({ a: mal(M.a), b: mal(M.b), punkte }) as Bestimmung);
+      const times = (v: Cartesian<Vec2>) => ([f * v[0], f * v[1]] as Cartesian<Vec2>);
+      const r = (determine({ a: times(M.a), b: times(M.b), points }) as Determination);
       assert.equal(r?.symbol, d.symbol, `${d.symbol}, Faktor ${f}`);
       // Zelle bis auf Rundungsfehler (die Einträge sind nicht immer exakt ganzzahlig, #125)
       assert.ok(r.zelle.every((z, i) => z.every((x, j) => Math.abs(x - r0.zelle[i][j]) < 1e-9)), `${d.symbol}, Faktor ${f}: Zelle ${JSON.stringify(r.zelle)}`);
-      assert.ok(r.ursprung.every((x, i) => Math.abs(x - r0.ursprung[i]) < 1e-9), `${d.symbol}, Faktor ${f}: Ursprung`);
+      assert.ok(r.origin.every((x, i) => Math.abs(x - r0.origin[i]) < 1e-9), `${d.symbol}, Faktor ${f}: Ursprung`);
       for (const k of (['a', 'b'] as const)) {
         assert.ok(r[k].every((x, i) => Math.abs(x - f * r0[k][i]) < 1e-9 * Math.max(1, f)), `${d.symbol}, Faktor ${f}: ${k}`);
       }
@@ -176,13 +176,13 @@ test('Skalierung des Gitters allein: ein Punkt je Zelle behält die Holoedrie', 
   // Die Toleranz der Metrik muss relativ zur Grösse der Zelle wirken: Mit einer absoluten Toleranz würde ein
   // kleines Gitter zu viel Symmetrie zeigen, ein grosses zu wenig. Die Holoedrien der Startgitter der App:
   // schiefwinklig p2, rechteckig p2mm, quadratisch p4mm, hexagonal p6mm.
-  for (const [sys, erwartet] of ([
+  for (const [sys, expected] of ([
     ['schiefwinklig', 'p2'], ['rechteckig', 'p2mm'], ['quadratisch', 'p4mm'], ['hexagonal', 'p6mm'],
-  ] as [keyof typeof GITTER_START, string][])) {
-    const M = metrik(GITTER_START[sys]);
+  ] as [keyof typeof LATTICE_START, string][])) {
+    const M = metric(LATTICE_START[sys]);
     for (const f of [1e3, 1e-3, 7.3]) {
-      const mal = (v: Kartesisch<Vec2>) => ([f * v[0], f * v[1]] as Kartesisch<Vec2>);
-      assert.equal(bestimme({ a: mal(M.a), b: mal(M.b), punkte: EIN_PUNKT })?.symbol, erwartet, `${sys}, Faktor ${f}`);
+      const times = (v: Cartesian<Vec2>) => ([f * v[0], f * v[1]] as Cartesian<Vec2>);
+      assert.equal(determine({ a: times(M.a), b: times(M.b), points: ONE_POINT })?.symbol, expected, `${sys}, Faktor ${f}`);
     }
   }
 });
@@ -191,13 +191,13 @@ test('Zelle mit Rundungsfehlern gilt als die gegebene (c2mm in der Standardaufst
   // Atome auf der Bahn eines allgemeinen Punkts von c2mm, Gitter wie beim Start der App: Die Gruppe ist c2mm, die
   // konventionelle Zelle die gegebene. bestimme() liefert hier eine Zelle wie [[1, 0], [0, 0,9999999999999999]] oder [[1, 5,6·10⁻¹⁷], [0, 1]]; mit
   // exaktem Vergleich zeichnete Tafel A zusätzlich a′, b′ über a, b.
-  const g = gruppe('c2mm');
-  const M = metrik(GITTER_START.rechteckig);
+  const g = group('c2mm');
+  const M = metric(LATTICE_START.rechteckig);
   for (const q of ([[0.137, 0.291], [0.083, 0.417]] as Vec2[])) {
-    const r = (bestimme({ a: M.a, b: M.b, punkte: g.alle.map((op) => ({ p: anwenden(op, q), art: 'A' })) }) as Bestimmung);
+    const r = (determine({ a: M.a, b: M.b, points: g.alle.map((op) => ({ p: applyTo(op, q), art: 'A' })) }) as Determination);
     assert.equal(r.symbol, 'c2mm', String(q));
     assert.ok(r.zelle.every((z, i) => z.every((x, j) => Math.abs(x - (i === j ? 1 : 0)) < 1e-12)), `${q}: Zelle ${JSON.stringify(r.zelle)}`);
-    assert.ok(istGegeben(r), `${q}: gegebene Zelle`);
+    assert.ok(isGiven(r), `${q}: gegebene Zelle`);
   }
 });
 
@@ -206,16 +206,16 @@ test('Zelle mit Rundungsfehlern gilt als die gegebene (c2mm in der Standardaufst
 // Translationen tragen dann Abweichungen von etwa 10⁻⁶ und dürfen weder die Metrik der kleinsten Zelle noch den
 // Ursprung verfälschen.
 
-const sechsStellen = (x: number) => Math.round(x * 1e6) / 1e6;
+const sixPlaces = (x: number) => Math.round(x * 1e6) / 1e6;
 
 test('Überstruktur mit Lagen auf 6 Stellen: kleinste Zelle mit der richtigen Metrik', () => {
   // a = b = 1, γ = 120°, Atome bei y = 0, 1/3, 2/3: kleinste Zelle a, u = b/3 (|u|² = 1/9, a·u = −1/6). Reduziert
   // u, v = a + u mit |v|² = 1 + 1/9 − 1/3 = 7/9 und u·v = −1/6 + 1/9 = −1/18 = −|u|²/2: rhombisch, c2mm.
   // a = b = 1, γ = 120°, Atome bei y = k/6: u = b/6 (|u|² = 1/36, a·u = −1/12), v = a + 3u mit u·v = −1/12 + 3/36 = 0
   // und |v|² = 1 + 9/36 − 1/2 = 3/4 ≠ |u|²: rechteckig, p2mm.
-  for (const [n, erwartet] of ([[3, 'c2mm'], [6, 'p2mm']] as [number, string][])) {
-    const punkte = Array.from({ length: n }, (_, k) => ({ p: [0, sechsStellen(k / n)], art: 'A' } as Strukturpunkt));
-    assert.equal(symbol(1, 120, punkte), erwartet, `y = k/${n}`);
+  for (const [n, expected] of ([[3, 'c2mm'], [6, 'p2mm']] as [number, string][])) {
+    const points = Array.from({ length: n }, (_, k) => ({ p: [0, sixPlaces(k / n)], art: 'A' } as StructurePoint));
+    assert.equal(symbol(1, 120, points), expected, `y = k/${n}`);
   }
 });
 
@@ -225,40 +225,40 @@ test('Überstruktur jeder Ebenengruppe mit Lagen auf 6 Stellen: dieselbe Gruppe,
   // Zelle spannt dasselbe Gitter auf wie die Standardzelle, also S⁻¹ in der gegebenen Zelle bis auf eine ganzzahlige Matrix
   // mit Determinante ±1 (hexagonal ist auch eine andere Basis desselben Gitters erlaubt); der Ursprung ist ein Gitterpunkt.
   // Motiv aus drei Punkten verschiedener Art in allgemeiner Lage wie oben.
-  const zellen: Mat2[] = [[[2, 0], [0, 1]], [[1, 0], [0, 3]], [[2, 0], [0, 2]], [[1, 0], [0, 6]], [[3, 0], [0, 2]], [[2, 1], [0, 1]], [[1, -1], [1, 1]]];
+  const cells: Mat2[] = [[[2, 0], [0, 1]], [[1, 0], [0, 3]], [[2, 0], [0, 2]], [[1, 0], [0, 6]], [[3, 0], [0, 2]], [[2, 1], [0, 1]], [[1, -1], [1, 1]]];
   const mv = (m: Mat2, v: Vec2): Vec2 => [m[0][0] * v[0] + m[0][1] * v[1], m[1][0] * v[0] + m[1][1] * v[1]];
   const invers = (m: Mat2): Mat2 => { const dt = m[0][0] * m[1][1] - m[0][1] * m[1][0]; return [[m[1][1] / dt, -m[0][1] / dt], [-m[1][0] / dt, m[0][0] / dt]]; };
-  const ganzzahlig = (x: number) => Math.abs(x - Math.round(x)) < 1e-6;
-  for (const d of EBENENGRUPPEN) {
-    const g = gruppe(d.symbol);
-    const M = metrik(GITTER_START[d.system]);
-    for (const S of zellen) {
+  const integral = (x: number) => Math.abs(x - Math.round(x)) < 1e-6;
+  for (const d of PLANE_GROUPS) {
+    const g = group(d.symbol);
+    const M = metric(LATTICE_START[d.system]);
+    for (const S of cells) {
       const n = Math.round(Math.abs(S[0][0] * S[1][1] - S[0][1] * S[1][0]));
       const Si = invers(S);
       // Gitterpunkte der Standardzelle in der gegebenen: alle k·(1, 0) + l·(0, 1) mit Bruchkoordinaten in [0, 1)
-      const versatz: Vec2[] = [];
+      const offset_: Vec2[] = [];
       for (let k = -6; k <= 6; k++) for (let l = -6; l <= 6; l++) {
         const w = (mv(Si, [k, l]).map((x) => x - Math.floor(x + 1e-12)) as Vec2);
-        if (!versatz.some((u) => Math.abs(u[0] - w[0]) < 1e-9 && Math.abs(u[1] - w[1]) < 1e-9)) versatz.push(w);
+        if (!offset_.some((u) => Math.abs(u[0] - w[0]) < 1e-9 && Math.abs(u[1] - w[1]) < 1e-9)) offset_.push(w);
       }
-      assert.equal(versatz.length, n, `${JSON.stringify(S)}: ${n} Gitterpunkte je gegebener Zelle`);
-      const punkte: Strukturpunkt[] = [];
+      assert.equal(offset_.length, n, `${JSON.stringify(S)}: ${n} Gitterpunkte je gegebener Zelle`);
+      const points: StructurePoint[] = [];
       for (const op of g.alle) {
         for (const [dp, art] of ([[[0, 0], 'A'], [[0.031, 0.007], 'B'], [[-0.004, 0.043], 'C']] as [Vec2, string][])) {
-          const p = mv(Si, anwenden(op, [0.083 + dp[0], 0.417 + dp[1]]));
-          for (const w of versatz) punkte.push({ p: ([p[0] + w[0], p[1] + w[1]].map(sechsStellen) as Vec2), art });
+          const p = mv(Si, applyTo(op, [0.083 + dp[0], 0.417 + dp[1]]));
+          for (const w of offset_) points.push({ p: ([p[0] + w[0], p[1] + w[1]].map(sixPlaces) as Vec2), art });
         }
       }
-      const kart = (f: Vec2) => ([f[0] * M.a[0] + f[1] * M.b[0], f[0] * M.a[1] + f[1] * M.b[1]] as Kartesisch<Vec2>);
-      const r = bestimme({ a: kart([S[0][0], S[1][0]]), b: kart([S[0][1], S[1][1]]), punkte });
-      const fall = `${d.symbol} in ${JSON.stringify(S)}`;
-      assert.equal(r?.symbol, d.symbol, fall);
-      const Z = (r as Bestimmung).zelle;
+      const cart = (f: Vec2) => ([f[0] * M.a[0] + f[1] * M.b[0], f[0] * M.a[1] + f[1] * M.b[1]] as Cartesian<Vec2>);
+      const r = determine({ a: cart([S[0][0], S[1][0]]), b: cart([S[0][1], S[1][1]]), points });
+      const case_ = `${d.symbol} in ${JSON.stringify(S)}`;
+      assert.equal(r?.symbol, d.symbol, case_);
+      const Z = (r as Determination).zelle;
       // Standardzelle in der konventionellen: Z⁻¹ · S⁻¹ ganzzahlig mit Determinante ±1
       const Zi = invers(Z);
       const U = [0, 1].map((k) => [0, 1].map((l) => Zi[k][0] * Si[0][l] + Zi[k][1] * Si[1][l]));
-      assert.ok(U.flat().every(ganzzahlig) && Math.abs(Math.abs(U[0][0] * U[1][1] - U[0][1] * U[1][0]) - 1) < 1e-6, `${fall}: Zelle ${JSON.stringify(Z)}`);
-      assert.ok(mv(Zi, (r as Bestimmung).ursprung).every((x) => Math.abs(x - Math.round(x)) < 1e-4), `${fall}: Ursprung ${(r as Bestimmung).ursprung}`);
+      assert.ok(U.flat().every(integral) && Math.abs(Math.abs(U[0][0] * U[1][1] - U[0][1] * U[1][0]) - 1) < 1e-6, `${case_}: Zelle ${JSON.stringify(Z)}`);
+      assert.ok(mv(Zi, (r as Determination).origin).every((x) => Math.abs(x - Math.round(x)) < 1e-4), `${case_}: Ursprung ${(r as Determination).origin}`);
     }
   }
 });

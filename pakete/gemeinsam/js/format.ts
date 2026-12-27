@@ -5,13 +5,13 @@ import { t } from './language.ts';
 import type { Vec3 } from './typen.ts';
 
 /** Ein Zeichen und ob es einen Querstrich trägt. */
-export type Teil = { t: string, bar: boolean };
+export type Part = { t: string, bar: boolean };
 
 /**
  * Zerlegt ein HM-Symbol ('-' vor einem Zeichen = Querstrich) in Teile [{t, bar}].
  */
-export function hmParts(sym: string): Teil[] {
-  const parts: Teil[] = [];
+export function hmParts(sym: string): Part[] {
+  const parts: Part[] = [];
   for (let i = 0; i < sym.length; i++) {
     if (sym[i] === '-' && i + 1 < sym.length) { parts.push({ t: sym[i + 1], bar: true }); i++; }
     else parts.push({ t: sym[i], bar: false });
@@ -19,13 +19,13 @@ export function hmParts(sym: string): Teil[] {
   return parts;
 }
 
-const ENTITAET: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const ENTITY: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 /**
  * Text für HTML maskieren, für Inhalt und Attributwerte (in "…" und '…'). Text, der nicht aus den Daten
  * der App stammt, kommt nur so oder über textContent in die Seite (Leitfaden Abschn. 9). Kein Schutz für
  * Adressen (href, src, z. B. javascript:), on…-Attribute und style.
  */
-export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ENTITAET[c]);
+export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ENTITY[c]);
 
 /**
  * Ansagetext eines HM-Symbols für Screenreader (#82, Leitfaden Abschn. 4): Zeichen einzeln mit Komma, Querstrich als
@@ -34,22 +34,22 @@ export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ENTITAET
  */
 export function hmLabel(sym: string) {
   let out = '';
-  let bindend = true; // nach Anfang oder „über“: ohne Komma anschliessen
+  let binding = true; // nach Anfang oder „über“: ohne Komma anschliessen
   for (const p of hmParts(sym)) {
     if (p.t === ' ') continue;
-    if (p.t === '/' && !p.bar) { out += t(' über ', ' over '); bindend = true; continue; }
-    const wort = p.t === '.' ? t('Punkt', 'point') : p.bar ? t(`${p.t} quer`, `${p.t} bar`) : p.t;
-    out += (bindend ? '' : ', ') + wort;
-    bindend = false;
+    if (p.t === '/' && !p.bar) { out += t(' über ', ' over '); binding = true; continue; }
+    const word = p.t === '.' ? t('Punkt', 'point') : p.bar ? t(`${p.t} quer`, `${p.t} bar`) : p.t;
+    out += (binding ? '' : ', ') + word;
+    binding = false;
   }
   return out;
 }
 
 /**
  * Sichtbares Symbol als Grafik mit Ansagetext (role="img", #82). Innen steht nur Darstellung (Querstriche über .ov).
- * @param innen HTML @param label Klartext
+ * @param inside_ HTML @param label Klartext
  */
-const symbolHTML = (innen: string, label: string) => `<span role="img" aria-label="${esc(label)}">${innen}</span>`;
+const symbolHTML = (inside_: string, label: string) => `<span role="img" aria-label="${esc(label)}">${inside_}</span>`;
 
 /**
  * HM-Symbol als HTML (Querstrich via CSS-Klasse .ov), für Screenreader mit Ansagetext aus `hmLabel`; leeres Symbol:
@@ -72,10 +72,10 @@ export function indices(hkl: Vec3, hex?: boolean): number[] {
 /**
  * Indizes als Teile [{t, bar}] für SVG.
  */
-export function hklParts(hkl: Vec3, hex?: boolean): Teil[] {
+export function hklParts(hkl: Vec3, hex?: boolean): Part[] {
   const idx = indices(hkl, hex);
   const big = idx.some((x) => Math.abs(x) > 9);
-  const out: Teil[] = [];
+  const out: Part[] = [];
   idx.forEach((x, i) => {
     if (big && i > 0) out.push({ t: ' ', bar: false });
     out.push({ t: String(Math.abs(x)), bar: x < 0 });

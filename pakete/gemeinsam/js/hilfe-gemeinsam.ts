@@ -5,10 +5,10 @@
 // Die Hilfeseite erklärt die Bedienung, nicht die Fachinhalte; für diese verweist sie ins Skript.
 
 import { t } from './language.ts';
-import type { HilfeText } from './hilfe-seite.ts';
+import type { HelpText } from './hilfe-seite.ts';
 
 /** Überblick: Teile der App und die Familie (eine neue App ergänzt sich dort, Leitfaden Abschn. 10), nach dem Zweck der App. */
-export const UEBERBLICK: readonly HilfeText[] = [
+export const OVERVIEW: readonly HelpText[] = [
   {
     id: 'teile',
     titel: t('App, Skript, Quiz und Hilfe', 'App, notes, quiz and help'),
@@ -36,7 +36,7 @@ export const UEBERBLICK: readonly HilfeText[] = [
 ];
 
 /** Bedienkonzepte, die in allen Apps gelten (vor denen der App). */
-export const KONZEPTE: readonly HilfeText[] = [
+export const CONCEPTS: readonly HelpText[] = [
   {
     id: 'seitenleiste-tafel',
     titel: t('Seitenleiste, Tafeln und Kenndaten', 'Sidebar, panels and key data'),
@@ -117,7 +117,7 @@ export const KONZEPTE: readonly HilfeText[] = [
 ];
 
 /** Link, Speicher, offline, Export, Geräte und Tastatur (am Ende der Seite). */
-export const TECHNIK: readonly HilfeText[] = [
+export const TECHNOLOGY: readonly HelpText[] = [
   {
     id: 'link',
     titel: t('Link auf eine Ansicht', 'Link to a view'),

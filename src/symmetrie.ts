@@ -7,44 +7,44 @@
 // der Operationen Abschn. 11.1.2, orientierte Lagesymmetrie Abschn. 2.2.12.
 
 import { t } from 'kristallographie-gemeinsam/js/language.ts';
-import { ebenengruppe } from './ebenengruppen.ts';
+import { planeGroup } from './ebenengruppen.ts';
 import {
-  kernArt, kernAsymmetrischeEinheit, kernBahn, kernBedingungen, kernElemente, kernErzeugende, kernLage, kernLagesymmetrie,
-  kernOperationen, kernPunktAufLage, kernSymbol, kernWyckoffLagen,
+  coreKind, coreAsymmetricUnit, coreOrbit, coreConditions, coreElements, coreGenerators, corePosition, coreSiteSymmetry,
+  coreOperations, corePointOnPosition, coreSymbol, coreWyckoffPositions,
 } from './kern.ts';
 
 import type { Vec2, Mat2 } from 'kristallographie-gemeinsam/js/typen.ts';
-import type { Ebenengruppe, Wyckoff } from './ebenengruppen.ts';
-import type { Bedingung } from './asymmetrie.ts';
+import type { PlaneGroup, Wyckoff } from './ebenengruppen.ts';
+import type { Condition } from './asymmetrie.ts';
 /** Operation x' = R·x + t (Bruchkoordinaten). */
 export type Op = { R: Mat2, t: Vec2 };
 /**
  * Art einer Operation (art()).
  */
-export type Art = { art: '1' }
+export type Kind = { art: '1' }
   | { art: 't', t: Vec2 }
-  | { art: 'dreh', n: number, sinn: '+' | '-' | '', punkt: Vec2 }
+  | { art: 'dreh', n: number, sense: '+' | '-' | '', punkt: Vec2 }
   | { art: 'spiegel' | 'gleit', richtung: Vec2, normale: Vec2, punkt: Vec2, gleit: Vec2 };
 /**
  * Ebenengruppe als Rechenobjekt (gruppe()).
  */
-export type Gruppe = { daten: Ebenengruppe, ops: Op[], zentr: Vec2[], alle: Op[], ordnung: number, ae: Vec2[], aeBedingungen: Bedingung[],
-  wyckoff: Wyckoff[], opsText: string[], zentrText: string[] | null, erzeugendeNr: number[] };
+export type Group = { data: PlaneGroup, ops: Op[], centr: Vec2[], alle: Op[], ordering: number, ae: Vec2[], aeConditions: Condition[],
+  wyckoff: Wyckoff[], opsText: string[], centrText: string[] | null, generatorNo: number[] };
 /** Drehpunkt in der Zelle mit der höchsten Zähligkeit an diesem Punkt. */
-export type Drehpunkt = { punkt: Vec2, n: number };
+export type RotationPoint = { punkt: Vec2, n: number };
 /**
  * Spiegel- oder Gleitspiegellinie in der Zelle: punkt (Mitte des Abschnitts), richtung und normale
  * (ganzzahlig), gleit (Gleitkomponente, bei Spiegellinien [0, 0]), strecke (Abschnitt in der Zelle).
  */
-export type Linie = { punkt: Vec2, richtung: Vec2, normale: Vec2, strecke: [Vec2, Vec2], art: 'spiegel' | 'gleit', gleit: Vec2 };
+export type Line = { punkt: Vec2, richtung: Vec2, normale: Vec2, segment: [Vec2, Vec2], art: 'spiegel' | 'gleit', gleit: Vec2 };
 /**
  * Lage eines Punktes (lage()).
  */
-export type Lage = { punkt: Vec2, wyckoff: Wyckoff, buchstabe: string, zaehligkeit: number, symbol: string, freiheitsgrade: number, allgemein: boolean };
+export type Position = { punkt: Vec2, wyckoff: Wyckoff, letter: string, zaehligkeit: number, symbol: string, freiheitsgrade: number, general: boolean };
 
 const EPS = 1e-9;
-const nahe = (a: number, b: number, tol = 1e-6) => Math.abs(a - b) < tol;
-const ganz = (v: number, tol = 1e-6) => nahe(v, Math.round(v), tol);
+const nearby = (a: number, b: number, tol = 1e-6) => Math.abs(a - b) < tol;
+const whole = (v: number, tol = 1e-6) => nearby(v, Math.round(v), tol);
 /** Rest modulo 1 in [0, 1), Rundungsfehler an der Grenze zu 0 gezogen. */
 export const mod1 = (v: number) => { const r = v - Math.floor(v); return r > 1 - EPS ? 0 : (r < EPS ? 0 : r); };
 
@@ -53,10 +53,10 @@ export const mod1 = (v: number) => { const r = v - Math.floor(v); return r > 1 -
 // ---------------------------------------------------------------------------------------------
 
 /** Zahl als Bruch mit kleinem Nenner („1/4“, „-2/3“, „0“). */
-export function bruch(v: number) {
+export function fraction(v: number) {
   for (let n = 1; n <= 12; n++) {
     const z = Math.round(v * n);
-    if (nahe(v, z / n)) {
+    if (nearby(v, z / n)) {
       if (z === 0) return '0';
       return n === 1 ? `${z}` : `${z}/${n}`;
     }
@@ -65,11 +65,11 @@ export function bruch(v: number) {
 }
 
 /** Affiner Ausdruck in einem Parameter: c·x + d, z. B. „x“, „-x“, „2x“, „x+1/2“, „1/4“. */
-function affinText(c: number, d: number, v = 'x') {
+function affineText(c: number, d: number, v = 'x') {
   let s = '';
-  if (!nahe(c, 0)) s = nahe(c, 1) ? v : nahe(c, -1) ? `-${v}` : `${bruch(c)}${v}`;
-  if (!nahe(d, 0) || s === '') {
-    const b = bruch(d);
+  if (!nearby(c, 0)) s = nearby(c, 1) ? v : nearby(c, -1) ? `-${v}` : `${fraction(c)}${v}`;
+  if (!nearby(d, 0) || s === '') {
+    const b = fraction(d);
     s = s === '' ? b : (b.startsWith('-') ? `${s}${b}` : `${s}+${b}`);
   }
   return s;
@@ -77,19 +77,19 @@ function affinText(c: number, d: number, v = 'x') {
 
 /** Operation als Koordinatenpaar in ITA-Schreibweise („-x+1/2,y“). */
 export function opText(op: Op) {
-  const zeile = (r: Vec2, t: number) => {
+  const line_ = (r: Vec2, t: number) => {
     let s = '';
-    const teil = (c: number, v: string) => {
-      if (nahe(c, 0)) return;
-      const k = nahe(Math.abs(c), 1) ? v : `${bruch(Math.abs(c))}${v}`;
+    const part = (c: number, v: string) => {
+      if (nearby(c, 0)) return;
+      const k = nearby(Math.abs(c), 1) ? v : `${fraction(Math.abs(c))}${v}`;
       s += c < 0 ? `-${k}` : (s ? `+${k}` : k);
     };
-    teil(r[0], 'x');
-    teil(r[1], 'y');
-    if (!nahe(t, 0)) { const b = bruch(t); s += b.startsWith('-') ? b : (s ? `+${b}` : b); }
+    part(r[0], 'x');
+    part(r[1], 'y');
+    if (!nearby(t, 0)) { const b = fraction(t); s += b.startsWith('-') ? b : (s ? `+${b}` : b); }
     return s || '0';
   };
-  return `${zeile(op.R[0], op.t[0])},${zeile(op.R[1], op.t[1])}`;
+  return `${line_(op.R[0], op.t[0])},${line_(op.R[1], op.t[1])}`;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -102,15 +102,15 @@ const matMul: (A: Mat2, B: Mat2) => Mat2 = (A, B) => [
 ];
 const matVec: (A: Mat2, v: Vec2) => Vec2 = (A, v) => [A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]];
 const det = (A: Mat2) => A[0][0] * A[1][1] - A[0][1] * A[1][0];
-const spur = (A: Mat2) => A[0][0] + A[1][1];
-const matGleich = (A: Mat2, B: Mat2) => A.every((z, i) => z.every((v, j) => nahe(v, B[i][j])));
-const IDENTITAET: Mat2 = [[1, 0], [0, 1]];
+const trail = (A: Mat2) => A[0][0] + A[1][1];
+const matEqual = (A: Mat2, B: Mat2) => A.every((z, i) => z.every((v, j) => nearby(v, B[i][j])));
+const IDENTITY: Mat2 = [[1, 0], [0, 1]];
 
 /** Bild des Punktes p unter der Operation. */
-export const anwenden: (op: Op, p: Vec2) => Vec2 = (op, p) => { const q = matVec(op.R, p); return [q[0] + op.t[0], q[1] + op.t[1]]; };
+export const applyTo: (op: Op, p: Vec2) => Vec2 = (op, p) => { const q = matVec(op.R, p); return [q[0] + op.t[0], q[1] + op.t[1]]; };
 
 /** Verknüpfung a ∘ b: zuerst b, dann a. */
-export const verknuepfen: (a: Op, b: Op) => Op = (a, b) => {
+export const compose: (a: Op, b: Op) => Op = (a, b) => {
   const t = matVec(a.R, b.t);
   return { R: matMul(a.R, b.R), t: [t[0] + a.t[0], t[1] + a.t[1]] };
 };
@@ -124,28 +124,28 @@ export function invers(op: Op): Op {
 }
 
 /** Translation t modulo 1 (Vertreter der Nebenklasse nach den ganzzahligen Translationen). */
-export const reduziert: (op: Op) => Op = (op) => ({ R: op.R, t: [mod1(op.t[0]), mod1(op.t[1])] });
+export const reduced: (op: Op) => Op = (op) => ({ R: op.R, t: [mod1(op.t[0]), mod1(op.t[1])] });
 
 /** Gleich bis auf eine ganzzahlige Gittertranslation. */
-export const gleichModGitter = (a: Op, b: Op) =>
-  matGleich(a.R, b.R) && ganz(a.t[0] - b.t[0]) && ganz(a.t[1] - b.t[1]);
+export const equalModLattice = (a: Op, b: Op) =>
+  matEqual(a.R, b.R) && whole(a.t[0] - b.t[0]) && whole(a.t[1] - b.t[1]);
 
 /** Translation als Operation. */
-export const translation: (v: Vec2) => Op = (v) => ({ R: IDENTITAET, t: [v[0], v[1]] });
+export const translation: (v: Vec2) => Op = (v) => ({ R: IDENTITY, t: [v[0], v[1]] });
 
 /**
  * Alle Operationen, die aus den Erzeugenden folgen, je eine pro Nebenklasse nach den ganzzahligen
  * Translationen (Translation in [0, 1)). Zentrierungstranslationen gehören als Erzeugende dazu.
  */
-export function abschluss(erzeugende: readonly Op[]) {
-  const ops = [reduziert(translation([0, 0]))];
-  const neu = (op: Op) => !ops.some((o) => gleichModGitter(o, op));
-  let wachstum = true;
-  while (wachstum) {
-    wachstum = false;
-    for (const a of [...ops]) for (const e of erzeugende) {
-      const c = reduziert(verknuepfen(e, a));
-      if (neu(c)) { ops.push(c); wachstum = true; }
+export function completion(generators: readonly Op[]) {
+  const ops = [reduced(translation([0, 0]))];
+  const fresh_ = (op: Op) => !ops.some((o) => equalModLattice(o, op));
+  let growth = true;
+  while (growth) {
+    growth = false;
+    for (const a of [...ops]) for (const e of generators) {
+      const c = reduced(compose(e, a));
+      if (fresh_(c)) { ops.push(c); growth = true; }
       if (ops.length > 48) throw new Error(t('Abschluss ist keine Ebenengruppe', 'closure is not a plane group'));
     }
   }
@@ -156,7 +156,7 @@ export function abschluss(erzeugende: readonly Op[]) {
 // Die Ebenengruppe als Rechenobjekt
 // ---------------------------------------------------------------------------------------------
 
-const cache: Map<number, Gruppe> = new Map();
+const cache: Map<number, Group> = new Map();
 
 /**
  * Ebenengruppe mit ihren Operationen aus symcrys (src/kern.ts):
@@ -170,46 +170,46 @@ const cache: Map<number, Gruppe> = new Map();
  *   erzeugendeNr  Nummern (ab 1) der Erzeugenden in ops, ohne die Gittertranslationen
  * @param id Symbol (z. B. 'p2mg') oder Nummer
  */
-export function gruppe(id: string | number): Gruppe {
-  const daten = ebenengruppe(id);
-  const da = cache.get(daten.nr);
-  if (da) return da;
-  const { ops, alle, zentr } = kernOperationen(daten.symbol);
+export function group(id: string | number): Group {
+  const data = planeGroup(id);
+  const there = cache.get(data.nr);
+  if (there) return there;
+  const { ops, alle: all, centr } = coreOperations(data.symbol);
   const g = {
-    daten, ops, zentr, alle, ordnung: alle.length, ae: kernAsymmetrischeEinheit(daten.symbol),
-    aeBedingungen: kernBedingungen(daten.symbol),
-    wyckoff: kernWyckoffLagen(daten.symbol),
-    opsText: ops.map(beschreibe),
-    zentrText: zentr.length > 1 ? ops.map((op) => beschreibe(verknuepfen(translation(zentr[1]), op))) : null,
-    erzeugendeNr: kernErzeugende(daten.symbol).filter((e) => !matGleich(e.R, IDENTITAET))
-      .map((e) => ops.findIndex((op) => gleichModGitter(op, e)) + 1),
+    data, ops, centr, alle: all, ordering: all.length, ae: coreAsymmetricUnit(data.symbol),
+    aeConditions: coreConditions(data.symbol),
+    wyckoff: coreWyckoffPositions(data.symbol),
+    opsText: ops.map(describe),
+    centrText: centr.length > 1 ? ops.map((op) => describe(compose(translation(centr[1]), op))) : null,
+    generatorNo: coreGenerators(data.symbol).filter((e) => !matEqual(e.R, IDENTITY))
+      .map((e) => ops.findIndex((op) => equalModLattice(op, e)) + 1),
   };
-  cache.set(daten.nr, g);
+  cache.set(data.nr, g);
   return g;
 }
 
 /** Erzeugende nach ITA („Generators selected“) als Operationen, mit Zentrierung zuletzt (aus symcrys). */
-export function erzeugende(g: Gruppe) {
-  return kernErzeugende(g.daten.symbol);
+export function generators(g: Group) {
+  return coreGenerators(g.data.symbol);
 }
 
 /** Punktgruppe: die Matrizen der Operationen ohne Translation. */
-export function punktgruppe(g: Gruppe) {
+export function pointGroup(g: Group) {
   const mats: Mat2[] = [];
-  for (const op of g.alle) if (!mats.some((M) => matGleich(M, op.R))) mats.push(op.R);
-  const dreh = Math.max(...mats.filter((M) => nahe(det(M), 1)).map(drehZaehligkeit));
-  const spiegel = mats.some((M) => nahe(det(M), -1));
-  let name = String(dreh);
-  if (spiegel) name = dreh === 1 ? 'm' : dreh === 3 ? '3m' : `${dreh}mm`;
-  return { name, ordnung: mats.length, matrizen: mats };
+  for (const op of g.alle) if (!mats.some((M) => matEqual(M, op.R))) mats.push(op.R);
+  const rot = Math.max(...mats.filter((M) => nearby(det(M), 1)).map(rotFoldness));
+  const mirror = mats.some((M) => nearby(det(M), -1));
+  let name = String(rot);
+  if (mirror) name = rot === 1 ? 'm' : rot === 3 ? '3m' : `${rot}mm`;
+  return { name, ordering: mats.length, matrices: mats };
 }
 
 /**
  * Zähligkeit einer Drehung aus der Spur (gilt auch in schiefwinkligen Koordinaten).
  * @param R Matrix einer Drehung der Gruppe (Spur −2 … 2)
  */
-function drehZaehligkeit(R: Mat2): number {
-  const s = Math.round(spur(R));
+function rotFoldness(R: Mat2): number {
+  const s = Math.round(trail(R));
   return ({ 2: 1, '-2': 2, '-1': 3, 0: 4, 1: 6 } as Record<number, number>)[s];
 }
 
@@ -226,23 +226,23 @@ function drehZaehligkeit(R: Mat2): number {
  *       Spiegel- bzw. Gleitspiegellinie durch punkt in Richtung richtung (ganzzahlig),
  *       normale ganzzahlig (wie in ITA Tab. 2.2.4.1), gleit = Gleitkomponente
  */
-export function art(op: Op): Art {
-  return kernArt(op);
+export function art(op: Op): Kind {
+  return coreKind(op);
 }
 
 /** Linie (Punkt und Richtung) in ITA-Schreibweise: „0,y“, „x,1/4“, „x,-x“, „x+1/2,-x“, „2x,x“. */
-export function linieText(punkt: Vec2, richtung: Vec2) {
-  const [d0, d1] = richtung;
-  if (d0 === 0) return `${bruch(punkt[0])},y`;
-  if (d1 === 0) return `x,${bruch(punkt[1])}`;
+export function lineText(point: Vec2, direction: Vec2) {
+  const [d0, d1] = direction;
+  if (d0 === 0) return `${fraction(point[0])},y`;
+  if (d1 === 0) return `x,${fraction(point[1])}`;
   // Punkt mit zweiter Koordinate 0 wählen, Parameter x läuft in Richtung d
-  const s = -punkt[1] / d1;
-  const p0 = punkt[0] + s * d0;
-  return `${affinText(d0, p0)},${affinText(d1, 0)}`;
+  const s = -point[1] / d1;
+  const p0 = point[0] + s * d0;
+  return `${affineText(d0, p0)},${affineText(d1, 0)}`;
 }
 
 /** Operation wie in ITA „Symmetry operations“ (aus symcrys): „2 0,0“, „4+ 0,0“, „m 1/4,y“, „a x,0“, „g(1/2,1/2) x,x“. */
-export const beschreibe = (op: Op) => kernSymbol(op);
+export const describe = (op: Op) => coreSymbol(op);
 
 // ---------------------------------------------------------------------------------------------
 // Symmetrieelemente in der Elementarzelle
@@ -252,20 +252,20 @@ export const beschreibe = (op: Op) => kernSymbol(op);
  * Schnitt der Geraden p + s·d mit dem Rechteck [0, 1]² (Liang–Barsky); null, wenn keiner.
  * @param box x0, y0, x1, y1
  */
-export function clipLinie(punkt: Vec2, richtung: Vec2, box: [number, number, number, number] = [0, 0, 1, 1]): [Vec2, Vec2] | null {
+export function clipLinie(point: Vec2, direction: Vec2, box: [number, number, number, number] = [0, 0, 1, 1]): [Vec2, Vec2] | null {
   let s0 = -Infinity; let s1 = Infinity;
   for (const k of [0, 1]) {
     const lo = box[k]; const hi = box[k + 2];
-    if (nahe(richtung[k], 0)) {
-      if (punkt[k] < lo - 1e-9 || punkt[k] > hi + 1e-9) return null;
+    if (nearby(direction[k], 0)) {
+      if (point[k] < lo - 1e-9 || point[k] > hi + 1e-9) return null;
     } else {
-      let a = (lo - punkt[k]) / richtung[k]; let b = (hi - punkt[k]) / richtung[k];
+      let a = (lo - point[k]) / direction[k]; let b = (hi - point[k]) / direction[k];
       if (a > b) [a, b] = [b, a];
       s0 = Math.max(s0, a); s1 = Math.min(s1, b);
     }
   }
   if (s1 < s0 - 1e-9) return null;
-  const P: (s: number) => Vec2 = (s) => [punkt[0] + s * richtung[0], punkt[1] + s * richtung[1]];
+  const P: (s: number) => Vec2 = (s) => [point[0] + s * direction[0], point[1] + s * direction[1]];
   return [P(s0), P(s1)];
 }
 
@@ -277,27 +277,27 @@ export function clipLinie(punkt: Vec2, richtung: Vec2, box: [number, number, num
  * (z. B. Drehpunkte an allen vier Ecken) sind eigene Einträge, wie im Diagramm der ITA. Von den Linien bleiben die,
  * die in der Zelle mehr als einen Punkt haben; strecke ist der Abschnitt in der Zelle, punkt seine Mitte.
  */
-export function elemente(g: Gruppe): { drehpunkte: Drehpunkt[], linien: Linie[] } {
-  const { drehpunkte, geraden } = kernElemente(g.daten.symbol);
-  const linien: Linie[] = [];
-  for (const l of geraden) {
-    const strecke = clipLinie(l.punkt, l.richtung);
-    if (!strecke || (nahe(strecke[0][0], strecke[1][0]) && nahe(strecke[0][1], strecke[1][1]))) continue;
-    linien.push({
-      punkt: [(strecke[0][0] + strecke[1][0]) / 2, (strecke[0][1] + strecke[1][1]) / 2],
-      richtung: [l.richtung[0], l.richtung[1]], normale: [l.normale[0], l.normale[1]], strecke, art: l.art, gleit: [l.gleit[0], l.gleit[1]],
+export function elements(g: Group): { drehpunkte: RotationPoint[], lines: Line[] } {
+  const { drehpunkte: rotationPoints, straightLines } = coreElements(g.data.symbol);
+  const lines: Line[] = [];
+  for (const l of straightLines) {
+    const segment = clipLinie(l.punkt, l.richtung);
+    if (!segment || (nearby(segment[0][0], segment[1][0]) && nearby(segment[0][1], segment[1][1]))) continue;
+    lines.push({
+      punkt: [(segment[0][0] + segment[1][0]) / 2, (segment[0][1] + segment[1][1]) / 2],
+      richtung: [l.richtung[0], l.richtung[1]], normale: [l.normale[0], l.normale[1]], segment, art: l.art, gleit: [l.gleit[0], l.gleit[1]],
     });
   }
   // Feste Reihenfolge, weil „Herkunft der Elemente“ die Elemente auflistet und je Klasse gleichwertiger das erste nennt:
   // parallele Linien beieinander (Richtungen wie bei symcrys), darin die ursprungsnächste zuerst
-  const richtungen = [...new Set(linien.map((l) => String(l.richtung)))];
+  const directions = [...new Set(lines.map((l) => String(l.richtung)))];
   /** @param l Abstand vom Ursprung, in Einheiten der Koordinaten */
-  const abstand = (l: Linie) => Math.abs(l.richtung[0] * l.punkt[1] - l.richtung[1] * l.punkt[0]);
-  linien.sort((a, b) => richtungen.indexOf(String(a.richtung)) - richtungen.indexOf(String(b.richtung)) || abstand(a) - abstand(b));
+  const distance = (l: Line) => Math.abs(l.richtung[0] * l.punkt[1] - l.richtung[1] * l.punkt[0]);
+  lines.sort((a, b) => directions.indexOf(String(a.richtung)) - directions.indexOf(String(b.richtung)) || distance(a) - distance(b));
   return {
-    drehpunkte: drehpunkte.map((d) => ({ punkt: ([d.punkt[0], d.punkt[1]] as Vec2), n: d.n }))
+    drehpunkte: rotationPoints.map((d) => ({ punkt: ([d.punkt[0], d.punkt[1]] as Vec2), n: d.n }))
       .sort((a, b) => a.punkt[0] - b.punkt[0] || a.punkt[1] - b.punkt[1]),
-    linien,
+    lines,
   };
 }
 
@@ -309,19 +309,19 @@ export function elemente(g: Gruppe): { drehpunkte: Drehpunkt[], linien: Linie[] 
  * Toleranz für das Einrasten auf eine spezielle Lage (in Bruchkoordinaten). Ein Punkt, der
  * näher an einer speziellen Lage liegt, gilt als auf ihr; lage() rastet ihn dorthin ein.
  */
-export const TOL_LAGE = 1e-6;
+export const TOL_POSITION = 1e-6;
 /** Toleranz für exakte Vergleiche an bereits eingerasteten Punkten (nur Rundungsfehler). */
-const TOL_EXAKT = 1e-9;
+const TOL_EXACT = 1e-9;
 
 /**
  * Operationen der Gruppe, die p festhalten, jede mit der ganzzahligen Translation, die sie p festhalten lässt; welche,
  * sagt symcrys (src/kern.ts). Gedacht für exakte Punkte; einen gezogenen oder gerundeten Punkt erst mit lage()
  * einrasten.
  */
-export function stabilisator(g: Gruppe, p: Vec2, tol = TOL_EXAKT): Op[] {
-  return kernLagesymmetrie(g.daten.symbol, p, tol).map((i) => {
+export function stabilizer(g: Group, p: Vec2, tol = TOL_EXACT): Op[] {
+  return coreSiteSymmetry(g.data.symbol, p, tol).map((i) => {
     const op = g.alle[i];
-    const q = anwenden(op, p);
+    const q = applyTo(op, p);
     return { R: op.R, t: [op.t[0] - Math.round(q[0] - p[0]), op.t[1] - Math.round(q[1] - p[1])] };
   });
 }
@@ -330,8 +330,8 @@ export function stabilisator(g: Gruppe, p: Vec2, tol = TOL_EXAKT): Op[] {
  * Bahn von p: alle äquivalenten Punkte in [0, 1)², ohne Doppelte (modulo Gitter verglichen; aus symcrys). Koordinaten
  * näher als 10⁻⁹ an 1 werden wie in der ganzen App zu 0 (mod1).
  */
-export function bahn(g: Gruppe, p: Vec2, tol = TOL_EXAKT) {
-  return kernBahn(g.daten.symbol, p, tol).map((q) => ([mod1(q[0]), mod1(q[1])] as Vec2));
+export function orbit(g: Group, p: Vec2, tol = TOL_EXACT) {
+  return coreOrbit(g.data.symbol, p, tol).map((q) => ([mod1(q[0]), mod1(q[1])] as Vec2));
 }
 
 /**
@@ -342,13 +342,13 @@ export function bahn(g: Gruppe, p: Vec2, tol = TOL_EXAKT) {
  * Ergebnis: { punkt (eingerastet, in [0, 1)²), wyckoff, buchstabe, zaehligkeit, symbol,
  *             freiheitsgrade, allgemein }
  */
-export function lage(g: Gruppe, p: Vec2, tol = TOL_LAGE): Lage {
-  const l = kernLage(g.daten.symbol, (p.map(mod1) as Vec2), tol);
-  const wyckoff = g.wyckoff.find((w) => w.b === l.buchstabe);
-  if (!wyckoff) throw new Error(t(`keine Wyckoff-Lage ${l.buchstabe} in ${g.daten.symbol}`, `no Wyckoff position ${l.buchstabe} in ${g.daten.symbol}`));
+export function pos(g: Group, p: Vec2, tol = TOL_POSITION): Position {
+  const l = corePosition(g.data.symbol, (p.map(mod1) as Vec2), tol);
+  const wyckoff = g.wyckoff.find((w) => w.b === l.letter);
+  if (!wyckoff) throw new Error(t(`keine Wyckoff-Lage ${l.letter} in ${g.data.symbol}`, `no Wyckoff position ${l.letter} in ${g.data.symbol}`));
   return {
-    punkt: (l.punkt.map(mod1) as Vec2), wyckoff, buchstabe: l.buchstabe, zaehligkeit: l.zaehligkeit,
-    symbol: l.symbol, freiheitsgrade: l.freiheitsgrade, allgemein: l.zaehligkeit === g.ordnung,
+    punkt: (l.punkt.map(mod1) as Vec2), wyckoff, letter: l.letter, zaehligkeit: l.zaehligkeit,
+    symbol: l.symbol, freiheitsgrade: l.freiheitsgrade, general: l.zaehligkeit === g.ordering,
   };
 }
 
@@ -358,12 +358,12 @@ export function lage(g: Gruppe, p: Vec2, tol = TOL_LAGE): Lage {
  * (z. B. „x,x“ von (0, 0) aus), werden allgemeine Werte genommen.
  * @param b Buchstabe der Wyckoff-Lage
  */
-export function punktAufLage(g: Gruppe, b: string, p: Vec2): Vec2 {
-  if (!g.wyckoff.some((x) => x.b === b)) throw new Error(t(`keine Wyckoff-Lage ${b} in ${g.daten.symbol}`, `no Wyckoff position ${b} in ${g.daten.symbol}`));
-  const versuche: Vec2[] = [(p.map(mod1) as Vec2), [0.137, 0.291], [0.213, 0.389], [0.371, 0.173], [0.083, 0.447]];
-  for (const q of versuche) {
-    const r = (kernPunktAufLage(g.daten.symbol, b, q).map(mod1) as Vec2);
-    if (lage(g, r).buchstabe === b) return r;
+export function pointOnPosition(g: Group, b: string, p: Vec2): Vec2 {
+  if (!g.wyckoff.some((x) => x.b === b)) throw new Error(t(`keine Wyckoff-Lage ${b} in ${g.data.symbol}`, `no Wyckoff position ${b} in ${g.data.symbol}`));
+  const attempts: Vec2[] = [(p.map(mod1) as Vec2), [0.137, 0.291], [0.213, 0.389], [0.371, 0.173], [0.083, 0.447]];
+  for (const q of attempts) {
+    const r = (corePointOnPosition(g.data.symbol, b, q).map(mod1) as Vec2);
+    if (pos(g, r).letter === b) return r;
   }
-  throw new Error(t(`kein Punkt auf ${b} in ${g.daten.symbol} gefunden`, `no point found on ${b} in ${g.daten.symbol}`));
+  throw new Error(t(`kein Punkt auf ${b} in ${g.data.symbol} gefunden`, `no point found on ${b} in ${g.data.symbol}`));
 }
