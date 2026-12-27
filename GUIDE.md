@@ -150,9 +150,10 @@ appears with all operations; the app does not determine the symmetry of the patt
 
 ## Sidebar and panel (family guide, section 5.1)
 
-- **Fixed heights:** from 720 px width the legend and the cards below the drawings keep their height in all modes, so
-  the cards start at the same place and a slider stays under the finger while it is dragged; a legend that needs more
-  scrolls. On the phone the same holds for the modes with a basis. A row that does not apply stays in its place,
+- **Fixed heights:** from 720 px width the legend below the drawings has room for two lines and the cards keep their
+  height, so the cards start at the same place and a slider stays under the finger while it is dragged. A longer legend
+  takes a third line in “Plane groups” and scrolls in the modes with a basis, where dragging a motif can change it. On
+  the phone the legend of the modes with a basis has a fixed height too. A row that does not apply stays in its place,
   hidden.
 - **Toolbar as symbols** above panel A; snapping as a switch and zoom next to the title, in all modes. On
   the iPad in landscape it stays in one line; in a unit below 1000 px it may wrap into two.
