@@ -59,7 +59,7 @@ test('Kopf jeder Seite: Titel, Beschreibung, kanonische Adresse, Open Graph, JSO
   const live = 'https://manganite.github.io/plane-groups/';
   const zweisprachig = ['en', 'de'];
   for (const [seite, adresse, sprachen] of [
-    ['index.html', live, zweisprachig], ['skript.html', `${live}skript.html`, ['de']],
+    ['index.html', live, zweisprachig], ['skript.html', `${live}skript.html`, ['en']], ['skript.de.html', `${live}skript.de.html`, ['de']],
     ['quiz.html', `${live}quiz.html`, zweisprachig], ['hilfe.html', `${live}hilfe.html`, zweisprachig],
   ] as [string, string, string[]][]) {
     assert.deepEqual(pruefeKopf(read(seite), { adresse, sprachen }), [], seite);

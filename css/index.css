@@ -387,7 +387,8 @@ body.vollbild.in-einheit .e-daten, body.vollbild.in-einheit .e-panel { display: 
     justify-content: flex-start; min-height: var(--ziel, 40px); }
   .kopf.offen .headtools .helpbtn { display: flex; align-items: center; width: 100%; height: auto; min-height: var(--ziel, 40px); border-radius: 7px; justify-content: flex-start;
     padding: 0 11px; box-sizing: border-box; }
-  .kopf.offen .headtools .helpbtn::after { content: ' · Hilfe'; margin-left: 2px; font: 500 13px var(--font-ui); }
+  .kopf.offen .headtools .helpbtn::after { content: ' · Help'; margin-left: 2px; font: 500 13px var(--font-ui); }
+  html[lang="de"] .kopf.offen .headtools .helpbtn::after { content: ' · Hilfe'; }
   .menue { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 60dvh; z-index: 40;
     border-radius: 14px 14px 0 0; border-width: 1px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .menue.frei { overflow: auto; }

@@ -113,7 +113,8 @@ export function inhaltsverzeichnis() {
 // Jeder Abschnitt (<section> mit <h3> direkt in einem Kapitel mit <h2><span class="nr">) bekommt Kapitel und
 // laufende Nummer, z. B. „8.2“, in der Überschrift und im Inhaltsverzeichnis; Abschnitte, die Vertiefung sind,
 // zählen mit. Verweise im Text wie „Abschnitt 8.2“, „Abschn. 8.2“ oder „Abschnitte 3.3–3.4“ werden Links auf den
-// Abschnitt, auch gebeugt („des Abschnitts 3.1“, „in den Abschnitten 3.1 und 3.2“). Nummer und Wort
+// Abschnitt, auch gebeugt („des Abschnitts 3.1“, „in den Abschnitten 3.1 und 3.2“) und auf Englisch („section 8.2“,
+// „sections 3.1 and 3.2“; Zitate anderer Werke schreiben dort „sec.“). Nummer und Wort
 // stehen im selben Textknoten (nicht „Abschnitt <b>4.5</b>“). Ein einzelner Verweis bekommt den Titel des Abschnitts
 // dazu („Abschnitt 4.5 „Titel““, Thomas, 15.11.2026), damit er auch ohne Nachschlagen verständlich ist und der Titel im
 // Text nie veraltet; in Listen („Abschnitte 3.3–3.4“) steht er als Tooltip. Kein Verweis auf einen eigenen Abschnitt ist:
@@ -123,7 +124,7 @@ export function inhaltsverzeichnis() {
 // Die Tests der Apps prüfen mit pruefeAbschnittsverweise, dass jeder Verweis einen Abschnitt trifft.
 
 const ZAHL = String.raw`\d+\.\d+(?![.\d]*\d)`;
-const VERWEIS = new RegExp(String.raw`(?:Abschnitt(?:e|en|s)?|Abschn\.)\s+${ZAHL}(?:\s*(?:,|und|bis|–|-)\s*${ZAHL})*`, 'g');
+const VERWEIS = new RegExp(String.raw`(?:Abschnitt(?:e|en|s)?|Abschn\.|\b[Ss]ections?)\s+${ZAHL}(?:\s*(?:,|und|bis|and|to|–|-)\s*${ZAHL})*`, 'g');
 /** Werke, deren Abschnitte ein Skript zitiert; ein Verweis im selben Satz ohne Zitierform wird gemeldet. */
 const WERKE = /Borchardt|Hoffmann|Kleber|Schwarzenbach|Conway|Paufler|Brückler|Rosebrock|Glosauer|Wipf|Wagner|Schattschneider|Grünbaum|ebenda/;
 
@@ -142,7 +143,7 @@ export function abschnittsverweise(text: string): { start: number, ende: number,
     const start = m.index ?? 0;
     const ende = start + m[0].length;
     if (/,\s*$/.test(text.slice(Math.max(0, start - 20), start).replace(OHNE_GRENZE, ''))) continue;
-    if (/^,\s*S\.\s/.test(text.slice(ende, ende + 20).replace(OHNE_GRENZE, ''))) continue;
+    if (/^,\s*(?:S\.|pp?\.)\s/.test(text.slice(ende, ende + 20).replace(OHNE_GRENZE, ''))) continue;
     const zahlen = [...m[0].matchAll(new RegExp(ZAHL, 'g'))];
     zahlen.forEach((z, i) => {
       const s = start + (z.index ?? 0);
@@ -230,7 +231,7 @@ export function pruefeAbschnittsverweise(html: string): { befunde: string[], ver
     const umfeld = text.slice(Math.max(0, t.start - 40), t.ende + 20).replaceAll('\u0000', '').replaceAll(GRENZE, '').replace(/\s+/g, ' ');
     if (!nummern.has(t.nummer)) befunde.push(`Abschnitt ${t.nummer} gibt es nicht: „…${umfeld}…“`);
     // den Titel setzt abschnitte() selbst dazu; von Hand geschrieben stünde er doppelt
-    else if (t.einzeln && /^\s*[„"]/.test(text.slice(t.ende, t.ende + 3).replace(OHNE_GRENZE, ''))) befunde.push(`Abschnitt ${t.nummer}: Titel steht schon im Text (setzt das Skript selbst dazu): „…${umfeld}…“`);
+    else if (t.einzeln && /^\s*[„“"]/.test(text.slice(t.ende, t.ende + 3).replace(OHNE_GRENZE, ''))) befunde.push(`Abschnitt ${t.nummer}: Titel steht schon im Text (setzt das Skript selbst dazu): „…${umfeld}…“`);
     const satz = text.slice(0, t.start).split(/[.!?]\s|\n/).pop() ?? '';
     if (WERKE.test(satz)) befunde.push(`Abschnitt ${t.nummer} im Satz eines zitierten Werks (Zitierform „Werk, Abschn. x.y“?): „…${umfeld}…“`);
   }
@@ -296,7 +297,7 @@ export function abschnitte(): Map<string, HTMLElement> {
       rest.data = rest.data.replace(/\s+(?=\d)/, '\u00a0');
       rest.replaceWith(a);
       a.append(rest);
-      if (t.einzeln) a.append(` „${ziel.dataset.titel ?? ''}“`);
+      if (t.einzeln) a.append(artikel.closest('[lang]')?.getAttribute('lang') === 'en' ? ` “${ziel.dataset.titel ?? ''}”` : ` „${ziel.dataset.titel ?? ''}“`);
       else a.title = `${t.nummer} ${ziel.dataset.titel ?? ''}`;
     }
   }

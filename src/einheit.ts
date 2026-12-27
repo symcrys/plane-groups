@@ -117,7 +117,7 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
     if (rahmen) return;
     rahmen = document.createElement('iframe');
     rahmen.title = t('Skript', 'Notes');
-    rahmen.src = 'skript.html';
+    rahmen.src = t('skript.de.html', 'skript.html');
     rahmen.addEventListener('load', () => {
       const d = rahmen?.contentDocument;
       if (!d) return;
@@ -157,7 +157,7 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
         teil = teile().findIndex((t) => t.id === anker);
         startbild = false;
         reiter = 'lesen'; aktualisieren(); rechts();
-      } else window.open(`skript.html#${anker}`, '_blank', 'noopener');
+      } else window.open(t(`skript.de.html#${anker}`, `skript.html#${anker}`), '_blank', 'noopener');
     }
   }
 

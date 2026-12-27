@@ -14,7 +14,7 @@
     "test": "node --import ./tests/german.ts --test tests/*.test.ts pakete/gemeinsam/tests/*.test.ts",
     "typen": "tsc -p .",
     "lint": "eslint .",
-    "pdf": "node tools/skript-pdf.ts dist/skript.pdf",
+    "pdf": "node tools/skript-pdf.ts",
     "hilfe-bilder": "vite build && node pakete/gemeinsam/tools/hilfe-bilder.ts",
     "pruefen:browser": "node tools/entwurf-pruefen.ts",
     "test:browser": "node --test pakete/gemeinsam/tests/browser/*.test.ts"

@@ -49,10 +49,11 @@ test('Skript als PDF: Werkzeug, Link im Skript, Erzeugen bei Deploy und Release'
   assert.match(read('pakete/gemeinsam/tools/skript-pdf.ts'), /outline: true/);
   assert.match(read('tools/skript-pdf.ts'), /from 'kristallographie-gemeinsam\/tools\/skript-pdf\.ts'/);
   assert.match(read('skript.html'), /<a class="linkcopy" href="skript\.pdf"/);
+  assert.match(read('skript.de.html'), /<a class="linkcopy" href="skript\.de\.pdf"/);
   assert.match(read('.github/workflows/deploy.yml'), /npm run build[\s\S]*npm run pdf/);
   const rel = read('.github/workflows/release.yml');
-  assert.match(rel, /npm run build[\s\S]*node tools\/skript-pdf\.ts "Ebenengruppen-Skript-\$\{GITHUB_REF_NAME\}\.pdf"/);
-  assert.match(rel, /files: Ebenengruppen-Skript-\$\{\{ github\.ref_name \}\}\.pdf/);
+  assert.match(rel, /npm run build[\s\S]*node tools\/skript-pdf\.ts "Plane-groups-notes-\$\{GITHUB_REF_NAME\}\.pdf"/);
+  assert.match(rel, /files: Plane-groups-notes-\$\{\{ github\.ref_name \}\}\*\.pdf/);
   // Der Service Worker liefert Dateien wie skript.pdf aus dem Netz, nicht die Startseite
   assert.match(sw, /const datei = /);
 });

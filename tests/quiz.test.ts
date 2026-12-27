@@ -33,7 +33,7 @@ export type Nachrechnung = { art: 'zaehligkeit' | 'freiheitsgrade', gruppe: stri
   | { art: 'flaeche', a: number, b: number, gamma: number, wert: string }
   | { art: 'abstand', a: number, gamma: number, p1: Vec2, p2: Vec2, wert: string };
 
-const skript = readFileSync(new URL('../skript.html', import.meta.url), 'utf8');
+const skript = readFileSync(new URL('../skript.de.html', import.meta.url), 'utf8');
 const K = '#336699';
 const F = farbenAus(new Proxy({}, { get: () => K }));
 const text = (h: string) => h.replace(/<span class="ov">(?:<i>)?([^<]*)(?:<\/i>)?<\/span>/g, '‾$1').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ')
