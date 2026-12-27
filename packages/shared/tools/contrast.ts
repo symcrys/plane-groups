@@ -20,7 +20,7 @@
 // (`elementsFromPoint`, also nicht mit `pointer-events: none`). Die Deckkraft einer Gruppe wird je Element
 // verrechnet, nicht auf das fertige Bild der Gruppe (bei abgeblendeten Gruppen mit Hof leicht abweichend).
 //
-// Braucht Playwright mit Chromium (wie tools/notes-pdf.ts); mit CHROMIUM_PFAD=<Pfad> ein anderer Chromium.
+// Braucht Playwright mit Chromium (wie tools/notes-pdf.ts); mit CHROMIUM_PATH=<Pfad> ein anderer Chromium.
 
 import { existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -215,7 +215,7 @@ function measureInBrowser() {
 /**
  * Seiten messen.
  */
-export async function contrasts({ root, pages, chrome = process.env.CHROMIUM_PFAD }: { root: string, pages: string[], chrome?: string }) {
+export async function contrasts({ root, pages, chrome = process.env.CHROMIUM_PATH }: { root: string, pages: string[], chrome?: string }) {
   const require = createRequire(import.meta.url);
   const { chromium }: typeof import('playwright') = require('playwright');
   const srv = await server(root);
@@ -262,14 +262,14 @@ export async function contrasts({ root, pages, chrome = process.env.CHROMIUM_PFA
  * Befunde nach Farbpaar zusammenfassen (je Paar Anzahl, Verhältnis und Beispiele).
  */
 function grouped(list: any[], extra: (x: any) => string = () => '') {
-  const g: Map<string, { k: number, n: number, bsp: string[] }> = new Map();
+  const g: Map<string, { k: number, n: number, example: string[] }> = new Map();
   for (const x of list) {
     const schl = `${hex(x.fg)} auf ${hex(x.bg)}${extra(x)}`;
-    const e = g.get(schl) ?? { k: x.k, n: 0, bsp: ([] as string[]) };
-    e.n++; if (e.bsp.length < 3) e.bsp.push(`${x.where_}${x.text ? ` „${x.text}“` : ''}`);
+    const e = g.get(schl) ?? { k: x.k, n: 0, example: ([] as string[]) };
+    e.n++; if (e.example.length < 3) e.example.push(`${x.where_}${x.text ? ` „${x.text}“` : ''}`);
     g.set(schl, e);
   }
-  return [...g].sort((a, b) => a[1].k - b[1].k).map(([s, e]) => `  ${e.k.toFixed(2)} : 1  ${s}  (${e.n}×)  ${e.bsp.join(' | ')}`);
+  return [...g].sort((a, b) => a[1].k - b[1].k).map(([s, e]) => `  ${e.k.toFixed(2)} : 1  ${s}  (${e.n}×)  ${e.example.join(' | ')}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

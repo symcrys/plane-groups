@@ -272,7 +272,7 @@ export function listHTML(list: Experiment[], snapshot: Progress = emptyProgress(
   const groups = byChapter(list, chapter);
   // Breiter Einzug nur, wenn die Nummern zweistellig werden (#123); in einer gegliederten Liste für alle Teillisten,
   // damit die Nummern untereinander stehen
-  const cls = list.length >= 10 ? 'ablauf-liste zweistellig' : 'walkthrough-list';
+  const cls = list.length >= 10 ? 'walkthrough-list twoDigit' : 'walkthrough-list';
   let no_ = 1;
   const listen = groups.map((g) => {
     const start = no_;
@@ -339,38 +339,38 @@ export function stepHTML(st: Snapshot, { notesUrl, list: list = true }: { notesU
   const a = st.walkthrough;
   const i = st.way[st.way.length - 1];
   const s = a.steps[i];
-  const typ = art(s);
+  const type = art(s);
   const shown = st.shown.has(i);
   const choice = st.selected[i];
   const progress = branched(a) ? t(`Schritt ${st.way.length}`, `Step ${st.way.length}`) : t(`Schritt ${i + 1} von ${a.steps.length}`, `Step ${i + 1} of ${a.steps.length}`);
   // Antworten eines Experiments nach der Handlung: nicht mehr wählbar (aria-disabled, bleiben im Fokus-Ablauf)
-  const fixed = typ === 'experiment' && shown;
+  const fixed = type === 'experiment' && shown;
   const resolved = shown && s.correct !== undefined;
-  const answers = s.guess ? t(`<div class="walkthrough-guess" role="group" aria-label="${typ === 'experiment' ? 'Deine Vermutung' : 'Deine Antwort'}">${s.guess.map((t, k) => {
+  const answers = s.guess ? t(`<div class="walkthrough-guess" role="group" aria-label="${type === 'experiment' ? 'Deine Vermutung' : 'Deine Antwort'}">${s.guess.map((t, k) => {
     const sm_ = [resolved && s.correct === k ? 'correct' : '', resolved && choice === k && s.correct !== k ? 'wrong' : ''].filter(Boolean).join(' ');
     const mark = (resolved && s.correct === k ? ' <span class="walkthrough-mark">✓ trifft zu</span>' : '')
-      + (resolved && choice === k ? ' <span class="walkthrough-deine">(deine Vermutung)</span>' : '');
+      + (resolved && choice === k ? ' <span class="walkthrough-yours">(deine Vermutung)</span>' : '');
     return `<button type="button" data-answer="${k}" aria-pressed="${choice === k}"${sm_ ? ` class="${sm_}"` : ''}${fixed ? ' aria-disabled="true"' : ''}>${t}${mark}</button>`;
-  }).join('')}</div>`, `<div class="walkthrough-guess" role="group" aria-label="${typ === 'experiment' ? 'Your guess' : 'Your answer'}">${s.guess.map((t, k) => {
+  }).join('')}</div>`, `<div class="walkthrough-guess" role="group" aria-label="${type === 'experiment' ? 'Your guess' : 'Your answer'}">${s.guess.map((t, k) => {
     const sm_ = [resolved && s.correct === k ? 'correct' : '', resolved && choice === k && s.correct !== k ? 'wrong' : ''].filter(Boolean).join(' ');
     const mark = (resolved && s.correct === k ? ' <span class="walkthrough-mark">✓ correct</span>' : '')
-      + (resolved && choice === k ? ' <span class="walkthrough-deine">(your guess)</span>' : '');
+      + (resolved && choice === k ? ' <span class="walkthrough-yours">(your guess)</span>' : '');
     return `<button type="button" data-answer="${k}" aria-pressed="${choice === k}"${sm_ ? ` class="${sm_}"` : ''}${fixed ? ' aria-disabled="true"' : ''}>${t}${mark}</button>`;
   }).join('')}</div>`) : '';
-  const withoutGuess = typ === 'experiment' && s.guess !== undefined && choice === undefined;
-  const action = typ === 'experiment' && !shown
-    ? `<p><button class="linkbtn walkthrough-tun" type="button" data-do="1"${withoutGuess ? ' disabled aria-describedby="ablauf-warum"' : ''}>${s.action?.text}</button></p>`
+  const withoutGuess = type === 'experiment' && s.guess !== undefined && choice === undefined;
+  const action = type === 'experiment' && !shown
+    ? `<p><button class="linkbtn walkthrough-do" type="button" data-do="1"${withoutGuess ? ' disabled aria-describedby="walkthrough-why"' : ''}>${s.action?.text}</button></p>`
       + (withoutGuess ? t('<p class="walkthrough-why" id="walkthrough-why">Zuerst eine Vermutung wählen.</p>', '<p class="walkthrough-why" id="walkthrough-why">Choose a guess first.</p>') : '') : '';
   const comparison = shown && st.previous[i] !== undefined && st.previous[i] !== st.later_[i]
     ? `<p><button class="linkbtn" type="button" data-comparison="1">${st.previouslyActive ? t('Nachher zeigen', 'Show after') : t('Vorher zeigen', 'Show before')}</button></p>` : '';
   const notes = s.notes && notesUrl ? t(` <a href="${notesUrl(s.notes)}">Im Skript nachlesen</a>`, ` <a href="${notesUrl(s.notes)}">Read about it in the notes</a>`) : '';
-  const visible = shown || typ === 'text';
+  const visible = shown || type === 'text';
   const result = visible && (s.observation || s.explanation || notes)
     ? `${s.observation ? `<p class="walkthrough-observation" tabindex="-1">${s.observation}</p>` : ''}${s.explanation || notes ? `<p class="walkthrough-explanation">${s.explanation ?? ''}${notes}</p>` : ''}` : '';
   // vor der Antwort einer Verzweigung: „Weiter“ (gesperrt), nicht „Fertig“
   const ende = s.next ? choice !== undefined && nextItem(a, i, choice) < 0 : nextItem(a, i, choice) < 0;
   // ein Bedienschritt ohne Vermutung (Erste Schritte) darf man überspringen
-  const nextFree = typ === 'text' || shown || (typ === 'experiment' && !s.guess);
+  const nextFree = type === 'text' || shown || (type === 'experiment' && !s.guess);
   // im geführten Einstieg steht der Titel schon über der Karte
   return `<div class="walkthrough-header">${list ? `<b>${a.title}</b> ` : ''}<span class="walkthrough-progress">${progress}</span></div>`
     + `<p class="walkthrough-question" tabindex="-1">${s.question}</p>${answers}${action}<div class="walkthrough-result">${result}${comparison}</div>`
@@ -491,7 +491,7 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
       snapshot.later_[i] = o.urlState();
       snapshot.shown.add(i);
       // ohne Beobachtung (Erste Schritte) auf den Knopf zum nächsten Schritt; sie steht vor den Knöpfen und gilt sonst zuerst
-      draw('.ablauf-beobachtung, [data-nav="next"], [data-nav="done"]'); say(announcement(snapshot)); return;
+      draw('.walkthrough-observation, [data-nav="next"], [data-nav="done"]'); say(announcement(snapshot)); return;
     }
     if (b.dataset.comparison) {
       if (!snapshot.previouslyActive) {

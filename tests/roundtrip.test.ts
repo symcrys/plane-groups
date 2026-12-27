@@ -11,7 +11,7 @@ import { writtenOut } from '../src/orbits.ts';
 import type { AppState } from '../src/state.ts';
 
 // unabhängig vom Code festgehalten: die 17 Symbole, Systeme mit festen Werten, Bereiche der Regler
-const SYMBOLE = ['p1', 'p2', 'pm', 'pg', 'cm', 'p2mm', 'p2mg', 'p2gg', 'c2mm', 'p4', 'p4mm', 'p4gm', 'p3', 'p3m1', 'p31m', 'p6', 'p6mm'];
+const SYMBOL_SET = ['p1', 'p2', 'pm', 'pg', 'cm', 'p2mm', 'p2mg', 'p2gg', 'c2mm', 'p4', 'p4mm', 'p4gm', 'p3', 'p3m1', 'p31m', 'p6', 'p6mm'];
 const FIXED = { rectangular: { gamma: 90 }, square: { ba: 1, gamma: 90 }, hexagonal: { ba: 1, gamma: 120 } };
 const RANGE = { ba: [0.5, 2], gamma: [60, 150] }; // ein Bereich für alle Modi (Konzept „Muster entwerfen“, Entscheidung 12)
 // System und Zähligkeit der allgemeinen Lage je Gruppe (ITA Vol. A, Part 6), für „Muster entwerfen“
@@ -31,7 +31,7 @@ const reloadPage = (z: AppState, hash?: string) => {
 
 /** Gültig nach den festen Erwartungen oben. */
 function checkValid(z: AppState) {
-  assert.ok(SYMBOLE.includes(z.group), `gruppe ${z.group}`);
+  assert.ok(SYMBOL_SET.includes(z.group), `gruppe ${z.group}`);
   assert.ok(['group', 'structure', 'design'].includes(z.mode), `modus ${z.mode}`);
   assert.ok(Array.isArray(z.point) && z.point.length === 2 && z.point.every(Number.isFinite), 'point');
   for (const [sys, g] of Object.entries(z.lattice)) {
@@ -50,7 +50,7 @@ function checkValid(z: AppState) {
   assert.ok(Array.isArray(z.structure.basis) && z.structure.basis.length > 0, 'structure.basis');
   // Entwurf: eine der 17 Gruppen, Gitter nach dem System, Grenze 48 nach Zähligkeit, zeichnen ohne Fehler
   const en = z.design;
-  assert.ok(SYMBOLE.includes(en.group), `entwurf.group ${en.group}`);
+  assert.ok(SYMBOL_SET.includes(en.group), `entwurf.group ${en.group}`);
   const [sys, n] = GENERAL[en.group];
   const fixed = (FIXED as Record<string, Record<string, number>>)[sys] ?? {};
   for (const k of (['ba', 'gamma'] as const)) if (fixed[k] !== undefined) assert.equal(en[k], fixed[k], `${en.group}: ${k}`);
@@ -64,7 +64,7 @@ function checkValid(z: AppState) {
 /** Zustände zum Hin und Zurück: jede Gruppe, beide Modi, Gitter, Schalter, Vorgaben. */
 function examples(): AppState[] {
   const out: AppState[] = [];
-  for (const g of SYMBOLE) {
+  for (const g of SYMBOL_SET) {
     const z = startState();
     Object.assign(z, { group: g, point: [0.21, 0.37], au: true, cells: 2, form: 'comma', step: 3, buildUp: 0 });
     z.lattice.oblique = { ba: 1.4, gamma: degrees(110) };
@@ -102,7 +102,7 @@ function examples(): AppState[] {
   zs.structure.basis = [{ motif: 'flag', color: 0, p: [0.2, 0.3], angle: degrees(30) }, { motif: 'flag', color: 0, p: [0.8, 0.3], angle: degrees(150), mirror: true }];
   out.push(zs);
   // Muster entwerfen (#136): Gruppe, Gitter, Vertreter, Anzeigen; leerer Entwurf in jeder Gruppe
-  for (const g of SYMBOLE) {
+  for (const g of SYMBOL_SET) {
     const ze = startState();
     ze.mode = 'design'; ze.design = designStart(g);
     out.push(ze);

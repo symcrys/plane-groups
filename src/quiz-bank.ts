@@ -95,7 +95,7 @@ const LZ = {
 export const BANK: Question[] = [
   // ================================================================== Kap. 1 Gitter, Elementarzelle und Basis
   {
-    id: 'gb-1-01', level: 1, chapter: 1, typ: 'simple', learningGoal: LZ.primitive,
+    id: 'gb-1-01', level: 1, chapter: 1, type: 'simple', learningGoal: LZ.primitive,
     question: t('Wie viele Gitterpunkte enthält eine primitive Elementarzelle?', 'How many lattice points does a primitive unit cell contain?'),
     answers: [t('einen', 'one'), t('vier', 'four'), t('zwei', 'two'), t('keinen', 'none')],
     correct: [0],
@@ -109,7 +109,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-1-02', level: 1, chapter: 1, typ: 'simple', learningGoal: LZ.primitive,
+    id: 'gb-1-02', level: 1, chapter: 1, type: 'simple', learningGoal: LZ.primitive,
     question: t('Eine rechteckige Zelle hat Gitterpunkte an ihren vier Ecken und einen in der Mitte. Wie viele Gitterpunkte enthält sie?', 'A rectangular cell has lattice points at its four corners and one in the middle. How many lattice points does it contain?'),
     answers: [t('zwei', 'two'), t('fünf', 'five'), t('einen', 'one'), t('drei', 'three')],
     correct: [0],
@@ -123,7 +123,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-1-03', level: 1, chapter: 1, typ: 'simple', learningGoal: LZ.fraction,
+    id: 'gb-1-03', level: 1, chapter: 1, type: 'simple', learningGoal: LZ.fraction,
     question: t('Die Koordinaten beziehen sich auf eine primitive Zelle. Welcher Punkt geht durch eine Gittertranslation aus dem Punkt (0,2;&nbsp;0,7) hervor?', 'The coordinates refer to a primitive cell. Which point is obtained from the point (0.2,&nbsp;0.7) by a lattice translation?'),
     answers: [t('(1,2;&nbsp;−0,3)', '(1.2;&nbsp;−0.3)'), t('(0,8;&nbsp;0,3)', '(0.8;&nbsp;0.3)'), t('(0,7;&nbsp;0,2)', '(0.7;&nbsp;0.2)'), t('(0,4;&nbsp;1,4)', '(0.4;&nbsp;1.4)')],
     correct: [0],
@@ -137,7 +137,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-1-04', level: 1, chapter: 1, typ: 'simple', learningGoal: LZ.fraction,
+    id: 'gb-1-04', level: 1, chapter: 1, type: 'simple', learningGoal: LZ.fraction,
     question: t('Die App legt wie die International Tables den Ursprung oben links, <i>a</i> nach unten und <i>b</i> nach rechts. Welche Bruchkoordinaten hat die Mitte der oberen Zellkante?', 'Like the International Tables, the app puts the origin at the top left, <i>a</i> downwards and <i>b</i> to the right. Which fractional coordinates does the middle of the upper cell edge have?'),
     answers: ['(0,&nbsp;½)', '(½,&nbsp;0)', '(½,&nbsp;½)', '(1,&nbsp;½)'],
     correct: [0],
@@ -151,7 +151,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-2-01', level: 2, chapter: 1, typ: 'multiple', learningGoal: LZ.graphene,
+    id: 'gb-2-01', level: 2, chapter: 1, type: 'multiple', learningGoal: LZ.graphene,
     question: t('Welche Aussagen über eine Graphenschicht treffen zu?', 'Which statements about a layer of graphene are true?'),
     answers: [
       t('Das Gitter ist hexagonal, die Basis besteht aus zwei Kohlenstoffatomen.', 'The lattice is hexagonal, the basis consists of two carbon atoms.'),
@@ -168,7 +168,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-1-05', level: 1, chapter: 1, typ: 'image-text', learningGoal: LZ.basisLattice,
+    id: 'gb-1-05', level: 1, chapter: 1, type: 'image-text', learningGoal: LZ.basisLattice,
     question: t('Das Bild zeigt eine rechteckige gegebene Zelle mit zwei Dreiecken, bei (0,&nbsp;0) und bei (½,&nbsp;½). Wie viele Gitterpunkte enthält die gegebene Zelle?', 'The picture shows a rectangular given cell with two triangles, at (0,&nbsp;0) and at (½,&nbsp;½). How many lattice points does the given cell contain?'),
     image: '#m=structure&p=triangle2&sel=0', imageAlt: t('Rechteckige Zelle mit zwei gleichen, gleich ausgerichteten Dreiecken gleicher Farbe, an der Ecke und in der Mitte', 'Rectangular cell with two equal, equally oriented triangles of the same colour, at the corner and in the middle'),
     answers: [t('zwei', 'two'), t('einen, denn die gegebene Zelle ist immer primitiv', 'one, because the given cell is always primitive'), t('einen, denn nur Atome, nicht Dreiecke, erzeugen Translationen', 'one, because only atoms, not triangles, create translations'), t('vier', 'four')],
@@ -183,7 +183,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-2-02', level: 2, chapter: 1, typ: 'image-text', learningGoal: LZ.basisLattice,
+    id: 'gb-2-02', level: 2, chapter: 1, type: 'image-text', learningGoal: LZ.basisLattice,
     question: t('Im Lieb-Gitter sitzt ein Cu-Atom bei (0,&nbsp;0) und je ein O-Atom bei (½,&nbsp;0) und (0,&nbsp;½) einer quadratischen Zelle. Man entfernt das Cu-Atom. Was geschieht mit der primitiven Zelle mit den kürzesten Gittervektoren?', 'In the Lieb lattice a Cu atom sits at (0,&nbsp;0) and one O atom each at (½,&nbsp;0) and (0,&nbsp;½) of a square cell. The Cu atom is removed. What happens to the primitive cell with the shortest lattice vectors?'),
     image: '#m=structure&p=lieb&sel=0', imageAlt: t('Lieb-Gitter: Cu an den Ecken, O auf den Kantenmitten einer quadratischen Zelle', 'Lieb lattice: Cu at the corners, O at the middles of the edges of a square cell'),
     answers: [
@@ -202,7 +202,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-1-06', level: 1, chapter: 1, typ: 'simple', learningGoal: LZ.cell,
+    id: 'gb-1-06', level: 1, chapter: 1, type: 'simple', learningGoal: LZ.cell,
     question: t('Ein Muster hat die primitiven Gittervektoren <i>a</i> und <i>b</i>. Welche Verschiebung ist mit Sicherheit ebenfalls eine Translation des Musters?', 'A pattern has the primitive lattice vectors <i>a</i> and <i>b</i>. Which shift is certainly also a translation of the pattern?'),
     answers: ['2<i>a</i> − 3<i>b</i>', '½(<i>a</i> + <i>b</i>)', t('1,5 <i>a</i>', '1.5 <i>a</i>'), t('<i>a</i> + 0,1 <i>b</i>', '<i>a</i> + 0.1 <i>b</i>')],
     correct: [0],
@@ -216,7 +216,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-2-03', level: 2, chapter: 1, typ: 'simple', learningGoal: LZ.cell,
+    id: 'gb-2-03', level: 2, chapter: 1, type: 'simple', learningGoal: LZ.cell,
     question: t('Eine Elementarzelle hat <i>a</i> = 3 Å, <i>b</i> = 4 Å und γ = 120°. Wie gross ist ihre Fläche?', 'A unit cell has <i>a</i> = 3 Å, <i>b</i> = 4 Å and γ = 120°. How large is its area?'),
     answers: [t('6√3 Å² ≈ 10,4 Å²', '6√3 Å² ≈ 10.4 Å²'), '12 Å²', '6 Å²', t('3√3 Å² ≈ 5,2 Å²', '3√3 Å² ≈ 5.2 Å²')],
     correct: [0],
@@ -231,7 +231,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-3-01', level: 3, chapter: 1, typ: 'simple', learningGoal: LZ.distance,
+    id: 'gb-3-01', level: 3, chapter: 1, type: 'simple', learningGoal: LZ.distance,
     question: t('In Graphen liegen zwei benachbarte Kohlenstoffatome bei (⅓,&nbsp;⅔) und (⅔,&nbsp;⅓); <i>a</i> = <i>b</i> = 2,46 Å, γ = 120°. Wie gross ist ihr Abstand?', 'In graphene two neighbouring carbon atoms are at (⅓,&nbsp;⅔) and (⅔,&nbsp;⅓); <i>a</i> = <i>b</i> = 2.46 Å, γ = 120°. How large is their distance?'),
     answers: [t('1,42 Å', '1.42 Å'), t('1,16 Å', '1.16 Å'), t('0,82 Å', '0.82 Å'), t('2,46 Å', '2.46 Å')],
     correct: [0],
@@ -246,7 +246,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-2-04', level: 2, chapter: 1, typ: 'simple', learningGoal: LZ.primitive,
+    id: 'gb-2-04', level: 2, chapter: 1, type: 'simple', learningGoal: LZ.primitive,
     question: t('In einem quadratischen Gitter mit den primitiven Gittervektoren <i>a</i> und <i>b</i> spannen <i>a</i>′ = <i>a</i> + <i>b</i> und <i>b</i>′ = −<i>a</i> + <i>b</i> eine Zelle auf. Wie viele Gitterpunkte enthält sie?', 'In a square lattice with the primitive lattice vectors <i>a</i> and <i>b</i>, <i>a</i>′ = <i>a</i> + <i>b</i> and <i>b</i>′ = −<i>a</i> + <i>b</i> span a cell. How many lattice points does it contain?'),
     answers: [t('zwei', 'two'), t('einen', 'one'), t('vier', 'four'), t('Das hängt von der Basis ab.', 'That depends on the basis.')],
     correct: [0],
@@ -260,7 +260,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-2-05', level: 2, chapter: 1, typ: 'simple', learningGoal: LZ.basisLattice,
+    id: 'gb-2-05', level: 2, chapter: 1, type: 'simple', learningGoal: LZ.basisLattice,
     question: t('Eine rechteckige Zelle enthält zwei gleiche Atome, bei (0,&nbsp;0) und bei (½,&nbsp;0). Ist sie eine primitive Zelle der Struktur?', 'A rectangular cell contains two equal atoms, at (0,&nbsp;0) and at (½,&nbsp;0). Is it a primitive cell of the structure?'),
     answers: [
       t('Nein: ½<i>a</i> ist eine Translation; die primitive Zelle ist halb so gross.', 'No: ½<i>a</i> is a translation; the primitive cell is half as large.'),
@@ -278,7 +278,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gb-2-06', level: 2, chapter: 1, typ: 'simple', learningGoal: LZ.graphene,
+    id: 'gb-2-06', level: 2, chapter: 1, type: 'simple', learningGoal: LZ.graphene,
     question: t('Im Kagome-Muster (oft Kagome-Gitter genannt) sitzen gleiche Atome bei (½,&nbsp;0), (0,&nbsp;½) und (½,&nbsp;½) einer hexagonalen Zelle. Bilden die Atome selbst ein Gitter?', 'In the kagome pattern (often called the kagome lattice) equal atoms sit at (½,&nbsp;0), (0,&nbsp;½) and (½,&nbsp;½) of a hexagonal cell. Do the atoms themselves form a lattice?'),
     answers: [
       t('Nein: Die Verschiebung von (½,&nbsp;0) nach (0,&nbsp;½) bringt nicht jedes Atom auf ein Atom.', 'No: the shift from (½,&nbsp;0) to (0,&nbsp;½) does not bring every atom onto an atom.'),
@@ -298,7 +298,7 @@ export const BANK: Question[] = [
 
   // ================================================================== Kap. 2 Symmetrie des Gitters
   {
-    id: 'gs-1-01', level: 1, chapter: 2, typ: 'multiple', learningGoal: LZ.fold,
+    id: 'gs-1-01', level: 1, chapter: 2, type: 'multiple', learningGoal: LZ.fold,
     question: t('Welche Drehpunkte kann ein Gitter in der Ebene haben?', 'Which rotation points can a lattice in the plane have?'),
     answers: [t('2-zählige', '2-fold'), t('3-zählige', '3-fold'), t('4-zählige', '4-fold'), t('5-zählige', '5-fold'), t('6-zählige', '6-fold'), t('8-zählige', '8-fold')],
     correct: [0, 1, 2, 4],
@@ -312,7 +312,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-1-02', level: 1, chapter: 2, typ: 'simple', learningGoal: LZ.symbols,
+    id: 'gs-1-02', level: 1, chapter: 2, type: 'simple', learningGoal: LZ.symbols,
     question: t('Wo liegen in jedem Gitter 2-zählige Drehpunkte, bezogen auf eine primitive Zelle?', 'Where in every lattice are there 2-fold rotation points, referred to a primitive cell?'),
     answers: [
       t('auf Gitterpunkten, Kantenmitten und Zellmitten', 'on lattice points, middles of edges and middles of cells'),
@@ -330,7 +330,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-1-03', level: 1, chapter: 2, typ: 'simple', learningGoal: LZ.systems,
+    id: 'gs-1-03', level: 1, chapter: 2, type: 'simple', learningGoal: LZ.systems,
     question: t('Welche Bedingung an die Metrik gilt für das hexagonale Kristallsystem?', 'Which condition on the metric holds for the hexagonal crystal system?'),
     answers: ['<i>a</i> = <i>b</i>, γ = 120°', '<i>a</i> = <i>b</i>, γ = 90°', 'γ = 90°', t('keine Bedingung', 'no condition')],
     correct: [0],
@@ -344,7 +344,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-1-04', level: 1, chapter: 2, typ: 'simple', learningGoal: LZ.bravais,
+    id: 'gs-1-04', level: 1, chapter: 2, type: 'simple', learningGoal: LZ.bravais,
     question: t('Wie viele Bravais-Gitter gibt es in der Ebene?', 'How many Bravais lattices are there in the plane?'),
     answers: ['5', '4', '14', '17'],
     correct: [0],
@@ -358,7 +358,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-2-01', level: 2, chapter: 2, typ: 'simple', learningGoal: LZ.bravais,
+    id: 'gs-2-01', level: 2, chapter: 2, type: 'simple', learningGoal: LZ.bravais,
     question: t('Die kürzesten Gittervektoren eines Gitters sind gleich lang und schliessen 70° ein; die Spiegellinien laufen entlang der Diagonalen dieses Rhombus. Warum wählt man eine zentrierte rechteckige Zelle?', 'The shortest lattice vectors of a lattice are of equal length and enclose 70°; the mirror lines run along the diagonals of this rhombus. Why does one choose a centred rectangular cell?'),
     answers: [
       t('Sie zeigt die Symmetrie des Gitters besser: rechtwinklig, entlang der Spiegellinien.', 'It shows the symmetry of the lattice better: right-angled, along the mirror lines.'),
@@ -376,7 +376,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-1-05', level: 1, chapter: 2, typ: 'image-text', learningGoal: LZ.bravais,
+    id: 'gs-1-05', level: 1, chapter: 2, type: 'image-text', learningGoal: LZ.bravais,
     question: t('Welches Bravais-Gitter zeigt das Bild?', 'Which Bravais lattice does the picture show?'),
     image: '#m=structure&p=centred&sbonds=0&sel=0', imageAlt: t('Gitter mit konventioneller Zelle', 'Lattice with conventional cell'),
     answers: [t('<i>oc</i>, rechteckig zentriert', '<i>oc</i>, rectangular centred'), t('<i>op</i>, rechteckig primitiv', '<i>op</i>, rectangular primitive'), t('<i>tp</i>, quadratisch', '<i>tp</i>, square'), t('<i>mp</i>, schiefwinklig', '<i>mp</i>, oblique')],
@@ -391,7 +391,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-2-02', level: 2, chapter: 2, typ: 'multiple', learningGoal: LZ.conv,
+    id: 'gs-2-02', level: 2, chapter: 2, type: 'multiple', learningGoal: LZ.conv,
     question: t('Beschreibt man eine Struktur statt in der gegebenen in der konventionellen Zelle, was kann sich dabei ändern?', 'If a structure is described in the conventional cell instead of the given one, what can change?'),
     answers: [t('die Gittervektoren', 'the lattice vectors'), t('die Koordinaten der Atome', 'the coordinates of the atoms'), t('die Zahl der Atome je Zelle', 'the number of atoms per cell'), t('die Struktur selbst', 'the structure itself'), t('die Symmetrie der Struktur', 'the symmetry of the structure')],
     correct: [0, 1, 2],
@@ -404,7 +404,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-2-03', level: 2, chapter: 2, typ: 'simple', learningGoal: LZ.systems,
+    id: 'gs-2-03', level: 2, chapter: 2, type: 'simple', learningGoal: LZ.systems,
     question: t('Eine Struktur hat eine quadratische Zelle (<i>a</i> = <i>b</i>, γ = 90°). Wegen ihrer Basis hat sie aber nur 2-zählige Drehpunkte und Spiegellinien entlang der Zellkanten. Zu welchem Kristallsystem gehört sie?', 'A structure has a square cell (<i>a</i> = <i>b</i>, γ = 90°). Because of its basis, however, it has only 2-fold rotation points and mirror lines along the cell edges. To which crystal system does it belong?'),
     answers: [t('rechteckig', 'rectangular'), t('quadratisch', 'square'), t('schiefwinklig', 'oblique'), t('hexagonal', 'hexagonal')],
     correct: [0],
@@ -418,7 +418,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-2-04', level: 2, chapter: 2, typ: 'simple', learningGoal: LZ.bravais,
+    id: 'gs-2-04', level: 2, chapter: 2, type: 'simple', learningGoal: LZ.bravais,
     question: t('Warum gibt es in der Ebene kein zentriertes quadratisches Gitter?', 'Why is there no centred square lattice in the plane?'),
     answers: [
       t('Die zentrierte Zelle lässt sich durch ein kleineres, um 45° gedrehtes Quadrat ersetzen.', 'The centred cell can be replaced by a smaller square turned by 45°.'),
@@ -436,7 +436,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-3-01', level: 3, chapter: 2, typ: 'simple', learningGoal: LZ.net,
+    id: 'gs-3-01', level: 3, chapter: 2, type: 'simple', learningGoal: LZ.net,
     question: t('Welches Bravais-Gitter der Ebene bildet die Netzebene (111) eines kubisch primitiven Gitters?', 'Which Bravais lattice of the plane does the lattice plane (111) of a primitive cubic lattice form?'),
     answers: [t('hexagonal (<i>hp</i>)', 'hexagonal (<i>hp</i>)'), t('quadratisch (<i>tp</i>)', 'square (<i>tp</i>)'), t('rechteckig (<i>op</i>)', 'rectangular (<i>op</i>)'), t('rechteckig zentriert (<i>oc</i>)', 'rectangular centred (<i>oc</i>)')],
     correct: [0],
@@ -450,7 +450,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-2-05', level: 2, chapter: 2, typ: 'simple', learningGoal: LZ.bravais,
+    id: 'gs-2-05', level: 2, chapter: 2, type: 'simple', learningGoal: LZ.bravais,
     question: t('Ein Gitter hat gleich lange Gittervektoren (<i>a</i> = <i>b</i>) mit γ = 60°. Welches Bravais-Gitter ist es?', 'A lattice has lattice vectors of equal length (<i>a</i> = <i>b</i>) with γ = 60°. Which Bravais lattice is it?'),
     answers: [t('<i>hp</i>, hexagonal', '<i>hp</i>, hexagonal'), t('<i>oc</i>, rechteckig zentriert', '<i>oc</i>, rectangular centred'), t('<i>tp</i>, quadratisch', '<i>tp</i>, square'), t('<i>mp</i>, schiefwinklig', '<i>mp</i>, oblique')],
     correct: [0],
@@ -464,7 +464,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-2-06', level: 2, chapter: 2, typ: 'simple', learningGoal: LZ.symbols,
+    id: 'gs-2-06', level: 2, chapter: 2, type: 'simple', learningGoal: LZ.symbols,
     question: t('Welches Symbol zeichnen die International Tables in die Zellmitte (½,&nbsp;½) eines quadratischen Gitters?', 'Which symbol do the International Tables draw in the middle of the cell (½,&nbsp;½) of a square lattice?'),
     answers: [
       t('ein gefülltes Quadrat (4-zähliger Drehpunkt)', 'a filled square (4-fold rotation point)'),
@@ -482,7 +482,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-2-07', level: 2, chapter: 2, typ: 'simple', learningGoal: LZ.fold,
+    id: 'gs-2-07', level: 2, chapter: 2, type: 'simple', learningGoal: LZ.fold,
     question: t('Kann ein Gitter einen 5-zähligen Drehpunkt (ε = 72°) haben? Was sagt die Bedingung cos ε = <i>m</i>/2?', 'Can a lattice have a 5-fold rotation point (ε = 72°)? What does the condition cos ε = <i>m</i>/2 say?'),
     answers: [
       t('Nein, denn <i>m</i> = 2 cos 72° ≈ 0,618 ist keine ganze Zahl.', 'No, because <i>m</i> = 2 cos 72° ≈ 0.618 is not a whole number.'),
@@ -500,7 +500,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-1-06', level: 1, chapter: 2, typ: 'simple', learningGoal: LZ.systems,
+    id: 'gs-1-06', level: 1, chapter: 2, type: 'simple', learningGoal: LZ.systems,
     question: t('Welche Punktgruppe hat ein hexagonales Gitter?', 'Which point group does a hexagonal lattice have?'),
     answers: [t('6<i>mm</i>', '6<i>mm</i>'), '6', '3<i>m</i>', t('4<i>mm</i>', '4<i>mm</i>')],
     correct: [0],
@@ -514,7 +514,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-1-07', level: 1, chapter: 2, typ: 'simple', learningGoal: LZ.systems,
+    id: 'gs-1-07', level: 1, chapter: 2, type: 'simple', learningGoal: LZ.systems,
     question: t('Welche Punktgruppe hat ein schiefwinkliges Gitter?', 'Which point group does an oblique lattice have?'),
     answers: ['2', '1', '<i>m</i>', t('2<i>mm</i>', '2<i>mm</i>')],
     correct: [0],
@@ -528,7 +528,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-1-08', level: 1, chapter: 2, typ: 'simple', learningGoal: LZ.symbols,
+    id: 'gs-1-08', level: 1, chapter: 2, type: 'simple', learningGoal: LZ.symbols,
     question: t('Im Raum bringt die Inversion (<i>x</i>,&nbsp;<i>y</i>,&nbsp;<i>z</i>) nach (−<i>x</i>,&nbsp;−<i>y</i>,&nbsp;−<i>z</i>). Welcher Operation der Ebene entspricht die Abbildung (<i>x</i>,&nbsp;<i>y</i>) → (−<i>x</i>,&nbsp;−<i>y</i>)?', 'In space the inversion brings (<i>x</i>,&nbsp;<i>y</i>,&nbsp;<i>z</i>) to (−<i>x</i>,&nbsp;−<i>y</i>,&nbsp;−<i>z</i>). To which operation of the plane does the mapping (<i>x</i>,&nbsp;<i>y</i>) → (−<i>x</i>,&nbsp;−<i>y</i>) correspond?'),
     answers: [
       t('der Drehung um 180° um den Ursprung', 'the rotation by 180° about the origin'),
@@ -546,7 +546,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gs-1-09', level: 1, chapter: 2, typ: 'multiple', learningGoal: LZ.fold,
+    id: 'gs-1-09', level: 1, chapter: 2, type: 'multiple', learningGoal: LZ.fold,
     question: t('Mit welchen gleichen regelmässigen Vielecken allein lässt sich die Ebene lückenlos auslegen?', 'With which equal regular polygons alone can the plane be covered without gaps?'),
     answers: [t('gleichseitige Dreiecke', 'equilateral triangles'), t('Quadrate', 'squares'), t('regelmässige Fünfecke', 'regular pentagons'), t('regelmässige Sechsecke', 'regular hexagons'), t('regelmässige Achtecke', 'regular octagons')],
     correct: [0, 1, 3],
@@ -562,7 +562,7 @@ export const BANK: Question[] = [
 
   // ================================================================== Kap. 3 Gitter und Motiv
   {
-    id: 'gm-1-01', level: 1, chapter: 3, typ: 'simple', learningGoal: LZ.pg10,
+    id: 'gm-1-01', level: 1, chapter: 3, type: 'simple', learningGoal: LZ.pg10,
     question: t('Wie viele verschiedene Punktgruppen gibt es für periodische Muster in der Ebene?', 'How many different point groups are there for periodic patterns in the plane?'),
     answers: ['10', '17', '32', t('unendlich viele', 'infinitely many')],
     correct: [0],
@@ -576,7 +576,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gm-1-02', level: 1, chapter: 3, typ: 'simple', learningGoal: LZ.pg10,
+    id: 'gm-1-02', level: 1, chapter: 3, type: 'simple', learningGoal: LZ.pg10,
     question: t('Warum steht im Symbol 3<i>m</i> nur ein <i>m</i>, in 4<i>mm</i> aber zwei?', 'Why is there only one <i>m</i> in the symbol 3<i>m</i>, but two in 4<i>mm</i>?'),
     answers: [
       t('In 3<i>m</i> führt die Drehung alle Spiegellinien ineinander über, in 4<i>mm</i> gibt es zwei Arten.', 'In 3<i>m</i> the rotation carries all mirror lines into one another, in 4<i>mm</i> there are two kinds.'),
@@ -594,7 +594,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gm-1-03', level: 1, chapter: 3, typ: 'image-text', learningGoal: LZ.latticeMotif,
+    id: 'gm-1-03', level: 1, chapter: 3, type: 'image-text', learningGoal: LZ.latticeMotif,
     question: t('Auf jedem Gitterpunkt eines quadratischen Gitters sitzt ein Windrad mit zwei Flügeln. Welche Ebenengruppe hat das Muster?', 'On every lattice point of a square lattice sits a pinwheel with two blades. Which plane group does the pattern have?'),
     image: 'B#m=structure&ba=1&gamma=90&basis=w2,0,0,0,0,0.3&sbonds=0', imageAlt: t('Quadratisches Gitter mit Windrädern mit zwei Flügeln', 'Square lattice with pinwheels with two blades'),
     answers: [sym('p2'), sym('p4'), sym('p2mm'), sym('p4mm')],
@@ -610,7 +610,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gm-1-04', level: 1, chapter: 3, typ: 'simple', learningGoal: LZ.latticeMotif,
+    id: 'gm-1-04', level: 1, chapter: 3, type: 'simple', learningGoal: LZ.latticeMotif,
     question: t('Auf jedem Gitterpunkt eines quadratischen Gitters sitzt ein regelmässiges Sechseck (6<i>mm</i>). Welche Punktgruppe hat das Muster höchstens?', 'On every lattice point of a square lattice sits a regular hexagon (6<i>mm</i>). Which point group does the pattern have at most?'),
     answers: [t('2<i>mm</i>', '2<i>mm</i>'), t('6<i>mm</i>', '6<i>mm</i>'), t('4<i>mm</i>', '4<i>mm</i>'), '1'],
     correct: [0],
@@ -624,7 +624,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gm-1-05', level: 1, chapter: 3, typ: 'image-text', learningGoal: LZ.orient,
+    id: 'gm-1-05', level: 1, chapter: 3, type: 'image-text', learningGoal: LZ.orient,
     question: t('Auf einem quadratischen Gitter sitzen Quadrate, um 20° gegen die Zellkanten gedreht. Welche Ebenengruppe hat das Muster?', 'On a square lattice sit squares turned by 20° against the cell edges. Which plane group does the pattern have?'),
     image: 'B#m=structure&ba=1&gamma=90&basis=square,0,0,0,20,0.25&sbonds=0', imageAlt: t('Quadratisches Gitter mit gedrehten Quadraten', 'Square lattice with turned squares'),
     answers: [sym('p4'), sym('p4mm'), sym('p2mm'), sym('p1')],
@@ -640,7 +640,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gm-2-01', level: 2, chapter: 3, typ: 'simple', learningGoal: LZ.orient,
+    id: 'gm-2-01', level: 2, chapter: 3, type: 'simple', learningGoal: LZ.orient,
     question: t('Längliche Inseln (2<i>mm</i>) auf einem quadratischen Gitter werden um 45° gedreht, sodass sie entlang der Diagonalen liegen. Welche Ebenengruppe ergibt sich?', 'Elongated islands (2<i>mm</i>) on a square lattice are turned by 45° so that they lie along the diagonals. Which plane group results?'),
     answers: [
       t('<i>c</i>2<i>mm</i>, mit einer zentrierten Zelle entlang der Diagonalen', '<i>c</i>2<i>mm</i>, with a centred cell along the diagonals'),
@@ -659,7 +659,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gm-1-06', level: 1, chapter: 3, typ: 'multiple', learningGoal: LZ.symbolCoarse,
+    id: 'gm-1-06', level: 1, chapter: 3, type: 'multiple', learningGoal: LZ.symbolCoarse,
     question: t('Was sagt das Symbol <i>c</i>2<i>mm</i>?', 'What does the symbol <i>c</i>2<i>mm</i> say?'),
     answers: [
       t('Die konventionelle Zelle ist zentriert.', 'The conventional cell is centred.'),
@@ -676,7 +676,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gm-2-02', level: 2, chapter: 3, typ: 'simple', learningGoal: LZ.change_,
+    id: 'gm-2-02', level: 2, chapter: 3, type: 'simple', learningGoal: LZ.change_,
     question: t('Graphen hat die Ebenengruppe <i>p</i>6<i>mm</i>. In h-BN sitzen auf denselben Lagen abwechselnd Bor- und Stickstoffatome. Welche Ebenengruppe hat h-BN?', 'Graphene has the plane group <i>p</i>6<i>mm</i>. In h-BN boron and nitrogen atoms sit alternately on the same positions. Which plane group does h-BN have?'),
     answers: [sym('p3m1'), sym('p6mm'), sym('p3'), sym('p6')],
     correct: [0],
@@ -691,7 +691,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gm-2-03', level: 2, chapter: 3, typ: 'simple', learningGoal: LZ.change_,
+    id: 'gm-2-03', level: 2, chapter: 3, type: 'simple', learningGoal: LZ.change_,
     question: t('Ein Molekül aus zwei gleichen Atomen bei (0,&nbsp;0) und (0,4;&nbsp;0) sitzt auf einem rechteckigen Gitter; das Muster hat <i>p</i>2<i>mm</i>. Wohin legt man nach den International Tables den Ursprung der konventionellen Zelle?', 'A molecule of two equal atoms at (0,&nbsp;0) and (0.4,&nbsp;0) sits on a rectangular lattice; the pattern has <i>p</i>2<i>mm</i>. Where do the International Tables put the origin of the conventional cell?'),
     answers: [
       t('auf einen Punkt mit der Lagesymmetrie 2<i>mm</i>, etwa die Mitte des Moleküls', 'on a point with site symmetry 2<i>mm</i>, for example the molecule’s middle'),
@@ -709,7 +709,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gm-3-01', level: 3, chapter: 3, typ: 'simple', learningGoal: LZ.polar,
+    id: 'gm-3-01', level: 3, chapter: 3, type: 'simple', learningGoal: LZ.polar,
     question: t('Welche Punktgruppe des Raums entspricht der Punktgruppe 2<i>mm</i> eines ebenen Musters?', 'Which point group of space corresponds to the point group 2<i>mm</i> of a plane pattern?'),
     answers: [t(`<i>mm</i>2`, `<i>mm</i>2`), t(`<i>mmm</i>`, `<i>mmm</i>`), '222', `2/<i>m</i>`],
     correct: [0],
@@ -723,7 +723,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gm-2-04', level: 2, chapter: 3, typ: 'simple', learningGoal: LZ.latticeMotif,
+    id: 'gm-2-04', level: 2, chapter: 3, type: 'simple', learningGoal: LZ.latticeMotif,
     question: t('Ein Muster besteht aus gleichen runden Punkten. Zwei Punkte liegen bei (<i>x</i>,&nbsp;<i>y</i>) und (−<i>x</i>,&nbsp;<i>y</i>), in kartesischen Koordinaten. Welche der beiden Operationen führt den einen Punkt in den anderen über: die Spiegelung an der Linie <i>x</i> = 0 oder die Drehung um 180° um (0,&nbsp;<i>y</i>)?', 'A pattern consists of equal round dots. Two dots are at (<i>x</i>,&nbsp;<i>y</i>) and (−<i>x</i>,&nbsp;<i>y</i>), in Cartesian coordinates. Which of the two operations carries one dot into the other: the reflection in the line <i>x</i> = 0 or the rotation by 180° about (0,&nbsp;<i>y</i>)?'),
     answers: [
       t('jede der beiden; einem runden Punkt sieht man den Unterschied nicht an', 'either of them; a round dot does not show the difference'),
@@ -743,7 +743,7 @@ export const BANK: Question[] = [
 
   // ================================================================== Kap. 4 Gleitspiegelung und Verknüpfung
   {
-    id: 'gl-1-01', level: 1, chapter: 4, typ: 'simple', learningGoal: LZ.glide,
+    id: 'gl-1-01', level: 1, chapter: 4, type: 'simple', learningGoal: LZ.glide,
     question: t('Was ist eine Gleitspiegelung als Symmetrieoperation eines periodischen Musters?', 'What is a glide reflection as a symmetry operation of a periodic pattern?'),
     answers: [
       t('Spiegelung an einer Linie und Verschiebung um die halbe Gitterperiode entlang der Linie', 'reflection in a line and shift by half the lattice period along the line'),
@@ -761,7 +761,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-1-02', level: 1, chapter: 4, typ: 'simple', learningGoal: LZ.glide,
+    id: 'gl-1-02', level: 1, chapter: 4, type: 'simple', learningGoal: LZ.glide,
     question: t('Wer geht, hinterlässt abwechselnd linke und rechte Fussabdrücke, jeder rechte mitten zwischen zwei linken. Welches Symmetrieelement hat die Spur ausser den Translationen?', 'Someone walking leaves alternately left and right footprints, each right one midway between two left ones. Which symmetry element does the trail have besides the translations?'),
     answers: [
       t('eine Gleitspiegellinie entlang der Laufrichtung', 'a glide line along the direction of walking'),
@@ -779,7 +779,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-2-01', level: 2, chapter: 4, typ: 'simple', learningGoal: LZ.ita,
+    id: 'gl-2-01', level: 2, chapter: 4, type: 'simple', learningGoal: LZ.ita,
     question: t(`Welche Operation beschreiben die Koordinaten ${ov('x')} + ½, <i>y</i> in einer rechteckigen Zelle? (${ov('x')} steht für −<i>x</i>.)`, `Which operation do the coordinates ${ov('x')} + ½, <i>y</i> describe in a rectangular cell? (${ov('x')} stands for −<i>x</i>.)`),
     answers: [
       t('eine Spiegelung an der Linie <i>x</i> = ¼', 'a reflection in the line <i>x</i> = ¼'),
@@ -797,7 +797,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-1-03', level: 1, chapter: 4, typ: 'simple', learningGoal: LZ.ita,
+    id: 'gl-1-03', level: 1, chapter: 4, type: 'simple', learningGoal: LZ.ita,
     question: t(`Wohin bringt die Drehung ${ov('x')}, ${ov('y')} den Punkt (0,12;&nbsp;0,31)? (${ov('x')} steht für −<i>x</i>.)`, `Where does the rotation ${ov('x')}, ${ov('y')} take the point (0.12;&nbsp;0.31)? (${ov('x')} stands for −<i>x</i>.)`),
     answers: [t('(−0,12;&nbsp;−0,31)', '(−0.12;&nbsp;−0.31)'), t('(0,12;&nbsp;−0,31)', '(0.12;&nbsp;−0.31)'), t('(−0,31;&nbsp;0,12)', '(−0.31;&nbsp;0.12)'), t('(0,38;&nbsp;0,19)', '(0.38;&nbsp;0.19)')],
     correct: [0],
@@ -811,7 +811,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-2-02', level: 2, chapter: 4, typ: 'simple', learningGoal: LZ.compose_,
+    id: 'gl-2-02', level: 2, chapter: 4, type: 'simple', learningGoal: LZ.compose_,
     question: t(`<i>B</i> sei die Drehung ${ov('x')}, ${ov('y')} um den Ursprung, <i>A</i> die Translation <i>x</i> + 1, <i>y</i>. Welche Operation ist <i>A</i> ∘ <i>B</i>?`, `Let <i>B</i> be the rotation ${ov('x')}, ${ov('y')} about the origin, <i>A</i> the translation <i>x</i> + 1, <i>y</i>. Which operation is <i>A</i> ∘ <i>B</i>?`),
     answers: [
       t('eine Drehung um 180° um (½,&nbsp;0)', 'a rotation by 180° about (½,&nbsp;0)'),
@@ -829,7 +829,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-1-04', level: 1, chapter: 4, typ: 'simple', learningGoal: LZ.panel,
+    id: 'gl-1-04', level: 1, chapter: 4, type: 'simple', learningGoal: LZ.panel,
     question: t('In der Gruppentafel steht in Zeile <i>A</i> und Spalte <i>B</i> das Ergebnis <i>A</i> ∘ <i>B</i>. Welche Operation wird zuerst ausgeführt?', 'In the multiplication table the result <i>A</i> ∘ <i>B</i> stands in row <i>A</i> and column <i>B</i>. Which operation is carried out first?'),
     answers: [
       t('die Operation über der Spalte, <i>B</i>', 'the operation above the column, <i>B</i>'),
@@ -847,7 +847,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-2-03', level: 2, chapter: 4, typ: 'simple', learningGoal: LZ.compose_,
+    id: 'gl-2-03', level: 2, chapter: 4, type: 'simple', learningGoal: LZ.compose_,
     question: t('Zwei Spiegellinien schneiden sich unter 60°. Was ergeben die beiden Spiegelungen nacheinander?', 'Two mirror lines intersect at 60°. What do the two reflections give one after the other?'),
     answers: [
       t('eine Drehung um 120° um den Schnittpunkt', 'a rotation by 120° about the point of intersection'),
@@ -865,7 +865,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-2-04', level: 2, chapter: 4, typ: 'image-text', learningGoal: LZ.more,
+    id: 'gl-2-04', level: 2, chapter: 4, type: 'image-text', learningGoal: LZ.more,
     question: t('Das Bild zeigt das Symmetriegerüst von <i>p</i>4<i>mm</i>. Welche Aussage trifft zu?', 'The picture shows the symmetry diagram of <i>p</i>4<i>mm</i>. Which statement is true?'),
     image: '#m=group&g=p4mm&obj=0', imageAlt: t('Symmetriegerüst von p4mm', 'Symmetry diagram of p4mm'),
     answers: [
@@ -884,7 +884,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-2-05', level: 2, chapter: 4, typ: 'image-text', learningGoal: LZ.more,
+    id: 'gl-2-05', level: 2, chapter: 4, type: 'image-text', learningGoal: LZ.more,
     question: t('In der Zelle sitzen Dreiecke bei (0,&nbsp;0) mit der Spitze entlang <i>b</i> und bei (½,&nbsp;½) mit der Spitze entlang −<i>b</i>. Warum hat das Muster 2-zählige Drehpunkte?', 'In the cell there are triangles at (0,&nbsp;0) with the tip along <i>b</i> and at (½,&nbsp;½) with the tip along −<i>b</i>. Why does the pattern have 2-fold rotation points?'),
     image: '#m=structure&p=triangle3&sel=0&scell=0', imageAlt: t('Muster aus Dreiecken, die abwechselnd nach rechts und nach links zeigen', 'Pattern of triangles pointing alternately right and left'),
     answers: [
@@ -903,7 +903,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-3-01', level: 3, chapter: 4, typ: 'simple', learningGoal: LZ.matrix,
+    id: 'gl-3-01', level: 3, chapter: 4, type: 'simple', learningGoal: LZ.matrix,
     question: t(`Welche Matrix <i>W</i> und welche Verschiebung <i>w</i> gehören zur Operation ${ov('x')} + ½, <i>y</i>?`, `Which matrix <i>W</i> and which shift <i>w</i> belong to the operation ${ov('x')} + ½, <i>y</i>?`),
     answers: [
       `<i>W</i> = ${mat([['−1', '0'], ['0', '1']])}, <i>w</i> = ${mat([['½'], ['0']])}`,
@@ -921,7 +921,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-3-02', level: 3, chapter: 4, typ: 'simple', learningGoal: LZ.frieze,
+    id: 'gl-3-02', level: 3, chapter: 4, type: 'simple', learningGoal: LZ.frieze,
     question: t('Wie viele Friesgruppen gibt es?', 'How many frieze groups are there?'),
     answers: ['7', '17', '4', '3'],
     correct: [0],
@@ -935,7 +935,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-2-06', level: 2, chapter: 4, typ: 'simple', learningGoal: LZ.ita,
+    id: 'gl-2-06', level: 2, chapter: 4, type: 'simple', learningGoal: LZ.ita,
     question: t(`Welche Operation beschreiben die Koordinaten <i>x</i> + ½, ${ov('y')} + ½ in einer rechteckigen Zelle?`, `Which operation do the coordinates <i>x</i> + ½, ${ov('y')} + ½ describe in a rectangular cell?`),
     answers: [
       t('eine Gleitspiegelung an der Linie <i>y</i> = ¼ mit der Gleitkomponente <i>a</i>/2', 'a glide reflection in the line <i>y</i> = ¼ with the glide component <i>a</i>/2'),
@@ -953,7 +953,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-2-07', level: 2, chapter: 4, typ: 'image-text', learningGoal: LZ.panel,
+    id: 'gl-2-07', level: 2, chapter: 4, type: 'image-text', learningGoal: LZ.panel,
     question: t('Das Bild zeigt die Punktgruppe 3<i>m</i> mit den Stellen 1, 2, 3 und den Spiegellinien <i>m</i>₁, <i>m</i>₂, <i>m</i>₃. Was ergibt +3 ∘ <i>m</i>₁?', 'The picture shows the point group 3<i>m</i> with the places 1, 2, 3 and the mirror lines <i>m</i>₁, <i>m</i>₂, <i>m</i>₃. What is +3 ∘ <i>m</i>₁?'),
     image: 'skizze:3m', imageAlt: t('Gleichseitiges Dreieck mit drei Spiegellinien und 3-zähligem Drehpunkt', 'Equilateral triangle with three mirror lines and a 3-fold rotation point'),
     answers: ['<i>m</i>₃', '<i>m</i>₂', '−3', '<i>m</i>₁'],
@@ -968,7 +968,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-2-08', level: 2, chapter: 4, typ: 'simple', learningGoal: LZ.compose_,
+    id: 'gl-2-08', level: 2, chapter: 4, type: 'simple', learningGoal: LZ.compose_,
     question: t(`<i>B</i> sei die Spiegelung <i>x</i>, ${ov('y')}, <i>A</i> die Translation <i>x</i> + 1, <i>y</i> + 1 (rechteckige Zelle). Welches Symmetrieelement gehört zu <i>A</i> ∘ <i>B</i>?`, `Let <i>B</i> be the reflection <i>x</i>, ${ov('y')}, <i>A</i> the translation <i>x</i> + 1, <i>y</i> + 1 (rectangular cell). Which symmetry element belongs to <i>A</i> ∘ <i>B</i>?`),
     answers: [
       t('eine Spiegellinie bei <i>y</i> = ½', 'a mirror line at <i>y</i> = ½'),
@@ -986,7 +986,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-1-05', level: 1, chapter: 4, typ: 'simple', learningGoal: LZ.panel,
+    id: 'gl-1-05', level: 1, chapter: 4, type: 'simple', learningGoal: LZ.panel,
     question: t('Welche Operation der Punktgruppe 3<i>m</i> macht die Drehung +3 rückgängig?', 'Which operation of the point group 3<i>m</i> undoes the rotation +3?'),
     answers: ['−3', '+3', '<i>m</i>₁', '1'],
     correct: [0],
@@ -1000,7 +1000,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-1-06', level: 1, chapter: 4, typ: 'simple', learningGoal: LZ.panel,
+    id: 'gl-1-06', level: 1, chapter: 4, type: 'simple', learningGoal: LZ.panel,
     question: t('Welche Teilmenge der Punktgruppe 3<i>m</i> ist selbst eine Gruppe (eine Untergruppe)?', 'Which subset of the point group 3<i>m</i> is itself a group (a subgroup)?'),
     answers: ['{1, +3, −3}', '{+3, −3}', '{1, +3, <i>m</i>₁}', '{1, <i>m</i>₁, <i>m</i>₂}'],
     correct: [0],
@@ -1014,7 +1014,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-1-07', level: 1, chapter: 4, typ: 'simple', learningGoal: LZ.panel,
+    id: 'gl-1-07', level: 1, chapter: 4, type: 'simple', learningGoal: LZ.panel,
     question: t('Welche Operationen der Ebene sind zu sich selbst invers, machen sich also selbst rückgängig?', 'Which operations of the plane are their own inverse, that is, undo themselves?'),
     answers: [
       t('die Identität, die Drehung um 180° und jede Spiegelung', 'the identity, the rotation by 180° and every reflection'),
@@ -1032,7 +1032,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'gl-1-08', level: 1, chapter: 4, typ: 'simple', learningGoal: LZ.glide,
+    id: 'gl-1-08', level: 1, chapter: 4, type: 'simple', learningGoal: LZ.glide,
     question: t('Drei Spuren im Sand: auf einem Bein hüpfen, mit beiden Beinen springen wie ein Känguru, normal gehen. Welche Spur hat eine Spiegellinie entlang der Laufrichtung?', 'Three trails in the sand: hopping on one leg, jumping with both feet like a kangaroo, walking normally. Which trail has a mirror line along the direction of walking?'),
     answers: [
       t('die Spur beim Springen mit beiden Beinen', 'the trail from jumping with both feet'),
@@ -1052,7 +1052,7 @@ export const BANK: Question[] = [
 
   // ================================================================== Kap. 5 Die 17 Ebenengruppen
   {
-    id: 'eg-1-01', level: 1, chapter: 5, typ: 'simple', learningGoal: LZ.seventeen,
+    id: 'eg-1-01', level: 1, chapter: 5, type: 'simple', learningGoal: LZ.seventeen,
     question: t('Wie entstehen die 17 Ebenengruppen aus Punktgruppen und Bravais-Gittern?', 'How do the 17 plane groups arise from point groups and Bravais lattices?'),
     answers: [
       t('13 aus Punktgruppe und Gitter, 4 zusätzlich mit Gleitspiegellinien', '13 from point group and lattice, 4 more with glide lines'),
@@ -1070,7 +1070,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'eg-1-02', level: 1, chapter: 5, typ: 'simple', learningGoal: LZ.symbol,
+    id: 'eg-1-02', level: 1, chapter: 5, type: 'simple', learningGoal: LZ.symbol,
     question: t('Was bedeutet das Symbol <i>p</i>2<i>mg</i>?', 'What does the symbol <i>p</i>2<i>mg</i> mean?'),
     answers: [
       t('primitive Zelle, 2-zählige Drehpunkte, Spiegellinien senkrecht zu <i>a</i>, Gleitspiegellinien senkrecht zu <i>b</i>', 'primitive cell, 2-fold rotation points, mirror lines perpendicular to <i>a</i>, glide lines perpendicular to <i>b</i>'),
@@ -1088,7 +1088,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'eg-1-03', level: 1, chapter: 5, typ: 'simple', learningGoal: LZ.symbol,
+    id: 'eg-1-03', level: 1, chapter: 5, type: 'simple', learningGoal: LZ.symbol,
     question: t('Warum schreibt man <i>p</i>6 und nicht <i>p</i>611?', 'Why does one write <i>p</i>6 and not <i>p</i>611?'),
     answers: [
       t('Stehen an der 2. und 3. Blickrichtung nur Einsen, lässt man beide weg.', 'With only 1s at the 2nd and 3rd place, both are left out.'),
@@ -1106,7 +1106,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'eg-2-01', level: 2, chapter: 5, typ: 'simple', learningGoal: LZ.symbol,
+    id: 'eg-2-01', level: 2, chapter: 5, type: 'simple', learningGoal: LZ.symbol,
     question: t('Worin unterscheiden sich <i>p</i>3<i>m</i>1 und <i>p</i>31<i>m</i>?', 'How do <i>p</i>3<i>m</i>1 and <i>p</i>31<i>m</i> differ?'),
     answers: [
       t('In <i>p</i>3<i>m</i>1 stehen die Spiegellinien senkrecht zu <i>a</i>, <i>b</i> und <i>a</i> + <i>b</i>, in <i>p</i>31<i>m</i> entlang dieser Richtungen.', '<i>p</i>3<i>m</i>1 has mirror lines perpendicular to <i>a</i>, <i>b</i> and <i>a</i> + <i>b</i>, <i>p</i>31<i>m</i> along these directions.'),
@@ -1124,7 +1124,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'eg-1-04', level: 1, chapter: 5, typ: 'simple', learningGoal: LZ.symbol,
+    id: 'eg-1-04', level: 1, chapter: 5, type: 'simple', learningGoal: LZ.symbol,
     question: t('Welche Elemente hat <i>c</i>2<i>mm</i>, ohne dass das Symbol sie nennt?', 'Which elements does <i>c</i>2<i>mm</i> have that the symbol does not name?'),
     answers: [
       t('Gleitspiegellinien zwischen den Spiegellinien', 'glide lines between the mirror lines'),
@@ -1142,7 +1142,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'eg-2-02', level: 2, chapter: 5, typ: 'simple', learningGoal: LZ.pointGroup,
+    id: 'eg-2-02', level: 2, chapter: 5, type: 'simple', learningGoal: LZ.pointGroup,
     question: t('Die Ebenengruppe <i>pg</i> hat keine Spiegellinie. Warum ist ihre Punktgruppe trotzdem <i>m</i>?', 'The plane group <i>pg</i> has no mirror line. Why is its point group nevertheless <i>m</i>?'),
     answers: [
       t('Die Punktgruppe lässt die Gleitkomponente weg; übrig bleibt eine Spiegelung, also <i>m</i>.', 'The point group drops the glide component; what remains is a reflection, that is <i>m</i>.'),
@@ -1160,7 +1160,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'eg-1-05', level: 1, chapter: 5, typ: 'simple', learningGoal: LZ.pointGroup,
+    id: 'eg-1-05', level: 1, chapter: 5, type: 'simple', learningGoal: LZ.pointGroup,
     question: t('Wie viele Ebenengruppen haben die Punktgruppe 2<i>mm</i>?', 'How many plane groups have the point group 2<i>mm</i>?'),
     answers: ['4', '2', '1', '3'],
     correct: [0],
@@ -1174,7 +1174,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'eg-1-06', level: 1, chapter: 5, typ: 'image-text', learningGoal: LZ.diagram,
+    id: 'eg-1-06', level: 1, chapter: 5, type: 'image-text', learningGoal: LZ.diagram,
     question: t('Das Bild zeigt die allgemeine Lage von <i>p</i>2<i>mg</i> wie in den International Tables. Was bedeutet ein Kreis mit Komma?', 'The picture shows the general position of <i>p</i>2<i>mg</i> as in the International Tables. What does a circle with a comma mean?'),
     image: '#m=group&g=p2mg&form=comma&el=0&orbit=1', imageAlt: t('Diagramm der allgemeinen Lage von p2mg mit Kreisen und Kreisen mit Komma', 'Diagram of the general position of p2mg with circles and circles with a comma'),
     answers: [
@@ -1193,7 +1193,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'eg-3-01', level: 3, chapter: 5, typ: 'simple', learningGoal: LZ.symmorph,
+    id: 'eg-3-01', level: 3, chapter: 5, type: 'simple', learningGoal: LZ.symmorph,
     question: t('Welche dieser Ebenengruppen ist symmorph, obwohl sie Gleitspiegellinien hat?', 'Which of these plane groups is symmorphic although it has glide lines?'),
     answers: [sym('c2mm'), sym('p2gg'), sym('pg'), sym('p2mg')],
     correct: [0],
@@ -1207,7 +1207,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'eg-3-02', level: 3, chapter: 5, typ: 'simple', learningGoal: LZ.factor,
+    id: 'eg-3-02', level: 3, chapter: 5, type: 'simple', learningGoal: LZ.factor,
     question: t('Jede Ebenengruppe hat unendlich viele Operationen. Fasst man die zusammen, die sich nur um eine Gittertranslation unterscheiden, entstehen Nebenklassen. Wie viele Nebenklassen sind es zum Beispiel bei <i>p</i>2<i>mg</i>, und warum?', 'Every plane group has infinitely many operations. If those that differ only by a lattice translation are collected, cosets arise. How many cosets are there, for example, for <i>p</i>2<i>mg</i>, and why?'),
     answers: [
       t('vier, so viele, wie die Punktgruppe 2<i>mm</i> Operationen hat', 'four, as many as the point group 2<i>mm</i> has operations'),
@@ -1225,7 +1225,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'eg-2-03', level: 2, chapter: 5, typ: 'simple', learningGoal: LZ.symbol,
+    id: 'eg-2-03', level: 2, chapter: 5, type: 'simple', learningGoal: LZ.symbol,
     question: t('<i>p</i>4<i>mm</i> und <i>p</i>4<i>gm</i> haben dasselbe Gitter und dieselbe Punktgruppe 4<i>mm</i>. Woran erkennt man <i>p</i>4<i>gm</i> im Muster?', '<i>p</i>4<i>mm</i> and <i>p</i>4<i>gm</i> have the same lattice and the same point group 4<i>mm</i>. How does one recognise <i>p</i>4<i>gm</i> in a pattern?'),
     answers: [
       t('Fähnchen um einen 4-zähligen Drehpunkt bilden ein Windrad; benachbarte Windräder drehen entgegengesetzt.', 'Flags around a 4-fold rotation point form a pinwheel; neighbouring pinwheels turn in opposite directions.'),
@@ -1245,7 +1245,7 @@ export const BANK: Question[] = [
 
   // ================================================================== Kap. 6 Punktlagen
   {
-    id: 'pl-1-01', level: 1, chapter: 6, typ: 'simple', learningGoal: LZ.pos,
+    id: 'pl-1-01', level: 1, chapter: 6, type: 'simple', learningGoal: LZ.pos,
     question: t('In <i>pg</i> sitzt ein Fähnchen genau auf einer Gleitspiegellinie. Wie viele Fähnchen gibt es je Zelle?', 'In <i>pg</i> a flag sits exactly on a glide line. How many flags are there per cell?'),
     answers: ['2', '1', '4', '3'],
     correct: [0],
@@ -1260,7 +1260,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-2-01', level: 2, chapter: 6, typ: 'simple', learningGoal: LZ.pos,
+    id: 'pl-2-01', level: 2, chapter: 6, type: 'simple', learningGoal: LZ.pos,
     question: t('In <i>p</i>4<i>mm</i> hat die allgemeine Lage die Zähligkeit 8. Welche Zähligkeit hat eine Lage mit der Lagesymmetrie 4<i>mm</i>?', 'In <i>p</i>4<i>mm</i> the general position has the multiplicity 8. Which multiplicity does a position with the site symmetry 4<i>mm</i> have?'),
     answers: ['1', '4', '2', '8'],
     correct: [0],
@@ -1275,7 +1275,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-1-02', level: 1, chapter: 6, typ: 'simple', learningGoal: LZ.wyckoff,
+    id: 'pl-1-02', level: 1, chapter: 6, type: 'simple', learningGoal: LZ.wyckoff,
     question: t('Wie vergeben die International Tables die Wyckoff-Buchstaben?', 'How do the International Tables assign the Wyckoff letters?'),
     answers: [
       t('von unten nach oben: <i>a</i> für eine Lage höchster Lagesymmetrie', 'from bottom to top: <i>a</i> for a position of highest site symmetry'),
@@ -1293,7 +1293,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-2-02', level: 2, chapter: 6, typ: 'simple', learningGoal: LZ.wyckoff,
+    id: 'pl-2-02', level: 2, chapter: 6, type: 'simple', learningGoal: LZ.wyckoff,
     question: t('Die Lagen 1<i>a</i> (0,&nbsp;0) und 1<i>c</i> (½,&nbsp;0) in <i>p</i>2<i>mm</i> haben beide die Lagesymmetrie 2<i>mm</i>. Warum sind es verschiedene Wyckoff-Lagen?', 'The positions 1<i>a</i> (0,&nbsp;0) and 1<i>c</i> (½,&nbsp;0) in <i>p</i>2<i>mm</i> both have the site symmetry 2<i>mm</i>. Why are they different Wyckoff positions?'),
     answers: [
       t('Keine Operation von <i>p</i>2<i>mm</i> bringt (0,&nbsp;0) nach (½,&nbsp;0).', 'No operation of <i>p</i>2<i>mm</i> takes (0,&nbsp;0) to (½,&nbsp;0).'),
@@ -1311,7 +1311,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-1-03', level: 1, chapter: 6, typ: 'image-text', learningGoal: LZ.au,
+    id: 'pl-1-03', level: 1, chapter: 6, type: 'image-text', learningGoal: LZ.au,
     question: t('Welchen Teil der Zellfläche nimmt die asymmetrische Einheit von <i>p</i>2<i>mm</i> ein?', 'Which part of the cell area does the asymmetric unit of <i>p</i>2<i>mm</i> take?'),
     image: '#m=group&g=p2mm&obj=0', imageAlt: t('Zelle von p2mm mit ihren Symmetrieelementen', 'Cell of p2mm with its symmetry elements'),
     answers: ['¼', '½', '⅛', t('die ganze Zelle', 'the whole cell')],
@@ -1326,7 +1326,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-2-03', level: 2, chapter: 6, typ: 'simple', learningGoal: LZ.au,
+    id: 'pl-2-03', level: 2, chapter: 6, type: 'simple', learningGoal: LZ.au,
     question: t('Welche Symmetrieelemente dürfen im Innern einer asymmetrischen Einheit liegen oder sie durchqueren?', 'Which symmetry elements may lie inside an asymmetric unit or cross it?'),
     answers: [t('Gleitspiegellinien', 'glide lines'), t('Spiegellinien', 'mirror lines'), t('2-zählige Drehpunkte', '2-fold rotation points'), t('alle, solange die Fläche stimmt', 'all of them, as long as the area is right')],
     correct: [0],
@@ -1340,7 +1340,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-2-04', level: 2, chapter: 6, typ: 'simple', learningGoal: LZ.au,
+    id: 'pl-2-04', level: 2, chapter: 6, type: 'simple', learningGoal: LZ.au,
     question: t('Die asymmetrische Einheit von <i>p</i>4<i>gm</i> ist das Dreieck mit den Ecken (0,&nbsp;0), (½,&nbsp;0) und (0,&nbsp;½). Welche Ungleichung gehört zu seiner schrägen Kante?', 'The asymmetric unit of <i>p</i>4<i>gm</i> is the triangle with the corners (0,&nbsp;0), (½,&nbsp;0) and (0,&nbsp;½). Which inequality belongs to its slanted edge?'),
     answers: ['<i>y</i> ≤ ½ − <i>x</i>', '<i>y</i> ≥ ½ − <i>x</i>', '<i>x</i> ≤ <i>y</i>', '<i>x</i> + <i>y</i> ≤ 1'],
     correct: [0],
@@ -1354,7 +1354,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-2-05', level: 2, chapter: 6, typ: 'simple', learningGoal: LZ.structure,
+    id: 'pl-2-05', level: 2, chapter: 6, type: 'simple', learningGoal: LZ.structure,
     question: t('Im Lieb-Gitter (<i>p</i>4<i>mm</i>) sitzt Cu auf 1<i>a</i> und O auf 2<i>c</i>. Wie viele Atome enthält die Zelle?', 'In the Lieb lattice (<i>p</i>4<i>mm</i>) Cu sits on 1<i>a</i> and O on 2<i>c</i>. How many atoms does the cell contain?'),
     answers: [t('drei: ein Cu und zwei O', 'three: one Cu and two O'), t('zwei: ein Cu und ein O', 'two: one Cu and one O'), t('fünf: ein Cu und vier O auf den Kantenmitten', 'five: one Cu and four O on the middles of the edges'), t('acht: vier Cu an den Ecken und vier O auf den Kantenmitten', 'eight: four Cu at the corners and four O on the middles of the edges')],
     correct: [0],
@@ -1368,7 +1368,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-2-06', level: 2, chapter: 6, typ: 'simple', learningGoal: LZ.structure,
+    id: 'pl-2-06', level: 2, chapter: 6, type: 'simple', learningGoal: LZ.structure,
     question: t('Graphen hat die Ebenengruppe <i>p</i>6<i>mm</i>; die beiden C-Atome der Zelle liegen auf 2<i>b</i>. Jemand zählt für jedes Atom eine Lage 2<i>b</i> und kommt auf vier Atome je Zelle. Was ist falsch?', 'Graphene has the plane group <i>p</i>6<i>mm</i>; the two C atoms of the cell lie on 2<i>b</i>. Someone counts a position 2<i>b</i> for each atom and gets four atoms per cell. What is wrong?'),
     answers: [
       t('Beide Atome gehören zur selben Lage 2<i>b</i>; sie zählt nur einmal.', 'Both atoms belong to the same position 2<i>b</i>; it counts only once.'),
@@ -1386,7 +1386,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-2-07', level: 2, chapter: 6, typ: 'simple', learningGoal: LZ.page,
+    id: 'pl-2-07', level: 2, chapter: 6, type: 'simple', learningGoal: LZ.page,
     question: t('Was bedeutet in den International Tables die Angabe „Origin at 2 1 g“ bei <i>p</i>2<i>mg</i>?', 'What does the entry “Origin at 2 1 g” for <i>p</i>2<i>mg</i> mean in the International Tables?'),
     answers: [
       t('Der Ursprung liegt auf einem Drehpunkt 2 und auf einer Gleitspiegellinie senkrecht zu <i>b</i>.', 'The origin lies on a rotation point 2 and on a glide line perpendicular to <i>b</i>.'),
@@ -1404,7 +1404,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-3-01', level: 3, chapter: 6, typ: 'simple', learningGoal: LZ.origin,
+    id: 'pl-3-01', level: 3, chapter: 6, type: 'simple', learningGoal: LZ.origin,
     question: t('Wohin legen die International Tables den Ursprung von <i>pm</i>?', 'Where do the International Tables put the origin of <i>pm</i>?'),
     answers: [t('auf eine Spiegellinie', 'on a mirror line'), t('auf einen 2-zähligen Drehpunkt', 'on a 2-fold rotation point'), t('auf eine Gleitspiegellinie', 'on a glide line'), t('an eine beliebige Stelle', 'at any place')],
     correct: [0],
@@ -1418,7 +1418,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-2-08', level: 2, chapter: 6, typ: 'simple', learningGoal: LZ.pos,
+    id: 'pl-2-08', level: 2, chapter: 6, type: 'simple', learningGoal: LZ.pos,
     question: t('Wie viele Freiheitsgrade hat die Lage 2<i>h</i> mit den Koordinaten ½,&nbsp;<i>y</i> in <i>p</i>2<i>mm</i>?', 'How many degrees of freedom does the position 2<i>h</i> with the coordinates ½,&nbsp;<i>y</i> in <i>p</i>2<i>mm</i> have?'),
     answers: ['1', '2', '0', '3'],
     correct: [0],
@@ -1433,7 +1433,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-2-09', level: 2, chapter: 6, typ: 'simple', learningGoal: LZ.wyckoff,
+    id: 'pl-2-09', level: 2, chapter: 6, type: 'simple', learningGoal: LZ.wyckoff,
     question: t('In <i>p</i>2<i>mm</i> haben die Lagen 2<i>h</i> (½,&nbsp;<i>y</i>) und 2<i>f</i> (<i>x</i>,&nbsp;½) beide die Lagesymmetrie <i>m</i>. Wie unterscheidet sie das orientierte Lagesymbol?', 'In <i>p</i>2<i>mm</i> the positions 2<i>h</i> (½,&nbsp;<i>y</i>) and 2<i>f</i> (<i>x</i>,&nbsp;½) both have the site symmetry <i>m</i>. How does the oriented site symbol distinguish them?'),
     answers: [
       t('2<i>h</i> heisst .<i>m</i>., 2<i>f</i> heisst ..<i>m</i>', '2<i>h</i> is .<i>m</i>., 2<i>f</i> is ..<i>m</i>'),
@@ -1451,7 +1451,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-2-10', level: 2, chapter: 6, typ: 'simple', learningGoal: LZ.wyckoff,
+    id: 'pl-2-10', level: 2, chapter: 6, type: 'simple', learningGoal: LZ.wyckoff,
     question: t('Wie viele Punkte hat die allgemeine Lage von <i>c</i>2<i>mm</i> je konventioneller Zelle?', 'How many points does the general position of <i>c</i>2<i>mm</i> have per conventional cell?'),
     answers: ['8', '4', '16', '2'],
     correct: [0],
@@ -1466,7 +1466,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'pl-2-11', level: 2, chapter: 6, typ: 'simple', learningGoal: LZ.structure,
+    id: 'pl-2-11', level: 2, chapter: 6, type: 'simple', learningGoal: LZ.structure,
     question: t('Ein Molekül soll in <i>p</i>4<i>mm</i> auf der Lage 1<i>a</i> mit der Lagesymmetrie 4<i>mm</i> sitzen. Welche Bedingung muss es erfüllen?', 'A molecule is to sit in <i>p</i>4<i>mm</i> on the position 1<i>a</i> with the site symmetry 4<i>mm</i>. Which condition must it meet?'),
     answers: [
       t('Es muss mindestens die Symmetrie 4<i>mm</i> haben und passend ausgerichtet sein.', 'It must have at least the symmetry 4<i>mm</i> and be suitably oriented.'),
@@ -1486,7 +1486,7 @@ export const BANK: Question[] = [
 
   // ================================================================== Kap. 7 Tapeten, Ornamente und Kunst
   {
-    id: 'tk-1-01', level: 1, chapter: 7, typ: 'simple', learningGoal: LZ.wallpaper,
+    id: 'tk-1-01', level: 1, chapter: 7, type: 'simple', learningGoal: LZ.wallpaper,
     question: t('Was bezeichnet der englische Ausdruck <i>wallpaper group</i>?', 'What does the term <i>wallpaper group</i> denote?'),
     answers: [
       t('eine Ebenengruppe, im Englischen auch <i>plane symmetry group</i>', 'a plane group, also called <i>plane symmetry group</i>'),
@@ -1504,7 +1504,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'tk-1-02', level: 1, chapter: 7, typ: 'image-text', learningGoal: LZ.arrangement,
+    id: 'tk-1-02', level: 1, chapter: 7, type: 'image-text', learningGoal: LZ.arrangement,
     question: t('Das Bild zeigt ein Muster mit einem Blatt als Motiv in allgemeiner Lage. Was ändert sich, wenn man das Blatt durch ein anderes Motiv ohne eigene Symmetrie an derselben Stelle der Zelle ersetzt?', 'The picture shows a pattern with a leaf as motif in general position. What changes if the leaf is replaced by another motif without symmetry of its own at the same place in the cell?'),
     image: 'B#m=design&g=p4gm&basis=leaf,0,0.2,0.25,0,0.19&wall=1&zoomB=1.76&col=0', imageAlt: t('Tapete der Ebenengruppe p4gm mit Blättern', 'Wallpaper of the plane group p4gm with leaves'),
     answers: [
@@ -1523,7 +1523,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'tk-1-03', level: 1, chapter: 7, typ: 'simple', learningGoal: LZ.wall,
+    id: 'tk-1-03', level: 1, chapter: 7, type: 'simple', learningGoal: LZ.wall,
     question: t('Ziegel liegen ohne Versatz in Reihen und Spalten (<i>p</i>2<i>mm</i>). Was ändert sich, wenn man jede zweite Reihe um eine halbe Steinlänge versetzt?', 'Bricks lie in rows and columns without offset (<i>p</i>2<i>mm</i>). What changes if every other row is shifted by half a brick length?'),
     answers: [
       t('Die Ebenengruppe wird <i>c</i>2<i>mm</i>; die Punktgruppe bleibt 2<i>mm</i>.', 'The plane group becomes <i>c</i>2<i>mm</i>; the point group stays 2<i>mm</i>.'),
@@ -1541,7 +1541,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'tk-1-05', level: 1, chapter: 7, typ: 'image-text', learningGoal: LZ.wall,
+    id: 'tk-1-05', level: 1, chapter: 7, type: 'image-text', learningGoal: LZ.wall,
     question: t('Das Bild zeigt den Fischgrätverband, ohne eingezeichnete Symmetrieelemente. Welche Symmetrieelemente hat er?', 'The picture shows the herringbone bond, without symmetry elements drawn in. Which symmetry elements does it have?'),
     image: '#m=structure&p=fish&sel=0', imageAlt: t('Fischgrätverband ohne eingezeichnete Symmetrieelemente', 'Herringbone bond without symmetry elements drawn in'),
     answers: [
@@ -1560,7 +1560,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'tk-2-01', level: 2, chapter: 7, typ: 'image-text', learningGoal: LZ.wall,
+    id: 'tk-2-01', level: 2, chapter: 7, type: 'image-text', learningGoal: LZ.wall,
     question: t('Das Bild zeigt den Läuferverband. Wo liegen die Gleitspiegellinien, die entlang der Reihen laufen?', 'The picture shows the stretcher bond. Where are the glide lines that run along the rows?'),
     image: '#m=structure&p=runners&sel=0', imageAlt: t('Läuferverband ohne eingezeichnete Symmetrieelemente', 'Stretcher bond without symmetry elements drawn in'),
     answers: [
@@ -1579,7 +1579,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'tk-3-01', level: 3, chapter: 7, typ: 'simple', learningGoal: LZ.archimedes,
+    id: 'tk-3-01', level: 3, chapter: 7, type: 'simple', learningGoal: LZ.archimedes,
     question: t('Was bedeutet der Name 4.8.8 einer archimedischen Parkettierung?', 'What does the name 4.8.8 of an Archimedean tiling mean?'),
     answers: [
       t('An jeder Ecke treffen ein Quadrat und zwei Achtecke zusammen.', 'At every vertex one square and two octagons meet.'),
@@ -1597,7 +1597,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'tk-3-02', level: 3, chapter: 7, typ: 'simple', learningGoal: LZ.archimedes,
+    id: 'tk-3-02', level: 3, chapter: 7, type: 'simple', learningGoal: LZ.archimedes,
     question: t('Warum gibt es die Parkettierung 3.3.3.3.6 in zwei Formen?', 'Why does the tiling 3.3.3.3.6 exist in two forms?'),
     answers: [
       t('Sie hat weder Spiegel- noch Gleitspiegellinien; ihr Spiegelbild ist eine zweite Form.', 'It has neither mirror nor glide lines; its mirror image is a second form.'),
@@ -1615,7 +1615,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'tk-3-03', level: 3, chapter: 7, typ: 'simple', learningGoal: LZ.escher,
+    id: 'tk-3-03', level: 3, chapter: 7, type: 'simple', learningGoal: LZ.escher,
     question: t('Wie konstruiert man eine Kachel im Stil von Escher für <i>p</i>1?', 'How does one construct a tile in the style of Escher for <i>p</i>1?'),
     answers: [
       t('Man verformt je eine Kante jedes Paars und überträgt die Verformung verschoben auf die Gegenkante.', 'One deforms one edge of each pair and transfers the deformation, shifted, to the opposite edge.'),
@@ -1633,7 +1633,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'tk-3-04', level: 3, chapter: 7, typ: 'image-text', learningGoal: LZ.escher,
+    id: 'tk-3-04', level: 3, chapter: 7, type: 'image-text', learningGoal: LZ.escher,
     question: t('Die vier Kanten einer Kachel sind verschieden geformt, jede punktsymmetrisch zu ihrer Mitte; die Nachbarkacheln sind um die Kantenmitten gedreht. Welche Symmetrie hat das Muster?', 'The four edges of a tile have different shapes, each point-symmetric about its middle; the neighbouring tiles are rotated about the middles of the edges. Which symmetry does the pattern have?'),
     image: 'skizze:tile-p2', imageAlt: t('Muster aus Kacheln mit verformten Kanten', 'Pattern of tiles with deformed edges'),
     answers: [
@@ -1652,7 +1652,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'tk-3-05', level: 3, chapter: 7, typ: 'simple', learningGoal: LZ.color,
+    id: 'tk-3-05', level: 3, chapter: 7, type: 'simple', learningGoal: LZ.color,
     question: t('Bei einem Schachbrett ohne Farben ist die Zelle ein Feld. Wie ändert sich die primitive (kleinste) Zelle, wenn man die Farben beachtet?', 'For a chessboard without colours the cell is one square. How does the primitive (smallest) cell change if the colours are taken into account?'),
     answers: [
       t('Sie wird doppelt so gross und um 45° gedreht.', 'It becomes twice as large and turned by 45°.'),
@@ -1673,7 +1673,7 @@ export const BANK: Question[] = [
 
 
   {
-    id: 'tk-3-09', level: 3, chapter: 7, typ: 'simple', learningGoal: LZ.color,
+    id: 'tk-3-09', level: 3, chapter: 7, type: 'simple', learningGoal: LZ.color,
     question: t('Was ist auf einem schwarz-weissen Schachbrett die Verschiebung um ein Feld?', 'What is the shift by one square on a black and white chessboard?'),
     answers: [
       t('eine Operation mit Farbwechsel: Sie bringt jedes Feld auf eines der anderen Farbe', 'an operation with colour change: it brings every square onto one of the other colour'),
@@ -1693,7 +1693,7 @@ export const BANK: Question[] = [
 
   // ================================================================== Kap. 8 Ebenengruppen bestimmen (#102)
   {
-    id: 'bs-1-01', level: 1, chapter: 8, typ: 'simple', learningGoal: LZ.determine,
+    id: 'bs-1-01', level: 1, chapter: 8, type: 'simple', learningGoal: LZ.determine,
     question: t('Die erste Leitfrage im Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8) lautet: „Welche Zähligkeit hat der Drehpunkt höchster Zähligkeit (1, wenn es keinen gibt)?“ Ein Muster hat 2-, 3- und 6-zählige Drehpunkte. Wie lautet die Antwort?', 'The first guiding question in the flow chart for determining the plane group (notes, ch. 8) is: “What is the order of the rotation point of highest order (1 if there is none)?” A pattern has 2-, 3- and 6-fold rotation points. What is the answer?'),
     answers: [
       '6',
@@ -1711,7 +1711,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'bs-1-02', level: 1, chapter: 8, typ: 'simple', learningGoal: LZ.distinguish,
+    id: 'bs-1-02', level: 1, chapter: 8, type: 'simple', learningGoal: LZ.distinguish,
     question: t('<i>p</i>3<i>m</i>1 und <i>p</i>31<i>m</i> haben beide 3-zählige Drehpunkte und Spiegellinien. Worin unterscheiden sie sich?', '<i>p</i>3<i>m</i>1 and <i>p</i>31<i>m</i> both have 3-fold rotation points and mirror lines. How do they differ?'),
     answers: [
       t('In <i>p</i>31<i>m</i> liegen einige 3-zählige Drehpunkte auf keiner Spiegellinie.', 'In <i>p</i>31<i>m</i> some 3-fold rotation points lie on no mirror line.'),
@@ -1729,7 +1729,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'bs-1-03', level: 1, chapter: 8, typ: 'simple', learningGoal: LZ.distinguish,
+    id: 'bs-1-03', level: 1, chapter: 8, type: 'simple', learningGoal: LZ.distinguish,
     question: t('Worin unterscheidet sich <i>p</i>4<i>gm</i> von <i>p</i>4<i>mm</i>?', 'How does <i>p</i>4<i>gm</i> differ from <i>p</i>4<i>mm</i>?'),
     answers: [
       t('In <i>p</i>4<i>gm</i> liegt der 4-zählige Drehpunkt auf keiner Spiegellinie.', 'In <i>p</i>4<i>gm</i> the 4-fold rotation point lies on no mirror line.'),
@@ -1747,7 +1747,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'bs-1-04', level: 1, chapter: 8, typ: 'image-text', learningGoal: LZ.error,
+    id: 'bs-1-04', level: 1, chapter: 8, type: 'image-text', learningGoal: LZ.error,
     question: t('Das Bild zeigt eine Bienenwabe aus zwei Sorten Atomen. Jemand bestimmt dafür <i>p</i>6<i>mm</i>. Welcher Fehler steckt dahinter?', 'The picture shows a honeycomb of two kinds of atoms. Someone determines <i>p</i>6<i>mm</i> for it. Which mistake is behind this?'),
     image: 'B#m=structure&p=hbn&zoomB=1.6', imageAlt: t('Bienenwabe aus zwei Sorten Atomen im Wechsel, mit hervorgehobener Elementarzelle', 'Honeycomb of two kinds of atoms alternating, with the unit cell highlighted'),
     answers: [
@@ -1766,7 +1766,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'bs-1-05', level: 1, chapter: 8, typ: 'simple', learningGoal: LZ.error,
+    id: 'bs-1-05', level: 1, chapter: 8, type: 'simple', learningGoal: LZ.error,
     question: t('Man vermutet in einem Muster eine Spiegellinie. Woran erkennt man, dass es eine Spiegellinie ist und nicht nur eine Gleitspiegellinie?', 'One suspects a mirror line in a pattern. How does one recognise that it is a mirror line and not merely a glide line?'),
     answers: [
       t('Jedes Motiv hat sein Spiegelbild genau gegenüber, nicht verschoben.', 'Every motif has its mirror image exactly opposite, not shifted.'),
@@ -1784,7 +1784,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'bs-1-06', level: 1, chapter: 8, typ: 'simple', learningGoal: LZ.cellPosition,
+    id: 'bs-1-06', level: 1, chapter: 8, type: 'simple', learningGoal: LZ.cellPosition,
     question: t('Mit dem Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8) ergibt sich <i>c</i>2<i>mm</i>. Welche Zelle gibt man als konventionelle Zelle an?', 'The flow chart for determining the plane group (notes, ch. 8) gives <i>c</i>2<i>mm</i>. Which cell is given as the conventional cell?'),
     answers: [
       t('die zentrierte rechteckige Zelle mit Kanten entlang der Spiegellinien', 'the centred rectangular cell with edges along the mirror lines'),
@@ -1802,7 +1802,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'bs-2-01', level: 2, chapter: 8, typ: 'image-text', learningGoal: LZ.determine,
+    id: 'bs-2-01', level: 2, chapter: 8, type: 'image-text', learningGoal: LZ.determine,
     question: t('Bestimmen Sie die Ebenengruppe des Musters, etwa mit dem Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8). Alle Stäbchen sind gleich; hervorgehoben ist eine Elementarzelle.', 'Determine the plane group of the pattern, for example with the flow chart for determining the plane group (notes, ch. 8). All rods are equal; one unit cell is highlighted.'),
     image: 'B#m=structure&p=asi-pinwheel&sbonds=0&zoomB=1.6', imageAlt: t('Quadratisches Muster aus gleichen Stäbchen, je vier um einen Punkt, schräg gestellt, mit hervorgehobener Elementarzelle', 'Square pattern of equal rods, four around a point each, set at a slant, with the unit cell highlighted'),
     answers: [
@@ -1822,7 +1822,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'bs-2-02', level: 2, chapter: 8, typ: 'simple', learningGoal: LZ.distinguish,
+    id: 'bs-2-02', level: 2, chapter: 8, type: 'simple', learningGoal: LZ.distinguish,
     question: t('In einem Muster ist der Drehpunkt höchster Zähligkeit 2-zählig; es gibt Spiegel- und Gleitspiegellinien. Welche der Leitfragen aus dem Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8) entscheidet zwischen <i>c</i>2<i>mm</i> und <i>p</i>2<i>mg</i>?', 'In a pattern the rotation point of highest order is 2-fold; there are mirror and glide lines. Which of the guiding questions of the flow chart for determining the plane group (notes, ch. 8) decides between <i>c</i>2<i>mm</i> and <i>p</i>2<i>mg</i>?'),
     answers: [
       t('„Gibt es einen Drehpunkt, der auf einer Spiegellinie liegt?“', '“Is there a rotation point that lies on a mirror line?”'),
@@ -1840,7 +1840,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'bs-2-03', level: 2, chapter: 8, typ: 'image-text', learningGoal: LZ.error,
+    id: 'bs-2-03', level: 2, chapter: 8, type: 'image-text', learningGoal: LZ.error,
     question: t('Das Bild zeigt den Läuferverband (<i>c</i>2<i>mm</i>). Jemand bestimmt die Gruppe mit dem Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8), übersieht dabei die 2-zähligen Drehpunkte, beantwortet aber alle anderen Leitfragen richtig. Welche Gruppe erhält er?', 'The picture shows the stretcher bond (<i>c</i>2<i>mm</i>). Someone determines the group with the flow chart for determining the plane group (notes, ch. 8), overlooks the 2-fold rotation points but answers all other guiding questions correctly. Which group results?'),
     image: 'B#m=structure&p=runners&sbonds=0', imageAlt: t('Läuferverband mit hervorgehobener Elementarzelle', 'Stretcher bond with the unit cell highlighted'),
     answers: ['<i>cm</i>', '<i>pm</i>', '<i>pg</i>', '<i>p</i>2<i>mg</i>'],
@@ -1855,7 +1855,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'bs-2-04', level: 2, chapter: 8, typ: 'simple', learningGoal: LZ.cellPosition,
+    id: 'bs-2-04', level: 2, chapter: 8, type: 'simple', learningGoal: LZ.cellPosition,
     question: t('Für ein Muster mit <i>p</i>2<i>mg</i> legt man die Zelle wie die International Tables. Wohin kommt der Ursprung?', 'For a pattern with <i>p</i>2<i>mg</i> the cell is placed as in the International Tables. Where does the origin go?'),
     answers: [
       t('auf einen 2-zähligen Drehpunkt', 'on a 2-fold rotation point'),
@@ -1873,7 +1873,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'bs-2-05', level: 2, chapter: 8, typ: 'multiple', learningGoal: LZ.cellPosition,
+    id: 'bs-2-05', level: 2, chapter: 8, type: 'multiple', learningGoal: LZ.cellPosition,
     question: t('Für ein Muster ergibt sich mit dem Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8) <i>p</i>4<i>mm</i>. Welche Symmetrieelemente muss man beim Vergleich mit dem Diagramm der International Tables ausserdem im Muster finden?', 'For a pattern the flow chart for determining the plane group (notes, ch. 8) gives <i>p</i>4<i>mm</i>. Which symmetry elements must one also find in the pattern when comparing with the diagram of the International Tables?'),
     answers: [
       t('Gleitspiegellinien, diagonal zwischen den diagonalen Spiegellinien', 'glide lines, diagonally between the diagonal mirror lines'),
@@ -1894,7 +1894,7 @@ export const BANK: Question[] = [
 
   // ================================================================== Kap. 9 Die Signatur nach Conway (Vertiefung; bis 6.11.2026 Kap. 7, tk-3-06, -07, -08, -10)
   {
-    id: 'sc-3-01', level: 3, chapter: 9, typ: 'simple', learningGoal: LZ.conway,
+    id: 'sc-3-01', level: 3, chapter: 9, type: 'simple', learningGoal: LZ.conway,
     question: t('Welche dieser Signaturen gehört zu keiner Ebenengruppe?', 'Which of these signatures belongs to no plane group?'),
     answers: ['4*4', '3*3', '22×', '2*22'],
     correct: [0],
@@ -1909,7 +1909,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'sc-3-02', level: 3, chapter: 9, typ: 'simple', learningGoal: LZ.conway,
+    id: 'sc-3-02', level: 3, chapter: 9, type: 'simple', learningGoal: LZ.conway,
     question: t('Welche Ebenengruppe hat die Signatur *442?', 'Which plane group has the signature *442?'),
     answers: [sym('p4mm'), sym('p4gm'), sym('p4'), sym('p2mm')],
     correct: [0],
@@ -1923,7 +1923,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'sc-3-03', level: 3, chapter: 9, typ: 'simple', learningGoal: LZ.conway,
+    id: 'sc-3-03', level: 3, chapter: 9, type: 'simple', learningGoal: LZ.conway,
     question: t('Was bedeutet das Zeichen × (Wunder) in einer Signatur nach Conway?', 'What does the sign × (miracle) mean in a signature after Conway?'),
     answers: [
       t('Man kommt zum Spiegelbild eines Motivs, ohne eine Spiegellinie zu kreuzen.', 'One gets to the mirror image of a motif without crossing a mirror line.'),
@@ -1941,7 +1941,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
   {
-    id: 'sc-3-04', level: 3, chapter: 9, typ: 'simple', learningGoal: LZ.conway17,
+    id: 'sc-3-04', level: 3, chapter: 9, type: 'simple', learningGoal: LZ.conway17,
     question: t('Warum braucht eine Signatur, die nur aus Ziffern besteht (ohne *, × und o), mindestens drei Ziffern?', 'Why does a signature that consists only of digits (without *, × and o) need at least three digits?'),
     answers: [
       t('Jede Ziffer kostet weniger als 1; erst mit mindestens drei kann der Preis 2 erreicht werden.', 'Each digit costs less than 1; only with at least three can the cost 2 be reached.'),

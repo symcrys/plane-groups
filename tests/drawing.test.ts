@@ -139,7 +139,7 @@ test('Asymmetrische Einheit: gewählte Bedingungen in Tafel A und in der Link-Ad
   assert.match(svg, /class="au-parts"><polygon/);
   assert.equal((there(svg.match(/class="au-parts-bounds">.*?<\/g>/))[0].match(/<line/g) || []).length, 1, 'x ≤ y: eine Grenzlinie');
   assert.ok(svg.indexOf('au-parts-bounds') > svg.indexOf('class="elements'), 'Grenzen über den Elementen');
-  assert.match(hashOf(z), /aet=2/);
+  assert.match(hashOf(z), /aup=2/);
   const z2 = startState();
   applyHash(z2, '#m=group&g=p4mm&aup=2,0,9,2');
   assert.deepEqual(z2.aeParts, [0, 2]);
@@ -279,5 +279,5 @@ test('Schritt für Schritt: wirkt nur mit Objekt', () => {
   const z = { ...startState(), group: 'p4mm', step: 2 };
   assert.ok(stepActs(z));
   assert.ok(!stepActs({ ...z, object: false }) && !stepActs({ ...z, step: 0 }));
-  assert.ok(panelA('p4mm', z, COLORS).svg.includes('class="steps"'));
+  assert.ok(panelA('p4mm', z, COLORS).svg.includes('class="step-overlay"'));
 });

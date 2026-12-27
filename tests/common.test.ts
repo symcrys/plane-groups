@@ -26,8 +26,8 @@ test('Quiz: Speicher im Browser heisst wie festgelegt (Umbenennen verwirft den L
 
 test('Experimente: Speicher im Browser heisst wie festgelegt und beginnt mit dem Präfix der App', () => {
   const main = read('src/main.ts');
-  assert.match(main, /walkthroughCard\(\$\('experimente'\), [^{]*\{[^}]*speicher: 'ebenen-experimente'/);
-  assert.match(main, /resetAllSettings\('ebenen'\)/);
+  assert.match(main, /walkthroughCard\(\$\('experiments'\), [^{]*\{[^}]*storage: 'plane-groups-experiments'/);
+  assert.match(main, /resetAllSettings\('plane-groups'\)/);
 });
 
 test('keine Kopien gemeinsamer Module mehr in js/', () => {

@@ -218,12 +218,12 @@ export function helpHTML(d: HelpData) {
   const modes = d.modes.some((m) => m.purpose) ? t(`<section class="help-text" id="modes">
 <h3>Die Modi</h3>
 <ul class="help-modes">
-${d.modes.map((m) => `<li><a href="#modus-${attr(m.id)}"><b>${m.name}</b></a>${m.purpose ? `: ${m.purpose}` : ''}</li>`).join('\n')}
+${d.modes.map((m) => `<li><a href="#mode-${attr(m.id)}"><b>${m.name}</b></a>${m.purpose ? `: ${m.purpose}` : ''}</li>`).join('\n')}
 </ul>
 </section>`, `<section class="help-text" id="modes">
 <h3>The modes</h3>
 <ul class="help-modes">
-${d.modes.map((m) => `<li><a href="#modus-${attr(m.id)}"><b>${m.name}</b></a>${m.purpose ? `: ${m.purpose}` : ''}</li>`).join('\n')}
+${d.modes.map((m) => `<li><a href="#mode-${attr(m.id)}"><b>${m.name}</b></a>${m.purpose ? `: ${m.purpose}` : ''}</li>`).join('\n')}
 </ul>
 </section>`) : '';
   const feedback = d.repo ? t(`<section class="help-text" id="feedback">
@@ -377,11 +377,11 @@ export function helpPage(target_: HTMLElement, d: HelpData, content?: HTMLElemen
   const jump = anchor ? document.getElementById(anchor) : null;
   if (jump) {
     jump.scrollIntoView();
-    let selbst = false;
-    const halt = () => { selbst = true; };
+    let userScrolled = false;
+    const halt = () => { userScrolled = true; };
     for (const ev of ['wheel', 'touchstart', 'keydown', 'mousedown']) addEventListener(ev, halt, { once: true, passive: true });
     const opened = [...target_.querySelectorAll('.help-image img')].filter((i) => i instanceof HTMLImageElement && !i.complete);
-    for (const img of opened) img.addEventListener('load', () => { if (!selbst) jump.scrollIntoView(); }, { once: true });
+    for (const img of opened) img.addEventListener('load', () => { if (!userScrolled) jump.scrollIntoView(); }, { once: true });
   }
 }
 
@@ -452,10 +452,10 @@ export function checkHelp(d: HelpData, { html, files, links_ = [] }: { html: str
   for (const e of d.experiments) {
     if (!generated(e) && e.steps.some((s) => s.previous)) error.push(`${e.id}: vorher gilt nur in Anleitungen (Bilder der Hilfeseite)`);
   }
-  const namen = images.map((b) => b.file);
-  for (const n of new Set(namen.filter((n, i) => namen.indexOf(n) !== i))) error.push(`Bild ${n} doppelt`);
+  const names = images.map((b) => b.file);
+  for (const n of new Set(names.filter((n, i) => names.indexOf(n) !== i))) error.push(`Bild ${n} doppelt`);
   for (const e of d.experiments) if (generated(e) && !e.params().length) error.push(`${e.id}: keine Parameter`);
-  const expected = new Set(namen);
+  const expected = new Set(names);
   for (const f of files) if (f.endsWith('.png') && !expected.has(f)) error.push(`überzähliges Bild ${f}`);
   const anchor = helpAnchor(d);
   for (const a of new Set(anchor.filter((a, i) => anchor.indexOf(a) !== i))) error.push(`Anker ${a} doppelt`);

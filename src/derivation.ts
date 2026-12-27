@@ -14,19 +14,19 @@
 // übergehen, als eine Klasse; ihr Schritt ist der kleinste in der Klasse.
 
 import {
-  art, compose, translation, generators, fraction, mod1, clipLinie,
+  art, compose, translation, generators, fraction, mod1, clipLine,
 } from './symmetry.ts';
 import { coreLine } from './core.ts';
 
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
 import type { Op, Group, RotationPoint, Line } from './symmetry.ts';
 /** Drehpunkt als Element einer Operation. */
-export type RotationElement = { typ: 'rot', n: number, point: Vec2, sense: '+' | '-' | '' };
+export type RotationElement = { type: 'rot', n: number, point: Vec2, sense: '+' | '-' | '' };
 /**
  * Spiegel- oder Gleitspiegellinie als Element einer Operation: punkt kanonisch, gleit reduziert,
  * gleitRoh die Gleitkomponente der Operation.
  */
-export type LineElement = { typ: 'mirror' | 'glide', point: Vec2, direction: Vec2, normal: Vec2, glide: Vec2, glideRaw: Vec2 };
+export type LineElement = { type: 'mirror' | 'glide', point: Vec2, direction: Vec2, normal: Vec2, glide: Vec2, glideRaw: Vec2 };
 /** Element einer Operation (elementVonOp()). */
 export type Element = RotationElement | LineElement;
 /** Element aus elementVonOp() oder gezeichnet (elemente(), elementeImBereich()). */
@@ -64,11 +64,11 @@ const isTranslation = (op: Op) => op.R[0][0] === 1 && op.R[1][1] === 1 && op.R[0
  */
 export function elementOfOp(g: Group, op: Op): Element | null {
   const a = art(op);
-  if (a.art === 'rot') return { typ: 'rot', n: a.n, point: a.point, sense: a.sense };
+  if (a.art === 'rot') return { type: 'rot', n: a.n, point: a.point, sense: a.sense };
   if (a.art !== 'mirror' && a.art !== 'glide') return null;
   const l = coreLine(g.data.symbol, a.point, a.direction, a.normal);
   return {
-    typ: l.art, point: canonical(a.point, a.direction), direction: a.direction, normal: a.normal,
+    type: l.art, point: canonical(a.point, a.direction), direction: a.direction, normal: a.normal,
     glide: [l.glide[0], l.glide[1]], glideRaw: a.glide,
   };
 }
@@ -77,12 +77,12 @@ export function elementOfOp(g: Group, op: Op): Element | null {
  * Drehpunkt (aus elementVonOp() mit typ, gezeichnet mit n und ohne richtung)?
  */
 const isRotation = (el: ElementShape): el is RotationElement | RotationPoint => {
-  const e = (el as { typ?: string, n?: number, direction?: Vec2 });
-  return e.typ === 'rot' || (e.n !== undefined && !e.direction);
+  const e = (el as { type?: string, n?: number, direction?: Vec2 });
+  return e.type === 'rot' || (e.n !== undefined && !e.direction);
 };
 const lineKind = (el: ElementShape) => {
-  const e = (el as { typ?: string, art?: string });
-  return (e.typ ?? e.art) === 'mirror' ? 'm' : 'g';
+  const e = (el as { type?: string, art?: string });
+  return (e.type ?? e.art) === 'mirror' ? 'm' : 'g';
 };
 
 /** Schlüssel eines Elements, auch für die Link-Adresse: „4;1/2,1/2“ oder „m;1/4,0;0,1“. */
@@ -233,7 +233,7 @@ export function model_(g: Group, el: ElementShape): { key_: string, element: Ele
     } else {
       // nur Linien, die die Zelle wenigstens berühren (z. B. x, −x in der Ecke); davon die mit
       // dem kleinsten Abstand vom Ursprung, dann die mit grösserem x des kanonischen Punkts
-      if (!clipLinie(v.point, v.direction, [0, 0, 1, 1])) continue;
+      if (!clipLine(v.point, v.direction, [0, 0, 1, 1])) continue;
       const d = v.direction; const n = [-d[1], d[0]];
       const c = (n[0] * v.point[0] + n[1] * v.point[1]) / Math.hypot(...n);
       rank = [Math.abs(c), -v.point[0], -v.point[1]];

@@ -34,7 +34,7 @@ export type ImageAnswer = { app: ImageSpec, alt: string };
  * App (Aufbau legt die App fest; art, falls angegeben, nennt die Fragenliste als Art der Nachrechnung).
  */
 export type QuestionContent = {
-  typ: QuestionType;
+  type: QuestionType;
   question: string;
   learningGoal?: string;
   image?: ImageSpec;

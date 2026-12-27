@@ -288,7 +288,7 @@ test('Dreiecksbeispiel: Lagen der Dreiecke in pm, cm und p2mg (Konzept §3.2)', 
 test('Namen für die Anzeige: Kristallsysteme und Bravais-Gitter aller 17 Gruppen (#55)', async () => {
   const { PLANE_GROUPS, SYSTEMS, BRAVAIS, ORIGIN } = await import('../src/plane-groups.ts');
   assert.deepEqual(Object.fromEntries(Object.entries(SYSTEMS).map(([k, v]) => [k, v.name])),
-    { oblique: 'oblique', rectangular: 'rectangular', square: 'square', hexagonal: 'hexagonal' });
+    { oblique: 'schiefwinklig', rectangular: 'rechteckig', square: 'quadratisch', hexagonal: 'hexagonal' });
   assert.deepEqual({ ...BRAVAIS }, { mp: 'schiefwinklig primitiv', op: 'rechteckig primitiv', oc: 'rechteckig zentriert', tp: 'quadratisch primitiv', hp: 'hexagonal primitiv' });
   for (const d of PLANE_GROUPS) {
     assert.ok(Object.hasOwn(BRAVAIS, d.bravais), `${d.symbol}: ${d.bravais}`);

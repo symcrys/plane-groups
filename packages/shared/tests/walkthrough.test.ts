@@ -11,7 +11,7 @@ import type { Chapter } from '../js/quiz-core.ts';
 const LINEAR: Walkthrough = {
   id: 'pos', mode: 'a', title: 'Spezielle Lage',
   steps: [
-    { question: 'Was geschieht?', guess: ['less', 'gleich viele'], correct: 0, action: { text: 'Setzen', hash: '#m=a&x=0' }, observation: 'Weniger.', explanation: 'Weil …', notes: 'pos' },
+    { question: 'Was geschieht?', guess: ['weniger', 'gleich viele'], correct: 0, action: { text: 'Setzen', hash: '#m=a&x=0' }, observation: 'Weniger.', explanation: 'Weil …', notes: 'pos' },
     { question: 'Und jetzt?', action: { text: 'Werkzeug', act: 'tool' }, observation: 'So.' },
   ],
 };
@@ -36,13 +36,13 @@ test('pruefeAblaeufe: findet die typischen Fehler', () => {
     { id: 'beides', title: 'Handlung', steps: [{ question: '?', action: { text: 't', hash: '#a', act: 'b' } }] },
   ], { hashValid: () => false });
   const has = (r: RegExp) => assert.ok(f.some((x) => r.test(x)), `${r} in ${JSON.stringify(f)}`);
-  has(/unbekannte Aktion werkzeug/);
+  has(/unbekannte Aktion tool/);
   has(/ungültige Adresse #m=a&x=0/);
-  has(/lage: id doppelt/);
+  has(/pos: id doppelt/);
   has(/2–3 Antworten erwartet, 1/);
   has(/richtig ausserhalb/);
-  has(/Ziel fehlt fehlt/);
-  has(/kreis: Schleife/);
+  has(/Ziel isMissing fehlt/);
+  has(/circle: Schleife/);
   has(/genau eines von hash und aktion/);
 });
 
@@ -59,7 +59,7 @@ test('schrittHTML: vor der Handlung keine Beobachtung, Weiter gesperrt', () => {
   const st = newProgress(LINEAR);
   const h = stepHTML(st, { notesUrl: (a) => `notes.html#${a}` });
   assert.match(h, /Schritt 1 von 2/);
-  assert.match(h, /class="linkbtn walkthrough-tun" type="button" data-do="1"/);
+  assert.match(h, /class="linkbtn walkthrough-do" type="button" data-do="1"/);
   assert.doesNotMatch(h, /Weniger\./);
   assert.match(h, /data-nav="next" disabled/);
   assert.match(h, /data-nav="back" disabled/);
@@ -71,7 +71,7 @@ test('schrittHTML: nach der Handlung Beobachtung, Auflösung, Vorher/Nachher und
   const h = stepHTML(st, { notesUrl: (a) => `notes.html#${a}` });
   assert.match(h, /Weniger\./);
   assert.match(h, /data-answer="0" aria-pressed="false" class="correct" aria-disabled="true">weniger <span class="walkthrough-mark">✓ trifft zu<\/span>/);
-  assert.match(h, /data-answer="1" aria-pressed="true" class="wrong" aria-disabled="true">gleich viele <span class="walkthrough-deine">\(deine Vermutung\)<\/span>/);
+  assert.match(h, /data-answer="1" aria-pressed="true" class="wrong" aria-disabled="true">gleich viele <span class="walkthrough-yours">\(deine Vermutung\)<\/span>/);
   assert.match(h, /data-comparison="1">Vorher zeigen/);
   assert.match(h, /<a href="notes\.html#pos">Im Skript nachlesen<\/a>/);
   assert.doesNotMatch(h, /data-do/);
@@ -82,7 +82,7 @@ test('schrittHTML: ohne Änderung der Adresse kein Vorher/Nachher; letzter Schri
   const st = newProgress(LINEAR);
   st.way.push(1); st.shown.add(1); st.previous[1] = '#x'; st.later_[1] = '#x';
   const h = stepHTML(st);
-  assert.doesNotMatch(h, /data-vergleich/);
+  assert.doesNotMatch(h, /data-comparison/);
   assert.match(h, /data-nav="done">Fertig/);
   assert.match(h, /data-nav="back">/);
 });
@@ -98,7 +98,7 @@ test('schrittHTML: Verzweigung ohne „von n“, Antwort ohne Auflösung', () =>
 });
 
 test('listeHTML: Abläufe als Knöpfe, Stand wie im Quiz markiert, Übersicht und Löschen', () => {
-  assert.doesNotMatch(listHTML([LINEAR, TREE]), /ablauf-stand|data-loeschen|✓/);
+  assert.doesNotMatch(listHTML([LINEAR, TREE]), /walkthrough-snapshot|data-remove|✓/);
   const f = noteDown(emptyProgress(), 'pos', true);
   let h = listHTML([LINEAR, TREE], f);
   assert.match(h, /<li class="done"><button class="linkbtn" type="button" data-walkthrough="pos">Spezielle Lage <span aria-hidden="true">✓<\/span><span class="sr"> \(zuletzt richtig\)<\/span><\/button><\/li>/);
@@ -109,7 +109,7 @@ test('listeHTML: Abläufe als Knöpfe, Stand wie im Quiz markiert, Übersicht un
   assert.match(h, /<li class="played">.*Spezielle Lage <span aria-hidden="true">○<\/span><span class="sr"> \(durchgespielt\)/);
   assert.match(h, /Stand: 0 ✓ \(zuletzt richtig\), 1 ○ \(durchgespielt\), 1 offen\./);
   // Einträge anderer Modi zählen in der Übersicht nicht mit
-  assert.doesNotMatch(listHTML([TREE], f), /ablauf-stand/);
+  assert.doesNotMatch(listHTML([TREE], f), /walkthrough-snapshot/);
   assert.equal(listHTML([]), '');
 });
 
@@ -180,7 +180,7 @@ test('pruefeAblaeufe: Antworten ohne Ziel, falsche Schlüssel, nicht erreichbar,
     { id: 'e', question: 'E', observation: 'e' }, { id: 'tot', question: 'T', observation: 't' },
   ] }], { modes: ['a'], anchor: ['pos'] });
   const has = (r: RegExp) => assert.ok(f.some((x) => r.test(x)), `${r} in ${JSON.stringify(f)}`);
-  has(/unbekannter Modus q/); has(/unbekannte Antwort 1\.0/); has(/Antwort 2 ohne Ziel/); has(/Schritt 3: nicht erreichbar/); has(/unbekannter Anker nix/);
+  has(/unbekannter Modus q/); has(/unbekannte Antwort 1\.0/); has(/Antwort 2 ohne Ziel/); has(/Schritt 3: nicht erreichbar/); has(/unbekannter Anker nothing/);
   assert.ok(!f.some((x) => /Antworten erwartet/.test(x)), 'fünf Antworten ohne Handlung sind erlaubt');
 });
 
@@ -247,8 +247,8 @@ test('Erzeugte Abläufe: Prüfung jeder Variante, typische Fehler', () => {
     { id: 'a:b', title: 'Doppelpunkt', steps: [{ question: 'X', observation: 'x' }] },
   ], { hashValid: (h) => h !== '#4' });
   const has = (r: RegExp) => assert.ok(f.some((x) => r.test(x)), `${r} in ${JSON.stringify(f)}`);
-  has(/^polzahl:2, Schritt 1: 2–3 Antworten erwartet/); has(/^polzahl:4, Schritt 1: ungültige Adresse #4/);
-  has(/leer: keine Parameter/); has(/doppelt: Parameter doppelt/); has(/ohne: erzeugt braucht params und make/); has(/a:b: id mit Doppelpunkt/); has(/nurmake: make ohne params/);
+  has(/^poleCount:2, Schritt 1: 2–3 Antworten erwartet/); has(/^poleCount:4, Schritt 1: ungültige Adresse #4/);
+  has(/empty: keine Parameter/); has(/twice: Parameter doppelt/); has(/without: erzeugt braucht params und make/); has(/a:b: id mit Doppelpunkt/); has(/nurmake: make ohne params/);
 });
 
 test('waehleParameter: nie gespielt vor zuletzt falsch vor zuletzt richtig, nicht dieselbe Aufgabe wie eben', () => {
@@ -317,12 +317,12 @@ test('ablaufKarte: Live-Region beim Wechsel des Modus geleert, ausstehende Ansag
     const k = walkthroughCard((el as any), [LINEAR, { ...LINEAR, id: 'b-pos', mode: 'b' }], { applyTo: () => {}, urlState: () => '#' });
     const press = (d: Record<string, string>) => click({ target: new HTMLButtonElement(d) });
     k.mode('a'); k.startIt('pos');
-    press({ answer: '1' }); press({ tun: '1' }); paint();
+    press({ answer: '1' }); press({ do: '1' }); paint();
     assert.match(live.textContent, /^Zutreffend: weniger\./);
     k.mode('b');
     assert.equal(live.textContent, '', 'Text des vorigen Modus geleert');
     // ausstehende Ansage: ein Moduswechsel vor dem nächsten Bild verwirft sie
-    k.mode('a'); k.startIt('pos'); press({ answer: '0' }); press({ tun: '1' });
+    k.mode('a'); k.startIt('pos'); press({ answer: '0' }); press({ do: '1' });
     k.mode('b'); paint();
     assert.equal(live.textContent, '');
   } finally {
@@ -382,17 +382,17 @@ test('listeHTML: ab 6 Einträgen Titel je Kapitel, Listen damit beschriftet, dur
   const withGen = listHTML([...six, gen], emptyProgress(), CH);
   assert.deepEqual([...withGen.matchAll(/data-walkthrough="([^"]+)"/g)].map((m) => m[1]), ['b', 'c', 'e', 'gen', 'a', 'd', 'f']);
   // unter der Schwelle oder ohne Kapitel: flach wie bisher
-  assert.doesNotMatch(listHTML(six.slice(0, 5), emptyProgress(), CH), /ablauf-kapitel|start=|aria-labelledby/);
-  assert.doesNotMatch(listHTML(six), /ablauf-kapitel|start=|aria-labelledby/);
+  assert.doesNotMatch(listHTML(six.slice(0, 5), emptyProgress(), CH), /walkthrough-chapter|start=|aria-labelledby/);
+  assert.doesNotMatch(listHTML(six), /walkthrough-chapter|start=|aria-labelledby/);
   // breiter Einzug nur bei zweistelligen Nummern (#123), in einer gegliederten Liste für alle Teillisten
-  assert.doesNotMatch(listHTML([...six, gen, ex('g', 1), ex('h', 3)], emptyProgress(), CH), /zweistellig/, '9 Einträge');
+  assert.doesNotMatch(listHTML([...six, gen, ex('g', 1), ex('h', 3)], emptyProgress(), CH), /twoDigit/, '9 Einträge');
   const ten = listHTML([...six, gen, ex('g', 1), ex('h', 3), ex('i', 3)], emptyProgress(), CH);
   assert.equal(ten.match(/<ol class="walkthrough-list twoDigit"/g)?.length, 2, 'beide Teillisten breit');
   assert.doesNotMatch(ten, /<ol class="walkthrough-list"[ >]/);
   assert.match(listHTML(Array.from({ length: 10 }, (_, i) => ex(`f${i}`))), /^(?:(?!<ol).)*<ol class="walkthrough-list twoDigit">/s, 'flat');
   // ab 6, aber im Schnitt unter 2 je Kapitel: flach (6 Einträge in 4 Gruppen)
   const distributed = [ex('a', 1), ex('b', 2), ex('c', 3), ex('d', 3), ex('e'), ex('f')];
-  assert.doesNotMatch(listHTML(distributed, emptyProgress(), CH), /ablauf-kapitel|start=|aria-labelledby/);
+  assert.doesNotMatch(listHTML(distributed, emptyProgress(), CH), /walkthrough-chapter|start=|aria-labelledby/);
   // Stand über den ganzen Modus
   const f = emptyProgress();
   noteDown(f, 'b', true); noteDown(f, 'f', false);
@@ -406,7 +406,7 @@ test('pruefeAblaeufe: Daten je Modus in der Reihenfolge der Kapitel (Review des 
     'Modus a: a2 steht nach a1, nicht in der Reihenfolge der Kapitel',
     'Modus b: b2 steht nach b1, nicht in der Reihenfolge der Kapitel',
   ]);
-  assert.deepEqual(checkWalkthroughs([ex('a1', 2), ex('all', 1, undefined)], { chapter: CH, modes: ['a', 'b'] }), ['Modus a: alle steht nach a1, nicht in der Reihenfolge der Kapitel']);
+  assert.deepEqual(checkWalkthroughs([ex('a1', 2), ex('all', 1, undefined)], { chapter: CH, modes: ['a', 'b'] }), ['Modus a: all steht nach a1, nicht in der Reihenfolge der Kapitel']);
   assert.deepEqual(checkWalkthroughs([ex('a1', 2), ex('a2', 1)]), [], 'ohne kapitel keine Prüfung');
 });
 
@@ -444,8 +444,8 @@ test('ablaufKarte: gibt kapitel an die Liste weiter, gezählt wird je Modus', (t
   k.mode('a');
   assert.deepEqual([...content.innerHTML.matchAll(/id="walkthrough-ch-(\w+)"/g)].map((m) => m[1]), ['1', '2', '3']);
   k.mode('b');
-  assert.doesNotMatch(content.innerHTML, /ablauf-kapitel/, 'unter der Schwelle flach');
+  assert.doesNotMatch(content.innerHTML, /walkthrough-chapter/, 'unter der Schwelle flach');
   // ohne kapitel flach
   walkthroughCard((el as any), data, { applyTo: () => {}, urlState: () => '#' }).mode('a');
-  assert.doesNotMatch(content.innerHTML, /ablauf-kapitel/);
+  assert.doesNotMatch(content.innerHTML, /walkthrough-chapter/);
 });

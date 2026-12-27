@@ -1,4 +1,4 @@
-// Link-Adressen in Skript, Quiz und Hilfen, die eine Erklärung zeigen (schritt, aufbau, herkunft, erkl): Nach der
+// Link-Adressen in Skript, Quiz und Hilfen, die eine Erklärung zeigen (step, build, derivation, explain): Nach der
 // Prüfung von Link und Speicher (zustandPruefen) muss die Erklärung erhalten bleiben. Sonst zeigt eine Abbildung oder
 // „In der App öffnen“ nur das Gerüst (Review zu „Herkunft der Elemente“ als dritte Erklärung, 13.11.2026).
 import { test } from 'node:test';
@@ -21,7 +21,7 @@ function urlStates(): [string, string][] {
   }
   const json = JSON.stringify([FIRST_STEPS, WALKTHROUGHS]);
   for (const m of json.matchAll(/"(#m=[^"]+)"/g)) list.push(['help-texts.ts', m[1]]);
-  return list.filter(([, h]) => h.startsWith('#') && /[#&](schritt|aufbau|herkunft|erkl)=/.test(h));
+  return list.filter(([, h]) => h.startsWith('#') && /[#&](step|build|derivation|explain)=/.test(h));
 }
 
 test('Link-Adressen mit Erklärung: Erklärung bleibt nach der Prüfung erhalten', () => {

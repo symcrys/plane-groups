@@ -42,12 +42,12 @@ test('Elemente nach ID: richtige Art wird zurückgegeben', () => {
 });
 
 test('Elemente nach ID: fehlendes Element oder falsche Art wirft einen Fehler mit der ID', () => {
-  assert.throws(() => $('noSuch'), /#gibtsnicht fehlt/);
-  assert.throws(() => input_('go'), /#los ist HTMLButtonElement_, erwartet HTMLInputElement_/);
-  assert.throws(() => $('image'), /#bild ist SVGSVGElement_, erwartet HTMLElement_/);
+  assert.throws(() => $('noSuch'), /#noSuch fehlt/);
+  assert.throws(() => input_('go'), /#go ist HTMLButtonElement_, erwartet HTMLInputElement_/);
+  assert.throws(() => $('image'), /#image ist SVGSVGElement_, erwartet HTMLElement_/);
   assert.throws(() => graphic('info'), /#info ist HTMLElement_, erwartet SVGSVGElement_$/);
   assert.equal(byId_('go', art(HTMLButtonElement_)), ids.go);
-  assert.throws(() => byId_('go', art(HTMLSelectElement_)), /#los ist HTMLButtonElement_, erwartet HTMLSelectElement_$/);
+  assert.throws(() => byId_('go', art(HTMLSelectElement_)), /#go ist HTMLButtonElement_, erwartet HTMLSelectElement_$/);
 });
 
 test('Gleicher Name, andere Art (anderes Fenster oder Dokument): Meldung sagt es', () => {
@@ -62,15 +62,15 @@ test('Gleicher Name, andere Art (anderes Fenster oder Dokument): Meldung sagt es
 
 test('Elemente zum Selektor: geprüft, elemente() erlaubt eine leere Liste', () => {
   assert.equal(element('.line'), sel['.line'][0]);
-  assert.throws(() => element('.empty'), /Kein Element zu \.leer/);
-  assert.throws(() => element('.image'), /zu \.bild ist SVGSVGElement_, erwartet HTMLElement_$/);
+  assert.throws(() => element('.empty'), /Kein Element zu \.empty/);
+  assert.throws(() => element('.image'), /zu \.image ist SVGSVGElement_, erwartet HTMLElement_$/);
   assert.equal(element('.image', art(SVGSVGElement_)), sel['.image'][0]);
   assert.deepEqual(elements('.line'), sel['.line']);
   assert.ok(Array.isArray(elements('.line')));
   assert.equal(elements('.empty').length, 0);
-  assert.throws(() => elements('.image'), /zu \.bild ist SVGSVGElement_, erwartet HTMLElement_$/);
+  assert.throws(() => elements('.image'), /zu \.image ist SVGSVGElement_, erwartet HTMLElement_$/);
   assert.equal(elements('.image', art(SVGSVGElement_)).length, 1);
-  assert.throws(() => elements('.line', art(HTMLButtonElement_)), /zu \.zeile ist HTMLElement_, erwartet HTMLButtonElement_$/);
+  assert.throws(() => elements('.line', art(HTMLButtonElement_)), /zu \.line ist HTMLElement_, erwartet HTMLButtonElement_$/);
 });
 
 /**
@@ -99,7 +99,7 @@ test('Alle Einstellungen zurücksetzen: löscht die Einträge der App ausser dem
   const goals: string[] = [];
   withGlobals({
     localStorage: { value: replica },
-    window: { value: { addEventListener: (typ: string, f: () => void) => { if (typ === 'pagehide') onLeave.push(f); } } },
+    window: { value: { addEventListener: (type: string, f: () => void) => { if (type === 'pagehide') onLeave.push(f); } } },
     location: { value: { pathname: '/app/', search: '?sw', hash: '#m=a', replace: (z: string) => { goals.push(z); } } },
   }, () => {
     resetAllSettings('app');

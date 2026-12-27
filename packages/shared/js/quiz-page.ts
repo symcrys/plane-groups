@@ -13,7 +13,7 @@ import type { Question, Generator, Chapter, Level, PosedQuestion, ImageOptions, 
 /**
  * Laufendes Quiz: gestellte Fragen, aktuelle Nummer i, gegebene Antworten.
  */
-export type Runde = { questions: PosedQuestion[], i: number, answers: { key: string, ok: boolean, question: PosedQuestion }[] };
+export type Round = { questions: PosedQuestion[], i: number, answers: { key: string, ok: boolean, question: PosedQuestion }[] };
 
 const ALL_LEVELS: Level[] = [1, 2, 3];
 
@@ -41,7 +41,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
   try { showDrafts = showDrafts || localStorage.getItem(DRAFTS_KEY) === '1'; } catch { /* ohne Speicher weiter */ }
   // Links aus dem Skript („Lernziele prüfen“): quiz.html?kap=4&stufe=1 wählt Kapitel und Stufe vor
   const startKap = (START.get('ch') || '').split(',').map(Number).filter((n) => CHAPTERS.some((k) => k.no === n));
-  const startStufe = Number(START.get('level'));
+  const startLevel = Number(START.get('level'));
   const REVIEWED = candidates(bank, generatorList, {});
   const ALL = candidates(bank, generatorList, { design: true });
   let CANDIDATES = showDrafts ? ALL : REVIEWED;
@@ -58,7 +58,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
   let progress = load();
 
   // ------------------------------------------------------------------ Auswahl
-  const choice = { level: ALL_LEVELS.find((s) => s === startStufe) ?? 1, n: 10 };
+  const choice = { level: ALL_LEVELS.find((s) => s === startLevel) ?? 1, n: 10 };
 
   function count(level: Level, ch: number[] | null) {
     let n = 0;
@@ -154,7 +154,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
   }
   function loadRun() {
     try {
-      const l: { v: 1, lang: string, roundNo: Runde, selected: number[], answered: boolean } | null = JSON.parse((sessionStorage.getItem(RUN) as string)); // nichts gespeichert: null
+      const l: { v: 1, lang: string, roundNo: Round, selected: number[], answered: boolean } | null = JSON.parse((sessionStorage.getItem(RUN) as string)); // nichts gespeichert: null
       const r = l?.roundNo;
       // die Fragen sind mit ihren Texten gespeichert: nach einem Sprachwechsel beginnt das Quiz neu
       if (l?.v !== 1 || l.lang !== LANG || !Array.isArray(r?.questions) || !Array.isArray(r.answers) || !(r.i >= 0 && r.i < r.questions.length)) return null;
@@ -163,7 +163,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
   }
 
   // ------------------------------------------------------------------ Ablauf
-  let roundNo: Runde | null = null;
+  let roundNo: Round | null = null;
 
   function startRun(only: string[] | null = null) {
     const ch = only ? null : selectedChapters();
@@ -200,7 +200,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
   const imageSVG = (spec: string, alt: string | undefined, opt: ImageOptions = {}) => image(spec, alt, opt);
 
   /** Antworten sind Bilder (Fragetypen „text-bild“ und „bild-bild“). */
-  const imageAnswers = (q: Question) => q.typ === 'text-image' || q.typ === 'image-image';
+  const imageAnswers = (q: Question) => q.type === 'text-image' || q.type === 'image-image';
 
   let selected: Set<number> = new Set();
   let answered = false;
@@ -217,7 +217,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     $('tag-level').textContent = t(`Stufe ${q.level}`, `Level ${q.level}`);
     $('tag-design').hidden = q.status === 'reviewed';
     $('question').innerHTML = q.question;
-    const mehr = q.typ === 'multiple' || q.correct.length > 1;
+    const mehr = q.type === 'multiple' || q.correct.length > 1;
     $('multiple').hidden = !mehr;
     $('check').hidden = !mehr;
     button('check').disabled = true;
@@ -241,14 +241,14 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
       li.append(b);
       ul.append(li);
     });
-    $('back').hidden = true;
+    $('feedback').hidden = true;
     $('next').textContent = roundNo.i + 1 < roundNo.questions.length ? t('Weiter', 'Next') : t('Zur Auswertung', 'To the results');
   }
 
   function choose(i: number) {
     if (answered || !roundNo) return;
     const q = roundNo.questions[roundNo.i];
-    const mehr = q.typ === 'multiple' || q.correct.length > 1;
+    const mehr = q.type === 'multiple' || q.correct.length > 1;
     if (!mehr) { selected = new Set([i]); evaluate(); return; }
     if (selected.has(i)) selected.delete(i); else selected.add(i);
     for (const b of answerButtons()) b.setAttribute('aria-pressed', String(selected.has(Number(b.dataset.i))));
@@ -267,7 +267,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     showFeedback(q, ok);
     saveRun();
     $('next').focus({ preventScroll: true });
-    $('back').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('feedback').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   /**
@@ -287,7 +287,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     $('check').hidden = true;
     const part = !ok && q.correct.some((i) => selected.has(i));
     $('verdict').textContent = ok ? t('Richtig.', 'Right.') : part ? t('Teilweise richtig.', 'Partly right.') : t('Nicht richtig.', 'Not right.');
-    $('back').classList.toggle('wrong', !ok);
+    $('feedback').classList.toggle('wrong', !ok);
     // Hinweise zu den gewählten falschen Antworten und zu verpassten richtigen
     const why = [];
     for (const i of [...selected].sort()) {
@@ -295,7 +295,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     }
     const missed = q.correct.filter((i) => !selected.has(i));
     if (!ok && missed.length) why.push(t(`<p>Richtig ${missed.length === 1 ? 'ist' : 'sind'} ${missed.map((i) => BU[i]).join(' und ')}${q.correct.length > missed.length ? ' ebenfalls' : ''}.</p>`, `<p>${missed.map((i) => BU[i]).join(' and ')} ${missed.length === 1 ? 'is' : 'are'}${q.correct.length > missed.length ? ' also' : ''} correct.</p>`));
-    $('why').innerHTML = why.join('');
+    $('reasons').innerHTML = why.join('');
     $('explanation').innerHTML = q.explanation;
     const ch = chapterOf(q.chapter);
     // Lernziel der Frage (wörtlich aus dem Skript), damit sich die Frage einordnen lässt
@@ -305,7 +305,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     if (q.app) links.push(t(`<a href="${app}${q.app}" target="_blank" rel="noopener" title="Öffnet in einem neuen Tab; das Quiz bleibt hier offen">In der App öffnen</a>`, `<a href="${app}${q.app}" target="_blank" rel="noopener" title="Opens in a new tab; the quiz stays open here">Open in the app</a>`));
     $('links').innerHTML = links.join('');
     $('source').textContent = t(`Quelle: ${q.source}`, `Source: ${q.source}`);
-    $('back').hidden = false;
+    $('feedback').hidden = false;
     $('continue').style.width = `${(100 * (roundNo.i + 1)) / roundNo.questions.length}%`;
   }
 

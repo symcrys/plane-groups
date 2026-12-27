@@ -1,7 +1,7 @@
 // Tooltips und ⓘ im Browser (js/help.ts, #114, #140): Maus, Tastatur, Touchscreen und der Wechsel zwischen ihnen, auch auf
 // einem Gerät, dessen Browser den Touchscreen als primäres Zeigegerät meldet (pointer: coarse, z. B. Laptop mit
 // Touchscreen unter Windows); das ⓘ auf allen Geräten, ohne allein umzubrechen. Läuft in der CI im Job „browser“; lokal: node --test tests/browser/*.test.ts (Playwright mit Chromium, mit
-// CHROMIUM_PFAD=<Pfad> ein vorhandener Chrome).
+// CHROMIUM_PATH=<Pfad> ein vorhandener Chrome).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
@@ -19,7 +19,7 @@ let url = '';
 before(async () => {
   srv = await server(ROOT);
   url = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/tests/browser/help.html`;
-  const chrome = process.env.CHROMIUM_PFAD;
+  const chrome = process.env.CHROMIUM_PATH;
   // volles Chromium im neuen Headless-Modus: chromium-headless-shell (Vorgabe) übernimmt die Emulation von pointer:
   // coarse nicht, die Voraussetzung des dritten Tests (in der CI festgestellt)
   browser = await chromium.launch(chrome ? { executablePath: chrome } : { channel: 'chromium' });
@@ -59,14 +59,14 @@ const hover_ = async (p: Page, sel: string) => { const m = await centre(p, sel);
 const awaitTip = (p: Page) => p.waitForFunction(() => document.getElementById('tip')?.hidden === false, null, { timeout: 3000 });
 
 /** Höhe eines Touch-Ziels (#135). */
-const targetHeight = async (p: Page) => Math.round((await p.locator('#linkknopf').boundingBox())?.height ?? 0);
+const targetHeight = async (p: Page) => Math.round((await p.locator('#link-button').boundingBox())?.height ?? 0);
 /** Breite des ersten ⓘ. */
 const infoWidth = async (p: Page) => Math.round((await p.locator('.infobtn').first().boundingBox())?.width ?? 0);
 
 test('Laptop mit Maus: Tooltip beim Überfahren, Texte für die Maus, ⓘ mit kleiner Trefferfläche (#140)', async () => {
   const p = await page();
   assert.equal(await visible(p, '#fine'), true);
-  assert.equal(await visible(p, '#grob'), false);
+  assert.equal(await visible(p, '#coarse'), false);
   assert.equal(await visible(p, '#h-a .infobtn'), true);
   assert.equal(await infoWidth(p), 28);
   // das ⓘ hat selbst einen Tooltip (Leitfaden 5.3)
@@ -113,7 +113,7 @@ test('Touchscreen als primäres Zeigegerät (pointer: coarse): Tippen ohne, Maus
   const p = await page({ hasTouch: true, isMobile: true });
   assert.equal(await p.evaluate(() => matchMedia('(pointer: coarse)').matches), true, 'Voraussetzung des Tests');
   // vor jeder Eingabe entscheidet die Media Query
-  assert.equal(await visible(p, '#grob'), true);
+  assert.equal(await visible(p, '#coarse'), true);
   assert.equal(await visible(p, '#fine'), false);
   await p.tap('#button');
   await p.waitForTimeout(700); // länger als die Verzögerung von 450 ms: es darf keiner erscheinen
@@ -127,7 +127,7 @@ test('Touchscreen als primäres Zeigegerät (pointer: coarse): Tippen ohne, Maus
   assert.equal(await tip(p), 'Tooltip des Felds.');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'mouse');
   assert.equal(await visible(p, '#fine'), true);
-  assert.equal(await visible(p, '#grob'), false);
+  assert.equal(await visible(p, '#coarse'), false);
   assert.equal(await infoWidth(p), 28, 'mit der Maus kleines ⓘ, obwohl pointer: coarse');
   assert.ok(await targetHeight(p) < 40, 'mit der Maus kleine Ziele, obwohl pointer: coarse (#135)');
   await close_(p);
@@ -142,7 +142,7 @@ test('Laptop mit Touchscreen, der hover: hover meldet: nach dem Tippen Texte fü
   await p.dispatchEvent('#h-a', 'pointerdown', { pointerType: 'touch', bubbles: true });
   assert.equal(await infoWidth(p), 40);
   assert.ok(await targetHeight(p) >= 40, 'nach dem Tippen Touch-Ziele, obwohl pointer: fine (#135)');
-  assert.equal(await visible(p, '#grob'), true);
+  assert.equal(await visible(p, '#coarse'), true);
   assert.equal(await visible(p, '#fine'), false);
   // mit der Maus danach: Texte für die Maus, das ⓘ wieder klein, es klappt die Erklärungen auf
   await p.click('#h-a .infobtn');

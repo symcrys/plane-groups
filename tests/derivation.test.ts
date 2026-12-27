@@ -261,12 +261,12 @@ test('elementVonOp (Linien aus symcrys) gleich der früheren Rechnung über die 
     const g = group(d.symbol);
     for (const { op } of derivation(g).node.values()) {
       const el = elementOfOp(g, op); const a = kindSoFar(op);
-      if (a.art !== 'mirror' && a.art !== 'glide') { assert.equal(el?.typ, a.art === 'rot' ? 'rot' : undefined); continue; }
+      if (a.art !== 'mirror' && a.art !== 'glide') { assert.equal(el?.type, a.art === 'rot' ? 'rot' : undefined); continue; }
       const r = a.direction; const per = latticePeriod(g, r);
       const mu = (Math.abs(r[0]) > Math.abs(r[1]) ? a.glide[0] / r[0] : a.glide[1] / r[1]) / per;
       const mirror = Math.abs(mu - Math.round(mu)) < 1e-7;
-      assert.ok(el && el.typ !== 'rot');
-      assert.equal(el.typ, mirror ? 'mirror' : 'glide', `${d.symbol}: ${describe(op)}`);
+      assert.ok(el && el.type !== 'rot');
+      assert.equal(el.type, mirror ? 'mirror' : 'glide', `${d.symbol}: ${describe(op)}`);
       assert.deepEqual(el.glide, mirror ? [0, 0] : [(r[0] * per) / 2 + 0, (r[1] * per) / 2 + 0], `${d.symbol}: ${describe(op)}`);
       assert.deepEqual([el.direction, el.normal], [a.direction, a.normal], `${d.symbol}: ${describe(op)}`);
       el.glideRaw.forEach((x, i) => assert.ok(Math.abs(x - a.glide[i]) < 1e-9, `${d.symbol}: ${describe(op)}`));

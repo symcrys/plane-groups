@@ -65,12 +65,12 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     const menu = element('#m-units', HTMLDetailsElement);
     const vanishes = menu.contains(document.activeElement) || document.activeElement === $('e-free');
     menu.open = false;
-    startbild = n > 0;
+    startImage = n > 0;
     update();
     // der Knopf ist mit dem Menü bzw. der Einheit verschwunden; am Telefon steckt „Einheiten“ hinter „Menü“
     if (vanishes) [menu.querySelector('summary'), $('menu-button')].find((x) => x && x.getClientRects().length > 0)?.focus();
   }
-  let startbild = false;
+  let startImage = false;
 
   $('m-units').addEventListener('click', (e) => {
     const b = (e.target as Element).closest('button[data-unit]');
@@ -103,10 +103,10 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     if (b instanceof HTMLElement) { dataTabs = (b.dataset.data as typeof dataTabs); showData(); }
   });
   function showData() {
-    const namen = z.mode === 'group' ? ['keyData', 'operations', 'positions'] : ['keyData', 'basis'];
-    if (!namen.includes(dataTabs)) dataTabs = 'keyData';
+    const names = z.mode === 'group' ? ['keyData', 'operations', 'positions'] : ['keyData', 'basis'];
+    if (!names.includes(dataTabs)) dataTabs = 'keyData';
     for (const b of $('e-data-tabList').querySelectorAll('button')) {
-      b.hidden = !namen.includes(b.dataset.data ?? '');
+      b.hidden = !names.includes(b.dataset.data ?? '');
       b.setAttribute('aria-selected', String(b.dataset.data === dataTabs));
     }
     $('e-data-content').dataset.shows = dataTabs;
@@ -155,7 +155,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
       if (n) {
         if (n !== z.unit) open_(n);
         part = parts().findIndex((t) => t.id === anchor);
-        startbild = false;
+        startImage = false;
         tabList = 'read'; update(); right_();
       } else window.open(t(`notes.de.html#${anchor}`, `notes.html#${anchor}`), '_blank', 'noopener');
     }
@@ -201,8 +201,8 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   /** Beim Öffnen einer Einheit die erste Abbildung ihrer Abschnitte in die Zeichnung holen. */
   function firstFigure() {
     const d = frame?.contentDocument;
-    if (!startbild || !d || !notesReady || !z.unit) return;
-    startbild = false;
+    if (!startImage || !d || !notesReady || !z.unit) return;
+    startImage = false;
     for (const id of UNITS[z.unit - 1].sections) {
       const hash = d.querySelector(`#${id} figure[data-app]`)?.getAttribute('data-app');
       if (hash) { applyTo(hash); return; }
@@ -216,7 +216,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   $('e-next').addEventListener('click', () => {
     if (part < parts().length - 1) { part += 1; showSection(); return; }
     tabList = withExperiment() ? 'tryOut' : 'check'; right_();
-    element(`#e-reiter [data-r="${tabList}"]`).focus(); // „Weiter“ ist mit dem Lesetext verschwunden
+    element(`#e-tabList [data-r="${tabList}"]`).focus(); // „Weiter“ ist mit dem Lesetext verschwunden
   });
 
   // ------------------------------------------------------------------ Ausprobieren: Experimente
@@ -267,8 +267,8 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     const r = roundNo;
     const cand = r.sequence[r.i];
     const q = spots(cand);
-    const mehr = q.typ === 'multiple' || q.correct.length > 1;
-    const images = q.typ === 'text-image' || q.typ === 'image-image';
+    const mehr = q.type === 'multiple' || q.correct.length > 1;
+    const images = q.type === 'text-image' || q.type === 'image-image';
     const box = document.createElement('div');
     box.className = 'e-question';
     box.innerHTML = t(`<p class="e-counter">Frage ${r.i + 1} von ${r.sequence.length} · Stufe ${q.level}${mehr ? ' · mehrere Antworten möglich' : ''}</p>
@@ -318,7 +318,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
       else if (b.dataset.read) {
         const target_ = unitOfSection(b.dataset.read);
         if (target_ !== z.unit) open_(target_);
-        startbild = false; tabList = 'read';
+        startImage = false; tabList = 'read';
         part = parts().findIndex((t) => t.id === b.dataset.read);
         update(); right_();
       }

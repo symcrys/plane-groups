@@ -79,7 +79,7 @@ test('Lernexperimente: Beobachtungen stimmen mit der App (Zähligkeit, Operation
   // Objekt nicht auf dem Rand der Zelle (Entscheidung Thomas, 7.11.2026): sonst sieht man mehr Bilder, als die
   // Zähligkeit sagt, weil Bilder auf Kanten und Ecken nur anteilig zur Zelle gehören
   const { applyTo } = await import('../src/symmetry.ts');
-  for (const [id, i] of ([['pos', 0], ['pos', 1], ['glide', 0]] as [string, number][])) {
+  for (const [id, i] of ([['pos', 0], ['pos', 1], ['glide-reflection', 0]] as [string, number][])) {
     const z = appState(urlState(id, i));
     for (const op of group(z.group).all) {
       const q = applyTo(op, z.point).map((c) => c - Math.floor(c + 1e-9));
@@ -127,7 +127,7 @@ test('Lernexperimente: Beobachtungen stimmen mit der App (Zähligkeit, Operation
   assert.deepEqual(mirror('pm').map((l) => l.point[0]).sort(), [0, 0.5, 1]);
   // pg: das Bild des Fähnchens bei (⅗, ¾), keines bei (⅗, ¼); Gleitspiegellinie bei x = ½
   {
-    const z = appState(urlState('glide', 0));
+    const z = appState(urlState('glide-reflection', 0));
     const b = orbit(group('pg'), z.point);
     assert.ok(b.some((r) => Math.hypot(r[0] - 0.6, r[1] - 0.75) < 1e-9) && !b.some((r) => Math.hypot(r[0] - 0.6, r[1] - 0.25) < 1e-9));
     assert.ok(elements(group('pg')).lines.some((l) => l.art === 'glide' && Math.abs(l.point[0] - 0.5) < 1e-9 && l.direction[0] === 0));
@@ -228,7 +228,7 @@ test('Lernexperimente: richtige Vermutung wie die App (Gruppe, Zähligkeit, Ante
   /** Wert, den die App zum Schritt zeigt, als Muster für die richtige Vermutung. */
   const value_: Record<string, (z: ReturnType<typeof appState>) => RegExp> = {
     'rotationPoints-p6': (z) => new RegExp(`^${elements(group(z.group)).rotationPoints.find((d) => z.explain?.endsWith(d.point.map((v) => (v === 0 ? '0' : v === 0.5 ? '1/2' : v < 0.5 ? '1/3' : '2/3')).join(',')))?.n}$`),
-    pos: (z) => new RegExp(`^an ${pos(group(z.group), z.point).multiplicity === 1 ? 'oneOf' : pos(group(z.group), z.point).multiplicity}$`),
+    pos: (z) => new RegExp(`^an ${pos(group(z.group), z.point).multiplicity === 1 ? 'einer' : pos(group(z.group), z.point).multiplicity}$`),
     pointGroup: (z) => new RegExp(`^${planeGroup(z.group).pointGroup}$`),
     latticePoints: (z) => new RegExp(`^${structureSymmetry(z.structure)?.primitive}$`),
     centring: STRUCTURE, lower: STRUCTURE, metric: STRUCTURE,

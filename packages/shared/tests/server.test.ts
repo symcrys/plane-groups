@@ -20,10 +20,10 @@ const fetch_ = (port: number, path_: string, withHeader: boolean = false): Promi
 
 test('Server: Dateien im Ordner ja, ausserhalb und im Nachbarordner nein', async () => {
   const basis = mkdtempSync(join(tmpdir(), 'srv-'));
-  const app = join(basis, 'app'), privat = join(basis, 'app-privat');
-  mkdirSync(app); mkdirSync(privat);
+  const app = join(basis, 'app'), private_ = join(basis, 'app-privat');
+  mkdirSync(app); mkdirSync(private_);
   writeFileSync(join(app, 'index.html'), 'start');
-  writeFileSync(join(privat, 'secret.txt'), 'secret');
+  writeFileSync(join(private_, 'secret.txt'), 'secret');
   writeFileSync(join(basis, 'outside.txt'), 'outside');
   const srv = await server(app);
   const port = (srv.address() as import('node:net').AddressInfo).port;

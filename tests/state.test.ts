@@ -96,7 +96,7 @@ test('Zoom des Musters und Grösse des Objekts in der Link-Adresse', () => {
   const z = startState();
   z.zoomB = 2.2; z.objectSize = 1.6;
   const h = hashOf(z);
-  assert.match(h, /zoomB=2\.2/); assert.match(h, /og=1\.6/);
+  assert.match(h, /zoomB=2\.2/); assert.match(h, /os=1\.6/);
   const w = startState(); applyHash(w, h);
   assert.equal(w.zoomB, 2.2); assert.equal(w.objectSize, 1.6);
   const u = startState(); applyHash(u, '#m=group&g=p4&zoomB=9&os=0.1');

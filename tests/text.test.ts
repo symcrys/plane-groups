@@ -65,7 +65,7 @@ test('Verweis in die Stereo-App: Pedion mit Flächenmuster, Blick senkrecht auf 
     const l = stereoLink(d);
     assert.match(l, /^https:\/\/manganite\.github\.io\/stereography\/index\.html#m=(form|pg)&/, d.symbol);
     assert.match(l, /&blick=[123]&/, d.symbol);
-    if (l.includes('m=form')) assert.match(l, /f=[0-9a-z]+:a1&blick=[123]&pattern=1&sphere=0&ns=0&plane=0&rays=0&normals=0&pole=0&axes=1$/, d.symbol);
+    if (l.includes('m=form')) assert.match(l, /f=[0-9a-z]+:a1&blick=[123]&muster=1&kugel=0&ns=0&ebene=0&strahlen=0&normalen=0&pole=0&achsen=1$/, d.symbol);
     assert.ok(!/undefined/.test(stereoNote(d)), d.symbol);
   }
   const l = (s: string) => stereoLink((PLANE_GROUPS.find((d) => d.symbol === s) as import('../src/plane-groups.ts').PlaneGroup));

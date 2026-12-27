@@ -28,13 +28,13 @@ const DATA: HelpData = {
 test('Bilder: je Schritt mit zeige eines; Adresse = letzter Zustand davor, sonst der Modus; vorher nur im eigenen Bild', () => {
   const b = (file: string, urlState: string, showIt: string, source: string) => ({ file, urlState, showIt: [showIt], numbers: false, source: source });
   assert.deepEqual(helpImages(DATA), [
-    b('einstieg-a-1.png', '#m=a', '#picker', 'einstieg-a, Schritt 1'),
-    b('einstieg-a-2.png', '#m=a&g=p4', '#sec-view', 'einstieg-a, Schritt 2'),
+    b('firstSteps-a-1.png', '#m=a', '#picker', 'firstSteps-a, Schritt 1'),
+    b('firstSteps-a-2.png', '#m=a&g=p4', '#sec-view', 'firstSteps-a, Schritt 2'),
     // nach einer Aktion: Adresse aus bild, sie gilt auch für die folgenden Schritte
     // vorher gilt nur für das Bild seines Schritts
-    { ...b('einstieg-a-4.png', '#m=a&g=p6', '#picker', 'einstieg-a, Schritt 4'), previous: [{ click: '#tool' }, { drag: '#image', points: [[0.2, 0.2], [0.8, 0.5]] }] },
-    b('einstieg-a-5.png', '#m=a&g=p6', '#picker', 'einstieg-a, Schritt 5'),
-    b('einstieg-b-1.png', '#m=b', '#tab-b', 'einstieg-b, Schritt 1'),
+    { ...b('firstSteps-a-4.png', '#m=a&g=p6', '#picker', 'firstSteps-a, Schritt 4'), previous: [{ click: '#tool' }, { drag: '#image', points: [[0.2, 0.2], [0.8, 0.5]] }] },
+    b('firstSteps-a-5.png', '#m=a&g=p6', '#picker', 'firstSteps-a, Schritt 5'),
+    b('firstSteps-b-1.png', '#m=b', '#tab-b', 'firstSteps-b, Schritt 1'),
   ]);
 });
 
@@ -42,7 +42,7 @@ test('Inhalt: Anleitungen mit Bildern und Links, Experimente als Liste, leere Mo
   const h = helpHTML(DATA);
   assert.match(h, /<section class="help-mode" id="mode-a">/);
   assert.match(h, /id="mode-b"/);
-  assert.doesNotMatch(h, /modus-c/);
+  assert.doesNotMatch(h, /mode-c/);
   assert.match(h, /<img src="help\/firstSteps-a-1\.png" alt="Ausschnitt der App: p4 wählen, das Bedienelement ist markiert"/);
   assert.match(h, /href="index\.html#m=a&amp;g=p4">In der App zeigen/);
   // ein Schritt mit Aktion hat keinen Link (die Aktion steht nicht in der Adresse)
@@ -54,8 +54,8 @@ test('Inhalt: Anleitungen mit Bildern und Links, Experimente als Liste, leere Mo
   assert.equal(h.match(/<img /g)?.length, 5);
   const content = helpContent(DATA);
   assert.match(content, /href="#mode-a">Modus A<\/a><ol><li><a href="#firstSteps-a">Erste Schritte<\/a><\/li><li><a href="#experiments-a">Experimente/);
-  assert.doesNotMatch(content, /modus-c/);
-  assert.match(helpHTML({ ...DATA, app: 'app.html', images: 'images/' }), /src="bilder\/firstSteps-a-1\.png"[\s\S]*href="app\.html#m=a&amp;g=p4"/);
+  assert.doesNotMatch(content, /mode-c/);
+  assert.match(helpHTML({ ...DATA, app: 'app.html', images: 'images/' }), /src="images\/firstSteps-a-1\.png"[\s\S]*href="app\.html#m=a&amp;g=p4"/);
 });
 
 test('Experimente nach Kapiteln wie in der App (#107): ab 6 je Modus und im Schnitt 2 je Kapitel, sonst eine Liste ohne Überschrift', () => {
@@ -72,9 +72,9 @@ test('Experimente nach Kapiteln wie in der App (#107): ab 6 je Modus und im Schn
   const withoutMode = { id: 'all', chapter: 2, title: 'T-all', steps: [{ question: 'F-all' }] };
   const b = helpHTML({ ...DATA, experiments: [exB('v', 1), exB('w', 1), exB('x', 2), exB('y', 2), exB('z', 1), withoutMode], chapter: chapter });
   const partB = b.slice(b.indexOf('id="experiments-b"'), b.indexOf('id="mode-c"'));
-  assert.match(b, /id="mode-c"[\s\S]*T-alle/, 'auch in einem Modus ohne eigene Experimente, wie in der App');
+  assert.match(b, /id="mode-c"[\s\S]*T-all/, 'auch in einem Modus ohne eigene Experimente, wie in der App');
   assert.deepEqual([...partB.matchAll(/<b>T-(\w+)<\/b>/g)].map((m) => m[1]), ['v', 'w', 'z', 'x', 'y', 'all']);
-  assert.match(b, /id="experiments-a"[\s\S]*T-alle[\s\S]*id="experiments-b"/, 'auch im ersten Modus');
+  assert.match(b, /id="experiments-a"[\s\S]*T-all[\s\S]*id="experiments-b"/, 'auch im ersten Modus');
   assert.match(helpContent({ ...DATA, experiments: [withoutMode] }), /href="#experiments-b"/);
   // ab 6, aber im Schnitt unter 2 je Gruppe (Kapitel 1, 2, „Weitere“ und ein drittes): flach, in der Reihenfolge der Daten
   const chapter3 = [...chapter, { no: 3, title: 'Drei', short: 'Drei', anchor: 'k3' }];
@@ -92,19 +92,19 @@ test('Experimente nach Kapiteln wie in der App (#107): ab 6 je Modus und im Schn
 
 test('Prüfung: fehlende Elemente, Bilder, überzählige Bilder, unbekannte Modi', () => {
   const html = '<div id="picker"></div><details id="sec-view"></details><button id="tab-b"></button><button id="tool"></button><svg id="image"></svg>';
-  const files = ['einstieg-a-1.png', 'einstieg-a-2.png', 'einstieg-a-4.png', 'einstieg-a-5.png', 'einstieg-b-1.png'];
+  const files = ['firstSteps-a-1.png', 'firstSteps-a-2.png', 'firstSteps-a-4.png', 'firstSteps-a-5.png', 'firstSteps-b-1.png'];
   assert.deepEqual(checkHelp(DATA, { html, files }), []);
   const empty = { id: 'empty', title: 'Leer', params: () => [], make: () => [] };
   const withoutId = { id: 'firstSteps-c', mode: 'a', title: 'C', steps: [{ question: 'C', showIt: '.tabs button' }] };
   const f = checkHelp({ ...DATA, firstStepsList: [...DATA.firstStepsList, withoutId], experiments: [{ ...DATA.experiments[0], mode: 'x' }, empty], modes: [...DATA.modes, { id: 'd', name: 'D', hash: 'm=d' }] },
-    { html: html.replace('id="tab-b"', ''), files: [...files.slice(1), 'einstieg-c-1.png', 'alt.png'] });
+    { html: html.replace('id="tab-b"', ''), files: [...files.slice(1), 'firstSteps-c-1.png', 'alt.png'] });
   assert.deepEqual(f, [
-    'spiegel: unbekannter Modus x',
+    'mirror: unbekannter Modus x',
     'Modus d: Adresse muss mit # beginnen',
-    'einstieg-a, Schritt 1: Bild einstieg-a-1.png fehlt (node packages/shared/tools/help-images.ts)',
-    'einstieg-b, Schritt 1: Element #tab-b fehlt in der App',
-    'einstieg-c, Schritt 1: Selektor muss mit #id beginnen (.tabs button)',
-    'leer: keine Parameter',
+    'firstSteps-a, Schritt 1: Bild firstSteps-a-1.png fehlt (node packages/shared/tools/help-images.ts)',
+    'firstSteps-b, Schritt 1: Element #tab-b fehlt in der App',
+    'firstSteps-c, Schritt 1: Selektor muss mit #id beginnen (.tabs button)',
+    'empty: keine Parameter',
     'überzähliges Bild alt.png',
   ]);
   // ein erzeugtes Experiment ohne Parameter erscheint ohne Frage, statt make(undefined) aufzurufen
@@ -133,7 +133,7 @@ test('Experiment aus der Adresse: wechselt den Modus, schliesst die Erste Schrit
   };
   try {
     // in den Modus des Experiments (aus einem anderen Modus beendete der Abgleich der Karte es sonst gleich wieder)
-    assert.deepEqual(run(`http://x/app/index.html?${EXPERIMENT_PARAM}=spiegel&a=1#m=a`), { id: 'mirror', started: ['modus b', 'einstieg zu', 'opened', 'mirror'], fresh: '/app/index.html?a=1#m=a' });
+    assert.deepEqual(run(`http://x/app/index.html?${EXPERIMENT_PARAM}=mirror&a=1#m=a`), { id: 'mirror', started: ['modus b', 'einstieg zu', 'opened', 'mirror'], fresh: '/app/index.html?a=1#m=a' });
     // ohne Modus: kein Wechsel; ohne Hash (Erste Schritte erschienen zugleich): sie werden geschlossen
     assert.deepEqual(run(`http://x/index.html?${EXPERIMENT_PARAM}=without`), { id: 'without', started: ['einstieg zu', 'opened', 'without'], fresh: '/index.html' });
     assert.deepEqual(run(`http://x/index.html?${EXPERIMENT_PARAM}=without`, false), { id: 'without', started: ['without'], fresh: '/index.html' });
@@ -163,12 +163,12 @@ const FULL: HelpData = {
   questions: [{ id: 'locked', question: 'Warum gesperrt?', answer: '<p>Darum.</p>', app: '#m=a&g=p2', notes: 'lattice' }],
   addenda: { export: '<p>Nur Tafel A.</p>' },
   without: ['family'],
-  repo: 'manganite/pattern',
+  repo: 'manganite/muster',
 };
 
 test('Aufbau: Überblick, Bedienkonzepte, je Modus Bereiche, Anleitungen und Experimente, Fragen, zuletzt Link und Geräte', () => {
   const h = helpHTML(FULL);
-  const row_ = ['id="overview"', 'id="parts"', 'id="modes"', 'id="buildUp"', 'id="feedback"', 'id="concepts"', 'id="concept-sidebar-panel"',
+  const row_ = ['id="overview"', 'id="parts"', 'id="modes"', 'id="layout"', 'id="feedback"', 'id="concepts"', 'id="concept-sidebar-panel"',
     'id="concept-snap"', 'id="mode-a"', 'id="a-sidebar"', 'id="a-display"', 'id="firstSteps-a"', 'id="experiments-a"', 'id="mode-b"',
     'id="b-display"', 'id="firstSteps-b"', 'id="angle"', 'id="questions"', 'id="question-locked"', 'id="technique"', 'id="technique-link"'];
   const spots = row_.map((x) => h.indexOf(x));
@@ -201,14 +201,14 @@ test('Bereiche: Bild mit nummerierten Marken je Modus, Liste in derselben Reihen
   const images = helpImages(FULL);
   assert.deepEqual(images.filter((b) => b.numbers), [
     { file: 'layout.png', urlState: '#m=a', showIt: ['header.top', '#info'], numbers: true, viewport: 'body', source: 'layout' },
-    { file: 'a-seitenleiste.png', urlState: '#m=a', showIt: ['#sec-lattice > summary', '#picker'], numbers: true, source: 'a-sidebar' },
+    { file: 'a-sidebar.png', urlState: '#m=a', showIt: ['#sec-lattice > summary', '#picker'], numbers: true, source: 'a-sidebar' },
     // ohne Modus: in jedem Modus, je mit eigenem Bild in dessen Zustand
-    { file: 'a-darstellung.png', urlState: '#m=a', showIt: ['#v-colors'], numbers: true, viewport: '#sec-view', source: 'a-display' },
-    { file: 'b-darstellung.png', urlState: '#m=b', showIt: ['#v-colors'], numbers: true, viewport: '#sec-view', source: 'b-display' },
-    { file: 'c-darstellung.png', urlState: '#m=c', showIt: ['#v-colors'], numbers: true, viewport: '#sec-view', source: 'c-display' },
+    { file: 'a-display.png', urlState: '#m=a', showIt: ['#v-colors'], numbers: true, viewport: '#sec-view', source: 'a-display' },
+    { file: 'b-display.png', urlState: '#m=b', showIt: ['#v-colors'], numbers: true, viewport: '#sec-view', source: 'b-display' },
+    { file: 'c-display.png', urlState: '#m=c', showIt: ['#v-colors'], numbers: true, viewport: '#sec-view', source: 'c-display' },
   ]);
   // weitere Anleitungen haben Bilder wie die Erste Schritte
-  assert.ok(images.some((b) => b.file === 'winkel-1.png' && b.urlState === '#m=b' && !b.numbers));
+  assert.ok(images.some((b) => b.file === 'angle-1.png' && b.urlState === '#m=b' && !b.numbers));
   const h = helpHTML(FULL);
   assert.match(h, /<section class="help-range" id="a-sidebar">\n<h3>Seitenleiste<\/h3>\n<p>Links\.<\/p>\n<figure class="help-image"><img src="help\/a-sidebar\.png" alt="Ausschnitt der App: Seitenleiste, die Bedienelemente nummeriert wie in der Liste darunter"/);
   assert.match(h, /<ol class="help-marks">\n<li id="a-lattice"><b>Gitter<\/b>: Achsen\.<\/li>\n<li><b>Gruppen<\/b>: Wahl\.<\/li>\n<\/ol>\n<ul class="help-further">\n<li><b>Hinweis<\/b>: ohne Nummer\.<\/li>/);
@@ -231,17 +231,17 @@ test('Prüfung der Anleitung: doppelte Anker und Bilder, gemeinsame Texte, Adres
     addenda: { unknown: '', export: '' }, without: ['family', 'export'],
   }, { html, files, links_: ['{mode}-isMissing', 'isMissing'] });
   assert.deepEqual(f, [
-    'neu: unbekannter Modus z',
+    'fresh: unbekannter Modus z',
     'Frage x: Adresse muss mit # beginnen',
-    'Anker konzept-einrasten doppelt',
+    'Anker concept-snap doppelt',
     'kein gemeinsamer Text unknown (ergaenzungen, ohne)',
     'export: ergänzt und ausgelassen',
-    'Verweis auf #{modus}-fehlt: kein solcher Anker auf der Hilfeseite',
-    'Verweis auf #fehlt: kein solcher Anker auf der Hilfeseite',
+    'Verweis auf #{mode}-isMissing: kein solcher Anker auf der Hilfeseite',
+    'Verweis auf #isMissing: kein solcher Anker auf der Hilfeseite',
   ]);
   // Marken eines Bereichs: Element mit ID fehlt; Bild fehlt; ein Bereich eines unbekannten Modus hat kein Bild
-  const g = checkHelp(FULL, { html: html.replace('<div id="info"></div>', ''), files: files.filter((d) => d !== 'a-seitenleiste.png') });
-  assert.deepEqual(g, ['aufbau: Element #info fehlt in der App', 'a-seitenleiste: Bild a-seitenleiste.png fehlt (node packages/shared/tools/help-images.ts)']);
+  const g = checkHelp(FULL, { html: html.replace('<div id="info"></div>', ''), files: files.filter((d) => d !== 'a-sidebar.png') });
+  assert.deepEqual(g, ['layout: Element #info fehlt in der App', 'a-sidebar: Bild a-sidebar.png fehlt (node packages/shared/tools/help-images.ts)']);
 });
 
 test('Gemeinsame Texte: eindeutige Kennungen, Titel und Text, keine Verweise auf Vorlesung oder Folien', () => {
@@ -265,7 +265,7 @@ test('pruefeHilfe: vorher mit #id, mindestens zwei Punkte in [0, 1], nur mit zei
     experiments: [{ id: 'x', mode: 'a', title: 'X', steps: [{ question: '?', previous: [{ click: '#picker' }] }] }],
   };
   const f = checkHelp(d, { html, files: ['e-1.png', 'e-2.png'] });
-  for (const part of ['Selektor muss mit #id beginnen (.ohne-id)', 'mindestens zwei Punkte', 'Element #fehlt fehlt', 'Punkte zwischen 0 und 1', 'Schritt 3: vorher ohne zeige', 'x: vorher gilt nur in Anleitungen']) {
+  for (const part of ['Selektor muss mit #id beginnen (.without-id)', 'mindestens zwei Punkte', 'Element #isMissing fehlt', 'Punkte zwischen 0 und 1', 'Schritt 3: vorher ohne zeige', 'x: vorher gilt nur in Anleitungen']) {
     assert.ok(f.some((m) => m.includes(part)), `${part} fehlt in ${f.join(' | ')}`);
   }
 });

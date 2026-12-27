@@ -20,7 +20,7 @@ before(async () => {
 after(() => { srv?.close(); });
 
 const startRun = (art: import('playwright').BrowserType) => art === chromium
-  ? chromium.launch(process.env.CHROMIUM_PFAD ? { executablePath: process.env.CHROMIUM_PFAD } : { channel: 'chromium' })
+  ? chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chromium' })
   : art.launch();
 
 test('fehlendeTooltips: meldet nur Bedienelemente ohne Tooltip, die keine Ausnahme sind', async () => {
@@ -30,9 +30,9 @@ test('fehlendeTooltips: meldet nur Bedienelemente ohne Tooltip, die keine Ausnah
     await p.goto(url);
     await p.waitForSelector('body[data-ready]');
     // nicht gemeldet: Knöpfe mit Tooltip (auch gesperrt, ohne id, im Code erzeugt, in Abschnitten), Link, Experiment
-    // (geprüft im Bereich #tipprobe; die übrigen Karten der Testseite dienen anderen Tests)
-    const inRange = (l: string[]) => l.filter((x) => x.includes('#tipprobe'));
-    assert.deepEqual(inRange(await missingTooltips(p)), ['button in #tipprobe „Fehlt“']);
+    // (geprüft im Bereich #tip-probe; die übrigen Karten der Testseite dienen anderen Tests)
+    const inRange = (l: string[]) => l.filter((x) => x.includes('#tip-probe'));
+    assert.deepEqual(inRange(await missingTooltips(p)), ['button in #tip-probe „Fehlt“']);
     assert.deepEqual(inRange(await missingTooltips(p, { without: ['[data-art="b"]'] })), []);
   } finally { await b.close(); }
 });

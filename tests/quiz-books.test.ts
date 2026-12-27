@@ -125,11 +125,11 @@ test('Muster → Ebenengruppe: 16 Gruppen (ohne p1), Bild ist das Muster (Tafel 
   assert.equal((PATTERN as Generator).params(2).length, PLANE_GROUPS.length - 1); // ohne p1
   for (const g of (PATTERN as Generator).params(2)) {
     const q = PATTERN.make(g);
-    assert.ok(q.image.startsWith('B#') && !/[&#]mel=1/.test(q.image), g);
+    assert.ok(q.image.startsWith('B#') && !/[&#]pe=1/.test(q.image), g);
     assert.equal(text(q.answers[0]), g);
-    // Lage und Grösse des Fähnchens kommen in der App an (ausserhalb des Bereichs fiele og still weg)
+    // Lage und Grösse des Fähnchens kommen in der App an (ausserhalb des Bereichs fiele os still weg)
     const z = startState(); applyHash(z, q.image.slice(1));
-    const og = Number(new URLSearchParams(q.image.split('#')[1]).get('og') ?? 1);
+    const og = Number(new URLSearchParams(q.image.split('#')[1]).get('os') ?? 1);
     assert.equal(z.objectSize, og, g);
     assert.equal(z.group, g);
   }

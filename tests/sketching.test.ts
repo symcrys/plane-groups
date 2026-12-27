@@ -58,7 +58,7 @@ test('Gefüllte asymmetrische Einheit in Tafel A und im Muster; Link: fuell', ()
   const z: AppState = { ...startState(), group: 'p4mm', aeFill: true };
   assert.match(panelA('p4mm', z, F).svg, /class="drawing"/);
   assert.match(panelB('p4mm', z, F).svg, /class="drawing"/);
-  assert.match(hashOf(z), /fuell=1/);
+  assert.match(hashOf(z), /fill=1/);
   assert.doesNotMatch(panelA('p4mm', { ...z, aeFill: false }, F).svg, /class="drawing"/);
 });
 
@@ -82,7 +82,7 @@ test('Striche im Entwurf: Kopien in Tafel A und im Muster, alle in der Farbe ihr
   assert.doesNotMatch(structurePanelB({ ...LATTICE_START.square, basis: [] }, F, null, 1).svg, /class="strokes"/);
   // Link ohne Striche, Speicher mit
   const z = { ...startState(), mode: ('design' as const), design: en };
-  assert.doesNotMatch(hashOf(z), /striche|0\.1,0\.2/);
+  assert.doesNotMatch(hashOf(z), /strokes|0\.1,0\.2/);
 });
 
 test('Radieren: nur das überfahrene Stück, auch an einer Kopie, Strich zerfällt', () => {
@@ -121,9 +121,9 @@ test('Bindungen im Entwurf: zwischen den Atomen aller Bilder, schaltbar, im Link
   // Startwert: an; der Link trägt den Schalter nur, wenn er abweicht, und liest ihn zurück
   assert.equal(designStart().bonds, true);
   const z = { ...startState(), mode: ('design' as const), design: en };
-  assert.doesNotMatch(hashOf(z), /bind/);
+  assert.doesNotMatch(hashOf(z), /bonds/);
   z.design = { ...en, bonds: false };
-  assert.match(hashOf(z), /bind=0/);
+  assert.match(hashOf(z), /bonds=0/);
   const z2 = startState(); applyHash(z2, hashOf(z));
   assert.equal(z2.design.bonds, false);
 });

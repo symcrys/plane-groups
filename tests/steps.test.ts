@@ -68,13 +68,13 @@ test('c2mm: zweite Hälfte der Liste mit (½, ½)+, Nummern mit Strich', () => {
 test('Tafel A: Bilder ausserhalb der Zelle, Weg der aktuellen Operation, Zeile markiert im Link', () => {
   const z = { ...startState(), group: 'p4mm', step: 2 };
   const a = panelA('p4mm', z, F);
-  assert.match(a.svg, /class="steps"/);
+  assert.match(a.svg, /class="step-overlay"/);
   assert.match(a.svg, /\(2\)/);
   const empty = panelA('p4mm', startState(), F);
   assert.ok(a.view.s < empty.view.s, 'Ansicht schliesst x̄, ȳ ausserhalb der Zelle ein');
   const t = panelA('p4mm', { ...z, step: 9 }, F);
-  assert.match(t.svg, /class="objects"|<g class="steps">/);
-  assert.match(hashOf(z), /schritt=2/);
+  assert.match(t.svg, /class="objects"|<g class="step-overlay">/);
+  assert.match(hashOf(z), /step=2/);
   const z2 = startState(); applyHash(z2, '#m=group&g=p4mm&step=3');
   assert.equal(z2.step, 3);
   applyHash(z2, '#m=group&g=p4mm&step=x');

@@ -8,7 +8,7 @@
 // Gleitspiegellinien gestrichelt.
 
 import { t } from 'crystallography-shared/js/language.ts';
-import { group as gruppeVon, elements, applyTo, mod1, clipLinie, compose, invers, translation } from './symmetry.ts';
+import { group as groupOf, elements, applyTo, mod1, clipLine, compose, invers, translation } from './symmetry.ts';
 import { SYMMETRY_DIRECTIONS } from './plane-groups.ts';
 import { derivation, reasoning, classKeys, stepOf, elementOfOp, model_ } from './derivation.ts';
 import { range } from './asymmetric-unit.ts';
@@ -224,12 +224,12 @@ export function elementsSVG(g: Group, el: ElementSelection, A: View, colors: Col
   });
   const rot = el.rotationPoints.map((d) => {
     const q = A.toImage(d.point);
-    const ordn = [...(d.orders ?? [d.n])].sort((u, v) => v - u);
+    const order = [...(d.orders ?? [d.n])].sort((u, v) => v - u);
     const halo = d.fresh ? `<circle class="fresh" cx="${f2(q[0])}" cy="${f2(q[1])}" r="${f2(13 * k)}" fill="${colors.accent2}" fill-opacity="0.3"/>` : '';
     // mehrere Zähligkeiten am selben Punkt (Aufbau): die grösste vergrössert, die übrigen hell darin
-    if (ordn.length === 1) return halo + rotSymbol(ordn[0], q, colorOf(1), colors.paper, k, k);
-    return halo + rotSymbol(ordn[0], q, colorOf(1), colors.paper, 1.45 * k, k)
-      + ordn.slice(1).map((n) => rotSymbol(n, [q[0], q[1] + (ordn[0] === 3 ? 1.5 * k : 0)], colors.paper, colorOf(1), 0.6 * k, k)).join('');
+    if (order.length === 1) return halo + rotSymbol(order[0], q, colorOf(1), colors.paper, k, k);
+    return halo + rotSymbol(order[0], q, colorOf(1), colors.paper, 1.45 * k, k)
+      + order.slice(1).map((n) => rotSymbol(n, [q[0], q[1] + (order[0] === 3 ? 1.5 * k : 0)], colors.paper, colorOf(1), 0.6 * k, k)).join('');
   });
   return `<g class="elements"${dimmed ? ' opacity="0.35"' : ''}>${lines.join('')}${rot.join('')}</g>`;
 }
@@ -451,7 +451,7 @@ export function aePartsSVG(g: Group, selection: number[], A: View, n: number, co
     for (const [cx, cy, c0] of b.halfPlanes) {
       // Grenzlinie cx·x + cy·y + c0 = 0: Punkt und Richtung
       const l = cx * cx + cy * cy;
-      const s = clipLinie([(-c0 * cx) / l, (-c0 * cy) / l], [-cy, cx], box);
+      const s = clipLine([(-c0 * cx) / l, (-c0 * cy) / l], [-cy, cx], box);
       if (!s) continue;
       const [p, q] = s.map(A.toImage);
       parts.push(`<line x1="${f2(p[0])}" y1="${f2(p[1])}" x2="${f2(q[0])}" y2="${f2(q[1])}" stroke="${colors.accent2}" stroke-width="7" stroke-opacity="0.5" stroke-linecap="round"/>`);
@@ -657,7 +657,7 @@ export const opNumber = (e: { no: number, centr: Vec2 | null }) => `${e.no}${e.c
  */
 function stepSVG(g: Group, M: Metric, A: View, s: Vec2, k: number, n: number, form: string, colors: Colors) {
   const d = stepData(g, s, k);
-  const parts = ['<g class="steps">'];
+  const parts = ['<g class="step-overlay">'];
   const flag = (p: Vec2, R: Mat2, color: string, scale: number = 1) => objectSVG(form, A.toImage(p), cartMatrix(M, R), R[0][0] * R[1][1] - R[0][1] * R[1][0] > 0, color, colors.paper, scale);
   const mark = (p: Vec2, text: string, color: string) => {
     const q = A.toImage(p);
@@ -730,7 +730,7 @@ export function zoomViewport(M: Metric, box: Box, edge: number, zoom: number, ce
  * wirksame Zoom.
  */
 export function panelA(id: string, z: AppState, colors: Colors, { phase = 3, k = 1, centre = null, fixed = null }: { phase?: number, k?: number, centre?: Vec2 | null, fixed?: View | null } = {}): { svg: string, view: View, explanation: Explanation | null, zoom: number, scaleObject: number } {
-  const g = gruppeVon(id);
+  const g = groupOf(id);
   const sys = g.data.system;
   const M = metric(z.lattice[sys]);
   const n = z.cells;
@@ -898,14 +898,14 @@ export function explanationData(g: Group, key_: string, p: Vec2, n: number, M: M
 function opElementSVG(g: Group, op: Op, A: View, color: string, paper: string, n: number, wide: boolean = false) {
   const el = elementOfOp(g, op);
   if (!el) return '';
-  if (el.typ === 'rot') {
+  if (el.type === 'rot') {
     const q = A.toImage(el.point);
     return `<circle cx="${f2(q[0])}" cy="${f2(q[1])}" r="${wide ? 17 : 14}" fill="none" stroke="${color}" stroke-width="3"/>${rotSymbol(el.n, q, color, paper)}`;
   }
-  const s = clipLinie(el.point, el.direction, [-1.5, -1.5, n + 1.5, n + 1.5]);
+  const s = clipLine(el.point, el.direction, [-1.5, -1.5, n + 1.5, n + 1.5]);
   if (!s) return '';
   const [p, q] = s.map(A.toImage);
-  return `${lineSVG(p, q, 'mirror', color, wide ? 11 : 8).replace('<line', '<line stroke-opacity="0.25"')}${lineSVG(p, q, el.typ, color, 3)}`;
+  return `${lineSVG(p, q, 'mirror', color, wide ? 11 : 8).replace('<line', '<line stroke-opacity="0.25"')}${lineSVG(p, q, el.type, color, 3)}`;
 }
 
 /** Gestrichelter Weg durch Bildpunkte mit Pfeilspitze am Ende (Spitze etwas vor dem Ziel). */
@@ -1070,13 +1070,13 @@ function copySVG(g: Group, M: Metric, A: View, d: ExplanationCopy, phase: number
  * @param optionen feld: Breite / Höhe, siehe feldRahmen
  */
 export function panelB(id: string, z: AppState, colors: Colors, { k = 1, field: field = 1 }: { k?: number, field?: number } = {}): { svg: string, view: View, viewBox: string } {
-  const g = gruppeVon(id);
+  const g = groupOf(id);
   const sys = g.data.system;
   const M = metric(z.lattice[sys]);
   const centre = cart(M, [0.5, 0.5]);
   // Tapete: ohne Zelle und Elemente, alles in einer Farbe; Ausschnitt und Grösse wie sonst, damit
   // das Umschalten nichts verschiebt (mehr zeigen: Vergrösserung unter 1)
-  const tapete = !!z.wallpaper;
+  const wallpaper = !!z.wallpaper;
   // Vergrösserung zoomB: kleinerer Ausschnitt, Objekte im selben Verhältnis grösser
   const zoom = z.zoomB ?? 1;
   const w = (PATTERN_WIDTH * Math.max(1, z.lattice[sys].ba)) / zoom;
@@ -1092,9 +1092,9 @@ export function panelB(id: string, z: AppState, colors: Colors, { k = 1, field: 
   const corners = ([[box[0] - ux, box[1] - uy], [box[2] + ux, box[1] - uy], [box[0] - ux, box[3] + uy], [box[2] + ux, box[3] + uy]] as Cartesian<Vec2>[]).map((c) => fractionOf(M, c));
   const lo = Math.floor(Math.min(...corners.flat()) - ext) - 1; const hi = Math.ceil(Math.max(...corners.flat()) + ext) + 1;
   const parts = [`<defs><clipPath id="viewport"><rect ${frame} rx="6"/></clipPath></defs>`,
-    `<rect x="${f2(-above[0])}" y="${f2(-above[1])}" width="${f2(520 + 2 * above[0])}" height="${f2(520 + 2 * above[1])}" fill="${colors.paper}"/>`, '<g clip-path="url(#ausschnitt)">'];
-  if (!tapete) parts.push(`<polygon points="${cellPoly(A, 0, 0)}" fill="${colors.crystal}" fill-opacity="0.35" stroke="${colors.accent}" stroke-width="2"/>`);
-  if (z.patternElements && !tapete) {
+    `<rect x="${f2(-above[0])}" y="${f2(-above[1])}" width="${f2(520 + 2 * above[0])}" height="${f2(520 + 2 * above[1])}" fill="${colors.paper}"/>`, '<g clip-path="url(#viewport)">'];
+  if (!wallpaper) parts.push(`<polygon points="${cellPoly(A, 0, 0)}" fill="${colors.crystal}" fill-opacity="0.35" stroke="${colors.accent}" stroke-width="2"/>`);
+  if (z.patternElements && !wallpaper) {
     const e = elementsInRange(g, 1);
     const all: ElementSelection = { rotationPoints: [], lines: [] };
     for (let i = lo; i < hi; i++) for (let j = lo; j < hi; j++) {
@@ -1103,9 +1103,9 @@ export function panelB(id: string, z: AppState, colors: Colors, { k = 1, field: 
     }
     parts.push(elementsSVG(g, all, A, colors, z.colors, { k }));
   }
-  const monochrome = tapete ? colors.upper : null;
+  const monochrome = wallpaper ? colors.upper : null;
   parts.push(drawingSVG(g, A, z, lo, hi, colors, monochrome, true));
-  if (z.object) parts.push(objectsSVG(g, M, A, z.point, lo, hi, z.form, colors, scaleObject, undefined, tapete ? () => (monochrome as string) : null, true));
+  if (z.object) parts.push(objectsSVG(g, M, A, z.point, lo, hi, z.form, colors, scaleObject, undefined, wallpaper ? () => (monochrome as string) : null, true));
   parts.push('</g>');
   parts.push(`<rect ${frame} rx="6" fill="none" stroke="${colors.line}" stroke-width="1"/>`);
   return { svg: parts.join(''), view: A, viewBox };

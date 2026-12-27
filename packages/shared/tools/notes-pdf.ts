@@ -9,7 +9,7 @@
 // - Inhaltsverzeichnis vorn, jedes Kapitel auf neuer Seite, Lesezeichen, Kopf- und Fusszeile.
 //
 // Braucht Playwright mit Chromium (npm install --no-save playwright && npx playwright install chromium); mit
-// CHROMIUM_PFAD=<Pfad> ein vorhandener Chromium (wie tools/contrast.ts und tools/help-images.ts).
+// CHROMIUM_PATH=<Pfad> ein vorhandener Chromium (wie tools/contrast.ts und tools/help-images.ts).
 
 import { createRequire } from 'node:module';
 import { server } from './server.ts';
@@ -53,12 +53,12 @@ const header_ = (links: string, right_: string) => `<div style="font: 7.5pt sans
  * (z. B. interaktive Abbildungen in einen Zustand bringen); statisch: Abbildungen, die als Bild eingesetzt werden;
  * reste: Elemente ausserhalb dieser Bilder, die danach entfernt werden (z. B. Beschriftungen der 3D-Ansichten);
  * interaktiv: IDs interaktiver Abbildungen (Hinweis auf die Online-Version); css: zusätzliche Druckstile.
- * @param optionen.chrome Pfad eines vorhandenen Chromium (Standard: CHROMIUM_PFAD, sonst der von Playwright)
+ * @param optionen.chrome Pfad eines vorhandenen Chromium (Standard: CHROMIUM_PATH, sonst der von Playwright)
  */
 export async function notesPDF({
   root, out, base, title: title, version, page: htmlFile = 'notes.html', prepare = async () => {},
-  statisch = 'figure[data-kind="3d"]', remainders = '.lbl3d', interactive = [], css = '', chrome = process.env.CHROMIUM_PFAD,
-}: { root: string; out: string; base: string; title: string; version: string; page?: string; prepare?: (page: import('playwright').Page) => Promise<void>; statisch?: string; remainders?: string; interactive?: string[]; css?: string; chrome?: string }): Promise<{ count: number, error: string[] }> {
+  static_ = 'figure[data-kind="3d"]', remainders = '.lbl3d', interactive = [], css = '', chrome = process.env.CHROMIUM_PATH,
+}: { root: string; out: string; base: string; title: string; version: string; page?: string; prepare?: (page: import('playwright').Page) => Promise<void>; static_?: string; remainders?: string; interactive?: string[]; css?: string; chrome?: string }): Promise<{ count: number, error: string[] }> {
   const { chromium }: typeof import('playwright') = require('playwright');
   const srv = await server(root);
   const url = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/${htmlFile}`;
@@ -77,7 +77,7 @@ export async function notesPDF({
 
     // Abbildungen mit WebGL einzeln zeichnen lassen (die Seite hält nur die sichtbaren live) und festhalten
     const images: string[] = [];
-    for (const fig of await page.$$(statisch)) {
+    for (const fig of await page.$$(static_)) {
       await fig.scrollIntoViewIfNeeded();
       const art = ((await fig.$('.fig-art')) as import('playwright').ElementHandle);
       await page.waitForFunction((el) => (el as Element).querySelector('canvas'), art, { timeout: 20000 });
@@ -87,8 +87,8 @@ export async function notesPDF({
     count = images.length;
 
     const german = await page.evaluate(() => document.documentElement.lang !== 'en');
-    await page.evaluate(({ images, BASE, PAGE, PRINT_CSS, statisch, remainders, interactive, german }) => {
-      [...(document.querySelectorAll(statisch) as NodeListOf<HTMLElement>)].forEach((fig, i) => {
+    await page.evaluate(({ images, BASE, PAGE, PRINT_CSS, static_, remainders, interactive, german }) => {
+      [...(document.querySelectorAll(static_) as NodeListOf<HTMLElement>)].forEach((fig, i) => {
         const fresh_ = document.createElement('div');
         fresh_.className = 'fig-art static3d';
         const img = document.createElement('img');
@@ -115,7 +115,7 @@ export async function notesPDF({
       el.textContent = PRINT_CSS;
       document.head.appendChild(el);
       document.documentElement.dataset.theme = 'light';
-    }, { images, BASE: base, PAGE: htmlFile, PRINT_CSS: PRINT_CSS + css, statisch, remainders, interactive, german });
+    }, { images, BASE: base, PAGE: htmlFile, PRINT_CSS: PRINT_CSS + css, static_, remainders, interactive, german });
 
     await page.emulateMedia({ media: 'print', colorScheme: 'light' });
     await page.waitForTimeout(800);

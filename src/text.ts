@@ -95,8 +95,8 @@ export const directionHTML = (d: readonly number[]) => `[${d.map((x) => (x < 0 ?
  */
 export function directionsLegend(system: System, lines: readonly { normal: Vec2 }[], colors: Colors, reference_: string = ''): string[] {
   if (system === 'oblique') return [];
-  const positionen = new Set(lines.map((l) => viewDirection(system, l.normal)));
-  return [2, 3].filter((pos) => positionen.has(pos)).map((pos) => t(`<span class="lg"><i class="sw" style="background:${colors.dir[pos - 1]}"></i><span>Normale ∥ ${SYMMETRY_DIRECTIONS[system][pos - 2].map(directionHTML).join(', ')}${reference_}</span></span>`, `<span class="lg"><i class="sw" style="background:${colors.dir[pos - 1]}"></i><span>normal ∥ ${SYMMETRY_DIRECTIONS[system][pos - 2].map(directionHTML).join(', ')}${reference_}</span></span>`));
+  const positions = new Set(lines.map((l) => viewDirection(system, l.normal)));
+  return [2, 3].filter((pos) => positions.has(pos)).map((pos) => t(`<span class="lg"><i class="sw" style="background:${colors.dir[pos - 1]}"></i><span>Normale ∥ ${SYMMETRY_DIRECTIONS[system][pos - 2].map(directionHTML).join(', ')}${reference_}</span></span>`, `<span class="lg"><i class="sw" style="background:${colors.dir[pos - 1]}"></i><span>normal ∥ ${SYMMETRY_DIRECTIONS[system][pos - 2].map(directionHTML).join(', ')}${reference_}</span></span>`));
 }
 
 /**

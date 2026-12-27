@@ -5,7 +5,7 @@
 //
 // Ausgabe ohne Angabe dist/notes.pdf; die deutsche Fassung daneben mit der Endung .de.pdf.
 // Braucht Playwright mit Chromium (npm install --no-save playwright && npx playwright install chromium); mit
-// CHROMIUM_PFAD=<Pfad> ein vorhandener Chromium.
+// CHROMIUM_PATH=<Pfad> ein vorhandener Chromium.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

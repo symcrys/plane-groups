@@ -252,7 +252,7 @@ export const describe = (op: Op) => coreSymbol(op);
  * Schnitt der Geraden p + s·d mit dem Rechteck [0, 1]² (Liang–Barsky); null, wenn keiner.
  * @param box x0, y0, x1, y1
  */
-export function clipLinie(point: Vec2, direction: Vec2, box: [number, number, number, number] = [0, 0, 1, 1]): [Vec2, Vec2] | null {
+export function clipLine(point: Vec2, direction: Vec2, box: [number, number, number, number] = [0, 0, 1, 1]): [Vec2, Vec2] | null {
   let s0 = -Infinity; let s1 = Infinity;
   for (const k of [0, 1]) {
     const lo = box[k]; const hi = box[k + 2];
@@ -281,7 +281,7 @@ export function elements(g: Group): { rotationPoints: RotationPoint[], lines: Li
   const { rotationPoints: rotationPoints, straightLines } = coreElements(g.data.symbol);
   const lines: Line[] = [];
   for (const l of straightLines) {
-    const segment = clipLinie(l.point, l.direction);
+    const segment = clipLine(l.point, l.direction);
     if (!segment || (nearby(segment[0][0], segment[1][0]) && nearby(segment[0][1], segment[1][1]))) continue;
     lines.push({
       point: [(segment[0][0] + segment[1][0]) / 2, (segment[0][1] + segment[1][1]) / 2],

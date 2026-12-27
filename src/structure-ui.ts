@@ -119,7 +119,7 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     // Motive nach eigener Symmetrie gebündelt (Konzept „Muster entwerfen“, Abschn. 2, Punkt 1): je Zeile eine Symmetrie,
     // je Motiv ein Knopf mit kleinem Bild; Name und Symmetrie im Tooltip und im Namen für Hilfstechnik
     // ein Raster je Zeile, der Name der Zeile als kleine Überschrift darüber (#130)
-    $('s-motif').innerHTML = MOTIF_ROWS.map((line_, i) => `<p class="motifRow" id="s-motif-z${i}">${line_.name}</p><div class="btns" role="group" aria-labelledby="s-motiv-z${i}">${
+    $('s-motif').innerHTML = MOTIF_ROWS.map((line_, i) => `<p class="motifRow" id="s-motif-z${i}">${line_.name}</p><div class="btns" role="group" aria-labelledby="s-motif-z${i}">${
       line_.motifs.map((k) => `<button class="pgb motifB" type="button" data-motif="${k}" aria-pressed="false" aria-label="${MOTIFS[k].name}, ${t('Eigensymmetrie', 'symmetry')} ${MOTIFS[k].symmetry}" data-tip="${MOTIFS[k].name} (${MOTIFS[k].symmetry})">${motifSymbol(k, 'var(--mf)', 'var(--paper)')}</button>`).join('')
     }</div>`).join('');
     // Gruppenwahl im Entwurf: Knöpfe je Kristallsystem wie in „Ebenengruppen“

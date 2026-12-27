@@ -4,7 +4,7 @@
 // Bildangaben: Link-Adresse der App (Tafel A) oder „B#…“ (Tafel B, das Muster); siehe quiz-image.ts.
 
 import { t } from 'crystallography-shared/js/language.ts';
-import { PLANE_GROUPS, SYSTEMS as SYSTEMNAMEN, planeGroup } from './plane-groups.ts';
+import { PLANE_GROUPS, SYSTEMS as SYSTEM_NAMES, planeGroup } from './plane-groups.ts';
 import { group, pointOnPosition, pos, elements, art, equalModLattice } from './symmetry.ts';
 import { coordText } from './state.ts';
 import { symbolHTML } from './text.ts';
@@ -79,7 +79,7 @@ export const DIAGRAM = {
   make(g) {
     const from = groupDistractors(g);
     return {
-      typ: 'image-text',
+      type: 'image-text',
       learningGoal: t('die beiden Diagramme einer Ebenengruppe in den International Tables lesen', 'to read the two diagrams of a plane group in the International Tables'),
       question: t('Das Bild zeigt die Symmetrieelemente einer Elementarzelle wie im Diagramm der International Tables. Zu welcher Ebenengruppe gehört es?', 'The picture shows the symmetry elements of one unit cell as in the diagram of the International Tables. To which plane group does it belong?'),
       image: `#m=group&g=${g}&obj=0&col=0`, imageAlt: t('Symmetriegerüst einer Elementarzelle', 'Symmetry diagram of one unit cell'),
@@ -151,12 +151,12 @@ export const POINT_GROUP = {
     if (art === 'sys') {
       const from = SYSTEMS.filter((x) => x !== d.system);
       return {
-        typ: 'simple',
+        type: 'simple',
         learningGoal: t('zu einer Ebenengruppe die Punktgruppe und das Kristallsystem angeben', 'to give the point group and the crystal system of a plane group'),
         question: t(`Zu welchem Kristallsystem gehört die Ebenengruppe ${S(g)}?`, `To which crystal system does the plane group ${S(g)} belong?`),
-        answers: [d.system, ...from].map((x) => SYSTEMNAMEN[x].name),
+        answers: [d.system, ...from].map((x) => SYSTEM_NAMES[x].name),
         correct: [0],
-        notes_: [null, ...from.map((x) => t(`Im ${SYSTEMNAMEN[x].name}en System gilt: ${SYSTEM_REASON[x]}. Die Punktgruppe von ${S(g)} ist aber ${pgHTML(d.pointGroup)}; ${SYSTEM_REASON[d.system]}.`, `In the ${SYSTEMNAMEN[x].name} system, ${SYSTEM_REASON[x]}. But the point group of ${S(g)} is ${pgHTML(d.pointGroup)}; ${SYSTEM_REASON[d.system]}.`))],
+        notes_: [null, ...from.map((x) => t(`Im ${SYSTEM_NAMES[x].name}en System gilt: ${SYSTEM_REASON[x]}. Die Punktgruppe von ${S(g)} ist aber ${pgHTML(d.pointGroup)}; ${SYSTEM_REASON[d.system]}.`, `In the ${SYSTEM_NAMES[x].name} system, ${SYSTEM_REASON[x]}. But the point group of ${S(g)} is ${pgHTML(d.pointGroup)}; ${SYSTEM_REASON[d.system]}.`))],
         explanation: t(`Die Punktgruppe von ${S(g)} ist ${pgHTML(d.pointGroup)}; ${SYSTEM_REASON[d.system]}. Die Symmetrie erzwingt die Metrik, nicht umgekehrt.`, `The point group of ${S(g)} is ${pgHTML(d.pointGroup)}; ${SYSTEM_REASON[d.system]}. The symmetry forces the metric, not the other way round.`),
         notes: 'pointGroup-system', app: `#m=group&g=${g}`,
         source: t('Borchardt-Ott & Sowa (2018), Abschn. 10.2, Tab. 10.1', 'Borchardt-Ott & Sowa (2018), sec. 10.2, Table 10.1'),
@@ -165,7 +165,7 @@ export const POINT_GROUP = {
     const r = d.pointGroup;
     const from = PG_DISTRACTORS[r];
     return {
-      typ: 'simple',
+      type: 'simple',
       learningGoal: t('zu einer Ebenengruppe die Punktgruppe und das Kristallsystem angeben', 'to give the point group and the crystal system of a plane group'),
       question: t(`Welche Punktgruppe hat die Ebenengruppe ${S(g)}?`, `Which point group does the plane group ${S(g)} have?`),
       answers: [r, ...from].map(pgHTML),
@@ -232,7 +232,7 @@ export const POSITION = {
       if (t !== correct && !from.some((a) => a.t === t) && from.length < 3) from.push({ t, h });
     }
     return {
-      typ: 'image-text',
+      type: 'image-text',
       learningGoal: t('allgemeine und spezielle Lagen unterscheiden und für eine Lage Zähligkeit, Lagesymmetrie und Freiheitsgrade angeben', 'to distinguish general and special positions and to give multiplicity, site symmetry and degrees of freedom of a position'),
       question: t(`Das markierte Fähnchen (gestrichelter Kreis) sitzt auf einer speziellen Lage der Ebenengruppe ${S(symbol)}. Welche Zähligkeit und welche Lagesymmetrie hat diese Lage?`, `The marked flag (dashed circle) sits on a special position of the plane group ${S(symbol)}. Which multiplicity and which site symmetry does this position have?`),
       image: `#m=group&g=${symbol}&x=${coordText(p[0])}&y=${coordText(p[1])}`, imageAlt: t(`Elementarzelle von ${symbol} mit einem Fähnchen auf einer speziellen Lage`, `Unit cell of ${symbol} with a flag on a special position`),
@@ -265,7 +265,7 @@ function structureGenerator({ id, chapter: chapter, groups, without: without = [
       const from = groupDistractors(g, 3, except);
       const zz = zoom(vid) === 1 ? '' : `&zoomB=${zoom(vid)}`; // Vergrösserung des Musters (Tafel B), auch im App-Link
       return {
-        typ: 'image-text',
+        type: 'image-text',
         learningGoal: learningGoal,
         question: question,
         image: `B#m=structure&p=${vid}${bonds ? '' : '&sbonds=0'}${zz}`, imageAlt: t('Periodisches Muster mit hervorgehobener Elementarzelle', 'Periodic pattern with highlighted unit cell'),
@@ -386,7 +386,7 @@ export const SUBGROUP = {
     const [a, b] = x.length > 1 ? [x[1], x[0]] : [x[0], x[0]];
     const image = IMAGE_PG[pg];
     return {
-      typ: image ? 'image-text' : 'simple',
+      type: image ? 'image-text' : 'simple',
       learningGoal: t('die Gruppentafel einer Punktgruppe lesen und aufstellen', 'to read and set up the multiplication table of a point group'),
       question: t(`Welche Teilmenge der Punktgruppe ${pgHTML(pg)} ist selbst eine Gruppe (eine Untergruppe)?${image ? ' Das Bild zeigt die Bezeichnungen der Operationen.' : ''}`, `Which subset of the point group ${pgHTML(pg)} is itself a group (a subgroup)?${image ? ' The picture shows the labels of the operations.' : ''}`),
       ...(image ? { image: image, imageAlt: t(`Punktgruppe ${pg} mit den Bezeichnungen der Spiegellinien`, `Point group ${pg} with the labels of the mirror lines`) } : {}),
@@ -428,7 +428,7 @@ export const PATTERN = {
     const og = PATTERN_SIZE[g] ?? 0.7;
     const addr = `#m=group&g=${g}&x=${x}&y=${y}${og === 1 ? '' : `&os=${og}`}`;
     return {
-      typ: 'image-text',
+      type: 'image-text',
       learningGoal: t('die beiden Diagramme einer Ebenengruppe in den International Tables lesen', 'to read the two diagrams of a plane group in the International Tables'),
       question: t(`Das Bild zeigt ein Muster aus Fähnchen; hervorgehoben ist eine Elementarzelle${ROTATION_ONLY.includes(g) ? '' : ', spiegelbildliche Fähnchen haben die andere Farbe'}. Welche Ebenengruppe hat das Muster?`, `The picture shows a pattern of flags; one unit cell is highlighted${ROTATION_ONLY.includes(g) ? '' : ', mirror-image flags have the other colour'}. Which plane group does the pattern have?`),
       image: `B${addr}&zoomB=${PATTERN_ZOOM[g] ?? 1.3}`, imageAlt: t('Muster aus Fähnchen mit hervorgehobener Elementarzelle', 'Pattern of flags with highlighted unit cell'),
@@ -533,7 +533,7 @@ export const COORDINATES = {
       rule = t(`Bei der Spiegelung an der Linie <i>${v}</i> = <i>c</i> wird <i>${v}</i> zu −<i>${v}</i> + 2<i>c</i>; die Linie liegt in der Mitte zwischen Punkt und Bild.${e.art === 'g' ? ` Die Gleitkomponente verschiebt zusätzlich entlang der Linie: <i>${w}</i> wird zu <i>${w}</i> + ½.` : ''}`, `Under the reflection in the line <i>${v}</i> = <i>c</i>, <i>${v}</i> becomes −<i>${v}</i> + 2<i>c</i>; the line lies halfway between point and image.${e.art === 'g' ? ` The glide component additionally shifts along the line: <i>${w}</i> becomes <i>${w}</i> + ½.` : ''}`);
     }
     return {
-      typ: 'simple',
+      type: 'simple',
       learningGoal: t('eine Symmetrieoperation in der Schreibweise der International Tables lesen, etwa <i><span class="ov">x</span></i>&nbsp;+&nbsp;½, <i>y</i>', 'to read a symmetry operation in the notation of the International Tables, for example <i><span class="ov">x</span></i>&nbsp;+&nbsp;½, <i>y</i>'),
       question: t(`In einer rechteckigen Zelle liegt ${elementText(e)}. Welche Koordinaten hat das Bild des Punktes (<i>x</i>,&nbsp;<i>y</i>) bei ${e.art === '2' ? 'der Drehung um 180° um diesen Punkt' : e.art === 'm' ? 'der Spiegelung an dieser Linie' : 'der Gleitspiegelung an dieser Linie'}?`, `In a rectangular cell there is ${elementText(e)}. What are the coordinates of the image of the point (<i>x</i>,&nbsp;<i>y</i>) under ${e.art === '2' ? 'the rotation by 180° about this point' : e.art === 'm' ? 'the reflection in this line' : 'the glide reflection in this line'}?`),
       answers: [op, ...from].map(coordHTML),
@@ -559,7 +559,7 @@ export const UNNAMED_GLIDES = {
   make(g) {
     const from = (PROXIMITY[g] || WITHOUT_GLIDES).filter((x) => WITHOUT_GLIDES.includes(x)).slice(0, 3);
     return {
-      typ: 'simple',
+      type: 'simple',
       learningGoal: t('begründen, warum ein Muster mehr Symmetrieelemente hat, als sein Symbol nennt', 'to explain why a pattern has more symmetry elements than its symbol names'),
       question: t('Welche dieser Ebenengruppen hat Gleitspiegellinien, obwohl ihr Symbol kein <i>g</i> enthält?', 'Which of these plane groups has glide lines although its symbol contains no <i>g</i>?'),
       answers: [g, ...from].map(S),
@@ -598,7 +598,7 @@ export const SEQUENCE = {
     const comes = yes === 'yes';
     const from = comes ? ABELIAN : NON_ABELIAN;
     return {
-      typ: 'simple',
+      type: 'simple',
       learningGoal: t('die Gruppentafel einer Punktgruppe lesen und aufstellen', 'to read and set up the multiplication table of a point group'),
       question: comes
         ? t('In welcher dieser Punktgruppen kommt es bei manchen Paaren von Operationen auf die Reihenfolge der Verknüpfung an?', 'In which of these point groups does the order of composition matter for some pairs of operations?')
@@ -674,7 +674,7 @@ export const KEY_QUESTIONS_GEN = {
       .sort((p, q) => p.r - q.r || p.d - q.d || p.i - q.i)
       .slice(0, 3).map((p) => p.x);
     return {
-      typ: 'simple',
+      type: 'simple',
       learningGoal: t('die Ebenengruppe eines periodischen Musters mit den Leitfragen des Flussdiagramms bestimmen', 'to determine the plane group of a periodic pattern with the guiding questions of the flow chart'),
       question: t(`Beim Bestimmen eines periodischen Musters mit dem Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8) ergibt sich: ${way.map((f) => observation(f, a[f])).join(' ')} Welche Ebenengruppe hat das Muster?`, `Determining the plane group of a periodic pattern with the flow chart for determining the plane group (Notes, ch. 8) gives: ${way.map((f) => observation(f, a[f])).join(' ')} Which plane group does the pattern have?`),
       answers: [g, ...from].map(S),

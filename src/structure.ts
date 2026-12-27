@@ -187,7 +187,7 @@ function basisSVG(st: Structure, A: View, M: Metric, range: Area, colors: Colors
  * und dann auf die Gitterbilder im Bereich übertragen; der Aufwand wächst so nur linear mit der
  * Zahl der Atome im Bild.
  */
-export function bondsBasis(st: Structure, M: Metric): { k: number, l: number, t: Vec2, from: number[], nach: number[] }[] {
+export function bondsBasis(st: Structure, M: Metric): { k: number, l: number, t: Vec2, from: number[], to: number[] }[] {
   const atoms = st.basis.filter((e) => e.motif === 'atom').map((e) => e.p.map(mod1));
   if (!atoms.length) return [];
   const a = cart(M, [1, 0]); const b = cart(M, [0, 1]);
@@ -212,14 +212,14 @@ export function bondsBasis(st: Structure, M: Metric): { k: number, l: number, t:
     }
   }
   const dmin = Math.min(...candidates.map((x) => x.d));
-  return candidates.filter((x) => x.d <= dmin * 1.05).map(({ k, l, t }) => ({ k, l, t, from: atoms[k], nach: atoms[l] }));
+  return candidates.filter((x) => x.d <= dmin * 1.05).map(({ k, l, t }) => ({ k, l, t, from: atoms[k], to: atoms[l] }));
 }
 
 function bondsSVG(st: Structure, A: View, M: Metric, range: Area, color: string) {
   const [[lo0, hi0], [lo1, hi1]] = range;
   const inside = (p: Vec2) => p[0] >= lo0 && p[0] <= hi0 && p[1] >= lo1 && p[1] <= hi1;
   const out: string[] = [];
-  for (const { t, from, nach: after_ } of bondsBasis(st, M)) {
+  for (const { t, from, to: after_ } of bondsBasis(st, M)) {
     for (let i = Math.floor(lo0) - 1; i <= Math.ceil(hi0); i++) for (let j = Math.floor(lo1) - 1; j <= Math.ceil(hi1); j++) {
       const p: Vec2 = [from[0] + i, from[1] + j];
       const q: Vec2 = [after_[0] + t[0] + i, after_[1] + t[1] + j];
@@ -245,14 +245,14 @@ export const isGiven = (r: Determination) => [[1, 0], [0, 1]].every((z, i) => z.
  * Beschriftung der Achsen einer Zelle (Ansicht Az der Zelle): ausserhalb, an den Kantenmitten. Ein Hof in der
  * Papierfarbe hält sie lesbar, wo sie auf Motiven liegen (Kontrast, Leitfaden Abschn. 5.4, #114).
  */
-function axesSVG(Az: View, namen: [string, string], color: string, paper: string, size: string) {
+function axesSVG(Az: View, names: [string, string], color: string, paper: string, size: string) {
   const m = Az.toImage([0.5, 0.5]);
   const mark = (p: Vec2, text: string) => {
     const q = Az.toImage(p); const v = [q[0] - m[0], q[1] - m[1]]; const l = Math.hypot(...v) || 1;
     return `<text x="${f2(q[0] + (14 * v[0]) / l)}" y="${f2(q[1] + (14 * v[1]) / l)}">${text}</text>`;
   };
   const o = Az.toImage([0, 0]);
-  return `<g font-family="Source Serif 4, serif" font-style="italic" font-size="${size}" fill="${color}" stroke="${paper}" stroke-width="${f2(Number(size) / 4)}" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="middle">${mark([0.36, 0], namen[0])}${mark([0, 0.36], namen[1])}</g>`
+  return `<g font-family="Source Serif 4, serif" font-style="italic" font-size="${size}" fill="${color}" stroke="${paper}" stroke-width="${f2(Number(size) / 4)}" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="middle">${mark([0.36, 0], names[0])}${mark([0, 0.36], names[1])}</g>`
     + `<circle cx="${f2(o[0])}" cy="${f2(o[1])}" r="2.6" fill="${color}"/>`;
 }
 
@@ -340,7 +340,7 @@ export function structurePanelB(st: Structure, colors: Colors, r: Determination 
   const corners = ([[box[0] - ux, box[1] - uy], [box[2] + ux, box[1] - uy], [box[0] - ux, box[3] + uy], [box[2] + ux, box[3] + uy]] as Cartesian<Vec2>[]).map((c) => fractionOf(M, c));
   const lo = Math.floor(Math.min(...corners.flat())) - 1; const hi = Math.ceil(Math.max(...corners.flat())) + 1;
   const parts = [`<defs><clipPath id="viewport-s"><rect ${frame} rx="6"/></clipPath></defs>`,
-    `<rect x="${-dx}" y="${-dy}" width="${520 + 2 * dx}" height="${520 + 2 * dy}" fill="${colors.paper}"/>`, '<g clip-path="url(#ausschnitt-s)">'];
+    `<rect x="${-dx}" y="${-dy}" width="${520 + 2 * dx}" height="${520 + 2 * dy}" fill="${colors.paper}"/>`, '<g clip-path="url(#viewport-s)">'];
   if (r && withCell) {
     const Ak = convView(A, r);
     const cell = ([[0, 0], [1, 0], [1, 1], [0, 1]] as Vec2[]).map((p) => pt(Ak.toImage(p))).join(' ');

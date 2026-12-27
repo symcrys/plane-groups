@@ -7,7 +7,7 @@
 // Dazu die Regel des Einrastens (lageRegel), unabhängig von symcrys aus der Abschrift der ITA 2006 gerechnet.
 
 import { SYMMETRY_DIRECTIONS } from '../src/plane-groups.ts';
-import { applyTo, fraction, clipLinie, lineText, mod1 } from '../src/symmetry.ts';
+import { applyTo, fraction, clipLine, lineText, mod1 } from '../src/symmetry.ts';
 import { latticePeriod, readOp } from './helpers.ts';
 
 import type { Vec2, Mat2 } from 'crystallography-shared/js/types.ts';
@@ -91,7 +91,7 @@ export function elementsSoFar(g: Group): { rotationPoints: RotationPoint[], line
         if (there) there.n = Math.max(there.n, a.n);
         else rotationPoints.push({ point: [p[0] + 0, p[1] + 0], n: a.n });
       } else if (a.art === 'mirror' || a.art === 'glide') {
-        const segment = clipLinie(a.point, a.direction);
+        const segment = clipLine(a.point, a.direction);
         if (!segment || (nearby(segment[0][0], segment[1][0]) && nearby(segment[0][1], segment[1][1]))) continue;
         // Gleitkomponente modulo der Gitterperiode entlang der Linie
         const d = a.direction;

@@ -18,7 +18,7 @@
 // und dicht nebeneinander), bekommt die Seite nur für dieses Bild links Rand und grössere Abstände zwischen den Tafeln
 // (RAUM), damit die Nummern links daneben stehen statt auf der Rahmenlinie (Thomas, 15.11.2026, #114).
 //
-// Braucht Playwright mit Chromium (wie tools/notes-pdf.ts); mit CHROMIUM_PFAD=<Pfad> ein anderer Chromium.
+// Braucht Playwright mit Chromium (wie tools/notes-pdf.ts); mit CHROMIUM_PATH=<Pfad> ein anderer Chromium.
 
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -54,7 +54,7 @@ const WIDTH = 1280, HEIGHT = 900, HEIGHT_MAX = 4000;
  * Hilfeseite; chrome: Pfad zu einem anderen Chromium.
  * Gibt die geschriebenen Dateien und die Fehler zurück (z. B. fehlendes Element).
  */
-export async function makeHelpImages({ root, target_ = root, data, chrome = process.env.CHROMIUM_PFAD, lang = 'en' }: { root: string, target_?: string, data: HelpData, chrome?: string, lang?: 'en' | 'de' }): Promise<{ files: string[], error: string[] }> {
+export async function makeHelpImages({ root, target_ = root, data, chrome = process.env.CHROMIUM_PATH, lang = 'en' }: { root: string, target_?: string, data: HelpData, chrome?: string, lang?: 'en' | 'de' }): Promise<{ files: string[], error: string[] }> {
   const require = createRequire(import.meta.url);
   const { chromium }: typeof import('playwright') = require('playwright');
   const app = data.app ?? 'index.html';
@@ -99,7 +99,7 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
               || rs.some((o, j) => j !== i && o.right > r.left - space && o.left < r.left && o.top < r.bottom && o.bottom > r.top)));
             if (narrow) {
               const st = document.createElement('style');
-              st.textContent = `html { padding-left: ${space}px; } .layout { gap: ${space + 6}px; } .figs { column-gap: ${space}px; } .werk { row-gap: ${space - 8}px; }`;
+              st.textContent = `html { padding-left: ${space}px; } .layout { gap: ${space + 6}px; } .figs { column-gap: ${space}px; } .work { row-gap: ${space - 8}px; }`;
               document.head.append(st);
             }
           }

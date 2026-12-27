@@ -136,7 +136,7 @@ export function offline({ file = 'sw.js', local = false, reloadPage = false }: {
  * Ein Eintrag des Export-Menüs. tun läuft noch in der Klick-Behandlung (Safari verlangt das für die Zwischenablage);
  * scheitert es (Fehler oder abgelehntes Promise), zeigt der Knopf kurz „Nicht möglich“, sonst erfolg, falls angegeben.
  */
-export type ExportEntry = { text: string, tun: () => (void | Promise<unknown>), success?: string };
+export type ExportEntry = { text: string, run: () => (void | Promise<unknown>), success?: string };
 
 /**
  * Export als ein Knopf mit Menü (Leitfaden Abschn. 4 und 5.1; Muster „Menu Button“ der WAI-ARIA Authoring
@@ -156,7 +156,7 @@ export function exportMenu(button: HTMLButtonElement, entryList: ExportEntry[]):
   if (button.hasAttribute('aria-controls')) throw new Error(`exportMenue: #${button.id} hat schon ein Menü`);
   if (!entryList.length) throw new Error('exportMenue: keine Einträge');
   const menu = document.createElement('div');
-  menu.className = 'exportmenue';
+  menu.className = 'export-menu';
   menu.id = `${button.id}-menu`;
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-labelledby', button.id);
@@ -234,9 +234,9 @@ export function exportMenu(button: HTMLButtonElement, entryList: ExportEntry[]):
   points.forEach((b, i) => b.addEventListener('click', () => {
     close_();
     button.focus();
-    const { tun, success } = entryList[i];
+    const { run, success } = entryList[i];
     let result: void | Promise<unknown>;
-    try { result = tun(); } catch { report(t('Nicht möglich', 'Not possible')); return; }
+    try { result = run(); } catch { report(t('Nicht möglich', 'Not possible')); return; }
     Promise.resolve(result).then(() => { if (success) report(success); }, () => report(t('Nicht möglich', 'Not possible')));
   }));
   return { menu, close_ };

@@ -9,14 +9,14 @@ import {
 import type { Question, Generator, Candidate, Level, Status } from '../js/quiz-core.ts';
 
 const question = (id: string, level: Level, chapter: number, status: Status = 'reviewed'): Question => ({
-  id, level: level, chapter: chapter, status, typ: 'simple', question: id, answers: ['a', 'b', 'c', 'd'], correct: [0],
+  id, level: level, chapter: chapter, status, type: 'simple', question: id, answers: ['a', 'b', 'c', 'd'], correct: [0],
   notes_: [null, 'b falsch', 'c falsch', 'd falsch'], explanation: '', source: '',
 });
 const BANK: Question[] = [];
 for (const k of [1, 2]) for (const s of ([1, 2, 3] as Level[])) for (let i = 0; i < 8; i++) BANK.push(question(`k${k}-s${s}-${i}`, s, k));
 BANK.push(question('design', 1, 1, 'design'));
 const GEN: Generator[] = [{ id: 'gen', chapter: 1, status: 'reviewed', levels: [1, 2], params: (s) => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].map((p) => `${s}-${p}`),
-  make: (p) => ({ typ: 'simple', question: `g${p}`, answers: ['x', 'y'], correct: [1], explanation: '', source: '' }) }];
+  make: (p) => ({ type: 'simple', question: `g${p}`, answers: ['x', 'y'], correct: [1], explanation: '', source: '' }) }];
 
 test('Stufen und Anteile', () => {
   assert.deepEqual(Object.keys(LEVELS), ['1', '2', '3']);

@@ -10,7 +10,7 @@
 import { t } from 'crystallography-shared/js/language.ts';
 import { applyTo, mod1, pos, group } from './symmetry.ts';
 import { planeGroup } from './plane-groups.ts';
-import { TOL as TOL_BESTIMMUNG } from './determination.ts';
+import { TOL as TOL_DETERMINATION } from './determination.ts';
 import { metric, cart, cartMatrix, degrees } from './drawing.ts';
 import { MOTIFS, motifCart, chiral } from './motifs.ts';
 import { LATTICE_START, latticeForGroup } from './state.ts';
@@ -108,7 +108,7 @@ export function notFittingPosition(g: Group, M: Metric, e: BasisEntry) {
   const p = (e.p.map(mod1) as Vec2);
   return g.all.some((op) => {
     const q = (applyTo(op, p).map(mod1) as Vec2);
-    return distanceMod(q, p) < TOL_BESTIMMUNG && !sameMotif(imageBelow(op, M, { ...e, p }), { ...e, p });
+    return distanceMod(q, p) < TOL_DETERMINATION && !sameMotif(imageBelow(op, M, { ...e, p }), { ...e, p });
   });
 }
 
@@ -118,7 +118,7 @@ export function notFittingPosition(g: Group, M: Metric, e: BasisEntry) {
  */
 export function overlay(g: Group, M: Metric, e: BasisEntry) {
   const p = (e.p.map(mod1) as Vec2);
-  return imagesWithOperation(g, M, e).filter((b) => distanceMod(b.image.p, p) < TOL_BESTIMMUNG).length;
+  return imagesWithOperation(g, M, e).filter((b) => distanceMod(b.image.p, p) < TOL_DETERMINATION).length;
 }
 
 /** Alle Motive der Struktur: die Bahnen der Vertreter nacheinander. */
@@ -128,7 +128,7 @@ export const writeOut = (g: Group, M: Metric, representative: BasisEntry[]) => r
  * Gleiche Motive: Motiv, Farbe und Grösse gleich, Lage gleich modulo Gitter und dieselben Punkte
  * (die eigene Symmetrie zählt: ein um 90° gedrehtes Quadrat ist dasselbe).
  */
-export function sameMotif(a: BasisEntry, b: BasisEntry, tol: number = TOL_BESTIMMUNG) {
+export function sameMotif(a: BasisEntry, b: BasisEntry, tol: number = TOL_DETERMINATION) {
   if (a.motif !== b.motif || (a.color ?? 0) !== (b.color ?? 0) || Boolean(a.joint) !== Boolean(b.joint)) return false;
   const ga = a.size ?? MOTIFS[a.motif].size; const gb = b.size ?? MOTIFS[b.motif].size;
   if (Math.abs(ga - gb) > 1e-9 || distanceMod(a.p, b.p) >= tol) return false;
@@ -145,7 +145,7 @@ export function sameMotif(a: BasisEntry, b: BasisEntry, tol: number = TOL_BESTIM
  * symmetrisch erkennt, fällt so ganz zusammen. Bei der bestimmten Gruppe einer Struktur bleibt je Bahn
  * genau ein Motiv.
  */
-export function representative(g: Group, M: Metric, basis: BasisEntry[], tol: number = TOL_BESTIMMUNG): BasisEntry[] {
+export function representative(g: Group, M: Metric, basis: BasisEntry[], tol: number = TOL_DETERMINATION): BasisEntry[] {
   const out: BasisEntry[] = [];
   const images: BasisEntry[] = [];
   for (const e of basis) {
@@ -210,7 +210,7 @@ export function convert(st: { ba: number, gamma: Degrees, basis: BasisEntry[] },
     if (e.color !== undefined) fresh_.color = e.color;
     if (e.joint) fresh_.joint = true;
     // ist die gegebene Zelle eine Überzelle der konventionellen, fallen Motive modulo des neuen Gitters zusammen
-    if (!basis.some((x) => sameMotif(x, fresh_, TOL_BESTIMMUNG))) basis.push(fresh_);
+    if (!basis.some((x) => sameMotif(x, fresh_, TOL_DETERMINATION))) basis.push(fresh_);
   }
   return { ba, gamma: degrees(gamma), basis };
 }

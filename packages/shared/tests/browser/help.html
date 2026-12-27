@@ -13,8 +13,8 @@
     <h2 id="h-a">Abschnitt</h2>
     <button id="button" type="button">Knopf</button>
     <input id="field" type="text" aria-label="Feld">
-    <p><span class="only-fine" id="fine">Tooltips erklären jedes Bedienelement.</span><span class="only-coarse" id="grob">Das ⓘ erklärt die Bedienelemente.</span></p>
-    <button id="linkknopf" class="linkbtn" type="button">Handlung</button>
+    <p><span class="only-fine" id="fine">Tooltips erklären jedes Bedienelement.</span><span class="only-coarse" id="coarse">Das ⓘ erklärt die Bedienelemente.</span></p>
+    <button id="link-button" class="linkbtn" type="button">Handlung</button>
   </section>
   <!-- schmal wie die Seitenleiste, Titel so lang, dass er umbricht (#140) -->
   <section class="card" style="width: 270px">
@@ -28,9 +28,9 @@
     </details>
   </section>
   <!-- Tooltips im Browser (tools/check-tooltips.ts, #114): gesperrt, ohne id, im Code erzeugt, ohne Tooltip, Ausnahmen -->
-  <section class="card" id="tipprobe">
+  <section class="card" id="tip-probe">
     <div class="seg"><button type="button" id="locked" disabled>Gesperrt</button><button type="button" data-art="a">Ohne id</button><button type="button" data-art="b">Fehlt</button></div>
-    <a href="#tipprobe">Ein Link</a>
+    <a href="#tip-probe">Ein Link</a>
     <button type="button" aria-label="Erklärung schliessen">×</button>
     <div class="walkthrough-content"><button type="button" class="linkbtn">Experiment</button></div>
   </section>
@@ -38,19 +38,19 @@
 <script type="module">
   import { initHelp } from '/js/help.ts';
   initHelp({
-    tips: { knopf: 'Tooltip des Knopfs.', feld: 'Tooltip des Felds.', knopf2: 'Tooltip 2.', knopf3: 'Tooltip 3.', gesperrt: 'Tooltip des gesperrten Knopfs.' },
+    tips: { button: 'Tooltip des Knopfs.', field: 'Tooltip des Felds.', button2: 'Tooltip 2.', button3: 'Tooltip 3.', locked: 'Tooltip des gesperrten Knopfs.' },
     sections: [
-      { heading: '#h-a', ids: ['knopf', 'feld'] },
-      { heading: '#sect-lang > summary', intro: 'Einleitung des Abschnitts.', ids: ['knopf2'], hilfe: '{modus}-lang' },
-      { heading: '#sect-symbol > summary', ids: ['knopf3'] },
+      { heading: '#h-a', ids: ['button', 'field'] },
+      { heading: '#sect-lang > summary', intro: 'Einleitung des Abschnitts.', ids: ['button2'], help: '{mode}-lang' },
+      { heading: '#sect-symbol > summary', ids: ['button3'] },
     ],
     // Modus beim Aufklappen (Verweis auf die Hilfeseite, #114); zum Test über data-modus am body umschaltbar
-    helpMode: () => document.body.dataset.modus ?? 'a',
+    helpMode: () => document.body.dataset.mode ?? 'a',
   });
   // im Code erzeugtes Bedienelement mit Tooltip (setTip)
   const { setTip } = await import('/js/help.ts');
   setTip(document.querySelector('[data-art="a"]'), 'Tooltip ohne id.');
-  document.body.dataset.bereit = '1';
+  document.body.dataset.ready = '1';
 </script>
 </body>
 </html>

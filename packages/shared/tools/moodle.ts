@@ -73,13 +73,13 @@ export function questionXML(q: QuestionContent & { id: string, chapter: number }
     text += `<p><img src="@@PLUGINFILE@@/bild.svg" alt="${attrEsc(q.imageAlt || 'Stereogramm')}" width="320" height="320"></p>`;
     files.push(file('bild.svg', imageSVG(q.image, q.imageOpt)));
   }
-  if (q.typ === 'multiple') text += '<p><i>Mehrere Antworten können richtig sein.</i></p>';
+  if (q.type === 'multiple') text += '<p><i>Mehrere Antworten können richtig sein.</i></p>';
   const nWrong = q.answers.length - q.correct.length;
   const answers = q.answers.map((a, i) => {
     const ok = q.correct.includes(i);
     const frac = ok ? share(q.correct.length) : simple ? '0' : `-${share(nWrong)}`;
     const fb = q.notes_?.[i] ? `<feedback format="html"><text>${cdata(html(q.notes_[i]))}</text></feedback>` : '';
-    if (q.typ === 'text-image' || q.typ === 'image-image') {
+    if (q.type === 'text-image' || q.type === 'image-image') {
       const b = (a as ImageAnswer);
       const name = `answer${i + 1}.svg`;
       return `<answer fraction="${frac}" format="html"><text>${cdata(`<img src="@@PLUGINFILE@@/${name}" alt="${attrEsc(b.alt)}" width="200" height="200">`)}</text>${file(name, imageSVG(b.app, { ...q.imageOpt, small: true }))}${fb}</answer>`;

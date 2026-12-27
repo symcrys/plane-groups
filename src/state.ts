@@ -203,7 +203,7 @@ export function startState(): AppState {
   };
 }
 
-const SYMBOLE = new Set(PLANE_GROUPS.map((g) => g.symbol));
+const SYMBOL_SET = new Set(PLANE_GROUPS.map((g) => g.symbol));
 const B = (v: boolean) => (v ? '1' : '0');
 const an = (s: string | null) => s === '1' || s === 'yes' || s === 'true';
 /**
@@ -255,7 +255,7 @@ const inBounds = (p: unknown) => numberPair(p) && (p as number[]).every((v) => M
  */
 export function checkState(z: AppState) {
   const s = startState();
-  if (!SYMBOLE.has(z.group)) z.group = s.group;
+  if (!SYMBOL_SET.has(z.group)) z.group = s.group;
   if (z.mode !== 'group' && z.mode !== 'structure' && z.mode !== 'design') z.mode = s.mode;
   if (!inBounds(z.point)) z.point = s.point;
   for (const [, f] of TOGGLES) if (typeof z[f] !== 'boolean') z[f] = s[f];
@@ -475,7 +475,7 @@ export function checkStrokes(strokes: unknown): Stroke[] {
 export function checkDesign(en: unknown): DesignState | null {
   if (!isObject(en) || !Array.isArray(en.basis)) return null;
   const sym = en.group;
-  if (typeof sym !== 'string' || !SYMBOLE.has(sym)) return null;
+  if (typeof sym !== 'string' || !SYMBOL_SET.has(sym)) return null;
   const start = LATTICE_START[systemOf(sym)];
   const ba = clamped(en.ba, STRUCTURE_RANGE.ba) ?? start.ba; const gamma = clamped(en.gamma, STRUCTURE_RANGE.gamma) ?? start.gamma;
   const latticeP = latticeForGroup(ba, gamma, sym) ?? start;
@@ -583,7 +583,7 @@ function readHash(z: AppState, hash: string): boolean {
     // zustandPruefen): unbekannte Gruppe oder ein Gitter, das nicht zum System passt, ergeben den Startwert
     z.mode = 'design';
     const sym = q.get('g');
-    const known = sym !== null && SYMBOLE.has(sym);
+    const known = sym !== null && SYMBOL_SET.has(sym);
     const en = designStart(known ? sym : DESIGN_START);
     if (known) { // unbekannte oder fehlende Gruppe: der leere Startentwurf, wie im Speicher (nicht umdeuten)
       en.ba = clampedNumber(q.get('ba'), ...STRUCTURE_RANGE.ba) ?? en.ba;
@@ -600,7 +600,7 @@ function readHash(z: AppState, hash: string): boolean {
     return true;
   }
   const g = q.get('g');
-  if (g !== null && SYMBOLE.has(g)) z.group = g;
+  if (g !== null && SYMBOL_SET.has(g)) z.group = g;
   // Koordinaten einzeln: eine fehlende behält ihren Startwert
   const x = num_(q.get('x'), -1e6, 1e6); const y = num_(q.get('y'), -1e6, 1e6);
   z.point = [x ?? s.point[0], y ?? s.point[1]];

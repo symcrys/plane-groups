@@ -221,7 +221,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
     ],
   },
   {
-    id: 'glide', mode: 'group', chapter: 4, title: t('Wohin führt eine Gleitspiegelung?', 'Where does a glide reflection lead?'),
+    id: 'glide-reflection', mode: 'group', chapter: 4, title: t('Wohin führt eine Gleitspiegelung?', 'Where does a glide reflection lead?'),
     steps: [
       {
         question: t('In <i>pg</i> liegt ein Fähnchen nahe der Gleitspiegellinie bei <i>x</i> = ½. Wo liegt sein Bild unter der Gleitspiegelung an dieser Linie?', 'In <i>pg</i> a flag lies near the glide line at <i>x</i> = ½. Where is its image under the glide reflection in this line?'),
@@ -310,7 +310,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
     ],
   },
   {
-    id: 'glide', mode: 'group', chapter: 5, title: t('Spiegellinie oder Gleitspiegellinie', 'Mirror line or glide line'),
+    id: 'mirror-or-glide', mode: 'group', chapter: 5, title: t('Spiegellinie oder Gleitspiegellinie', 'Mirror line or glide line'),
     steps: [
       {
         question: t('In <i>p</i>4<i>gm</i> gehen durch jeden 4-zähligen Drehpunkt zwei diagonale Linien. Sind es Spiegellinien?', 'In <i>p</i>4<i>gm</i> two diagonal lines pass through every 4-fold rotation point. Are they mirror lines?'),

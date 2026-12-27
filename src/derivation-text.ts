@@ -15,7 +15,7 @@ import type { Op, Kind, Group } from './symmetry.ts';
  * Was elementName() und bestimmt() von einem Element brauchen (Element aus derivation.ts oder eine Angabe
  * aus den gezeichneten Elementen).
  */
-export type ElementSpec = { typ: 'rot', n: number, point: Vec2 } | { typ: 'mirror' | 'glide', point: Vec2, direction: Vec2 };
+export type ElementSpec = { type: 'rot', n: number, point: Vec2 } | { type: 'mirror' | 'glide', point: Vec2, direction: Vec2 };
 import type { Metric, Explanation } from './drawing.ts';
 
 const nearby = (a: number, b: number, tol: number = 1e-7) => Math.abs(a - b) < tol;
@@ -43,14 +43,14 @@ export function vectorText(v: readonly number[]) {
  * artikel: true „ein 4-zähliger Drehpunkt …“, „eine Spiegellinie …“.
  */
 export function elementName(el: ElementSpec, article: boolean = false) {
-  if (el.typ === 'rot') return t(`${article ? 'ein ' : ''}${el.n}-zähliger Drehpunkt bei (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`, `${article ? 'a ' : ''}${el.n}-fold rotation point at (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`);
+  if (el.type === 'rot') return t(`${article ? 'ein ' : ''}${el.n}-zähliger Drehpunkt bei (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`, `${article ? 'a ' : ''}${el.n}-fold rotation point at (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`);
   const place_ = coordHTML(lineText(el.point, el.direction));
-  return `${article ? t('eine ', 'a ') : ''}${el.typ === 'mirror' ? t('Spiegellinie', 'mirror line') : t('Gleitspiegellinie', 'glide line')} ${place_}`;
+  return `${article ? t('eine ', 'a ') : ''}${el.type === 'mirror' ? t('Spiegellinie', 'mirror line') : t('Gleitspiegellinie', 'glide line')} ${place_}`;
 }
 
 /** Element mit bestimmtem Artikel: „der 4-zählige Drehpunkt bei (0, 0)“, „die Spiegellinie x, 0“. */
 export function determined(el: ElementSpec) {
-  if (el.typ === 'rot') return t(`der ${el.n}-zählige Drehpunkt bei (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`, `the ${el.n}-fold rotation point at (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`);
+  if (el.type === 'rot') return t(`der ${el.n}-zählige Drehpunkt bei (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`, `the ${el.n}-fold rotation point at (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`);
   return t(`die ${elementName(el)}`, `the ${elementName(el)}`);
 }
 
@@ -131,18 +131,18 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
   const badge = (k: string) => `<span class="ab ${k.toLowerCase()}">${k}</span>`;
   const spot = (i: number, cls: string = `st${i}`) => `<span class="st ${cls}" title="${t(`Stelle ${i}`, `Place ${i}`)}">${i}</span>`;
   const header_ = t(`<h3>Warum ist da ${elementName(d.element, true)}?</h3>`, `<h3>Why is there ${elementName(d.element, true)}?</h3>`);
-  const phasen = (namen: [number, string][]) => t(`<div class="phases">${namen.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-play data-tip="Die Schritte nacheinander zeigen.">Abspielen</button><button class="linkbtn" type="button" data-explain-close data-tip="Die Erklärung schliessen.">Schliessen</button></div>`, `<div class="phases">${namen.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-play data-tip="Show the steps one after another.">Play</button><button class="linkbtn" type="button" data-explain-close data-tip="Close the explanation.">Close</button></div>`);
+  const phases = (names: [number, string][]) => t(`<div class="phases">${names.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-play data-tip="Die Schritte nacheinander zeigen.">Abspielen</button><button class="linkbtn" type="button" data-explain-close data-tip="Die Erklärung schliessen.">Schliessen</button></div>`, `<div class="phases">${names.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-play data-tip="Show the steps one after another.">Play</button><button class="linkbtn" type="button" data-explain-close data-tip="Close the explanation.">Close</button></div>`);
   if (d.art === 'copy') {
     const around = vectorText(d.t);
     return t(`${header_}
-    <p>Das Muster wiederholt sich bei jeder Gittertranslation, und mit ihm jedes Symmetrieelement. Darum ist ${d.element.typ === 'rot' ? 'er' : 'sie'} nur ${determined(d.model_.element)}, um ${around} verschoben${d.t.some((x) => Math.abs(x - Math.round(x)) > 1e-9) ? ' (die Zentrierung ist eine Gittertranslation)' : ''}.</p>
+    <p>Das Muster wiederholt sich bei jeder Gittertranslation, und mit ihm jedes Symmetrieelement. Darum ist ${d.element.type === 'rot' ? 'er' : 'sie'} nur ${determined(d.model_.element)}, um ${around} verschoben${d.t.some((x) => Math.abs(x - Math.round(x)) > 1e-9) ? ' (die Zentrierung ist eine Gittertranslation)' : ''}.</p>
     <p>${badge('V')} ${opName(d.V)}<br>${badge('t')} Gittertranslation um ${around}<br>${badge('C')} ${opName(d.C)}</p>
     <ul class="paths">
       <li>${badge('V')} ${spot(0)} → ${spot(1)}: ${pathText(d.V)}.</li>
       <li>${badge('t')} ${spot(0)} → ${spot(2, 'st2')}, ${spot(1)} → ${spot(3, 'st2')}: verschiebt beide Fähnchen um ${around}.</li>
       <li>${badge('C')} ${spot(2, 'st2')} → ${spot(3, 'st2')}: ${pathText(d.C)}, genau wie ${badge('V')} von 0 nach 1, nur um ${around} verschoben.</li>
     </ul>
-    ${phasen([[0, 'Ausgangsobjekt'], [1, 'Vorbild V'], [2, 'um t verschoben'], [3, 'C']])}
+    ${phases([[0, 'Ausgangsobjekt'], [1, 'Vorbild V'], [2, 'um t verschoben'], [3, 'C']])}
     <p><button class="linkbtn" type="button" data-explain="${d.model_.key_}">Woher kommt ${badge('V')}?</button></p>`, `${header_}
     <p>The pattern repeats with every lattice translation, and with it every symmetry element. That is why it is just ${determined(d.model_.element)}, shifted by ${around}${d.t.some((x) => Math.abs(x - Math.round(x)) > 1e-9) ? ' (the centring is a lattice translation)' : ''}.</p>
     <p>${badge('V')} ${opName(d.V)}<br>${badge('t')} lattice translation by ${around}<br>${badge('C')} ${opName(d.C)}</p>
@@ -151,16 +151,16 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
       <li>${badge('t')} ${spot(0)} → ${spot(2, 'st2')}, ${spot(1)} → ${spot(3, 'st2')}: shifts both flags by ${around}.</li>
       <li>${badge('C')} ${spot(2, 'st2')} → ${spot(3, 'st2')}: ${pathText(d.C)}, just like ${badge('V')} from 0 to 1, only shifted by ${around}.</li>
     </ul>
-    ${phasen([[0, 'Original object'], [1, 'Model V'], [2, 'shifted by t'], [3, 'C']])}
+    ${phases([[0, 'Original object'], [1, 'Model V'], [2, 'shifted by t'], [3, 'C']])}
     <p><button class="linkbtn" type="button" data-explain="${d.model_.key_}">Where does ${badge('V')} come from?</button></p>`);
   }
   if (d.generators) {
     const no_ = generatorNumber(g, d.C) - 1;
     return t(`${header_}<p>Sie gehört zur ${opName(d.C)}. Diese Operation ist eine der Erzeugenden der Gruppe nach den International Tables${no_ >= 0 ? ` („Generators selected“: (${no_ + 1}))` : ''}. Aus den Erzeugenden und den Gittertranslationen folgen alle übrigen Symmetrieelemente.</p>
       <ul class="paths"><li>${badge('C')} ${spot(0)} → ${spot(1, 'stc')}: ${pathText(d.C)}.</li></ul>
-      ${phasen([[0, 'Ausgangsobjekt'], [3, 'Bild unter C']])}`, `${header_}<p>It belongs to the ${opName(d.C)}. This operation is one of the generators of the group as in the International Tables${no_ >= 0 ? ` (“Generators selected”: (${no_ + 1}))` : ''}. All other symmetry elements follow from the generators and the lattice translations.</p>
+      ${phases([[0, 'Ausgangsobjekt'], [3, 'Bild unter C']])}`, `${header_}<p>It belongs to the ${opName(d.C)}. This operation is one of the generators of the group as in the International Tables${no_ >= 0 ? ` (“Generators selected”: (${no_ + 1}))` : ''}. All other symmetry elements follow from the generators and the lattice translations.</p>
       <ul class="paths"><li>${badge('C')} ${spot(0)} → ${spot(1, 'stc')}: ${pathText(d.C)}.</li></ul>
-      ${phasen([[0, 'Original object'], [3, 'Image under C']])}`);
+      ${phases([[0, 'Original object'], [3, 'Image under C']])}`);
   }
   const r = rule(d.A, d.B, d.C, M);
   const chain = d.chain.length > 1
@@ -187,7 +187,7 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
       <li>${badge('A')} ${spot(1)} → ${spot(2)}: ${pathText(d.A)}.</li>
       <li>${badge('C')} ${spot(0)} → ${spot(2)}: ${pathText(d.C)}. Das Fähnchen landet an derselben Stelle, mit derselben Orientierung.</li>
     </ul>
-    ${phasen([[0, 'Ausgangsobjekt'], [1, 'zuerst B'], [2, 'dann A'], [3, 'zusammen: C']])}
+    ${phases([[0, 'Ausgangsobjekt'], [1, 'zuerst B'], [2, 'dann A'], [3, 'zusammen: C']])}
     ${whence ? `<p>${whence}</p>` : ''}
     ${chain}`, `${header_}
     <p>It belongs to the operation ${badge('C')} ${opName(d.C)}.</p>
@@ -199,7 +199,7 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
       <li>${badge('A')} ${spot(1)} → ${spot(2)}: ${pathText(d.A)}.</li>
       <li>${badge('C')} ${spot(0)} → ${spot(2)}: ${pathText(d.C)}. The flag ends up at the same place, with the same orientation.</li>
     </ul>
-    ${phasen([[0, 'Original object'], [1, 'first B'], [2, 'then A'], [3, 'together: C']])}
+    ${phases([[0, 'Original object'], [1, 'first B'], [2, 'then A'], [3, 'together: C']])}
     ${whence ? `<p>${whence}</p>` : ''}
     ${chain}`);
 }

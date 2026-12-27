@@ -1,6 +1,6 @@
 // Export als ein Knopf mit Menü im Browser (exportMenue, js/page.ts; Leitfaden Abschn. 4 und 5.1, #130): ARIA,
 // Tastatur, Maus, Klick ausserhalb, Rückmeldung im Knopf, Grösse der Touch-Ziele. Läuft in der CI im Job „browser“;
-// lokal: node --test tests/browser/*.test.ts (Playwright mit Chromium, mit CHROMIUM_PFAD=<Pfad> ein vorhandener Chrome).
+// lokal: node --test tests/browser/*.test.ts (Playwright mit Chromium, mit CHROMIUM_PATH=<Pfad> ein vorhandener Chrome).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
@@ -18,7 +18,7 @@ let url = '';
 before(async () => {
   srv = await server(ROOT);
   url = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/tests/browser/export.html`;
-  const chrome = process.env.CHROMIUM_PFAD;
+  const chrome = process.env.CHROMIUM_PATH;
   // volles Chromium wie in help.test.ts: chromium-headless-shell übernimmt die Emulation von pointer: coarse nicht
   browser = await chromium.launch(chrome ? { executablePath: chrome } : { channel: 'chromium' });
 });
@@ -204,7 +204,7 @@ test('Zwei Menüs auf einer Seite, Shift+Tab, Klick auf ein anderes Bedienelemen
   assert.match(await p.evaluate(() => {
     const { exportMenu } = ((window as unknown) as { exportMenu: typeof import('../../js/page.ts').exportMenu });
     const k = (document.getElementById('export') as HTMLButtonElement);
-    try { exportMenu(k, [{ text: 'x', tun: () => {} }]); return 'kein Fehler'; } catch (e) { return String(e); }
+    try { exportMenu(k, [{ text: 'x', run: () => {} }]); return 'kein Fehler'; } catch (e) { return String(e); }
   }), /hat schon ein Menü/);
   await close_(p);
 });

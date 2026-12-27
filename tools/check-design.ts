@@ -5,7 +5,7 @@
 //   node tools/check-design.ts   (nach npm run build: prüft die gebaute App in dist/)
 //
 // Braucht Playwright mit Chromium (npm install --no-save playwright && npx playwright install chromium);
-// ein anderes Chromium mit CHROMIUM_PFAD=<Pfad>. Ende mit Code 1, wenn eine Prüfung scheitert.
+// ein anderes Chromium mit CHROMIUM_PATH=<Pfad>. Ende mit Code 1, wenn eine Prüfung scheitert.
 
 import { createRequire } from 'node:module';
 import { preset } from '../src/presets.ts';
@@ -26,7 +26,7 @@ const check_ = (ok: boolean, was: string) => { console.log(`${ok ? '✓' : '✗'
 
 const srv = await server(join(ROOT, 'dist'));
 const basis = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/`;
-const chrome = process.env.CHROMIUM_PFAD;
+const chrome = process.env.CHROMIUM_PATH;
 const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
 // die Prüfungen lesen die deutschen Texte
@@ -104,7 +104,7 @@ try {
   await page.mouse.up();
   await page.waitForTimeout(300);
   const a4 = await urlState();
-  check_(/basis=fahne,0,1\/2,1\/2,/.test(a4), 'Ziehen: Vertreter rastet auf (½, ½) ein');
+  check_(/basis=flag,0,1\/2,1\/2,/.test(a4), 'Ziehen: Vertreter rastet auf (½, ½) ein');
   check_((await text('#info')).includes('Überlagerte Bilder'), 'Kenndaten: Bilder überlagert (Fähnchen auf dem Drehpunkt)');
 
   // 5. Neu laden ergibt denselben Zustand
@@ -115,7 +115,7 @@ try {
   await open_('#m=structure&p=weave&sbonds=0');
   await page.locator('#s-next').click(); // in den Kenndaten (#162)
   await page.waitForTimeout(300);
-  check_((await urlState()).includes('m=entwurf&g=p4gm') && (await text('#info')).includes('rotated'), 'Flechtverband: p4gm, Umstellung in den Kenndaten');
+  check_((await urlState()).includes('m=design&g=p4gm') && (await text('#info')).includes('gedreht'), 'Flechtverband: p4gm, Umstellung in den Kenndaten');
   check_(await page.locator('#tab-design').getAttribute('aria-selected') === 'true', 'Übergang: Tab „Muster entwerfen“ gewählt');
   check_(!(await page.locator('#e-bonds').isChecked()) && (await urlState()).includes('bonds=0'), 'Übergang: „Bindungen aus“ wird übernommen');
 
@@ -125,7 +125,7 @@ try {
   const strokesB = () => page.locator('#image-b g.strokes path').count();
   check_(await page.locator('#s-tool-draw').isVisible() && await page.locator('#strokes-remove').isVisible() && await page.locator('#strokes-remove').isDisabled(), 'Zeichnen: Werkzeug und „Alle Striche löschen“ in der Tafel, gesperrt ohne Striche');
   await page.locator('#s-tool-erase').isDisabled().then((d) => check_(d, 'Radieren gesperrt, solange es keine Striche gibt'));
-  await page.locator('#s-farbe button[data-color="2"]').click();
+  await page.locator('#s-color button[data-color="2"]').click();
   await page.locator('#s-tool-draw').click();
   const z0 = await screen([0.15, 0.2]); const z1 = await screen([0.35, 0.3]);
   await page.mouse.move(z0.x, z0.y); await page.mouse.down();
@@ -190,13 +190,13 @@ try {
   await page.locator('#undo').click(); await page.waitForTimeout(250);
   check_(!(await urlState()).includes('basis=') && await page.locator('#undo').isDisabled(), 'Rückgängig nimmt auch das Hinzufügen zurück (wieder die Vorgabe)');
   await page.locator('#tool-snap').click(); await page.waitForTimeout(200);
-  check_(await page.locator('#tool-snap').getAttribute('aria-pressed') === 'false' && (await urlState()).includes('rast=0'), 'Einrasten aus: aria-pressed und rast=0 in allen Modi');
+  check_(await page.locator('#tool-snap').getAttribute('aria-pressed') === 'false' && (await urlState()).includes('snap=0'), 'Einrasten aus: aria-pressed und snap=0 in allen Modi');
   await page.locator('#tool-snap').click(); await page.waitForTimeout(200);
   // Eigenschaften, die das Motiv nicht hat, fehlen (Leitfaden 5.2)
   await page.locator('#s-tool-add').click();
-  await page.locator('#s-motiv [data-motif="square"]').click(); await page.waitForTimeout(200);
+  await page.locator('#s-motif [data-motif="square"]').click(); await page.waitForTimeout(200);
   check_(await page.locator('#s-mirror').isHidden() && await page.locator('#s-joint').isHidden(), 'Quadrat: „Gespiegelt“ und „Mit Fuge“ fehlen');
-  await page.locator('#s-motiv [data-motif="flag"]').click(); await page.waitForTimeout(200);
+  await page.locator('#s-motif [data-motif="flag"]').click(); await page.waitForTimeout(200);
   check_(await page.locator('#s-mirror').isVisible() && await page.locator('#s-joint').isHidden(), 'Fähnchen: „Gespiegelt“ da, „Mit Fuge“ fehlt');
   // Keine Schritte ohne Wirkung (Review PR #158): Klick zum Wählen bei Lagen ausserhalb der Zelle, dieselbe Farbe nochmals
   await open_('#m=structure&p=a488');
@@ -211,7 +211,7 @@ try {
   await open_('#m=design&g=p4gm&basis=flag,0,0.2,0.3,30');
   await page.locator('#s-tool-shift').click();
   const f1 = await screen([0.2, 0.3]); await page.mouse.click(f1.x, f1.y); await page.waitForTimeout(250);
-  await page.locator('#s-farbe button[data-color="0"]').click(); await page.waitForTimeout(200);
+  await page.locator('#s-color button[data-color="0"]').click(); await page.waitForTimeout(200);
   check_(await page.locator('#undo').isDisabled(), 'Dieselbe Farbe nochmals: kein Schritt');
   // Drehung per Tastatur trotz Einrasten
   await page.locator('#s-angle').focus();
@@ -229,7 +229,7 @@ try {
   const bondsA = () => page.locator('#image-a path[stroke-width="1.6"]').count();
   check_(await page.locator('#e-bonds').isChecked() && await bondsA() === 1, 'Bindungen: standardmässig an, Linien zwischen den Atomen');
   await page.locator('#e-bonds').uncheck(); await page.waitForTimeout(200);
-  check_(await bondsA() === 0 && (await urlState()).includes('bonds=0'), 'Bindungen aus: keine Linien, bind=0 in der Adresse');
+  check_(await bondsA() === 0 && (await urlState()).includes('bonds=0'), 'Bindungen aus: keine Linien, bonds=0 in der Adresse');
   await page.reload(); await page.waitForTimeout(400);
   check_(!(await page.locator('#e-bonds').isChecked()), 'Bindungen aus überstehen das Neuladen');
 
@@ -247,7 +247,7 @@ try {
   check_(await page.locator('#s-joint').isVisible() && !(await page.locator('#s-joint').isChecked()), 'Ziegel gewählt: „Mit Fuge“ da, aus');
   await page.locator('#s-joint').check(); await page.waitForTimeout(250);
   check_((await urlState()).includes('brick,0,1/2,1/2,0,0.25,f'), 'Mit Fuge: „f“ in der Adresse');
-  await page.locator('#s-motiv [data-motif="island"]').click(); await page.waitForTimeout(250);
+  await page.locator('#s-motif [data-motif="island"]').click(); await page.waitForTimeout(250);
   check_(await page.locator('#s-joint').isHidden() && !(await urlState()).includes(',f'), 'Anderes Motiv: Schalter fehlt, „f“ entfällt');
 
   // 11. Zoom und Verschieben (#162): Knöpfe, Mausrad um den Zeiger, Leertaste + Ziehen, Pfeiltasten, ins Leere ziehen,
@@ -326,7 +326,7 @@ try {
   const explanation = async (id: string) => { await page.locator('#m-explanation > summary').click(); await page.locator(`#${id}`).click(); };
   await explanation('explain-derivation'); await page.waitForTimeout(250);
   const ah = await urlState();
-  check_(ah.includes('derivation=1') && !ah.includes('buildUp='), 'Herkunft gewählt: Aufbau abgewählt');
+  check_(ah.includes('derivation=1') && !ah.includes('build='), 'Herkunft gewählt: Aufbau abgewählt');
   check_(await page.locator('#explain-derivation').getAttribute('aria-pressed') === 'true' && await page.locator('#explain-buildUp').getAttribute('aria-pressed') === 'false', 'Herkunft gewählt: nur ihr Knopf gedrückt');
   check_(await page.locator('#explain-bar').isVisible() && await page.locator('#explain-forward').isHidden() && await page.locator('#explain-play').isDisabled(), 'Herkunft ohne Element: Leiste mit Hinweis, ohne ◀ ▶, Abspielen gesperrt');
   await page.locator('#info [data-explain]').first().click(); await page.waitForTimeout(400);
@@ -406,7 +406,7 @@ try {
   await focusLost('#m=group&g=p4mm&derivation=1', '#info [data-explain]', 'data-explain-close', 'Element der Liste gewählt');
   await focusLost('#m=group&g=p4mm&derivation=1', '#info [data-explain-close]', 'm-explanation', 'Erklärung geschlossen', async () => { await page.locator('#info [data-explain]').first().click(); await page.waitForTimeout(400); });
   await focusLost('#m=group&g=p4mm', '#explain-step', 'm-explanation', 'Erklärung im Menü gewählt', async () => { await page.locator('#m-explanation > summary').click(); });
-  await focusLost('', '#m-einheiten [data-unit="2"]', 'm-units', 'Einheit gewählt', async () => { await page.locator('#m-units > summary').click(); });
+  await focusLost('', '#m-units [data-unit="2"]', 'm-units', 'Einheit gewählt', async () => { await page.locator('#m-units > summary').click(); });
   await focusLost('#m=group&g=p4&u=2', '#e-free', 'm-units', 'Einheit verlassen');
 
   // Tooltips aller sichtbaren Bedienelemente je Modus, auch ohne id (Leitfaden 5.3, fehlendeTooltips)

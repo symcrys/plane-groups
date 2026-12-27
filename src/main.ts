@@ -16,7 +16,7 @@ import { CHAPTERS } from './quiz-chapters.ts';
 import { experimentFromUrl } from 'crystallography-shared/js/help-page.ts';
 import { VERSION } from './version.ts';
 import { PLANE_GROUPS, planeGroup, SYSTEMS, BRAVAIS, ORIGIN } from './plane-groups.ts';
-import { group as gruppeVon, pos, mod1, pointGroup, pointOnPosition } from './symmetry.ts';
+import { group as groupOf, pos, mod1, pointGroup, pointOnPosition } from './symmetry.ts';
 import { panelA, panelB, OBJECT_OUTLINE, explaining, stepActs, rotSymbol, elementsInRange, visible, metric, startPlace, stepData, opNumber, degrees } from './drawing.ts';
 import { derivation, elementKey, classKeys } from './derivation.ts';
 import { explanationHTML, elementName } from './derivation-text.ts';
@@ -144,9 +144,9 @@ async function imagePNG(svgText: string): Promise<Blob> {
 function exportButtons() {
   for (const panel of ['a', 'b']) {
     exportMenu(button(`export-${panel}`), [
-      { text: t('Kopieren (PNG)', 'Copy (PNG)'), tun: () => { const svg = imageSVG(panel); return toClipboard(() => imagePNG(svg)); }, success: t('Kopiert', 'Copied') },
-      { text: t('SVG-Datei speichern', 'Save SVG file'), tun: () => download(new Blob([imageSVG(panel)], { type: 'image/svg+xml' }), `${imageName(panel)}.svg`) },
-      { text: t('PNG-Datei speichern', 'Save PNG file'), tun: async () => { const svg = imageSVG(panel); const name = `${imageName(panel)}.png`; download(await imagePNG(svg), name); } },
+      { text: t('Kopieren (PNG)', 'Copy (PNG)'), run: () => { const svg = imageSVG(panel); return toClipboard(() => imagePNG(svg)); }, success: t('Kopiert', 'Copied') },
+      { text: t('SVG-Datei speichern', 'Save SVG file'), run: () => download(new Blob([imageSVG(panel)], { type: 'image/svg+xml' }), `${imageName(panel)}.svg`) },
+      { text: t('PNG-Datei speichern', 'Save PNG file'), run: async () => { const svg = imageSVG(panel); const name = `${imageName(panel)}.png`; download(await imagePNG(svg), name); } },
     ]);
   }
 }
@@ -176,7 +176,7 @@ const WHILE_EXPLAINING = t('solange „Schritt für Schritt“, der Aufbau oder 
  * Erklärung, die gerade nicht wirken kann, bleibt gewählt und ruht; die Leiste nennt den Grund (Leitfaden Abschn. 5.2).
  */
 function syncExplanation() {
-  const g = gruppeVon(z.group);
+  const g = groupOf(z.group);
   const maxS = derivation(g).maxDepth;
   if (z.buildUp > maxS) z.buildUp = maxS;
   const nSteps = g.ordering + 1; // N Operationen der ITA-Liste, dann die Gittertranslationen
@@ -329,7 +329,7 @@ function draw() {
 }
 
 function legend(f: Colors) {
-  const g = gruppeVon(z.group);
+  const g = groupOf(z.group);
   const sys = g.data.system;
   const items = [];
   const el = elementsInRange(g, 1);
@@ -353,7 +353,7 @@ function legend(f: Colors) {
   if (z.au) items.push(t(`<span class="lg"><i class="sw" style="background:${f.crystal}"></i>asymmetrische Einheit</span>`, `<span class="lg"><i class="sw" style="background:${f.crystal}"></i>asymmetric unit</span>`));
   if (!z.object && z.aeFill) {
     items.push(t(`<span class="lg"><i class="sw" style="background:${f.upper}"></i>gleiche Händigkeit</span>`, `<span class="lg"><i class="sw" style="background:${f.upper}"></i>same handedness</span>`));
-    if (gruppeVon(z.group).all.some((o) => o.R[0][0] * o.R[1][1] - o.R[0][1] * o.R[1][0] < 0)) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2}"></i>Spiegelbild</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2}"></i>mirror image</span>`));
+    if (groupOf(z.group).all.some((o) => o.R[0][0] * o.R[1][1] - o.R[0][1] * o.R[1][0] < 0)) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2}"></i>Spiegelbild</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2}"></i>mirror image</span>`));
   }
   if (stepActs(z)) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>aktuelle Operation; (n): Nummer in der Liste der Symmetrieoperationen</span>`, `<span class="lg"><i class="sw" style="background:${f.accent}"></i>current operation; (n): number in the list of symmetry operations</span>`));
   if (z.aeParts?.length) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.45"></i>gewählte Bedingungen erfüllt</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.45"></i>selected conditions fulfilled</span>`));
@@ -374,7 +374,7 @@ function legend(f: Colors) {
     const locked = [z.buildUp > 0 ? '' : t('„Aufbau aus Erzeugenden“', '“Build from generators”'), z.derivation ? '' : t('„Herkunft der Elemente“', '“Origin of the elements”')].filter(Boolean);
     if (locked.length) items.push(t(`<span class="lg hint">${locked.join(' und ')} nur mit „Symmetrieelemente“</span>`, `<span class="lg hint">${locked.join(' and ')} only with “Symmetry elements”</span>`));
   }
-  else if (derivation(gruppeVon(z.group)).maxDepth === 0 && z.buildUp === 0) items.push(t('<span class="lg hint">„Aufbau aus Erzeugenden“: p1 hat ausser den Translationen keine Symmetrieelemente</span>', '<span class="lg hint">“Build from generators”: p1 has no symmetry elements other than the translations</span>'));
+  else if (derivation(groupOf(z.group)).maxDepth === 0 && z.buildUp === 0) items.push(t('<span class="lg hint">„Aufbau aus Erzeugenden“: p1 hat ausser den Translationen keine Symmetrieelemente</span>', '<span class="lg hint">“Build from generators”: p1 has no symmetry elements other than the translations</span>'));
   // bei „Herkunft der Elemente“ sagt die Leiste unter der Zeichnung, was ein Klick tut
   if (!derivationActive() && z.object) items.push(t(`<span class="lg hint"><span class="only-fine">Objekt ziehen oder Stelle anklicken</span><span class="only-coarse">Objekt ziehen oder Stelle antippen</span></span>`, `<span class="lg hint"><span class="only-fine">Drag the object or click a position</span><span class="only-coarse">Drag the object or tap a position</span></span>`));
   $('legend').innerHTML = items.join('');
@@ -399,9 +399,9 @@ function aeConditions(g: Group) {
 
 /** Wohin der Fokus in den Kenndaten geht, wenn der gemerkte Knopf nach dem Neuzeichnen fehlt. */
 const FOCUS_FALLBACK: Record<string, string[]> = {
-  'data-au-part-clear': ['#inhalt [data-au-part]'], 'data-explain': ['#inhalt [data-explain-close]'],
+  'data-au-part-clear': ['#content [data-au-part]'], 'data-explain': ['#content [data-explain-close]'],
   // am Telefon kann Tafel A mit dem Menü „Erklärung“ verborgen sein
-  'data-explain-close': ['#explain-derivation', '#m-explanation > summary', '#inhalt [data-explain]'],
+  'data-explain-close': ['#explain-derivation', '#m-explanation > summary', '#content [data-explain]'],
 };
 /**
  * Fokus in den Kenndaten merken (über die Daten-Attribute des Knopfs), damit er ein Neuzeichnen übersteht: Selektoren
@@ -417,7 +417,7 @@ function rememberFocus(): string[] {
 }
 
 function keyData() {
-  const g = gruppeVon(z.group);
+  const g = groupOf(z.group);
   const d = g.data;
   const pg = pointGroup(g);
   const l = pos(g, z.point);
@@ -440,10 +440,10 @@ function keyData() {
   const current = sd && !sd.translations ? sd.k - 1 : -1;
   const stepBox = sd ? `<div class="explainBox stepBox" id="stepBox">${stepHTML(g, sd, l)}</div>` : '';
   // Aufbau aus Erzeugenden: Erklärung des Schritts (die Leiste unter Tafel A schaltet durch, #162)
-  const maxAufbau = derivation(g).maxDepth;
-  const buildUpBox = z.buildUp > 0 && z.elements && maxAufbau > 0 ? t(`<div class="explainBox" id="buildUpBox"><h3>Aufbau aus Erzeugenden, Schritt ${z.buildUp} von ${maxAufbau}</h3><p>${z.buildUp === 1
+  const maxBuildUp = derivation(g).maxDepth;
+  const buildUpBox = z.buildUp > 0 && z.elements && maxBuildUp > 0 ? t(`<div class="explainBox" id="buildUpBox"><h3>Aufbau aus Erzeugenden, Schritt ${z.buildUp} von ${maxBuildUp}</h3><p>${z.buildUp === 1
     ? `Die Erzeugenden nach den International Tables (${g.generatorNo.map((i) => `(${i})`).join(', ')}) mit ihren Kopien durch das Gitter.`
-    : 'Neu hinzugekommen sind die hervorgehobenen Elemente. Sie folgen aus Verknüpfungen mit den Elementen der früheren Schritte; „Herkunft der Elemente“ zeigt, aus welchen.'}</p></div>`, `<div class="explainBox" id="buildUpBox"><h3>Build from generators, step ${z.buildUp} of ${maxAufbau}</h3><p>${z.buildUp === 1
+    : 'Neu hinzugekommen sind die hervorgehobenen Elemente. Sie folgen aus Verknüpfungen mit den Elementen der früheren Schritte; „Herkunft der Elemente“ zeigt, aus welchen.'}</p></div>`, `<div class="explainBox" id="buildUpBox"><h3>Build from generators, step ${z.buildUp} of ${maxBuildUp}</h3><p>${z.buildUp === 1
     ? `The generators as in the International Tables (${g.generatorNo.map((i) => `(${i})`).join(', ')}) with their copies by the lattice.`
     : 'The highlighted elements are new. They follow from combinations with the elements of the earlier steps; “Origin of the elements” shows from which ones.'}</p></div>`) : '';
   const coordinates = g.wyckoff[0].coord; // allgemeine Lage: die Operationen in Koordinatenschreibweise
@@ -453,13 +453,13 @@ function keyData() {
   // lange Listen stehen in zwei Spalten: bei zentrierter Zelle je Block eine, sonst je die Hälfte
   const rows = ops.split('</tr>').filter(Boolean).map((r) => `${r}</tr>`);
   const columns = centred
-    ? [t(`<tr class="zent"><td colspan="3">für (0, 0)+</td></tr>${ops}`, `<tr class="zent"><td colspan="3">for (0, 0)+</td></tr>${ops}`), t(`<tr class="zent"><td colspan="3">für (½, ½)+</td></tr>${opsRows((g.centrText as string[]), '½, ½', coordinates.length)}`, `<tr class="zent"><td colspan="3">for (½, ½)+</td></tr>${opsRows((g.centrText as string[]), '½, ½', coordinates.length)}`)]
+    ? [t(`<tr class="centering"><td colspan="3">für (0, 0)+</td></tr>${ops}`, `<tr class="centering"><td colspan="3">for (0, 0)+</td></tr>${ops}`), t(`<tr class="centering"><td colspan="3">für (½, ½)+</td></tr>${opsRows((g.centrText as string[]), '½, ½', coordinates.length)}`, `<tr class="centering"><td colspan="3">for (½, ½)+</td></tr>${opsRows((g.centrText as string[]), '½, ½', coordinates.length)}`)]
     : rows.length > 4 ? [rows.slice(0, Math.ceil(rows.length / 2)).join(''), rows.slice(Math.ceil(rows.length / 2)).join('')] : [ops];
   const opsTab = columns.length > 1 ? `<div class="pair">${columns.map(opsTable).join('')}</div>` : opsTable(columns[0]);
   // Wyckoff-Lagen
   const wyRows = g.wyckoff.map((w) => {
     return `<tr${w.b === l.letter && z.object ? ' class="active"' : ''}><td class="num">${w.n} <span class="wy">${w.b}</span></td><td>${posHTML(w.sym)}</td>
-      <td><div class="koords">${w.coord.map(coordHTML).join('')}</div></td>
+      <td><div class="coords">${w.coord.map(coordHTML).join('')}</div></td>
       <td><button class="place" type="button" data-wy="${w.b}" ${z.object ? '' : 'disabled'} data-tip="${t('Objekt auf diese Lage setzen.', 'Put the object at this position.')}">${t('setzen', 'set')}</button></td></tr>`;
   }).join('');
   const wyTab = t(`<div class="tabwrap"><table class="itatab"><thead><tr><th>Lage</th><th>Lagesymmetrie</th><th>Koordinaten${centred ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyRows}</tbody></table></div>`, `<div class="tabwrap"><table class="itatab"><thead><tr><th>Position</th><th>Site symmetry</th><th>Coordinates${centred ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyRows}</tbody></table></div>`);
@@ -526,7 +526,7 @@ function setPoint(p: Vec2, { snapping = z.snap && z.object, tolerancePx = coarse
     const M = metric(z.lattice[systemNow()]);
     const shorter = Math.min(Math.hypot(...M.a), Math.hypot(...M.b));
     const tol = tolerancePx / (viewA.s * shorter);
-    const l = pos(gruppeVon(z.group), p, tol);
+    const l = pos(groupOf(z.group), p, tol);
     // eingerasteter Punkt in derselben Zelle wie p
     q = [l.point[0] + Math.round(p[0] - l.point[0]), l.point[1] + Math.round(p[1] - l.point[1])];
   }
@@ -562,7 +562,7 @@ const visibleElements = (g: Group, n: number = z.cells) => visible(g, n, z.build
 function selectElement(e: PointerEvent) {
   if (!viewA) return;
   const s = svgPunkt(e);
-  const g = gruppeVon(z.group);
+  const g = groupOf(z.group);
   const el = visibleElements(g);
   const w = graphic('image-a').getBoundingClientRect().width || 520;
   const r = (coarse.matches ? 22 : 12) * (520 / w);
@@ -596,7 +596,7 @@ function elementList(g: Group) {
     const k = classKeys(g, e);
     if (seen.has(k)) continue;
     seen.add(k);
-    const d: ElementSpec = 'direction' in e ? { typ: e.art, point: e.point, direction: e.direction } : { typ: 'rot', n: e.n, point: e.point };
+    const d: ElementSpec = 'direction' in e ? { type: e.art, point: e.point, direction: e.direction } : { type: 'rot', n: e.n, point: e.point };
     buttons.push(`<li><button class="linkbtn" type="button" data-explain="${elementKey(e)}">${elementName(d)}</button></li>`);
   }
   return `<ul class="elemList">${buttons.join('')}</ul>`;
@@ -611,7 +611,7 @@ function playSteps() {
   stopSteps();
   z.step = 1;
   update();
-  const ende = gruppeVon(z.group).ordering + 1;
+  const ende = groupOf(z.group).ordering + 1;
   const next_ = () => {
     // ruht „Schritt für Schritt“ inzwischen (Objekt aus) oder ist es abgewählt, nicht unsichtbar weiterzählen
     if (z.step === 0 || z.step >= ende || !stepActs(z)) { stepWalkthrough = undefined; return; }
@@ -745,7 +745,7 @@ function update() {
 }
 
 function setWyckoff(b: string) {
-  z.point = pointOnPosition(gruppeVon(z.group), b, z.point);
+  z.point = pointOnPosition(groupOf(z.group), b, z.point);
   update();
 }
 
@@ -836,8 +836,8 @@ function init() {
   /** @param d Schritt der gewählten Erklärung um d ändern */
   const explainStep = (d: number) => {
     stopSteps();
-    if (z.step > 0) z.step = Math.min(gruppeVon(z.group).ordering + 1, Math.max(1, z.step + d));
-    else if (z.buildUp > 0) z.buildUp = Math.min(derivation(gruppeVon(z.group)).maxDepth, Math.max(1, z.buildUp + d));
+    if (z.step > 0) z.step = Math.min(groupOf(z.group).ordering + 1, Math.max(1, z.step + d));
+    else if (z.buildUp > 0) z.buildUp = Math.min(derivation(groupOf(z.group)).maxDepth, Math.max(1, z.buildUp + d));
     update();
   };
   $('explain-back').addEventListener('click', () => explainStep(-1));

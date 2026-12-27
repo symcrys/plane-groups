@@ -13,7 +13,7 @@
 // `ohne` nennt weitere Ausnahmen der App als CSS-Selektoren (anders als bei pruefeTooltips, das IDs nimmt).
 
 /** Selektoren der Ausnahmen; ein Element in einem solchen Element ist ebenfalls ausgenommen. */
-export const EXCEPTIONS = ['a[href]', 'summary', '.intro-x', 'button[aria-label$="close"]', '.exportknopf', '.exportmenue', '.walkthrough-content'];
+export const EXCEPTIONS = ['a[href]', 'summary', '.intro-x', 'button[aria-label$="schliessen"]', 'button[aria-label^="Close"]', '.export-button', '.export-menu', '.walkthrough-content'];
 
 /**
  * Sichtbare Bedienelemente ohne Tooltip, als kurze Beschreibung („button#id „Text““).

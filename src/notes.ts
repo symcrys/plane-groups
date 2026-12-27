@@ -16,7 +16,7 @@ import { writtenOut } from './orbits.ts';
 import { MOTIFS } from './motifs.ts';
 import { arrowHead, line, text, SERIF, SANS, triangle3m, pointGroup, tile, flowchart } from './sketches.ts';
 import { FLOWCHART, KEY_QUESTIONS } from './determine.ts';
-import { group, applyTo, art, elements as symmetrieElemente } from './symmetry.ts';
+import { group, applyTo, art, elements as symmetryElements } from './symmetry.ts';
 
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
 import type { View, Colors, Box } from './drawing.ts';
@@ -71,7 +71,7 @@ function appPanel(fig: HTMLElement, f: Colors) {
     return b ? structurePanelB(st, f, r, z.zoomB, { cell: fig.dataset.cell !== '0' && !z.wallpaper, elements: fig.dataset.elements === '1', directionColors: z.colors, fill: z.aeFill, monochrome: z.wallpaper }).svg : a.svg;
   }
   // Mit Grösse des Objekts (og) in der Adresse zeigt die Abbildung genau, was die App zeigt
-  const k = /[#&]og=/.test(app) ? 1 : symbolSize(fig, b);
+  const k = /[#&]os=/.test(app) ? 1 : symbolSize(fig, b);
   return b ? panelB(z.group, z, f, { k }).svg : panelA(z.group, z, f, { k }).svg;
 }
 
@@ -188,7 +188,7 @@ function coordSketch(fig: HTMLElement, f: NotesColors) {
 function fiveSketch(fig: HTMLElement, f: NotesColors) {
   const m: Vec2 = [260, 270]; const r = 175;
   const p = Array.from({ length: 5 }, (_, k) => { const w = ((-90 + 72 * k) * Math.PI) / 180; return ([m[0] + r * Math.cos(w), m[1] + r * Math.sin(w)] as Vec2); });
-  const namen = ['I', 'II', 'III', 'IV', 'V'];
+  const names = ['I', 'II', 'III', 'IV', 'V'];
   const svg = [`<rect width="520" height="520" fill="${f.paper}"/>`];
   svg.push(`<polygon points="${p.map(pt).join(' ')}" fill="none" stroke="${f.line}" stroke-width="1.2"/>`);
   svg.push(line(p[1], p[4], `stroke="${f.accent}" stroke-width="3"`));
@@ -199,7 +199,7 @@ function fiveSketch(fig: HTMLElement, f: NotesColors) {
   p.forEach((q, k) => {
     svg.push(`<circle cx="${f2(q[0])}" cy="${f2(q[1])}" r="7" fill="${f.ink}"/>`);
     const d = [q[0] - m[0], q[1] - m[1]]; const l = Math.hypot(...d);
-    svg.push(text([q[0] + (26 * d[0]) / l, q[1] + (26 * d[1]) / l + 6], namen[k], `font-family="Source Serif 4, serif" font-size="20" fill="${f.ink}" text-anchor="middle"`));
+    svg.push(text([q[0] + (26 * d[0]) / l, q[1] + (26 * d[1]) / l + 6], names[k], `font-family="Source Serif 4, serif" font-size="20" fill="${f.ink}" text-anchor="middle"`));
   });
   svg.push(text([m[0], (p[1][1] + p[4][1]) / 2 - 12], t('1,618', '1.618'), `${SANS} font-size="17" fill="${f.accent}" text-anchor="middle"`));
   svg.push(text([m[0], p[2][1] - 12], '1', `${SANS} font-size="17" fill="${f.fc[1]}" text-anchor="middle"`));
@@ -302,7 +302,7 @@ function conwaySketch(fig: HTMLElement, f: NotesColors) {
   const v = fig.dataset.variant;
   if (v === '4*2') {
     // Kreisel: 4-zähliger Drehpunkt auf keiner Spiegellinie; Kaleidoskop: Ecke zweier Spiegellinien (2-zählig)
-    const e = symmetrieElemente(g);
+    const e = symmetryElements(g);
     /** Drehpunkt der Zähligkeit n nahe der Zellmitte. */
     const nearby = (n: number): Vec2 => (e.rotationPoints.filter((d) => d.n === n)
       .sort((a, b) => Math.hypot(a.point[0] - 0.5, a.point[1] - 0.5) - Math.hypot(b.point[0] - 0.5, b.point[1] - 0.5)
@@ -313,7 +313,7 @@ function conwaySketch(fig: HTMLElement, f: NotesColors) {
     // Spiegellinien x = n/2 (aus symmetry.ts); das Motiv in den Streifen 0 < x < ½ bringen (Translation,
     // nötigenfalls Spiegelung an x = ½), dann bleibt sein Bild unter der Gleitspiegelung x = ¼ im selben Streifen
     const gl = (g.all.find((o) => art(o).art === 'glide') as import('./symmetry.ts').Op);
-    const sp = symmetrieElemente(g).lines.filter((l) => l.art === 'mirror' && Math.abs(l.direction[0]) < 1e-9);
+    const sp = symmetryElements(g).lines.filter((l) => l.art === 'mirror' && Math.abs(l.direction[0]) < 1e-9);
     const x0 = sp.map((l) => l.point[0]).filter((x) => x > 0.25).sort((a, b) => a - b)[0];
     const xr = representative[0] - Math.floor(representative[0]);
     const p: Vec2 = [xr > 0.5 ? 1 - xr : xr, representative[1]];

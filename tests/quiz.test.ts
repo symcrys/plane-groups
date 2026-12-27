@@ -13,7 +13,7 @@ import { CHAPTERS, STORAGE } from '../src/quiz-chapters.ts';
 import {
   candidates, count_, drag, spots, check, rng, GEN_SHARE, GEN_TOTAL,
 } from 'crystallography-shared/js/quiz-core.ts';
-import { PLANE_GROUPS } from '../src/plane-groups.ts';
+import { PLANE_GROUPS, SYSTEMS } from '../src/plane-groups.ts';
 import { group, elements, pos } from '../src/symmetry.ts';
 import { startState, applyHash } from '../src/state.ts';
 import { PRESETS } from '../src/presets.ts';
@@ -83,15 +83,15 @@ const allGenerated = () => GENERATORS.flatMap((g) => g.levels.flatMap((s) => g.p
  * @param q Frage (erzeugte ohne Status); freiwillige Felder wie lernziel prüft der Test selbst
  */
 function checkQuestion(q: Omit<Question, 'status'>) {
-  assert.ok(TYPES.includes(q.typ), q.id);
+  assert.ok(TYPES.includes(q.type), q.id);
   for (const f of (['question', 'learningGoal', 'explanation', 'notes', 'source'] as const)) {
     const v = q[f];
     assert.ok(typeof v === 'string' && v.length > 2, `${q.id}: ${f}`);
   }
   assert.ok(q.answers.length >= 3 && q.answers.length <= 6, `${q.id}: ${q.answers.length} Antworten`);
-  assert.equal(q.typ.startsWith('image-'), !!q.image, `${q.id}: Bild genau bei „bild-text“ und „bild-bild“`);
+  assert.equal(q.type.startsWith('image-'), !!q.image, `${q.id}: Bild genau bei „bild-text“ und „bild-bild“`);
   assert.ok(q.correct.length >= 1 && q.correct.every((i: number) => Number.isInteger(i) && i >= 0 && i < q.answers.length), q.id);
-  if (q.typ === 'multiple') assert.ok(q.correct.length < q.answers.length, `${q.id}: nicht alle richtig`);
+  if (q.type === 'multiple') assert.ok(q.correct.length < q.answers.length, `${q.id}: nicht alle richtig`);
   else assert.equal(q.correct.length, 1, `${q.id}: genau eine richtige Antwort`);
   const keys = q.answers.map((a) => (typeof a === 'string' ? text(a) : a.app));
   assert.equal(new Set(keys).size, keys.length, `${q.id}: doppelte Antwort`);
@@ -168,7 +168,7 @@ test('Erzeugte Fragen: richtige Antworten aus den Daten der App', () => {
     assert.equal(pointGroupFromSymbol(d.symbol), d.pointGroup, d.symbol);
     assert.equal(systemFromPointGroup(d.pointGroup), d.system, d.symbol);
     assert.equal(text(POINT_GROUP.make(`${d.symbol}:pg`).answers[0]), d.pointGroup);
-    assert.equal(POINT_GROUP.make(`${d.symbol}:sys`).answers[0], d.system);
+    assert.equal(POINT_GROUP.make(`${d.symbol}:sys`).answers[0], SYSTEMS[d.system].name);
   }
   // Lage: Der Punkt im Bild liegt auf genau dieser Wyckoff-Lage; Zähligkeit und Lagesymmetrie wie in den Daten
   for (const p of POSITION.levels.flatMap((s) => POSITION.params(s))) {
@@ -402,7 +402,7 @@ test('Seite: Schalter „Auch ungeprüfte Fragen zeigen“, ?entwurf schaltet ei
   const js = readFileSync(new URL('../packages/shared/js/quiz-page.ts', import.meta.url), 'utf8');
   assert.match(html, /<input type="checkbox" id="design-switch">/);
   assert.ok(html.indexOf('id="design-switch"') > html.indexOf('</form>'));
-  assert.match(js, /let showDrafts = START\.has\('entwurf'\);/);
+  assert.match(js, /let showDrafts = START\.has\('draft'\);/);
   // je eine geprüfte und eine ungeprüfte Frage dazu, damit der Test nicht vom Stand der Bank abhängt
   const bank: Question[] = [...BANK, { ...BANK[0], id: 'test-reviewed', status: 'reviewed' }, { ...BANK[0], id: 'test-design', status: 'design' }];
   const without = candidates(bank, GENERATORS, {}), with_ = candidates(bank, GENERATORS, { design: true });
@@ -414,7 +414,7 @@ test('Fragen: Die richtige Antwort verrät sich nicht durch ihre Länge', () => 
   // Wie im Stereo-Quiz: Ist die richtige Antwort deutlich länger und ausführlicher als die falschen,
   // erkennt man sie ohne Wissen. Geprüft für Fragen mit einer richtigen Textantwort ab 30 Zeichen.
   const error = [];
-  for (const q of BANK.filter((x) => x.correct.length === 1 && !['text-image', 'image-image'].includes(x.typ))) {
+  for (const q of BANK.filter((x) => x.correct.length === 1 && !['text-image', 'image-image'].includes(x.type))) {
     const L = q.answers.map((a) => text((a as string)).length);
     const r = L[q.correct[0]];
     const f = L.filter((_, i) => i !== q.correct[0]);
@@ -428,14 +428,14 @@ test('Fragen: auch auf Englisch verrät die Länge die richtige Antwort nicht', 
   // eigener Prozess ohne die Vorgabe aus tests/german.ts: die Texte stehen mit dem Laden fest
   const code = `const { BANK } = await import('./src/quiz-bank.ts');
     const text = (h) => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
-    const fehler = BANK.filter((q) => q.richtig.length === 1 && !['text-bild', 'bild-bild'].includes(q.typ)).flatMap((q) => {
-      const L = q.antworten.map((a) => text(a).length), r = L[q.richtig[0]], f = L.filter((_, i) => i !== q.richtig[0]);
+    const fehler = BANK.filter((q) => q.correct.length === 1 && !['text-image', 'image-image'].includes(q.type)).flatMap((q) => {
+      const L = q.answers.map((a) => text(a).length), r = L[q.correct[0]], f = L.filter((_, i) => i !== q.correct[0]);
       const mittel = f.reduce((s, x) => s + x, 0) / f.length;
       return r >= 30 && r > 1.3 * mittel ? [q.id] : [];
     });
-    console.log(JSON.stringify({ erste: BANK[0].frage, fehler }));`;
+    console.log(JSON.stringify({ first: BANK[0].question, error: fehler }));`;
   const from_ = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }));
-  assert.match(from_.erste, /^How /, 'englische Texte geladen');
+  assert.match(from_.first, /^How /, 'englische Texte geladen');
   assert.deepEqual(from_.error, []);
 });
 

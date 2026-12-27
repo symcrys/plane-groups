@@ -187,9 +187,9 @@ test('Link-Adresse: Vorgabe kurz, veränderte Struktur ausgeschrieben, hin und z
   assert.equal(z2.structure.preset, 'kagome');
   assert.equal(likePreset(structureStart(z2.structure.preset)), true);
   assert.deepEqual(structureStart(z2.structure.preset).basis, structureStart('kagome').basis);
-  // ohne v: die Vorgabe des Starts
+  // ohne p: die Vorgabe des Starts
   const alt = startState();
-  applyHash(alt, h.replace('v=kagome&', ''));
+  applyHash(alt, h.replace('p=kagome&', ''));
   assert.equal(alt.structure.preset, 'triangle1');
   assert.equal(alt.structure.basis.length, 4);
   // Vorgabe mit Schalter
@@ -420,9 +420,9 @@ test('Füllen: gleiche Händigkeit und Spiegelbild in zwei Farben, in der Tapete
   const r = symmetry(s);
   const colored = structurePanelB(s, COLORS, r, 1, { fill: true }).svg;
   assert.ok(colored.includes(`fill="${COLORS.upper}" fill-opacity="0.16"`) && colored.includes(`fill="${COLORS.accent2}" fill-opacity="0.16"`));
-  const tapete = structurePanelB(s, COLORS, r, 1, { fill: true, monochrome: true }).svg;
-  assert.ok(tapete.includes(`fill="${COLORS.upper}" fill-opacity="0.16"`));
-  assert.ok(!tapete.includes(`fill="${COLORS.accent2}" fill-opacity="0.16"`), 'ohne eigene Farbe für Spiegelbilder');
+  const wallpaper = structurePanelB(s, COLORS, r, 1, { fill: true, monochrome: true }).svg;
+  assert.ok(wallpaper.includes(`fill="${COLORS.upper}" fill-opacity="0.16"`));
+  assert.ok(!wallpaper.includes(`fill="${COLORS.accent2}" fill-opacity="0.16"`), 'ohne eigene Farbe für Spiegelbilder');
 });
 
 test('Füllen: die Bilder liegen in der konventionellen Zelle, auch wenn sie von der gegebenen abweicht', () => {
@@ -483,13 +483,13 @@ test('Link: „Darstellung“, Zoom und Einrasten gelten in allen Modi, mit dens
   applyHash(z, '#m=structure&p=graphene&col=0&pe=1&wall=1&fill=1&zoomA=3&snap=0&zoomB=2');
   assert.deepEqual([z.colors, z.patternElements, z.wallpaper, z.aeFill, z.zoomA, z.snap, z.zoomB], [false, true, true, true, 3, false, 2]);
   const h = hashOf(z);
-  for (const k of ['color=0', 'mel=1', 'tap=1', 'fill=1', 'zoomA=3', 'rast=0', 'zoomB=2']) assert.ok(h.includes(k), `${k} in ${h}`);
+  for (const k of ['col=0', 'pe=1', 'wall=1', 'fill=1', 'zoomA=3', 'snap=0', 'zoomB=2']) assert.ok(h.includes(k), `${k} in ${h}`);
   // die alten Schlüssel lupe und zoom gelten nicht mehr (#162)
   const alt = startState(); applyHash(alt, '#m=structure&p=graphene&loupe=1&zoom=2');
   assert.deepEqual([alt.zoomA, alt.zoomB], [1, 1]);
   // Schalter nur von „Ebenengruppen“ stehen nicht im Link des anderen Modus; Einrasten ist seit #130 gemeinsam
   z.elements = false; z.object = false; z.au = true; z.orbit = true;
-  assert.ok(!/[&#](el|obj|ae|orbit)=/.test(hashOf(z)), hashOf(z));
+  assert.ok(!/[&#](el|obj|au|orbit)=/.test(hashOf(z)), hashOf(z));
   // Startwerte bleiben aus dem Link
   const z0 = startState(); z0.mode = 'structure';
   assert.equal(hashOf(z0), `#m=structure&p=${z0.structure.preset}`);

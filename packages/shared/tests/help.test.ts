@@ -19,7 +19,7 @@ test('pruefeTooltips: jedes Bedienelement mit id hat einen Tooltip oder ist Ausn
   assert.deepEqual(checkTooltips(HTML, tips, { without: ['help-open', 'intro-close'] }), []);
   // fehlend: Link, Schliessen und Textfeld; versteckte Eingaben und Elemente ohne id zählen nicht
   assert.deepEqual(checkTooltips(HTML, { 'angle-btn': 'x', lat: 'x', group: 'x' }), [
-    'a#help-open: kein Tooltip', 'button#intro-close: kein Tooltip', 'textarea#notiz: kein Tooltip',
+    'a#help-open: kein Tooltip', 'button#intro-close: kein Tooltip', 'textarea#memoText: kein Tooltip',
   ]);
 });
 
@@ -40,8 +40,8 @@ test('pruefeTooltips: Höchstlänge ohne Auszeichnung, Entitäten als ein Zeiche
   assert.deepEqual(checkTooltips(HTML, tips, { without: ['help-open', 'intro-close'], max: 200 }), []);
   assert.deepEqual(checkTooltips(HTML, tips, { without: ['help-open', 'intro-close'], longer: ['lat'] }), []);
   assert.deepEqual(checkTooltips(HTML, tips, { without: ['help-open', 'intro-close'], longer: ['lat', 'group', 'isMissing'] }), [
-    'gruppe: Ausnahme der Länge, aber nur 1 Zeichen (aus „laenger“ streichen)',
-    'fehlt: Ausnahme der Länge ohne Tooltip',
+    'group: Ausnahme der Länge, aber nur 1 Zeichen (aus „laenger“ streichen)',
+    'isMissing: Ausnahme der Länge ohne Tooltip',
   ]);
   const lang = { ...tips, lat: 'x'.repeat(161) };
   assert.deepEqual(checkTooltips(HTML, lang, { without: ['help-open', 'intro-close'], longer: ['lat'] }), ['lat: Tooltip mit 161 Zeichen, länger als 160']);
@@ -49,7 +49,7 @@ test('pruefeTooltips: Höchstlänge ohne Auszeichnung, Entitäten als ein Zeiche
 
 test('pruefeTooltips: title neben einem Tooltip, Ausnahmen dürfen eines haben', () => {
   const html = '<button id="with" type="button" title="alt">A</button><a id="help" href="h.html" title="Hilfe">?</a>';
-  assert.deepEqual(checkTooltips(html, { with: 'Tooltip.' }, { without: ['help'] }), ['button#mit: title und Tooltip (title entfernen)']);
+  assert.deepEqual(checkTooltips(html, { with: 'Tooltip.' }, { without: ['help'] }), ['button#with: title und Tooltip (title entfernen)']);
 });
 
 test('pruefeTooltips: Attribute genau gelesen, Kommentare übergangen', () => {
@@ -59,7 +59,7 @@ test('pruefeTooltips: Attribute genau gelesen, Kommentare übergangen', () => {
 <input data-type="hidden" id="visible">
 <input type=HIDDEN id="hidden">
 <button id="arrow" data-x="1>2">P</button>`;
-  assert.deepEqual(checkTooltips(html, { bar: 'x' }), ['input#ohneAnf: kein Tooltip', 'input#sichtbar: kein Tooltip', 'button#pfeil: kein Tooltip']);
+  assert.deepEqual(checkTooltips(html, { bar: 'x' }), ['input#ohneAnf: kein Tooltip', 'input#visible: kein Tooltip', 'button#arrow: kein Tooltip']);
 });
 
 test('pruefeTooltips: benannte Entitäten mit Ziffern und Zeichen mit Querstrich zählen als eines', () => {

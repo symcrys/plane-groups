@@ -171,13 +171,13 @@ a.helpbtn { display: inline-grid; place-items: center; text-decoration: none; }
 .walkthrough-guess button { text-align: left; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 7px; padding: 6px 10px; font-size: 0.85rem; cursor: pointer; }
 .walkthrough-guess button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .walkthrough-guess button[aria-disabled="true"] { cursor: default; }
-.walkthrough-tun:disabled { opacity: 0.45; cursor: default; }
+.walkthrough-do:disabled { opacity: 0.45; cursor: default; }
 .walkthrough-why { margin: -4px 0 8px; font-size: 0.78rem; color: var(--muted); }
 .walkthrough-guess button.correct { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .walkthrough-guess button.wrong { color: var(--muted); border-style: dashed; box-shadow: none; border-color: var(--line); }
 .walkthrough-mark { color: var(--accent); font-weight: 600; white-space: nowrap; }
-.walkthrough-deine { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
-.walkthrough-tun { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.walkthrough-yours { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
+.walkthrough-do { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .walkthrough-result p { margin: 6px 0; font-size: 0.86rem; }
 .walkthrough-observation { font-weight: 600; }
 .walkthrough-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
@@ -255,19 +255,19 @@ a.helpbtn { display: inline-grid; place-items: center; text-decoration: none; }
 .tools button.sym svg { display: block; width: 18px; height: 18px; }
 /* Export als ein Knopf mit Menü (exportMenue, js/page.ts; Leitfaden Abschn. 4 und 5.1) */
 .tools.export { position: relative; }
-.tools .exportknopf::after { content: '▾'; content: '▾' / ''; margin-left: 5px; font-size: 0.75em; }
-.exportmenue {
+.tools .export-button::after { content: '▾'; content: '▾' / ''; margin-left: 5px; font-size: 0.75em; }
+.export-menu {
   position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: grid; min-width: 190px; padding: 4px;
   background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
 }
-.exportmenue[hidden] { display: none; }
-.exportmenue.links { right: auto; left: 0; }
-.tools .exportmenue button {
+.export-menu[hidden] { display: none; }
+.export-menu.links { right: auto; left: 0; }
+.tools .export-menu button {
   border: 0; border-radius: 5px; background: transparent; color: var(--ink); text-align: left; white-space: nowrap;
   padding: 6px 10px; font-size: 0.85rem; min-height: var(--ziel, 32px);
 }
-.tools .exportmenue button:hover, .tools .exportmenue button:focus-visible { background: var(--surface); }
-.tools .exportmenue button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tools .export-menu button:hover, .tools .export-menu button:focus-visible { background: var(--surface); }
+.tools .export-menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 12px 10px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
 .lg { display: inline-flex; align-items: center; gap: 6px; }
 .lg .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }

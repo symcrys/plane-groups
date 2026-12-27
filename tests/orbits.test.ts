@@ -127,7 +127,7 @@ test('Vertreter: aus jeder Vorgabe, umgerechnet auf die konventionelle Zelle, je
     assert.ok(equalSets(writeOut(g, M, vt), u.basis), `${v.id}: ausgeschrieben wie vorher`);
     if (ORBITS[v.id] !== undefined) assert.equal(vt.length, ORBITS[v.id], `${v.id}: Bahnen`);
   }
-  assert.deepEqual(changed.sort(), ['triangle3', 'third', 'fish', 'weave'], 'Vorgaben mit anderer Zelle oder anderem Ursprung');
+  assert.deepEqual(changed.sort(), ['fish', 'third', 'triangle3', 'weave'], 'Vorgaben mit anderer Zelle oder anderem Ursprung');
 });
 
 test('Umrechnen von der primitiven auf die zentrierte Zelle: die Vertreter ergänzen die Bilder unter der Zentrierung', () => {

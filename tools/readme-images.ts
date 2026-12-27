@@ -4,7 +4,7 @@
 //
 //   node tools/readme-images.ts            (im Ordner der App)
 //
-// Braucht Playwright mit Chromium (wie tools/notes-pdf.ts); mit CHROMIUM_PFAD=<Pfad> ein anderer Chromium.
+// Braucht Playwright mit Chromium (wie tools/notes-pdf.ts); mit CHROMIUM_PATH=<Pfad> ein anderer Chromium.
 
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -52,7 +52,7 @@ export const IMAGES: Figure[] = [
 
 const WIDTH = 1440, HEIGHT = 860;
 
-export async function readmeImages(root: string, images: Figure[], chrome: string | undefined = process.env.CHROMIUM_PFAD) {
+export async function readmeImages(root: string, images: Figure[], chrome: string | undefined = process.env.CHROMIUM_PATH) {
   const require = createRequire(import.meta.url);
   const { chromium }: typeof import('playwright') = require('playwright');
   const srv = await server(root);

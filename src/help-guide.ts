@@ -209,7 +209,7 @@ export const AREAS: HelpArea[] = [
     ],
   },
   {
-    id: 'tools', mode: 'structure', title: t('Werkzeuge', 'Tools'), viewport: '.tools',
+    id: 'tools', mode: 'structure', title: t('Werkzeuge', 'Tools'), viewport: '.toolbar',
     entryList: [
       { showIt: '#s-tool-shift', name: t('Werkzeuge', 'Tools'), text: t('<b>Wählen und ziehen</b>: Motiv antippen wählt es, Ziehen verschiebt es, Ziehen ins Leere verschiebt bei Zoom den Ausschnitt. <b>Hinzufügen</b>: eine Stelle antippen setzt ein neues Motiv mit den Einstellungen der Basis.', '<b>Select</b>: tapping a motif selects it, dragging moves it, dragging empty space moves the view when zoomed. <b>Add</b>: tapping a place puts a new motif there with the settings of the basis.') },
       { showIt: '#undo', name: t('Bearbeiten', 'Edit'), text: t('<b>Rückgängig</b> nimmt die letzte Änderung an den Motiven zurück, <b>Entfernen</b> und <b>Alle Motive</b> leeren die Basis teilweise oder ganz.', '<b>Undo</b> takes back the last change of the motifs, <b>Remove</b> and <b>All motifs</b> empty the basis partly or completely.') },
@@ -252,7 +252,7 @@ export const AREAS: HelpArea[] = [
     ],
   },
   {
-    id: 'tools', mode: 'design', title: t('Werkzeuge', 'Tools'), viewport: '.tools', urlState: DESIGN,
+    id: 'tools', mode: 'design', title: t('Werkzeuge', 'Tools'), viewport: '.toolbar', urlState: DESIGN,
     entryList: [
       { showIt: '#s-tool-shift', name: t('Werkzeuge', 'Tools'), text: t('<b>Wählen und ziehen</b>: ein Bild antippen wählt seine Bahn, Ziehen verschiebt sie. <b>Hinzufügen</b>: eine Stelle antippen setzt ein neues Motiv mit allen Bildern. <b>Zeichnen</b>: Ziehen zeichnet einen Strich in der Farbe der Atomsorte, mit allen Operationen der Gruppe. <b>Radieren</b>: Ziehen entfernt die überfahrenen Stücke der Striche, an allen Kopien zugleich.', '<b>Select</b>: tapping an image selects its orbit, dragging moves it. <b>Add</b>: tapping a place puts a new motif there with all its images. <b>Draw</b>: dragging draws a stroke in the colour of the atom type, with all operations of the group. <b>Erase</b>: dragging removes the parts of the strokes you pass over, on all copies at once.') },
       { showIt: '#undo', name: t('Bearbeiten', 'Edit'), text: t('<b>Rückgängig</b> nimmt die letzte Änderung an Motiven oder Strichen zurück, <b>Entfernen</b> das gewählte Motiv mit allen Bildern; <b>Alle Motive</b> bzw. <b>Alle Striche</b> löschen, das jeweils andere bleibt. Striche stehen nur im Speicher des Browsers, nicht im Link.', '<b>Undo</b> takes back the last change of motifs or strokes, <b>Remove</b> deletes the selected motif with all its images; <b>All motifs</b> and <b>All strokes</b> delete these, the others stay. Strokes are only in the storage of the browser, not in the link.') },

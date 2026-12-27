@@ -6,16 +6,16 @@ class Button {
   id: string;
   disabled: boolean;
   tabIndex: number;
-  klicks: number;
+  clicks: number;
   attr: Record<string, string>;
   constructor(id: string, selected: boolean) {
-    this.id = id; this.disabled = false; this.tabIndex = 0; this.klicks = 0;
+    this.id = id; this.disabled = false; this.tabIndex = 0; this.clicks = 0;
     this.attr = { role: 'tab', 'aria-selected': String(selected) };
   }
   getAttribute(n: string) { return this.attr[n] ?? null; }
   setAttribute(n: string, w: string) { this.attr[n] = w; }
   focus() { g.document.activeElement = this; }
-  click() { this.klicks++; }
+  click() { this.clicks++; }
 }
 const g: Record<string, any> = globalThis;
 g.document = { activeElement: null };
@@ -47,7 +47,7 @@ test('Tabs: Pfeiltasten mit Umlauf, Pos1 und Ende; gesperrte Tabs übersprungen;
   const { tabs, press, m } = buildUp();
   tabs[0].focus();
   assert.ok(press('ArrowRight'));
-  assert.equal(g.document.activeElement, tabs[1]); assert.equal(tabs[1].klicks, 1);
+  assert.equal(g.document.activeElement, tabs[1]); assert.equal(tabs[1].clicks, 1);
   m.markIt('tab-b');
   assert.deepEqual(tabs.map((t) => t.attr['aria-selected']), ['false', 'true', 'false']);
   assert.deepEqual(tabs.map((t) => t.tabIndex), [-1, 0, -1]);
@@ -64,7 +64,7 @@ test('Tabs: der schon gewählte Tab wird nicht noch einmal ausgelöst', () => {
   const { tabs, press } = buildUp();
   tabs[1].focus();
   press('ArrowLeft');
-  assert.equal(tabs[0].klicks, 0);
+  assert.equal(tabs[0].clicks, 0);
 });
 
 test('Tabs: Grenzfälle (#81)', () => {
