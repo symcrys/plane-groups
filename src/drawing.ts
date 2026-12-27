@@ -32,19 +32,19 @@ export type Colors = { paper: string, ink: string, muted: string, line: string, 
 /** Rechteck x0, y0, x1, y1. */
 export type Box = [number, number, number, number];
 /** Drehpunkt in Tafel A, im Aufbau mit den sichtbaren Zähligkeiten und neu (gerade hinzugekommen). */
-export type VisibleRotationPoint = RotationPoint & { orders?: number[], neu?: boolean };
+export type VisibleRotationPoint = RotationPoint & { orders?: number[], fresh?: boolean };
 /** Linie in Tafel A, im Aufbau mit neu (gerade hinzugekommen). */
-export type VisibleLine = Line & { neu?: boolean };
+export type VisibleLine = Line & { fresh?: boolean };
 /** Gezeigte Symmetrieelemente. */
-export type ElementSelection = { drehpunkte: VisibleRotationPoint[], lines: VisibleLine[] };
+export type ElementSelection = { rotationPoints: VisibleRotationPoint[], lines: VisibleLine[] };
 /** Bild des Objekts: Stelle, Matrix, eigentlich (Drehung/Translation), Index der Operation in g.alle. */
-export type Figure = { punkt: Vec2, R: Mat2, actually: boolean, index: number };
+export type Figure = { point: Vec2, R: Mat2, actually: boolean, index: number };
 /** Weg des Fähnchens unter einer Operation (weg()). */
-export type Path = { teile: Vec2[][], between: { p: Vec2, op: Op } | null };
+export type Path = { parts: Vec2[][], between: { p: Vec2, op: Op } | null };
 /** Operation der ITA-Liste: nr (Nummer in der Liste), zentr (Zentrierungsvektor oder null). */
-export type ItaOperation = { op: Op, nr: number, centr: Vec2 | null };
+export type ItaOperation = { op: Op, no: number, centr: Vec2 | null };
 /** Bild im Schritt für Schritt (schrittDaten()). */
-export type StepImage = ItaOperation & { punkt: Vec2, index: number, equal: number | null, gitter: boolean };
+export type StepImage = ItaOperation & { point: Vec2, index: number, equal: number | null, lattice: boolean };
 /**
  * Erklärung eines Elements als C = A ∘ B (erklaerungsDaten()).
  */
@@ -52,14 +52,14 @@ export type ExplanationAB = { art?: undefined, key_: string, element: OpElement,
 /**
  * Erklärung einer Gitterkopie C = t ∘ V ∘ t⁻¹ (kopieDaten()).
  */
-export type ExplanationCopy = { art: 'kopie', key_: string, element: OpElement, depth: number, C: Op, V: Op, t: Vec2, T: Op, model_: { key_: string, element: OpElement }, chain: never[], start: Vec2, paths: Record<string, Path>, generators: false };
+export type ExplanationCopy = { art: 'copy', key_: string, element: OpElement, depth: number, C: Op, V: Op, t: Vec2, T: Op, model_: { key_: string, element: OpElement }, chain: never[], start: Vec2, paths: Record<string, Path>, generators: false };
 export type Explanation = ExplanationAB | ExplanationCopy;
 /** Gittervektoren in Bildschirmrichtungen (a = 1). */
 export type Metric = { a: Cartesian<Vec2>, b: Cartesian<Vec2> };
 /**
  * Ansicht: Massstab s, Bildgrösse; zuBild: Bruchkoordinaten → Bildpunkt, vonBild umgekehrt.
  */
-export type View = { s: number, groesse: number, toImage: (p: Vec2) => Vec2, fromImage: (q: Vec2) => Vec2, above?: Vec2 };
+export type View = { s: number, size: number, toImage: (p: Vec2) => Vec2, fromImage: (q: Vec2) => Vec2, above?: Vec2 };
 
 // ---------------------------------------------------------------------------------------------
 // Metrik und Ansicht
@@ -101,7 +101,7 @@ export function view(M: Metric, box: [number, number, number, number], size: num
   const ox = (size - s * (x1 - x0)) / 2 - s * x0;
   const oy = (size - s * (y1 - y0)) / 2 - s * y0;
   return {
-    s, groesse: size,
+    s, size: size,
     toImage: (p) => { const c = cart(M, p); return [ox + s * c[0], oy + s * c[1]]; },
     fromImage: (q) => fractionOf(M, ([(q[0] - ox) / s, (q[1] - oy) / s] as Cartesian<Vec2>)),
   };
@@ -150,24 +150,24 @@ export function viewDirection(system: System, normal_: Vec2) {
 }
 
 /** Symmetrieelemente der Zellen [0, n]², Doppelte an gemeinsamen Kanten entfernt. */
-export function elementsInRange(g: Group, n: number): { drehpunkte: RotationPoint[], lines: Line[] } {
+export function elementsInRange(g: Group, n: number): { rotationPoints: RotationPoint[], lines: Line[] } {
   const e = elements(g);
   const rot: RotationPoint[] = [];
   const lines: Line[] = [];
   const key_ = new Set();
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-    for (const d of e.drehpunkte) {
-      const p: Vec2 = [d.punkt[0] + i, d.punkt[1] + j];
+    for (const d of e.rotationPoints) {
+      const p: Vec2 = [d.point[0] + i, d.point[1] + j];
       const k = `d${p.map((v) => v.toFixed(6))}`;
-      if (!key_.has(k)) { key_.add(k); rot.push({ ...d, punkt: p }); }
+      if (!key_.has(k)) { key_.add(k); rot.push({ ...d, point: p }); }
     }
     for (const l of e.lines) {
       const s = (l.segment.map((q) => [q[0] + i, q[1] + j]) as [Vec2, Vec2]);
       const k = `l${[...s].sort((u, v) => u[0] - v[0] || u[1] - v[1]).flat().map((v) => v.toFixed(6))}`;
-      if (!key_.has(k)) { key_.add(k); lines.push({ ...l, segment: s, punkt: [l.punkt[0] + i, l.punkt[1] + j] }); }
+      if (!key_.has(k)) { key_.add(k); lines.push({ ...l, segment: s, point: [l.point[0] + i, l.point[1] + j] }); }
     }
   }
-  return { drehpunkte: rot, lines };
+  return { rotationPoints: rot, lines };
 }
 
 /**
@@ -194,15 +194,15 @@ export function rotSymbol(n: number, q: Vec2, color: string, edge: string, k: nu
 export function visible(g: Group, n: number, buildUp: number): ElementSelection {
   if (!(buildUp > 0)) return elementsInRange(g, n);
   const a = buildUpElements(g, n, buildUp);
-  return { drehpunkte: a.drehpunkte.map((d) => ({ ...d, n: Math.max(...d.orders) })), lines: a.lines };
+  return { rotationPoints: a.rotationPoints.map((d) => ({ ...d, n: Math.max(...d.orders) })), lines: a.lines };
 }
 
 /**
  * SVG einer Linie (Spiegel- oder Gleitspiegellinie) zwischen zwei Bildpunkten; k vergrössert Strich und Strichelung.
  */
 function lineSVG(p: Vec2, q: Vec2, art: string, color: string, width: number | null = null, k: number = 1) {
-  const b = f2((width ?? (art === 'spiegel' ? 2.8 : 2)) * k);
-  return art === 'spiegel'
+  const b = f2((width ?? (art === 'mirror' ? 2.8 : 2)) * k);
+  return art === 'mirror'
     ? `<line x1="${f2(p[0])}" y1="${f2(p[1])}" x2="${f2(q[0])}" y2="${f2(q[1])}" stroke="${color}" stroke-width="${b}" stroke-linecap="round"/>`
     : `<line x1="${f2(p[0])}" y1="${f2(p[1])}" x2="${f2(q[0])}" y2="${f2(q[1])}" stroke="${color}" stroke-width="${b}" stroke-dasharray="${f2(8 * k)} ${f2(5 * k)}"/>`;
 }
@@ -218,20 +218,20 @@ export function elementsSVG(g: Group, el: ElementSelection, A: View, colors: Col
   const colorOf = (pos: number) => (withColors ? colors.dir[pos - 1] : colors.ink);
   const lines = el.lines.map((l) => {
     const [p, q] = l.segment.map(A.toImage);
-    const c = colorOf(viewDirection(sys, l.normale));
-    if (!l.neu) return lineSVG(p, q, l.art, c, null, k);
-    return `<g class="neu">${lineSVG(p, q, 'spiegel', colors.accent2, 9, k).replace('<line', '<line stroke-opacity="0.28"')}${lineSVG(p, q, l.art, c, null, k)}</g>`;
+    const c = colorOf(viewDirection(sys, l.normal));
+    if (!l.fresh) return lineSVG(p, q, l.art, c, null, k);
+    return `<g class="fresh">${lineSVG(p, q, 'mirror', colors.accent2, 9, k).replace('<line', '<line stroke-opacity="0.28"')}${lineSVG(p, q, l.art, c, null, k)}</g>`;
   });
-  const rot = el.drehpunkte.map((d) => {
-    const q = A.toImage(d.punkt);
+  const rot = el.rotationPoints.map((d) => {
+    const q = A.toImage(d.point);
     const ordn = [...(d.orders ?? [d.n])].sort((u, v) => v - u);
-    const halo = d.neu ? `<circle class="neu" cx="${f2(q[0])}" cy="${f2(q[1])}" r="${f2(13 * k)}" fill="${colors.accent2}" fill-opacity="0.3"/>` : '';
+    const halo = d.fresh ? `<circle class="fresh" cx="${f2(q[0])}" cy="${f2(q[1])}" r="${f2(13 * k)}" fill="${colors.accent2}" fill-opacity="0.3"/>` : '';
     // mehrere Zähligkeiten am selben Punkt (Aufbau): die grösste vergrössert, die übrigen hell darin
     if (ordn.length === 1) return halo + rotSymbol(ordn[0], q, colorOf(1), colors.paper, k, k);
     return halo + rotSymbol(ordn[0], q, colorOf(1), colors.paper, 1.45 * k, k)
       + ordn.slice(1).map((n) => rotSymbol(n, [q[0], q[1] + (ordn[0] === 3 ? 1.5 * k : 0)], colors.paper, colorOf(1), 0.6 * k, k)).join('');
   });
-  return `<g class="elemente"${dimmed ? ' opacity="0.35"' : ''}>${lines.join('')}${rot.join('')}</g>`;
+  return `<g class="elements"${dimmed ? ' opacity="0.35"' : ''}>${lines.join('')}${rot.join('')}</g>`;
 }
 
 /** Echte Teiler > 1 und die Zahl selbst (Zähligkeiten an einem Drehpunkt): 6 → [6, 3, 2]. */
@@ -242,23 +242,23 @@ const divisor = (n: number) => [6, 4, 3, 2].filter((k) => k <= n && n % k === 0)
  * An einem Drehpunkt erscheinen die Zähligkeiten, die bis dahin entstanden sind; eine, die
  * eine andere teilt, entfällt (2 und 3 → beide, 2 und 6 → 6). neu: genau in diesem Schritt.
  */
-export function buildUpElements(g: Group, n: number, step: number): { drehpunkte: (RotationPoint & { orders: number[], neu: boolean })[], lines: VisibleLine[] } {
+export function buildUpElements(g: Group, n: number, step: number): { rotationPoints: (RotationPoint & { orders: number[], fresh: boolean })[], lines: VisibleLine[] } {
   const e = elementsInRange(g, n);
   const h = derivation(g);
   const rotationPoints = [];
-  for (const d of e.drehpunkte) {
+  for (const d of e.rotationPoints) {
     // jede Zähligkeit eines gezeichneten Drehpunkts hat eine Klasse in herkunft()
-    const st = new Map(divisor(d.n).map((k) => [k, (h.classes.get(classKeys(g, { n: k, punkt: d.punkt })) as number)]));
+    const st = new Map(divisor(d.n).map((k) => [k, (h.classes.get(classKeys(g, { n: k, point: d.point })) as number)]));
     const there = [...st.keys()].filter((k) => (st.get(k) as number) <= step);
     const show = there.filter((k) => !there.some((m) => m !== k && m % k === 0));
-    if (show.length) rotationPoints.push({ ...d, orders: show, neu: show.some((k) => st.get(k) === step) });
+    if (show.length) rotationPoints.push({ ...d, orders: show, fresh: show.some((k) => st.get(k) === step) });
   }
   const lines = [];
   for (const l of e.lines) {
     const s = (stepOf(g, l) as number); // jede gezeichnete Linie hat einen Schritt
-    if (s <= step) lines.push({ ...l, neu: s === step });
+    if (s <= step) lines.push({ ...l, fresh: s === step });
   }
-  return { drehpunkte: rotationPoints, lines };
+  return { rotationPoints: rotationPoints, lines };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -266,7 +266,7 @@ export function buildUpElements(g: Group, n: number, step: number): { drehpunkte
 // ---------------------------------------------------------------------------------------------
 
 /** Fähnchen in Bildpunkten, Fuss im Ursprung: Stange nach oben, Fahne nach rechts. */
-const FLAG: { rod: Vec2[], fahne: Vec2[] } = { rod: [[0, 0], [0, -22]], fahne: [[0, -22], [11, -17], [0, -12]] };
+const FLAG: { rod: Vec2[], flag: Vec2[] } = { rod: [[0, 0], [0, -22]], flag: [[0, -22], [11, -17], [0, -12]] };
 /** Grösste Ausdehnung eines Objekts vom Fusspunkt, in Bildpunkten bei Massstab 1 (aus der Zeit der Ornamente als Form, bleibt, damit sich die Ansicht nicht ändert). */
 const REACH = 30;
 /** Umriss aller Formen des Objekts ungedreht, Fuss im Ursprung, in Bildpunkten bei Massstab 1: [x0, y0, x1, y1] (Treffer beim Ziehen). */
@@ -287,12 +287,12 @@ const OBJECT_LENGTH = (0.8 * PATTERN_WIDTH) / 500;
  * „Herkunft der Elemente“. Dann zeigt Tafel A das Objekt in fester Grösse (wie die Fähnchen der
  * Erklärungen), die eigene Zeichnung nicht, und der Zoom ruht.
  */
-export const explaining = (z: Pick<AppState, 'schritt' | 'objekt' | 'aufbau' | 'elemente' | 'herkunft'>) => (z.schritt > 0 && z.objekt) || (z.aufbau > 0 && z.elemente) || (z.herkunft && z.elemente);
+export const explaining = (z: Pick<AppState, 'step' | 'object' | 'buildUp' | 'elements' | 'derivation'>) => (z.step > 0 && z.object) || (z.buildUp > 0 && z.elements) || (z.derivation && z.elements);
 
 /**
  * „Schritt für Schritt“ wirkt: gewählt und mit Objekt (die drei Erklärungen schliessen sich aus, state.ts).
  */
-export const stepActs = (z: Pick<AppState, 'schritt' | 'objekt'>) => z.schritt > 0 && z.objekt;
+export const stepActs = (z: Pick<AppState, 'step' | 'object'>) => z.step > 0 && z.object;
 
 /**
  * Massstab des Objekts (für objektSVG) in der Ansicht A: Grösse groesse (Regler, Link `og`) im Gitter
@@ -317,13 +317,13 @@ export const NEIGHBOUR_MARGIN = 1 / 3;
  */
 export function images(g: Group, p: Vec2, lo: number, hi: number, edge: number = 0.08): Figure[] {
   const out: Figure[] = [];
-  for (const [index, op] of g.alle.entries()) {
+  for (const [index, op] of g.all.entries()) {
     const q0 = applyTo(op, p).map(mod1);
     const d = op.R[0][0] * op.R[1][1] - op.R[0][1] * op.R[1][0];
     for (let i = Math.floor(lo - 1); i <= Math.ceil(hi); i++) for (let j = Math.floor(lo - 1); j <= Math.ceil(hi); j++) {
       const q: Vec2 = [q0[0] + i, q0[1] + j];
       if (q[0] < lo - edge || q[0] > hi + edge || q[1] < lo - edge || q[1] > hi + edge) continue;
-      out.push({ punkt: q, R: op.R, actually: d > 0, index });
+      out.push({ point: q, R: op.R, actually: d > 0, index });
     }
   }
   return out;
@@ -335,17 +335,17 @@ export function images(g: Group, p: Vec2, lo: number, hi: number, edge: number =
  * je Teil [Befehle, Art]: 'fill' gefüllt, 'stroke' Linie, 'loch' gefüllt in der Papierfarbe.
  * Befehle: [Buchstabe, ...Punkte] mit M, L, Q, C, Z.
  */
-export const ORNAMENTS: Record<string, [[string, ...Vec2[]][], 'stroke' | 'fill' | 'ader' | 'loch'][]> = {
-  blatt: [
+export const ORNAMENTS: Record<string, [[string, ...Vec2[]][], 'stroke' | 'fill' | 'ader' | 'hole'][]> = {
+  leaf: [
     [[['M', [0, 0]], ['Q', [1, -6], [4, -9]]], 'stroke'],
     [[['M', [4, -9]], ['C', [-1, -15], [3, -23], [13, -26]], ['C', [14, -17], [11, -11], [4, -9]], ['Z']], 'fill'],
     [[['M', [4, -9]], ['Q', [8, -16], [13, -26]]], 'ader'],
   ],
-  tropfen: [
+  drop: [
     [[['M', [0, -1]], ['C', [-9, -4], [-9, -17], [0, -20]], ['C', [8, -22], [12, -13], [7, -7]], ['C', [5, -4], [5, -1], [9, 2]], ['C', [4, 3], [1, 1], [0, -1]], ['Z']], 'fill'],
-    [[['M', [-1.5, -11]], ['C', [-1.5, -14], [3, -14], [3, -11]], ['C', [3, -8], [-1.5, -8], [-1.5, -11]], ['Z']], 'loch'],
+    [[['M', [-1.5, -11]], ['C', [-1.5, -14], [3, -14], [3, -11]], ['C', [3, -8], [-1.5, -8], [-1.5, -11]], ['Z']], 'hole'],
   ],
-  ranke: [
+  tendril: [
     [[['M', [0, 0]], ['C', [-1, -9], [4, -16], [11, -17]], ['C', [17, -18], [19, -11], [15, -9]], ['C', [12, -7], [10, -10], [12, -12]]], 'stroke'],
     [[['M', [3, -10]], ['C', [-4, -11], [-6, -17], [-3, -21]], ['C', [1, -18], [3, -14], [3, -10]], ['Z']], 'fill'],
   ],
@@ -372,19 +372,19 @@ export function ornamentSVG(form: string, T: (v: Vec2) => Vec2, color: string, p
     const d = commands.map(([c, ...ps]) => c + ps.map((v) => pt(T(v))).join(' ')).join('');
     if (art === 'stroke') return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${f2(2.2 * scaleBar)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (art === 'ader') return `<path d="${d}" fill="none" stroke="${paper}" stroke-width="${f2(0.9 * scaleBar)}" stroke-linecap="round" stroke-opacity="0.8"/>`;
-    return `<path d="${d}" fill="${art === 'loch' ? paper : color}" fill-opacity="${art === 'loch' ? 1 : 0.9}" stroke="${art === 'loch' ? paper : color}" stroke-width="${f2(0.8 * scaleBar)}" stroke-linejoin="round"/>`;
+    return `<path d="${d}" fill="${art === 'hole' ? paper : color}" fill-opacity="${art === 'hole' ? 1 : 0.9}" stroke="${art === 'hole' ? paper : color}" stroke-width="${f2(0.8 * scaleBar)}" stroke-linejoin="round"/>`;
   }).join('');
 }
 
 /** Formen des Objekts: Fähnchen und Kreis mit Komma (ITA). Die Ornamente gibt es nur als Motive (motifs.ts). */
-export const SHAPES = ['fahne', 'komma'];
+export const SHAPES = ['flag', 'comma'];
 
 /**
  * SVG eines Objekts (Fähnchen oder Kreis mit Komma) am Bildpunkt q, gedreht/gespiegelt mit Mc.
  */
 export function objectSVG(form: string, q: Vec2, Mc: Mat2, actually: boolean, color: string, paper: string, scaleBar: number = 1) {
   const T = (v: Vec2): Vec2 => [q[0] + scaleBar * (Mc[0][0] * v[0] + Mc[0][1] * v[1]), q[1] + scaleBar * (Mc[1][0] * v[0] + Mc[1][1] * v[1])];
-  if (form === 'komma') {
+  if (form === 'comma') {
     const r = 7 * scaleBar;
     const comma = actually ? '' : (() => {
       // Komma im Kreis: Punkt mit Schwanz (ITA: Spiegelbild)
@@ -393,7 +393,7 @@ export function objectSVG(form: string, q: Vec2, Mc: Mat2, actually: boolean, co
     })();
     return `<circle cx="${f2(q[0])}" cy="${f2(q[1])}" r="${f2(r)}" fill="${paper}" stroke="${color}" stroke-width="${f2(1.5 * scaleBar)}"/>${comma}`;
   }
-  const s = FLAG.rod.map(T); const f = FLAG.fahne.map(T);
+  const s = FLAG.rod.map(T); const f = FLAG.flag.map(T);
   return `<line x1="${f2(s[0][0])}" y1="${f2(s[0][1])}" x2="${f2(s[1][0])}" y2="${f2(s[1][1])}" stroke="${color}" stroke-width="${f2(2 * scaleBar)}" stroke-linecap="round"/>`
     + `<polygon points="${f.map(pt).join(' ')}" fill="${color}" fill-opacity="0.85" stroke="${color}" stroke-width="${f2(1 * scaleBar)}" stroke-linejoin="round"/>`
     + `<circle cx="${f2(q[0])}" cy="${f2(q[1])}" r="${f2(2.3 * scaleBar)}" fill="${color}"/>`;
@@ -408,9 +408,9 @@ function objectsSVG(g: Group, M: Metric, A: View, p: Vec2, lo: number, hi: numbe
   // nurSichtbar: Bilder ausserhalb des Bildes (mit Rand für die Grösse des Objekts) weglassen
   const pad = REACH * scaleBar;
   for (const b of images(g, p, lo, hi, edge)) {
-    const q = A.toImage(b.punkt);
+    const q = A.toImage(b.point);
     const [dx, dy] = A.above ?? [0, 0];
-    if (visibleOnly && (q[0] < -pad - dx || q[0] > A.groesse + pad + dx || q[1] < -pad - dy || q[1] > A.groesse + pad + dy)) continue;
+    if (visibleOnly && (q[0] < -pad - dx || q[0] > A.size + pad + dx || q[1] < -pad - dy || q[1] > A.size + pad + dy)) continue;
     const Mc = cartMatrix(M, b.R);
     const color = colorOf ? colorOf(b) : b.actually ? colors.upper : colors.accent2;
     out.push(objectSVG(form, q, Mc, b.actually, color, colors.paper, scaleBar));
@@ -437,17 +437,17 @@ const cellPoly = (A: View, i: number, j: number, n: number = 1) => ([[i, j], [i,
  * den Zellen, in dem alle erfüllt sind, schattiert (teil 'flaeche', unter den Elementen); die
  * Grenzlinien jeder Bedingung als Band (teil 'grenzen', über den Elementen).
  */
-export function aePartsSVG(g: Group, selection: number[], A: View, n: number, colors: Colors, part: 'flaeche' | 'grenzen' = 'flaeche') {
+export function aePartsSVG(g: Group, selection: number[], A: View, n: number, colors: Colors, part: 'area' | 'bounds' = 'area') {
   const selected = selection.map((i) => g.aeConditions[i]).filter(Boolean);
   if (!selected.length) return '';
   const box: Box = [0, 0, n, n];
   const areaSVG = range(selected.flatMap((b) => b.halfPlanes), box);
-  const parts = [`<g class="ae-teile${part === 'flaeche' ? '' : '-grenzen'}">`];
-  if (part === 'flaeche' && areaSVG.length > 2) {
+  const parts = [`<g class="au-parts${part === 'area' ? '' : '-bounds'}">`];
+  if (part === 'area' && areaSVG.length > 2) {
     parts.push(`<polygon points="${areaSVG.map((p) => pt(A.toImage(p))).join(' ')}" fill="${colors.accent2}" fill-opacity="0.22"/>`);
   }
   // Grenzlinien als Band über den Symmetrieelementen: sie liegen oft genau auf ihnen
-  if (part === 'grenzen') for (const b of selected) {
+  if (part === 'bounds') for (const b of selected) {
     for (const [cx, cy, c0] of b.halfPlanes) {
       // Grenzlinie cx·x + cy·y + c0 = 0: Punkt und Richtung
       const l = cx * cx + cy * cy;
@@ -500,7 +500,7 @@ export function simplify(points: Vec2[], tol: number = 0.003): Vec2[] {
 export function copies(g: Group, points: readonly Vec2[], lo: number, hi: number, edge: number = 0.1): { points: Vec2[], actually: boolean, preimage: boolean }[] {
   const out: { points: Vec2[], actually: boolean, preimage: boolean }[] = [];
   if (!points.length) return out;
-  for (const op of g.alle) {
+  for (const op of g.all) {
     const image = points.map((p) => applyTo(op, p));
     const xs = image.map((p) => p[0]); const ys = image.map((p) => p[1]);
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -529,7 +529,7 @@ export function erase(strokes: Vec2[][], g: Group, M: Metric, p: Vec2, r: number
   if (!all.length) return strokes;
   const xs = all.map((q) => q[0]); const ys = all.map((q) => q[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs) - 1, Math.max(...xs) + 1, Math.min(...ys) - 1, Math.max(...ys) + 1];
-  for (const op of g.alle) {
+  for (const op of g.all) {
     const u = applyTo(invers(op), p);
     for (let i = Math.floor(x0 - u[0]); i <= Math.ceil(x1 - u[0]); i++) {
       for (let j = Math.floor(y0 - u[1]); j <= Math.ceil(y1 - u[1]); j++) preimages.push(C([u[0] + i, u[1] + j]));
@@ -582,7 +582,7 @@ function inImage(A: View, pts: Vec2[]) {
   let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
   for (const p of pts) { const q = A.toImage(p); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
   const [dx, dy] = A.above ?? [0, 0];
-  return x1 >= -10 - dx && x0 <= A.groesse + 10 + dx && y1 >= -10 - dy && y0 <= A.groesse + 10 + dy;
+  return x1 >= -10 - dx && x0 <= A.size + 10 + dx && y1 >= -10 - dy && y0 <= A.size + 10 + dy;
 }
 
 /**
@@ -594,7 +594,7 @@ function inImage(A: View, pts: Vec2[]) {
 export function aeFilling(g: Group, A: View, lo: number, hi: number, colors: Colors, monochrome: string | null = null, visibleOnly: boolean = false): string[] {
   const parts: string[] = [];
   const path_ = (pts: Vec2[]) => pts.map((p, i) => `${i ? 'L' : 'M'}${pt(A.toImage(p))}`).join('');
-  for (const k of copies(g, g.ae, lo, hi, 0)) {
+  for (const k of copies(g, g.au, lo, hi, 0)) {
     if (visibleOnly && !inImage(A, k.points)) continue;
     const color = monochrome ?? (k.actually ? colors.upper : colors.accent2);
     parts.push(`<path d="${path_(k.points)}Z" fill="${color}" fill-opacity="${k.preimage ? 0.45 : 0.16}" stroke="${color}" stroke-width="${k.preimage ? 2 : 0.8}" stroke-linejoin="round"/>`);
@@ -606,8 +606,8 @@ export function aeFilling(g: Group, A: View, lo: number, hi: number, colors: Col
  * SVG der gefüllten asymmetrischen Einheit im Bereich [lo, hi]² (leer, wenn „Füllen“ aus ist).
  */
 function drawingSVG(g: Group, A: View, z: AppState, lo: number, hi: number, colors: Colors, monochrome: string | null = null, visibleOnly: boolean = false) {
-  if (!z.aeFuell) return '';
-  return `<g class="zeichnung">${aeFilling(g, A, lo, hi, colors, monochrome, visibleOnly).join('')}</g>`;
+  if (!z.aeFill) return '';
+  return `<g class="drawing">${aeFilling(g, A, lo, hi, colors, monochrome, visibleOnly).join('')}</g>`;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -620,7 +620,7 @@ function drawingSVG(g: Group, A: View, z: AppState, lo: number, hi: number, colo
  */
 export function itaOperations(g: Group): ItaOperation[] {
   const out: ItaOperation[] = [];
-  g.centr.forEach((z, zi) => g.ops.forEach((op, i) => out.push({ op: compose(translation(z), op), nr: i + 1, centr: zi > 0 ? z : null })));
+  g.centr.forEach((z, zi) => g.ops.forEach((op, i) => out.push({ op: compose(translation(z), op), no: i + 1, centr: zi > 0 ? z : null })));
   return out;
 }
 
@@ -637,27 +637,27 @@ export function stepData(g: Group, p: Vec2, k: number) {
   const images: StepImage[] = [];
   list.slice(0, Math.min(Math.max(k, 0), N)).forEach((e, i) => {
     const q = applyTo(e.op, p);
-    const diff = (b: StepImage) => [q[0] - b.punkt[0], q[1] - b.punkt[1]];
+    const diff = (b: StepImage) => [q[0] - b.point[0], q[1] - b.point[1]];
     let equal = images.findIndex((b) => diff(b).every((x) => Math.abs(x) < 1e-6));
     let lattice = false;
     if (equal < 0) {
       equal = images.findIndex((b) => diff(b).every((x) => Math.abs(x - Math.round(x)) < 1e-6));
       lattice = equal >= 0;
     }
-    images.push({ ...e, punkt: q, index: i, equal: equal >= 0 ? equal : null, gitter: lattice });
+    images.push({ ...e, point: q, index: i, equal: equal >= 0 ? equal : null, lattice: lattice });
   });
-  return { liste: list, images, N, k: Math.min(Math.max(k, 0), N + 1), different: images.filter((b) => b.equal === null).length, translations: k > N };
+  return { list: list, images, N, k: Math.min(Math.max(k, 0), N + 1), different: images.filter((b) => b.equal === null).length, translations: k > N };
 }
 
 /** Kurzname einer Operation der Liste: „3“ bzw. „3′“ für dieselbe Operation mit (½, ½)+. */
-export const opNumber = (e: { nr: number, centr: Vec2 | null }) => `${e.nr}${e.centr ? '′' : ''}`;
+export const opNumber = (e: { no: number, centr: Vec2 | null }) => `${e.no}${e.centr ? '′' : ''}`;
 
 /**
  * Überlagerung „Schritt für Schritt“ in Tafel A (statt der Bilder des Objekts).
  */
 function stepSVG(g: Group, M: Metric, A: View, s: Vec2, k: number, n: number, form: string, colors: Colors) {
   const d = stepData(g, s, k);
-  const parts = ['<g class="schritte">'];
+  const parts = ['<g class="steps">'];
   const flag = (p: Vec2, R: Mat2, color: string, scale: number = 1) => objectSVG(form, A.toImage(p), cartMatrix(M, R), R[0][0] * R[1][1] - R[0][1] * R[1][0] > 0, color, colors.paper, scale);
   const mark = (p: Vec2, text: string, color: string) => {
     const q = A.toImage(p);
@@ -666,10 +666,10 @@ function stepSVG(g: Group, M: Metric, A: View, s: Vec2, k: number, n: number, fo
   if (d.translations) {
     // Gittertranslationen: jedes Bild in die Zelle (Pfeil), dann alle Bilder in den Zellen
     for (const b of d.images) {
-      const z = (b.punkt.map(mod1) as Vec2);
-      if (Math.hypot(z[0] - b.punkt[0], z[1] - b.punkt[1]) > 1e-6) {
-        parts.push(`<g opacity="0.35">${flag(b.punkt, b.op.R, colors.muted)}</g>`);
-        parts.push(pathSVG([A.toImage(b.punkt), A.toImage(z)], colors.muted));
+      const z = (b.point.map(mod1) as Vec2);
+      if (Math.hypot(z[0] - b.point[0], z[1] - b.point[1]) > 1e-6) {
+        parts.push(`<g opacity="0.35">${flag(b.point, b.op.R, colors.muted)}</g>`);
+        parts.push(pathSVG([A.toImage(b.point), A.toImage(z)], colors.muted));
       }
     }
     parts.push(objectsSVG(g, M, A, s, 0, n, form, colors, 1));
@@ -680,14 +680,14 @@ function stepSVG(g: Group, M: Metric, A: View, s: Vec2, k: number, n: number, fo
       if (now && i > 0) {
         parts.push(opElementSVG(g, b.op, A, colors.accent, colors.paper, n, true));
         const w = way(b.op, s, M);
-        const image = w.teile.map((t) => t.map(A.toImage));
+        const image = w.parts.map((t) => t.map(A.toImage));
         if (w.between) parts.push(`<g opacity="0.45">${flag(w.between.p, w.between.op.R, colors.accent)}</g>`);
         parts.push(image.map((t) => pathSVG(t, colors.accent)).join(''));
       }
-      parts.push(`<g${now ? '' : ' opacity="0.8"'}>${flag(b.punkt, b.op.R, actually ? colors.upper : colors.accent2)}</g>`);
-      parts.push(mark(b.punkt, `(${opNumber(b)})`, now ? colors.accent : colors.muted));
+      parts.push(`<g${now ? '' : ' opacity="0.8"'}>${flag(b.point, b.op.R, actually ? colors.upper : colors.accent2)}</g>`);
+      parts.push(mark(b.point, `(${opNumber(b)})`, now ? colors.accent : colors.muted));
       if (now) {
-        const q = A.toImage(b.punkt);
+        const q = A.toImage(b.point);
         parts.push(`<circle cx="${f2(q[0])}" cy="${f2(q[1])}" r="18" fill="none" stroke="${colors.accent}" stroke-width="2.2"/>`);
       }
     });
@@ -729,33 +729,33 @@ export function zoomViewport(M: Metric, box: Box, edge: number, zoom: number, ce
  * Ergebnis: auch massObjekt, der Massstab des Objekts (objektMassstab), für den Treffer beim Ziehen, und zoom, der
  * wirksame Zoom.
  */
-export function panelA(id: string, z: AppState, colors: Colors, { phase = 3, k = 1, centre = null, fixed = null }: { phase?: number, k?: number, centre?: Vec2 | null, fixed?: View | null } = {}): { svg: string, view: View, erklaerung: Explanation | null, zoom: number, scaleObject: number } {
+export function panelA(id: string, z: AppState, colors: Colors, { phase = 3, k = 1, centre = null, fixed = null }: { phase?: number, k?: number, centre?: Vec2 | null, fixed?: View | null } = {}): { svg: string, view: View, explanation: Explanation | null, zoom: number, scaleObject: number } {
   const g = gruppeVon(id);
   const sys = g.data.system;
-  const M = metric(z.gitter[sys]);
-  const n = z.zellen;
+  const M = metric(z.lattice[sys]);
+  const n = z.cells;
   // das gewählte Element nur, solange „Herkunft der Elemente“ wirkt (ohne Symmetrieelemente ruht sie, Leitfaden 5.2)
-  const explain = z.erkl && z.herkunft && z.elemente ? explanationData(g, z.erkl, z.punkt, n, M) : null;
+  const explain = z.explain && z.derivation && z.elements ? explanationData(g, z.explain, z.point, n, M) : null;
   // Ansicht: Zellen, bei einer Erklärung auch die Stellen der Fähnchen
   // „Bilder rund um die Zelle“: Rand für die Bilder, die Ansicht etwas grösser für die Objekte
-  const orbit = z.orbit && z.objekt && !explain ? NEIGHBOUR_MARGIN : 0;
+  const orbit = z.orbit && z.object && !explain ? NEIGHBOUR_MARGIN : 0;
   // Erklärung aktiv: Objekt in fester Grösse, keine eigene Zeichnung, der Zoom ruht
   const calm = explaining(z);
   const zoom = calm ? 1 : (z.zoomA ?? 1);
   let box = cellBox(M, n, orbit ? orbit + 0.06 : 0);
   // Schritt für Schritt: Ansicht mit allen Bildern der ITA-Liste (auch ausserhalb der Zelle)
-  const step = stepActs(z) ? z.schritt : 0;
-  const s0 = startPlace(z.punkt, n);
+  const step = stepActs(z) ? z.step : 0;
+  const s0 = startPlace(z.point, n);
   if (step) {
     for (const e of itaOperations(g)) {
-      const c = cart(M, applyTo(e.op, s0)); const r = 0.12 * Math.max(1, z.gitter[sys].ba);
+      const c = cart(M, applyTo(e.op, s0)); const r = 0.12 * Math.max(1, z.lattice[sys].ba);
       box = [Math.min(box[0], c[0] - r), Math.min(box[1], c[1] - r), Math.max(box[2], c[0] + r), Math.max(box[3], c[1] + r)];
     }
   }
   if (explain) {
     // alle Punkte der Wege (Bögen, Zwischenbilder) und die Stellen der Fähnchen
-    for (const p of [explain.start, ...Object.values(explain.paths).flatMap((w) => w.teile.flat())]) {
-      const c = cart(M, p); const r = 0.12 * Math.max(1, z.gitter[sys].ba);
+    for (const p of [explain.start, ...Object.values(explain.paths).flatMap((w) => w.parts.flat())]) {
+      const c = cart(M, p); const r = 0.12 * Math.max(1, z.lattice[sys].ba);
       box = [Math.min(box[0], c[0] - r), Math.min(box[1], c[1] - r), Math.max(box[2], c[0] + r), Math.max(box[3], c[1] + r)];
     }
   }
@@ -767,7 +767,7 @@ export function panelA(id: string, z: AppState, colors: Colors, { phase = 3, k =
   // Objekts, damit sich die Ansicht beim Ziehen nicht ändert; während einer Erklärung (Objekt in
   // fester Grösse) kein Rand für das Objekt. Grenzen: Bilder knapp ausserhalb der Zelle (Rand von bilder()) können
   // angeschnitten werden, wie Zeichnungen.
-  if (z.objekt && !calm) {
+  if (z.object && !calm) {
     const reach = REACH * OBJECT_LENGTH * Math.max(Math.hypot(...M.a), Math.hypot(...M.b)) * (z.objectSize ?? 1);
     const u = edgeWhole / (520 - 2 * edgeWhole); const D = Math.max(box[2] - box[0], box[3] - box[1]);
     const p = Math.max(0, (reach - u * D) / (1 + 2 * u));
@@ -775,14 +775,14 @@ export function panelA(id: string, z: AppState, colors: Colors, { phase = 3, k =
   }
   // Zoom: Ausschnitt zoom-mal kleiner um die Mitte, innerhalb der ganzen Ansicht (zoomAusschnitt); während einer
   // Geste bleibt die Ansicht stehen
-  const viewport = zoomViewport(M, box, edgeWhole, zoom, centre ?? startPlace(z.punkt, n));
+  const viewport = zoomViewport(M, box, edgeWhole, zoom, centre ?? startPlace(z.point, n));
   const A = fixed ?? view(M, viewport.box, 520, viewport.edge);
   // Objekt im Gitter (objektMassstab), während einer Erklärung fest wie bei „Schritt für Schritt“ (k: Skript, Quiz)
   const scaleObject = calm ? k : objectScale(M, A, z.objectSize ?? 1);
   const parts = [`<rect width="520" height="520" fill="${colors.paper}"/>`];
-  if (z.ae) {
-    const corners = g.ae.map((p) => pt(A.toImage(p))).join(' ');
-    parts.push(`<polygon class="ae" points="${corners}" fill="${colors.crystal}" fill-opacity="0.55" stroke="${colors.accent}" stroke-width="1.6" stroke-dasharray="5 3"/>`);
+  if (z.au) {
+    const corners = g.au.map((p) => pt(A.toImage(p))).join(' ');
+    parts.push(`<polygon class="au" points="${corners}" fill="${colors.crystal}" fill-opacity="0.55" stroke="${colors.accent}" stroke-width="1.6" stroke-dasharray="5 3"/>`);
   }
   if (z.aeParts?.length) parts.push(aePartsSVG(g, z.aeParts, A, n, colors));
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
@@ -797,19 +797,19 @@ export function panelA(id: string, z: AppState, colors: Colors, { phase = 3, k =
   const lb = from_(pb, [M.b[1], -M.b[0]]); // über der b-Kante
   parts.push(`<g font-family="Source Serif 4, serif" font-style="italic" font-size="${f2(19 * Math.min(k, 1.4))}" fill="${colors.muted}" text-anchor="middle" dominant-baseline="middle"><text x="${f2(la[0])}" y="${f2(la[1])}">a</text><text x="${f2(lb[0])}" y="${f2(lb[1])}">b</text></g>`);
   parts.push(`<circle cx="${f2(o[0])}" cy="${f2(o[1])}" r="2.6" fill="${colors.muted}"/>`);
-  if (z.elemente) {
-    const el = z.aufbau > 0 ? buildUpElements(g, n, z.aufbau) : elementsInRange(g, n);
-    parts.push(elementsSVG(g, el, A, colors, z.farben, { dimmed: !!explain, k }));
+  if (z.elements) {
+    const el = z.buildUp > 0 ? buildUpElements(g, n, z.buildUp) : elementsInRange(g, n);
+    parts.push(elementsSVG(g, el, A, colors, z.colors, { dimmed: !!explain, k }));
   }
-  if (z.aeParts?.length) parts.push(aePartsSVG(g, z.aeParts, A, n, colors, 'grenzen'));
+  if (z.aeParts?.length) parts.push(aePartsSVG(g, z.aeParts, A, n, colors, 'bounds'));
   if (step) parts.push(stepSVG(g, M, A, s0, step, n, z.form, colors));
-  else if (z.objekt && !explain) parts.push(`<g class="objekte">${objectsSVG(g, M, A, z.punkt, 0, n, z.form, colors, scaleObject, orbit || undefined)}</g>`);
-  if (z.objekt && !explain) {
-    const q = A.toImage(startPlace(z.punkt, n));
-    parts.push(`<circle class="ausgang" cx="${f2(q[0])}" cy="${f2(q[1])}" r="${f2(15 * k)}" fill="none" stroke="${colors.accent}" stroke-width="${f2(1.8 * k)}" stroke-dasharray="${f2(3 * k)} ${f2(2.5 * k)}"/>`);
+  else if (z.object && !explain) parts.push(`<g class="objects">${objectsSVG(g, M, A, z.point, 0, n, z.form, colors, scaleObject, orbit || undefined)}</g>`);
+  if (z.object && !explain) {
+    const q = A.toImage(startPlace(z.point, n));
+    parts.push(`<circle class="initial" cx="${f2(q[0])}" cy="${f2(q[1])}" r="${f2(15 * k)}" fill="none" stroke="${colors.accent}" stroke-width="${f2(1.8 * k)}" stroke-dasharray="${f2(3 * k)} ${f2(2.5 * k)}"/>`);
   }
   if (explain) parts.push(explanationSVG(g, M, A, explain, phase, colors, z.form, n));
-  return { svg: parts.join(''), view: A, erklaerung: explain, zoom, scaleObject };
+  return { svg: parts.join(''), view: A, explanation: explain, zoom, scaleObject };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -843,13 +843,13 @@ function copyData(g: Group, key_: string, e: { element: OpElement, depth: number
   for (const z of g.centr) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
     const s: Vec2 = [p0[0] + i + z[0], p0[1] + j + z[1]];
     const points = [s];
-    for (const w of Object.values(pathsFrom(s))) for (const t of w.teile) points.push(t[t.length - 1], t[Math.floor(t.length / 2)]);
+    for (const w of Object.values(pathsFrom(s))) for (const t of w.parts) points.push(t[t.length - 1], t[Math.floor(t.length / 2)]);
     const cost = points.reduce((sum, q) => { const c = cart(M, q); return sum + (c[0] - centre[0]) ** 2 + (c[1] - centre[1]) ** 2; }, 0);
     if (!best || cost < best.cost - 1e-12) best = { s, cost };
   }
   const start = (best as { s: Vec2 }).s; // die Schleife läuft mindestens einmal
   return {
-    art: 'kopie', key_, element: e.element, depth: e.depth, C, V, t: v.t, T,
+    art: 'copy', key_, element: e.element, depth: e.depth, C, V, t: v.t, T,
     model_: { key_: v.key_, element: v.element }, chain: [], start, paths: pathsFrom(start), generators: false,
   };
 }
@@ -861,7 +861,7 @@ function copyData(g: Group, key_: string, e: { element: OpElement, depth: number
  * nahe an der Mitte der Zellen liegen. null, wenn das Element nicht bekannt ist.
  */
 export function explanationData(g: Group, key_: string, p: Vec2, n: number, M: Metric): Explanation | null {
-  const e = derivation(g).elemente.get(key_);
+  const e = derivation(g).elements.get(key_);
   if (!e) return null;
   const v = model_(g, e.element);
   if (v) return copyData(g, key_, e, v, p, n, M);
@@ -881,7 +881,7 @@ export function explanationData(g: Group, key_: string, p: Vec2, n: number, M: M
     // Stellen, Zwischenbilder und die Mitten der Wege möglichst nahe an der Mitte der Zellen
     const points = [s];
     for (const w of Object.values(pathsFrom(s))) {
-      for (const t of w.teile) points.push(t[t.length - 1], t[Math.floor(t.length / 2)]);
+      for (const t of w.parts) points.push(t[t.length - 1], t[Math.floor(t.length / 2)]);
     }
     const cost = points.reduce((sum, q) => {
       const c = cart(M, q); return sum + (c[0] - centre[0]) ** 2 + (c[1] - centre[1]) ** 2;
@@ -898,14 +898,14 @@ export function explanationData(g: Group, key_: string, p: Vec2, n: number, M: M
 function opElementSVG(g: Group, op: Op, A: View, color: string, paper: string, n: number, wide: boolean = false) {
   const el = elementOfOp(g, op);
   if (!el) return '';
-  if (el.typ === 'dreh') {
-    const q = A.toImage(el.punkt);
+  if (el.typ === 'rot') {
+    const q = A.toImage(el.point);
     return `<circle cx="${f2(q[0])}" cy="${f2(q[1])}" r="${wide ? 17 : 14}" fill="none" stroke="${color}" stroke-width="3"/>${rotSymbol(el.n, q, color, paper)}`;
   }
-  const s = clipLinie(el.punkt, el.richtung, [-1.5, -1.5, n + 1.5, n + 1.5]);
+  const s = clipLinie(el.point, el.direction, [-1.5, -1.5, n + 1.5, n + 1.5]);
   if (!s) return '';
   const [p, q] = s.map(A.toImage);
-  return `${lineSVG(p, q, 'spiegel', color, wide ? 11 : 8).replace('<line', '<line stroke-opacity="0.25"')}${lineSVG(p, q, el.typ, color, 3)}`;
+  return `${lineSVG(p, q, 'mirror', color, wide ? 11 : 8).replace('<line', '<line stroke-opacity="0.25"')}${lineSVG(p, q, el.typ, color, 3)}`;
 }
 
 /** Gestrichelter Weg durch Bildpunkte mit Pfeilspitze am Ende (Spitze etwas vor dem Ziel). */
@@ -935,12 +935,12 @@ export function way(op: Op, s: Vec2, M: Metric): Path {
   const det = op.R[0][0] * op.R[1][1] - op.R[0][1] * op.R[1][0];
   if (det < 0) {
     const m = mirrorPart(op);
-    if (!m) return { teile: [[s, target_]], between: null };
+    if (!m) return { parts: [[s, target_]], between: null };
     const sm = applyTo(m, s);
-    return { teile: [[s, sm], [sm, target_]], between: { p: sm, op: m } };
+    return { parts: [[s, sm], [sm, target_]], between: { p: sm, op: m } };
   }
   const isT = op.R[0][0] === 1 && op.R[1][1] === 1 && !op.R[0][1] && !op.R[1][0];
-  if (isT) return { teile: [[s, target_]], between: null };
+  if (isT) return { parts: [[s, target_]], between: null };
   // Drehpunkt: (I − R) c = t; Bogen kartesisch um den Drehwinkel
   const a = 1 - op.R[0][0]; const b = -op.R[0][1]; const c = -op.R[1][0]; const d = 1 - op.R[1][1];
   const D = a * d - b * c;
@@ -954,7 +954,7 @@ export function way(op: Op, s: Vec2, M: Metric): Path {
     const w = (theta * k) / N; const x = cs[0] - cc[0]; const y = cs[1] - cc[1];
     return fractionOf(M, ([cc[0] + Math.cos(w) * x - Math.sin(w) * y, cc[1] + Math.sin(w) * x + Math.cos(w) * y] as Cartesian<Vec2>));
   });
-  return { teile: [arc], between: null };
+  return { parts: [arc], between: null };
 }
 
 /** Marke auf halber Länge eines Weges (Bildpunkte): Kreis mit Buchstabe der Operation. */
@@ -977,8 +977,8 @@ function pathMarker(parts: Vec2[][], color: string, paper: string, text: string)
  * 1 nach B, 2 nach A (bei einer Erzeugenden: 1 nach C).
  */
 function explanationSVG(g: Group, M: Metric, A: View, d: Explanation, phase: number, colors: Colors, form: string, n: number) {
-  if (d.art === 'kopie') return copySVG(g, M, A, d, phase, colors, form, n);
-  const parts = ['<g class="erklaerung">'];
+  if (d.art === 'copy') return copySVG(g, M, A, d, phase, colors, form, n);
+  const parts = ['<g class="explanation">'];
   const fB = colors.fc3; const fA = colors.fc4; const fC = colors.accent;
   // Elemente: C hervorgehoben, A und B in ihren Farben (Translationen als Pfeil)
   parts.push(opElementSVG(g, d.C, A, fC, colors.paper, n, true));
@@ -990,14 +990,14 @@ function explanationSVG(g: Group, M: Metric, A: View, d: Explanation, phase: num
   // Weg einer Operation: Zwischenbild blass, Teilwege mit Pfeil, Buchstabe auf halber Länge. Abgeblendet (blass)
   // wird nur der Weg; der Buchstabe bleibt lesbar (Kontrast, Leitfaden Abschn. 5.4, #114).
   const pathSVGfrom = (w: Path, color: string, name: string, pale: boolean = false) => {
-    const image = w.teile.map((t) => t.map(A.toImage));
+    const image = w.parts.map((t) => t.map(A.toImage));
     const way = `${w.between ? `<g opacity="0.45">${flag(w.between.p, w.between.op, color)}</g>` : ''}${image.map((t) => pathSVG(t, color)).join('')}`;
-    return `<g class="weg weg-${name.toLowerCase()}">${pale ? `<g opacity="0.35">${way}</g>` : way}${pathMarker(image, color, colors.paper, name)}</g>`;
+    return `<g class="way way-${name.toLowerCase()}">${pale ? `<g opacity="0.35">${way}</g>` : way}${pathMarker(image, color, colors.paper, name)}</g>`;
   };
   // Nummer einer Stelle, links oberhalb des Fähnchens
   const number_ = (p: Vec2, text: string, color: string) => {
     const q = A.toImage(p); const x = q[0] - 22; const y = q[1] - 20;
-    return `<g class="stelle"><circle cx="${f2(x)}" cy="${f2(y)}" r="8.5" fill="${color}"/><text x="${f2(x)}" y="${f2(y + 0.5)}" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700" fill="${colors.paper}" text-anchor="middle" dominant-baseline="middle">${text}</text></g>`;
+    return `<g class="spot"><circle cx="${f2(x)}" cy="${f2(y)}" r="8.5" fill="${color}"/><text x="${f2(x)}" y="${f2(y + 0.5)}" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700" fill="${colors.paper}" text-anchor="middle" dominant-baseline="middle">${text}</text></g>`;
   };
   // in der Gesamtansicht treten die Wege von B und A hinter den Weg unter C zurück
   if (phase >= 1 && !d.generators) parts.push(pathSVGfrom(d.paths.B, fB, 'B', phase >= 3));
@@ -1026,7 +1026,7 @@ function explanationSVG(g: Group, M: Metric, A: View, d: Explanation, phase: num
  * 2: um t verschoben (0 → 2, 1 → 3); 3: C bringt 2 nach 3.
  */
 function copySVG(g: Group, M: Metric, A: View, d: ExplanationCopy, phase: number, colors: Colors, form: string, n: number) {
-  const parts = ['<g class="erklaerung">'];
+  const parts = ['<g class="explanation">'];
   const fV = colors.fc3; const fT = colors.fc4; const fC = colors.accent;
   parts.push(opElementSVG(g, d.C, A, fC, colors.paper, n, true));
   if (phase >= 1) parts.push(opElementSVG(g, d.V, A, fV, colors.paper, n));
@@ -1035,13 +1035,13 @@ function copySVG(g: Group, M: Metric, A: View, d: ExplanationCopy, phase: number
   const flag = (p: Vec2, op: Op, color: string) => objectSVG(form, A.toImage(p), cartMatrix(M, op.R), op.R[0][0] * op.R[1][1] - op.R[0][1] * op.R[1][0] > 0, color, colors.paper, 1.15);
   // abgeblendet (blass) wird nur der Weg, nicht der Buchstabe (wie in erklaerungSVG)
   const pathSVGfrom = (w: Path, color: string, name: string, cls: string, pale: boolean = false) => {
-    const image = w.teile.map((t) => t.map(A.toImage));
+    const image = w.parts.map((t) => t.map(A.toImage));
     const way = `${w.between ? `<g opacity="0.45">${flag(w.between.p, w.between.op, color)}</g>` : ''}${image.map((t) => pathSVG(t, color)).join('')}`;
-    return `<g class="weg weg-${cls}">${pale ? `<g opacity="0.35">${way}</g>` : way}${pathMarker(image, color, colors.paper, name)}</g>`;
+    return `<g class="way way-${cls}">${pale ? `<g opacity="0.35">${way}</g>` : way}${pathMarker(image, color, colors.paper, name)}</g>`;
   };
   const number_ = (p: Vec2, text: string, color: string) => {
     const q = A.toImage(p); const x = q[0] - 22; const y = q[1] - 20;
-    return `<g class="stelle"><circle cx="${f2(x)}" cy="${f2(y)}" r="8.5" fill="${color}"/><text x="${f2(x)}" y="${f2(y + 0.5)}" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700" fill="${colors.paper}" text-anchor="middle" dominant-baseline="middle">${text}</text></g>`;
+    return `<g class="spot"><circle cx="${f2(x)}" cy="${f2(y)}" r="8.5" fill="${color}"/><text x="${f2(x)}" y="${f2(y + 0.5)}" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700" fill="${colors.paper}" text-anchor="middle" dominant-baseline="middle">${text}</text></g>`;
   };
   const dim = phase >= 3;
   if (phase >= 1) parts.push(pathSVGfrom(d.paths.V, fV, 'V', 'v', dim));
@@ -1069,17 +1069,17 @@ function copySVG(g: Group, M: Metric, A: View, d: ExplanationCopy, phase: number
  * hervorgehoben, Symmetrieelemente wahlweise.
  * @param optionen feld: Breite / Höhe, siehe feldRahmen
  */
-export function panelB(id: string, z: AppState, colors: Colors, { k = 1, feld: field = 1 }: { k?: number, feld?: number } = {}): { svg: string, view: View, viewBox: string } {
+export function panelB(id: string, z: AppState, colors: Colors, { k = 1, field: field = 1 }: { k?: number, field?: number } = {}): { svg: string, view: View, viewBox: string } {
   const g = gruppeVon(id);
   const sys = g.data.system;
-  const M = metric(z.gitter[sys]);
+  const M = metric(z.lattice[sys]);
   const centre = cart(M, [0.5, 0.5]);
   // Tapete: ohne Zelle und Elemente, alles in einer Farbe; Ausschnitt und Grösse wie sonst, damit
   // das Umschalten nichts verschiebt (mehr zeigen: Vergrösserung unter 1)
-  const tapete = !!z.tapete;
+  const tapete = !!z.wallpaper;
   // Vergrösserung zoomB: kleinerer Ausschnitt, Objekte im selben Verhältnis grösser
   const zoom = z.zoomB ?? 1;
-  const w = (PATTERN_WIDTH * Math.max(1, z.gitter[sys].ba)) / zoom;
+  const w = (PATTERN_WIDTH * Math.max(1, z.lattice[sys].ba)) / zoom;
   const box: Box = [centre[0] - w / 2, centre[1] - w / 2, centre[0] + w / 2, centre[1] + w / 2];
   const { above, viewBox, frame } = fieldFrame(field);
   const A = { ...view(M, box, 520, 10), above };
@@ -1091,21 +1091,21 @@ export function panelB(id: string, z: AppState, colors: Colors, { k = 1, feld: f
   const [ux, uy] = [above[0] / A.s, above[1] / A.s];
   const corners = ([[box[0] - ux, box[1] - uy], [box[2] + ux, box[1] - uy], [box[0] - ux, box[3] + uy], [box[2] + ux, box[3] + uy]] as Cartesian<Vec2>[]).map((c) => fractionOf(M, c));
   const lo = Math.floor(Math.min(...corners.flat()) - ext) - 1; const hi = Math.ceil(Math.max(...corners.flat()) + ext) + 1;
-  const parts = [`<defs><clipPath id="ausschnitt"><rect ${frame} rx="6"/></clipPath></defs>`,
+  const parts = [`<defs><clipPath id="viewport"><rect ${frame} rx="6"/></clipPath></defs>`,
     `<rect x="${f2(-above[0])}" y="${f2(-above[1])}" width="${f2(520 + 2 * above[0])}" height="${f2(520 + 2 * above[1])}" fill="${colors.paper}"/>`, '<g clip-path="url(#ausschnitt)">'];
   if (!tapete) parts.push(`<polygon points="${cellPoly(A, 0, 0)}" fill="${colors.crystal}" fill-opacity="0.35" stroke="${colors.accent}" stroke-width="2"/>`);
-  if (z.musterElemente && !tapete) {
+  if (z.patternElements && !tapete) {
     const e = elementsInRange(g, 1);
-    const all: ElementSelection = { drehpunkte: [], lines: [] };
+    const all: ElementSelection = { rotationPoints: [], lines: [] };
     for (let i = lo; i < hi; i++) for (let j = lo; j < hi; j++) {
-      for (const d of e.drehpunkte) all.drehpunkte.push({ ...d, punkt: [d.punkt[0] + i, d.punkt[1] + j] });
+      for (const d of e.rotationPoints) all.rotationPoints.push({ ...d, point: [d.point[0] + i, d.point[1] + j] });
       for (const l of e.lines) all.lines.push({ ...l, segment: (l.segment.map((q) => [q[0] + i, q[1] + j]) as [Vec2, Vec2]) });
     }
-    parts.push(elementsSVG(g, all, A, colors, z.farben, { k }));
+    parts.push(elementsSVG(g, all, A, colors, z.colors, { k }));
   }
   const monochrome = tapete ? colors.upper : null;
   parts.push(drawingSVG(g, A, z, lo, hi, colors, monochrome, true));
-  if (z.objekt) parts.push(objectsSVG(g, M, A, z.punkt, lo, hi, z.form, colors, scaleObject, undefined, tapete ? () => (monochrome as string) : null, true));
+  if (z.object) parts.push(objectsSVG(g, M, A, z.point, lo, hi, z.form, colors, scaleObject, undefined, tapete ? () => (monochrome as string) : null, true));
   parts.push('</g>');
   parts.push(`<rect ${frame} rx="6" fill="none" stroke="${colors.line}" stroke-width="1"/>`);
   return { svg: parts.join(''), view: A, viewBox };

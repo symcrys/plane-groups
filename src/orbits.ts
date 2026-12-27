@@ -22,9 +22,9 @@ import type { BasisEntry } from './motifs.ts';
 import type { Determination } from './determination.ts';
 
 /** Orientierung als Matrix (kartesisch). */
-export function orientation(e: Pick<BasisEntry, 'winkel' | 'spiegel'>): Mat2 {
-  const w = ((e.winkel ?? 0) * Math.PI) / 180;
-  const c = Math.cos(w); const n = Math.sin(w); const sx = e.spiegel ? -1 : 1;
+export function orientation(e: Pick<BasisEntry, 'angle' | 'mirror'>): Mat2 {
+  const w = ((e.angle ?? 0) * Math.PI) / 180;
+  const c = Math.cos(w); const n = Math.sin(w); const sx = e.mirror ? -1 : 1;
   return [[c * sx, -n], [n * sx, c]];
 }
 
@@ -32,12 +32,12 @@ export function orientation(e: Pick<BasisEntry, 'winkel' | 'spiegel'>): Mat2 {
  * Winkel und Spiegelung zu einer orthogonalen Matrix N (Umkehrung von orientierung()). Bei einem
  * achiralen Motiv entfällt die Spiegelung: Es ist zu seiner y-Achse symmetrisch, D · S wirkt wie D.
  */
-export function fromOrientation(N: Mat2, motif: string): { winkel: Degrees, spiegel?: true } {
+export function fromOrientation(N: Mat2, motif: string): { angle: Degrees, mirror?: true } {
   const mirrored = N[0][0] * N[1][1] - N[0][1] * N[1][0] < 0;
   // D = N · S, falls gespiegelt (S² = 1); Winkel aus der ersten Spalte von D
   const d0 = mirrored ? -N[0][0] : N[0][0]; const d1 = mirrored ? -N[1][0] : N[1][0];
   const w = Math.round(((Math.atan2(d1, d0) * 180) / Math.PI) * 1e9) / 1e9;
-  return { winkel: degrees(wrapAngle(w)), ...(mirrored && chiral(motif) ? { spiegel: (true as const) } : {}) };
+  return { angle: degrees(wrapAngle(w)), ...(mirrored && chiral(motif) ? { mirror: (true as const) } : {}) };
 }
 
 /** Winkel in 0° bis unter 360° (wie umlauf() in state.ts, hier ohne dessen Abhängigkeiten). */
@@ -57,7 +57,7 @@ const distanceMod = (p: Vec2, q: Vec2) => Math.max(...[0, 1].map((i) => { const 
  * Abschn. 2, Punkt 14). Das erste Bild ist der Eintrag selbst, mit seiner Lage in [0, 1)². Das Gitter M muss zum
  * System der Gruppe passen, sonst ein Fehler.
  */
-export const motifOrbit: (g: Group, M: Metric, e: BasisEntry) => BasisEntry[] = (g, M, e) => imagesWithOperation(g, M, e).map((b) => b.bild);
+export const motifOrbit: (g: Group, M: Metric, e: BasisEntry) => BasisEntry[] = (g, M, e) => imagesWithOperation(g, M, e).map((b) => b.image);
 
 /**
  * Bild eines Motivs unter einer Operation (Lage in [0, 1)²), ohne Prüfung auf Zusammenfallen. @param name Symbol der Gruppe, für die Fehlermeldung
@@ -68,22 +68,22 @@ export function imageBelow(op: Op, M: Metric, e: BasisEntry, name: string = ''):
   if (Math.abs(K[0][0] * K[0][0] + K[1][0] * K[1][0] - 1) > 1e-6 || Math.abs(K[0][0] * K[0][1] + K[1][0] * K[1][1]) > 1e-6) {
     throw new Error(t(`Gitter passt nicht zur Gruppe${name ? ` ${name}` : ''}`, `lattice does not fit the group${name ? ` ${name}` : ''}`));
   }
-  const image: BasisEntry = { motiv: e.motiv, p: (applyTo(op, e.p).map(mod1) as Vec2), ...fromOrientation(times(K, orientation(e)), e.motiv) };
-  if (e.farbe !== undefined) image.farbe = e.farbe;
-  if (e.groesse !== undefined) image.groesse = e.groesse;
-  if (e.fuge) image.fuge = true;
+  const image: BasisEntry = { motif: e.motif, p: (applyTo(op, e.p).map(mod1) as Vec2), ...fromOrientation(times(K, orientation(e)), e.motif) };
+  if (e.color !== undefined) image.color = e.color;
+  if (e.size !== undefined) image.size = e.size;
+  if (e.joint) image.joint = true;
   return image;
 }
 
 /**
  * Wie motivBahn(), mit der Nummer der Operation in g.alle je Bild (zum Ziehen und Bearbeiten eines Bildes).
  */
-export function imagesWithOperation(g: Group, M: Metric, e: BasisEntry): { bild: BasisEntry, op: number }[] {
-  const out: { bild: BasisEntry, op: number }[] = [];
-  g.alle.forEach((op, i) => {
+export function imagesWithOperation(g: Group, M: Metric, e: BasisEntry): { image: BasisEntry, op: number }[] {
+  const out: { image: BasisEntry, op: number }[] = [];
+  g.all.forEach((op, i) => {
     const image = imageBelow(op, M, e, g.data.symbol);
-    if (out.some((b) => sameMotif(b.bild, image))) return;
-    out.push({ bild: image, op: i });
+    if (out.some((b) => sameMotif(b.image, image))) return;
+    out.push({ image: image, op: i });
   });
   return out;
 }
@@ -106,7 +106,7 @@ export function representativeOf(op: Op, M: Metric, b: BasisEntry): BasisEntry {
  */
 export function notFittingPosition(g: Group, M: Metric, e: BasisEntry) {
   const p = (e.p.map(mod1) as Vec2);
-  return g.alle.some((op) => {
+  return g.all.some((op) => {
     const q = (applyTo(op, p).map(mod1) as Vec2);
     return distanceMod(q, p) < TOL_BESTIMMUNG && !sameMotif(imageBelow(op, M, { ...e, p }), { ...e, p });
   });
@@ -118,7 +118,7 @@ export function notFittingPosition(g: Group, M: Metric, e: BasisEntry) {
  */
 export function overlay(g: Group, M: Metric, e: BasisEntry) {
   const p = (e.p.map(mod1) as Vec2);
-  return imagesWithOperation(g, M, e).filter((b) => distanceMod(b.bild.p, p) < TOL_BESTIMMUNG).length;
+  return imagesWithOperation(g, M, e).filter((b) => distanceMod(b.image.p, p) < TOL_BESTIMMUNG).length;
 }
 
 /** Alle Motive der Struktur: die Bahnen der Vertreter nacheinander. */
@@ -129,8 +129,8 @@ export const writeOut = (g: Group, M: Metric, representative: BasisEntry[]) => r
  * (die eigene Symmetrie zählt: ein um 90° gedrehtes Quadrat ist dasselbe).
  */
 export function sameMotif(a: BasisEntry, b: BasisEntry, tol: number = TOL_BESTIMMUNG) {
-  if (a.motiv !== b.motiv || (a.farbe ?? 0) !== (b.farbe ?? 0) || Boolean(a.fuge) !== Boolean(b.fuge)) return false;
-  const ga = a.groesse ?? MOTIFS[a.motiv].groesse; const gb = b.groesse ?? MOTIFS[b.motiv].groesse;
+  if (a.motif !== b.motif || (a.color ?? 0) !== (b.color ?? 0) || Boolean(a.joint) !== Boolean(b.joint)) return false;
+  const ga = a.size ?? MOTIFS[a.motif].size; const gb = b.size ?? MOTIFS[b.motif].size;
   if (Math.abs(ga - gb) > 1e-9 || distanceMod(a.p, b.p) >= tol) return false;
   // Punkte relativ zur Mitte (kartesisch, |a| = 1), mit derselben Toleranz wie die Lage, mindestens 1e-6 der Grösse
   const pa = motifCart(a); const pb = motifCart(b);
@@ -150,7 +150,7 @@ export function representative(g: Group, M: Metric, basis: BasisEntry[], tol: nu
   const images: BasisEntry[] = [];
   for (const e of basis) {
     if (images.some((b) => sameMotif(b, e, tol))) continue;
-    const v = { ...e, p: pos(g, e.p, tol).punkt };
+    const v = { ...e, p: pos(g, e.p, tol).point };
     out.push(v);
     images.push(...motifOrbit(g, M, v));
   }
@@ -182,15 +182,15 @@ export function rightHanded(Z: Mat2, system: import('./plane-groups.ts').System)
  */
 export function convert(st: { ba: number, gamma: Degrees, basis: BasisEntry[] }, r: Determination): { ba: number, gamma: Degrees, basis: BasisEntry[] } {
   const M = metric(st);
-  const Z = rightHanded(r.zelle, r.gruppe.system);
+  const Z = rightHanded(r.cell, r.group.system);
   const a = cart(M, [Z[0][0], Z[1][0]]); const b = cart(M, [Z[0][1], Z[1][1]]);
   const la = Math.hypot(...a); const lb = Math.hypot(...b);
   // exakt nach dem System der Gruppe (sonst entscheiden Rundungsfehler, welche der gleichwertigen Zellen die
   // Bestimmung danach wählt, z. B. γ = 120,00000000000001); sonst auf 1e-9 gerundet
-  const sys = r.gruppe.system;
+  const sys = r.group.system;
   const round_ = (x: number) => Math.round(x * 1e9) / 1e9;
-  const ba = sys === 'quadratisch' || sys === 'hexagonal' ? 1 : round_(lb / la);
-  const gamma = sys === 'hexagonal' ? 120 : sys === 'schiefwinklig'
+  const ba = sys === 'square' || sys === 'hexagonal' ? 1 : round_(lb / la);
+  const gamma = sys === 'hexagonal' ? 120 : sys === 'oblique'
     ? round_((Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1]) / (la * lb)))) * 180) / Math.PI) : 90;
   const M2 = metric({ ba, gamma: degrees(gamma) });
   // T bildet die alten kartesischen Koordinaten auf die neuen ab: T · a = M2.a, T · b = M2.b
@@ -206,9 +206,9 @@ export function convert(st: { ba: number, gamma: Degrees, basis: BasisEntry[] },
   for (const e of st.basis) {
     const v = [e.p[0] - r.origin[0], e.p[1] - r.origin[1]];
     const p: Vec2 = [mod1(Zi[0][0] * v[0] + Zi[0][1] * v[1]), mod1(Zi[1][0] * v[0] + Zi[1][1] * v[1])];
-    const fresh_: BasisEntry = { motiv: e.motiv, p, ...fromOrientation(times(Q, orientation(e)), e.motiv), groesse: (e.groesse ?? MOTIFS[e.motiv].groesse) * s };
-    if (e.farbe !== undefined) fresh_.farbe = e.farbe;
-    if (e.fuge) fresh_.fuge = true;
+    const fresh_: BasisEntry = { motif: e.motif, p, ...fromOrientation(times(Q, orientation(e)), e.motif), size: (e.size ?? MOTIFS[e.motif].size) * s };
+    if (e.color !== undefined) fresh_.color = e.color;
+    if (e.joint) fresh_.joint = true;
     // ist die gegebene Zelle eine Überzelle der konventionellen, fallen Motive modulo des neuen Gitters zusammen
     if (!basis.some((x) => sameMotif(x, fresh_, TOL_BESTIMMUNG))) basis.push(fresh_);
   }
@@ -220,18 +220,18 @@ export function convert(st: { ba: number, gamma: Degrees, basis: BasisEntry[] },
  * Übernahme gesperrt (GUIDE.md, „Muster entwerfen“): Metrik und Grösse jedes Motivs im Bereich.
  * @param range (STRUKTUR_BEREICH)
  */
-export function representable(u: { ba: number, gamma: number, basis: BasisEntry[] }, range: { ba: [number, number], gamma: [number, number], groesse: [number, number] }) {
+export function representable(u: { ba: number, gamma: number, basis: BasisEntry[] }, range: { ba: [number, number], gamma: [number, number], size: [number, number] }) {
   const inside: (x: number, b: [number, number]) => boolean = (x, [lo, hi]) => x >= lo - 1e-9 && x <= hi + 1e-9;
   return inside(u.ba, range.ba) && inside(u.gamma, range.gamma)
-    && u.basis.every((e) => inside(e.groesse ?? MOTIFS[e.motiv].groesse, range.groesse));
+    && u.basis.every((e) => inside(e.size ?? MOTIFS[e.motif].size, range.size));
 }
 
 /**
  * Entwurf zum Zeichnen: die Bahnen der Vertreter ausgeschrieben. Das Gitter passt zum System der Gruppe
  * (pruefeEntwurf, gitterZurGruppe in state.ts).
  */
-export function writtenOut<S extends { ba: number, gamma: Degrees, basis: BasisEntry[], gruppe: string }>(st: S): S {
-  return { ...st, basis: writeOut(group(st.gruppe), metric(st), st.basis) };
+export function writtenOut<S extends { ba: number, gamma: Degrees, basis: BasisEntry[], group: string }>(st: S): S {
+  return { ...st, basis: writeOut(group(st.group), metric(st), st.basis) };
 }
 
 // ---------------------------------------------------------------- Bedienung (structure-ui.ts), testbar ohne Seite
@@ -242,8 +242,8 @@ export function writtenOut<S extends { ba: number, gamma: Degrees, basis: BasisE
  * ein unsichtbares Bild. Das erste ist der Vertreter, wenn er darunter ist, sonst das mit der ersten Operation der ITA. @param op Nummer in g.alle
  */
 export function visibleOp(g: Group, M: Metric, e: BasisEntry, op: number) {
-  const image = imageBelow(g.alle[op], M, e);
-  return imagesWithOperation(g, M, e).find((b) => sameMotif(b.bild, image))?.op ?? op;
+  const image = imageBelow(g.all[op], M, e);
+  return imagesWithOperation(g, M, e).find((b) => sameMotif(b.image, image))?.op ?? op;
 }
 
 /**
@@ -252,10 +252,10 @@ export function visibleOp(g: Group, M: Metric, e: BasisEntry, op: number) {
  * bleibt, wenn es zum System passt (gitterZurGruppe), sonst gilt das Startgitter des Systems. null, wenn die Grenze
  * überschritten würde.
  */
-export function switchGroup(design: { ba: number, gamma: number, basis: BasisEntry[] }, sym: string, limit: number): { ba: number, gamma: Degrees, basis: BasisEntry[], gruppe: string } | null {
+export function switchGroup(design: { ba: number, gamma: number, basis: BasisEntry[] }, sym: string, limit: number): { ba: number, gamma: Degrees, basis: BasisEntry[], group: string } | null {
   const latticeP = latticeForGroup(design.ba, design.gamma, sym) ?? LATTICE_START[planeGroup(sym).system];
   if (design.basis.length * group(sym).ordering > limit) return null;
-  return { ba: latticeP.ba, gamma: degrees(latticeP.gamma), basis: design.basis, gruppe: sym };
+  return { ba: latticeP.ba, gamma: degrees(latticeP.gamma), basis: design.basis, group: sym };
 }
 
 /**
@@ -263,21 +263,21 @@ export function switchGroup(design: { ba: number, gamma: number, basis: BasisEnt
  * konventionelle Zelle und Ursprung nach ITA, dann je Bahn ein Vertreter. Mit der Umstellung für die Kenndaten
  * (zelle: Zelle in Vielfachen der vorherigen oder '', ursprung: neuer Ursprung oder null), oder { grund }.
  */
-export function adoptionFrom(drawn: { ba: number, gamma: Degrees, basis: BasisEntry[] }, r: Determination | null, range: { ba: [number, number], gamma: [number, number], groesse: [number, number] }, limit: number): { struktur: { ba: number, gamma: Degrees, basis: BasisEntry[], gruppe: string }, conversion: { zelle: Mat2 | null, origin: Vec2 | null } } | { grund: string } {
-  if (!r) return { grund: t('Die Basis ist leer.', 'The basis is empty.') };
+export function adoptionFrom(drawn: { ba: number, gamma: Degrees, basis: BasisEntry[] }, r: Determination | null, range: { ba: [number, number], gamma: [number, number], size: [number, number] }, limit: number): { structure: { ba: number, gamma: Degrees, basis: BasisEntry[], group: string }, conversion: { cell: Mat2 | null, origin: Vec2 | null } } | { reason: string } {
+  if (!r) return { reason: t('Die Basis ist leer.', 'The basis is empty.') };
   let u = { ba: drawn.ba, gamma: drawn.gamma, basis: drawn.basis };
-  const conversion: { zelle: Mat2 | null, origin: Vec2 | null } = { zelle: null, origin: null };
-  const Z = rightHanded(r.zelle, r.gruppe.system);
+  const conversion: { cell: Mat2 | null, origin: Vec2 | null } = { cell: null, origin: null };
+  const Z = rightHanded(r.cell, r.group.system);
   const sameCell = [[1, 0], [0, 1]].every((z, i) => z.every((x, j) => Math.abs(Z[i][j] - x) < 1e-9));
   const shifted = Math.abs(r.origin[0]) > 1e-9 || Math.abs(r.origin[1]) > 1e-9;
   if (!sameCell || shifted) {
     u = convert(drawn, r);
-    if (!representable(u, range)) return { grund: t('Die konventionelle Zelle der bestimmten Gruppe liesse sich mit den Reglern nicht darstellen (Gitter oder Grösse eines Motivs ausserhalb des Bereichs).', 'The conventional cell of the determined group could not be represented with the sliders (lattice or size of a motif outside the range).') };
-    if (!sameCell) conversion.zelle = Z;
+    if (!representable(u, range)) return { reason: t('Die konventionelle Zelle der bestimmten Gruppe liesse sich mit den Reglern nicht darstellen (Gitter oder Grösse eines Motivs ausserhalb des Bereichs).', 'The conventional cell of the determined group could not be represented with the sliders (lattice or size of a motif outside the range).') };
+    if (!sameCell) conversion.cell = Z;
     if (shifted) conversion.origin = r.origin;
   }
   const g = group(r.symbol);
   const basis = representative(g, metric(u), u.basis);
-  if (basis.length * g.ordering > limit) return { grund: t(`Im Entwurf wären es mehr als ${limit} Motive (jede Bahn zählt mit der Zähligkeit der allgemeinen Lage).`, `In the design there would be more than ${limit} motifs (each orbit counts with the multiplicity of the general position).`) };
-  return { struktur: { ba: u.ba, gamma: u.gamma, basis, gruppe: r.symbol }, conversion };
+  if (basis.length * g.ordering > limit) return { reason: t(`Im Entwurf wären es mehr als ${limit} Motive (jede Bahn zählt mit der Zähligkeit der allgemeinen Lage).`, `In the design there would be more than ${limit} motifs (each orbit counts with the multiplicity of the general position).`) };
+  return { structure: { ba: u.ba, gamma: u.gamma, basis, group: r.symbol }, conversion };
 }

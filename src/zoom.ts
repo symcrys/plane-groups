@@ -42,9 +42,9 @@ export function setUpZoom({ z, viewA, paused, update, svgPunkt }: {
   update: () => void,
   svgPunkt: (e: { clientX: number, clientY: number }, svg?: SVGSVGElement) => Vec2,
 }) {
-  const imageA = graphic('bild-a'); const imageB = graphic('bild-b');
+  const imageA = graphic('image-a'); const imageB = graphic('image-b');
   /** Mitte von Tafel A im Modus setzen (Bruchkoordinaten), bei Zoom 1 keine. */
-  const setCentre = (p: Vec2 | null) => { z.ausschnitt = { ...z.ausschnitt, [z.modus]: z.zoomA > 1 ? p : null }; };
+  const setCentre = (p: Vec2 | null) => { z.viewport = { ...z.viewport, [z.mode]: z.zoomA > 1 ? p : null }; };
 
   /**
    * Tafel A um den Faktor f zoomen, um den Bildpunkt q (Standard: Bildmitte).
@@ -74,12 +74,12 @@ export function setUpZoom({ z, viewA, paused, update, svgPunkt }: {
   }
 
   // Knöpfe
-  $('zoom-a-ein').addEventListener('click', () => zoomA(ZOOM_STEP));
-  $('zoom-a-aus').addEventListener('click', () => zoomA(1 / ZOOM_STEP));
-  $('zoom-a-passen').addEventListener('click', () => { z.zoomA = 1; setCentre(null); update(); });
-  $('zoom-b-ein').addEventListener('click', () => zoomB(ZOOM_STEP));
-  $('zoom-b-aus').addEventListener('click', () => zoomB(1 / ZOOM_STEP));
-  $('zoom-b-passen').addEventListener('click', () => { z.zoomB = 1; update(); });
+  $('zoom-a-in').addEventListener('click', () => zoomA(ZOOM_STEP));
+  $('zoom-a-out').addEventListener('click', () => zoomA(1 / ZOOM_STEP));
+  $('zoom-a-fit').addEventListener('click', () => { z.zoomA = 1; setCentre(null); update(); });
+  $('zoom-b-in').addEventListener('click', () => zoomB(ZOOM_STEP));
+  $('zoom-b-out').addEventListener('click', () => zoomB(1 / ZOOM_STEP));
+  $('zoom-b-fit').addEventListener('click', () => { z.zoomB = 1; update(); });
 
   // Mausrad (auch Zwei-Finger-Geste auf dem Trackpad): Tafel A um den Zeiger, Tafel B um die Mitte
   const radiusFactor = (e: WheelEvent) => Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.002));
@@ -91,7 +91,7 @@ export function setUpZoom({ z, viewA, paused, update, svgPunkt }: {
   imageB.addEventListener('wheel', (e) => { e.preventDefault(); zoomB(radiusFactor(e)); }, { passive: false });
 
   // Zwei Finger (Touch): zoomen und in Tafel A verschieben; solange die Geste läuft, ruhen die übrigen Zeigeraktionen
-  let gesture: { tafel: 'a' | 'b', d0: number, p0: Vec2, zoom0: number, A0: View | null } | null = null;
+  let gesture: { panel: 'a' | 'b', d0: number, p0: Vec2, zoom0: number, A0: View | null } | null = null;
   const fingerCentre = (e: TouchEvent, svg: SVGSVGElement) => {
     const [t0, t1] = [e.touches[0], e.touches[1]];
     const p = svgPunkt({ clientX: (t0.clientX + t1.clientX) / 2, clientY: (t0.clientY + t1.clientY) / 2 }, svg);
@@ -101,10 +101,10 @@ export function setUpZoom({ z, viewA, paused, update, svgPunkt }: {
   function fingerMoved(e: TouchEvent) {
     if (!gesture || e.touches.length !== 2) return;
     e.preventDefault();
-    const svg = gesture.tafel === 'a' ? imageA : imageB;
+    const svg = gesture.panel === 'a' ? imageA : imageB;
     const { p, d } = fingerCentre(e, svg);
     const f = d / Math.max(1, gesture.d0);
-    if (gesture.tafel === 'b') { const fresh_ = zoomClamped(gesture.zoom0 * f, ZOOM_RANGE); if (fresh_ !== z.zoomB) { z.zoomB = fresh_; update(); } return; }
+    if (gesture.panel === 'b') { const fresh_ = zoomClamped(gesture.zoom0 * f, ZOOM_RANGE); if (fresh_ !== z.zoomB) { z.zoomB = fresh_; update(); } return; }
     if (!gesture.A0) return;
     z.zoomA = zoomClamped(gesture.zoom0 * f, ZOOM_A_RANGE);
     setCentre(gesture.A0.fromImage(centreAfterGesture(gesture.p0, p, z.zoomA / gesture.zoom0)));
@@ -117,7 +117,7 @@ export function setUpZoom({ z, viewA, paused, update, svgPunkt }: {
       if (e.touches.length !== 2 || (panel === 'a' && paused())) return;
       e.preventDefault();
       const { p, d } = fingerCentre(e, svg);
-      gesture = { tafel: panel, d0: d, p0: p, zoom0: panel === 'a' ? z.zoomA : z.zoomB, A0: panel === 'a' ? viewA() : null };
+      gesture = { panel: panel, d0: d, p0: p, zoom0: panel === 'a' ? z.zoomA : z.zoomB, A0: panel === 'a' ? viewA() : null };
       // Touch-Ereignisse gehen an das Element, auf dem der Finger aufsetzte, auch wenn die Tafel es beim Neuzeichnen
       // entfernt; dann erreichen sie weder Tafel noch Dokument. Deshalb hört die Geste an diesen Elementen selbst.
       for (const t of e.touches) {
@@ -136,10 +136,10 @@ export function setUpZoom({ z, viewA, paused, update, svgPunkt }: {
     const A = viewA();
     if (!A || paused() || z.zoomA <= 1) return false;
     // die Mitte festhalten, ehe sie vom Objekt oder Motiv abhängt (ein Tippen ins Leere hebt die Wahl auf)
-    if (!z.ausschnitt[z.modus]) setCentre(A.fromImage([CENTRE, CENTRE]));
+    if (!z.viewport[z.mode]) setCentre(A.fromImage([CENTRE, CENTRE]));
     move_ = { A0: A, q0: svgPunkt(e, imageA), id: e.pointerId };
     imageA.setPointerCapture(e.pointerId);
-    document.body.classList.add('verschiebt');
+    document.body.classList.add('shifts');
     return true;
   }
   /** @returns verschoben */
@@ -153,7 +153,7 @@ export function setUpZoom({ z, viewA, paused, update, svgPunkt }: {
   function endMove(e: PointerEvent): boolean {
     if (!move_ || e.pointerId !== move_.id) return false;
     move_ = null;
-    document.body.classList.remove('verschiebt');
+    document.body.classList.remove('shifts');
     return true;
   }
 
@@ -167,10 +167,10 @@ export function setUpZoom({ z, viewA, paused, update, svgPunkt }: {
   document.addEventListener('keydown', (e) => {
     if (e.key !== ' ' || inputField(e.target) || !(aboveA || document.activeElement === imageA)) return;
     e.preventDefault(); // sonst scrollt die Seite
-    if (!spaceKey) { spaceKey = true; document.body.classList.add('leertaste'); }
+    if (!spaceKey) { spaceKey = true; document.body.classList.add('spaceKey'); }
   });
-  document.addEventListener('keyup', (e) => { if (e.key === ' ') { spaceKey = false; document.body.classList.remove('leertaste'); } });
-  window.addEventListener('blur', () => { spaceKey = false; document.body.classList.remove('leertaste'); });
+  document.addEventListener('keyup', (e) => { if (e.key === ' ') { spaceKey = false; document.body.classList.remove('spaceKey'); } });
+  window.addEventListener('blur', () => { spaceKey = false; document.body.classList.remove('spaceKey'); });
 
   // Tastatur, wenn Tafel A den Fokus hat: Pfeiltasten verschieben, + und − zoomen, 0 passt ein
   imageA.addEventListener('keydown', (e) => {
@@ -192,14 +192,14 @@ export function setUpZoom({ z, viewA, paused, update, svgPunkt }: {
   /** Knöpfe und Anzeige abgleichen (in bedienungAbgleichen). */
   function reconcile() {
     const r = paused();
-    button('zoom-a-ein').disabled = r || z.zoomA >= ZOOM_A_RANGE[1];
-    button('zoom-a-aus').disabled = r || z.zoomA <= ZOOM_A_RANGE[0];
-    button('zoom-a-passen').disabled = r || z.zoomA === 1;
-    $('zoom-a-wert').textContent = `${Math.round((r ? 1 : z.zoomA) * 100)} %`;
-    button('zoom-b-ein').disabled = z.zoomB >= ZOOM_RANGE[1];
-    button('zoom-b-aus').disabled = z.zoomB <= ZOOM_RANGE[0];
-    button('zoom-b-passen').disabled = z.zoomB === 1;
-    $('zoom-b-wert').textContent = `${Math.round(z.zoomB * 100)} %`;
+    button('zoom-a-in').disabled = r || z.zoomA >= ZOOM_A_RANGE[1];
+    button('zoom-a-out').disabled = r || z.zoomA <= ZOOM_A_RANGE[0];
+    button('zoom-a-fit').disabled = r || z.zoomA === 1;
+    $('zoom-a-value').textContent = `${Math.round((r ? 1 : z.zoomA) * 100)} %`;
+    button('zoom-b-in').disabled = z.zoomB >= ZOOM_RANGE[1];
+    button('zoom-b-out').disabled = z.zoomB <= ZOOM_RANGE[0];
+    button('zoom-b-fit').disabled = z.zoomB === 1;
+    $('zoom-b-value').textContent = `${Math.round(z.zoomB * 100)} %`;
   }
 
   return {
@@ -207,7 +207,7 @@ export function setUpZoom({ z, viewA, paused, update, svgPunkt }: {
     /** Läuft eine Zwei-Finger-Geste? (dann ruhen Ziehen und Setzen) */
     gesture: () => gesture !== null,
     /** Leertaste gedrückt: Ziehen verschiebt. */
-    leertaste: () => spaceKey,
+    spaceKey: () => spaceKey,
     beginMove, dragMove, endMove,
   };
 }

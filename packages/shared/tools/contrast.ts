@@ -32,7 +32,7 @@ import { server } from './server.ts';
  * Schwellen nach WCAG 2.2: Text 4,5, grosser Text 3 (1.4.3), Grafik und Bedienelemente 3 (1.4.11). Beschriftungen in
  * Abbildungen (SVG-Text) sind Text und haben dieselben Schwellen (Leitfaden Abschn. 5.4, Entscheidung Thomas, 8.11.2026).
  */
-export const THRESHOLD = { text: 4.5, gross: 3, graphic: 3 };
+export const THRESHOLD = { text: 4.5, large: 3, graphic: 3 };
 
 export type RGBA = [number, number, number, number];
 
@@ -172,7 +172,7 @@ function measureInBrowser() {
     const cs = getComputedStyle(el);
     const svg = el instanceof SVGElement;
     const colorText = svg ? cs.fill : cs.color;
-    if (pattern(colorText)) { texts.push({ fg: [0, 0, 0, 1], bg: [0, 0, 0, 1], unsure: true, svg, gross: false, gesperrt: false, where_: where_(el), text: '' }); continue; }
+    if (pattern(colorText)) { texts.push({ fg: [0, 0, 0, 1], bg: [0, 0, 0, 1], unsure: true, svg, large: false, locked: false, where_: where_(el), text: '' }); continue; }
     if (empty(colorText)) continue;
     const r = el.getBoundingClientRect();
     const g0 = svg ? reason(el, r.x + r.width / 2, r.y + r.height / 2) : background(el);
@@ -185,8 +185,8 @@ function measureInBrowser() {
     const weight = Number(cs.fontWeight) || 400;
     texts.push({
       fg: shuffleIt(colorText, bg, (svg ? Number(cs.fillOpacity) : 1) * opacity(el)), bg, unsure, svg,
-      gross: size >= 24 || (size >= 18.66 && weight >= 700),
-      gesperrt: locked(el), where_: where_(el), text: (n.textContent ?? '').trim().slice(0, 40),
+      large: size >= 24 || (size >= 18.66 && weight >= 700),
+      locked: locked(el), where_: where_(el), text: (n.textContent ?? '').trim().slice(0, 40),
     });
   }
   const graphic: any[] = [];
@@ -221,7 +221,7 @@ export async function contrasts({ root, pages, chrome = process.env.CHROMIUM_PFA
   const srv = await server(root);
   const port = (srv.address() as import('node:net').AddressInfo).port;
   const browser = await chromium.launch({ ...(chrome ? { executablePath: chrome } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const results: { page: string, schema: string, text: any[], gesperrt: number, unsure: any[], graphic: any[], equal: number, canvasEl: number, fehler: string[] }[] = [];
+  const results: { page: string, schema: string, text: any[], locked: number, unsure: any[], graphic: any[], equal: number, canvasEl: number, error: string[] }[] = [];
   try {
     for (const htmlFile of pages) {
       for (const schema of (['light', 'dark'] as const)) {
@@ -240,14 +240,14 @@ export async function contrasts({ root, pages, chrome = process.env.CHROMIUM_PFA
         let locked = 0;
         const unsure = [];
         for (const t of m.texts) {
-          if (t.gesperrt) { locked++; continue; }
+          if (t.locked) { locked++; continue; }
           if (t.unsure) { unsure.push(t); continue; }
           const k = contrast(t.fg, t.bg);
-          const expected_ = t.gross ? THRESHOLD.gross : THRESHOLD.text;
+          const expected_ = t.large ? THRESHOLD.large : THRESHOLD.text;
           if (k < expected_) text.push({ ...t, k, expected_ });
         }
         const graphic = m.graphic.map((g: any) => ({ ...g, k: contrast(g.fg, g.bg) })).filter((g: any) => g.k < THRESHOLD.graphic);
-        results.push({ page: htmlFile, schema: schema === 'light' ? 'hell' : 'dunkel', text, gesperrt: locked, unsure, graphic, equal: m.equal, canvasEl: m.canvasEl, fehler: error });
+        results.push({ page: htmlFile, schema: schema === 'light' ? 'light' : 'dark', text, locked: locked, unsure, graphic, equal: m.equal, canvasEl: m.canvasEl, error: error });
         await ctx.close();
       }
     }
@@ -289,11 +289,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let isMissing = 0;
   for (const e of res) {
     console.log(`\n== ${e.page} (${e.schema})`);
-    if (e.fehler.length) console.log('  Fehler auf der Seite: ' + e.fehler.join('; '));
+    if (e.error.length) console.log('  Fehler auf der Seite: ' + e.error.join('; '));
     if (e.text.length) { isMissing += e.text.length; console.log('Text unter der Schwelle:'); console.log(grouped(e.text, (x) => ` (Soll ${x.expected_})`).join('\n')); }
     if (e.unsure.length) console.log(`Text über Bild oder Verlauf, nicht gemessen: ${e.unsure.length}`);
     if (e.graphic.length) { console.log('Grafik unter 3 : 1 (Durchsicht: nötig oder schmückend?):'); console.log(grouped(e.graphic, (x) => `, ${x.art}`).join('\n')); }
-    console.log(`  gesperrte Elemente (ausgenommen): ${e.gesperrt}; Grafik in der Farbe des Grunds (Freistellung): ${e.equal}; <canvas> nicht gemessen: ${e.canvasEl}`);
+    console.log(`  gesperrte Elemente (ausgenommen): ${e.locked}; Grafik in der Farbe des Grunds (Freistellung): ${e.equal}; <canvas> nicht gemessen: ${e.canvasEl}`);
   }
   process.exitCode = isMissing ? 1 : 0;
 }

@@ -21,7 +21,7 @@ test('jede Seite bindet genau ihr Stylesheet ein; das beginnt mit Schriften, bas
 });
 
 test('Quiz: Speicher im Browser heisst wie festgelegt (Umbenennen verwirft den Lernstand, Leitfaden Abschn. 7)', () => {
-  assert.equal(STORAGE, 'ebenen-quiz');
+  assert.equal(STORAGE, 'plane-groups-quiz');
 });
 
 test('Experimente: Speicher im Browser heisst wie festgelegt und beginnt mit dem Präfix der App', () => {
@@ -42,8 +42,8 @@ test('Hilfeseite: Modi, abgebildete Bedienelemente und Bilder passen zur App (pr
   // die englischen Bilder heissen gleich
   assert.deepEqual(readdirSync(new URL('../public/help/', import.meta.url)).filter((f) => f.endsWith('.png')).sort(), [...files].sort());
   // jede ⓘ-Erklärung verweist auf die Hilfeseite (Leitfaden 5.3), und die Ziele (`hilfe` in SECTIONS) stehen dort
-  assert.deepEqual(SECTIONS.filter((s) => !s.hilfe).map((s) => s.heading), []);
-  const links_ = SECTIONS.flatMap((s) => (s.hilfe ? [s.hilfe] : []));
+  assert.deepEqual(SECTIONS.filter((s) => !s.help).map((s) => s.heading), []);
+  const links_ = SECTIONS.flatMap((s) => (s.help ? [s.help] : []));
   assert.deepEqual(checkHelp(HELP, { html: read('index.html'), files, links_ }), []);
   // „?“ führt zur Hilfeseite (Leitfaden Abschn. 5.3)
   assert.match(read('index.html'), /<a class="helpbtn" id="help-open" href="help\.html"/);
@@ -53,8 +53,8 @@ test('Tooltips: jedes Bedienelement mit id hat einen, kurz (pruefeTooltips, Leit
   const { checkTooltips } = await import('crystallography-shared/js/help.ts');
   const { TIPS } = await import('../src/help-texts.ts');
   // Ausnahmen: selbsterklärende Links, Schliessen „×“, das Export-Menü (Leitfaden Abschn. 5.3)
-  const without = ['help-open', 'intro-close', 'export-a', 'export-b', 'erkl-schliessen'];
-  assert.deepEqual(checkTooltips(read('index.html'), TIPS, { ohne: without }), []);
+  const without = ['help-open', 'intro-close', 'export-a', 'export-b', 'explain-close'];
+  assert.deepEqual(checkTooltips(read('index.html'), TIPS, { without: without }), []);
 });
 
 test('Kopf jeder Seite: Titel, Beschreibung, kanonische Adresse, Open Graph, JSON-LD (Leitfaden Abschn. 9, Auffindbarkeit)', () => {

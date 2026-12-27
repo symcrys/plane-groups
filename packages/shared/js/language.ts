@@ -89,7 +89,7 @@ export function initLanguage() {
   // shared link to the German page would otherwise forward to English from then on.
   else if (LANG === 'de') document.addEventListener('click', (e) => {
     const href = (e.target as Element).closest?.('a[href]')?.getAttribute('href') ?? '';
-    if (/^(index|quiz|hilfe)\.html/.test(href)) store(LANG);
+    if (/^(index|quiz|help)\.html/.test(href)) store(LANG);
   }, true);
   for (const button of document.querySelectorAll('[data-lang-switch]')) {
     button.addEventListener('click', () => {

@@ -56,7 +56,7 @@ export function kindSoFar(op: Op): Kind {
     const n = rotFoldness(R);
     if (n === 1) return nearby(t[0], 0) && nearby(t[1], 0) ? { art: '1' } : { art: 't', t: [...t] };
     const sense = n === 2 ? '' : (R[1][0] > 0 ? '+' : '-');
-    return { art: 'dreh', n, sense, punkt: fixedPoint(R, t) };
+    return { art: 'rot', n, sense, point: fixedPoint(R, t) };
   }
   // Spiegelung: R² = I. Richtung der Linie: Eigenvektor zu +1 (Spalte von R + I),
   // Normale: Eigenvektor zu −1 (Spalte von R − I). Gleitkomponente w = (t + R·t)/2.
@@ -70,57 +70,57 @@ export function kindSoFar(op: Op): Kind {
   const lam = Math.abs(m[0]) > Math.abs(m[1]) ? s[0] / (2 * m[0]) : s[1] / (2 * m[1]);
   const point: Vec2 = [lam * m[0], lam * m[1]];
   const glides = !nearby(w[0], 0) || !nearby(w[1], 0);
-  return { art: glides ? 'gleit' : 'spiegel', richtung: direction, normale: normal_, punkt: point, gleit: w };
+  return { art: glides ? 'glide' : 'mirror', direction: direction, normal: normal_, point: point, glide: w };
 }
 
 const EPS = 1e-6;
 
 /** Symmetrieelemente in der Elementarzelle, frühere Rechnung von elemente(). */
-export function elementsSoFar(g: Group): { drehpunkte: RotationPoint[], lines: Line[] } {
+export function elementsSoFar(g: Group): { rotationPoints: RotationPoint[], lines: Line[] } {
   const rotationPoints: RotationPoint[] = [];
   // Linien im Aufbau: Spiegelung und Gleitung auf derselben Linie werden gesammelt, die Art erst am Schluss bestimmt
-  const collected: { punkt: Vec2, richtung: Vec2, normale: Vec2, segment: [Vec2, Vec2], spiegel: boolean, glides: Vec2 | null }[] = [];
-  for (const op of g.alle) {
+  const collected: { point: Vec2, direction: Vec2, normal: Vec2, segment: [Vec2, Vec2], mirror: boolean, glides: Vec2 | null }[] = [];
+  for (const op of g.all) {
     for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
       const o: Op = { R: op.R, t: [op.t[0] + i, op.t[1] + j] };
       const a = kindSoFar(o);
-      if (a.art === 'dreh') {
-        const p = a.punkt;
+      if (a.art === 'rot') {
+        const p = a.point;
         if (p[0] < -EPS || p[0] > 1 + EPS || p[1] < -EPS || p[1] > 1 + EPS) continue;
-        const there = rotationPoints.find((d) => nearby(d.punkt[0], p[0]) && nearby(d.punkt[1], p[1]));
+        const there = rotationPoints.find((d) => nearby(d.point[0], p[0]) && nearby(d.point[1], p[1]));
         if (there) there.n = Math.max(there.n, a.n);
-        else rotationPoints.push({ punkt: [p[0] + 0, p[1] + 0], n: a.n });
-      } else if (a.art === 'spiegel' || a.art === 'gleit') {
-        const segment = clipLinie(a.punkt, a.richtung);
+        else rotationPoints.push({ point: [p[0] + 0, p[1] + 0], n: a.n });
+      } else if (a.art === 'mirror' || a.art === 'glide') {
+        const segment = clipLinie(a.point, a.direction);
         if (!segment || (nearby(segment[0][0], segment[1][0]) && nearby(segment[0][1], segment[1][1]))) continue;
         // Gleitkomponente modulo der Gitterperiode entlang der Linie
-        const d = a.richtung;
+        const d = a.direction;
         const per = latticePeriod(g, d);
-        const mu = (Math.abs(d[0]) > Math.abs(d[1]) ? a.gleit[0] / d[0] : a.gleit[1] / d[1]) / per;
+        const mu = (Math.abs(d[0]) > Math.abs(d[1]) ? a.glide[0] / d[0] : a.glide[1] / d[1]) / per;
         const isMirror = nearby(mu - Math.round(mu), 0);
         const glide: Vec2 = isMirror ? [0, 0] : [d[0] * per / 2, d[1] * per / 2];
         // gleiche Linie? (Normale gleich, Punkt auf der Linie)
         const e = [-d[1], d[0]];
-        const c = e[0] * a.punkt[0] + e[1] * a.punkt[1];
-        const there = collected.find((l) => l.richtung[0] === d[0] && l.richtung[1] === d[1]
-          && nearby(e[0] * l.punkt[0] + e[1] * l.punkt[1], c));
+        const c = e[0] * a.point[0] + e[1] * a.point[1];
+        const there = collected.find((l) => l.direction[0] === d[0] && l.direction[1] === d[1]
+          && nearby(e[0] * l.point[0] + e[1] * l.point[1], c));
         if (there) {
-          if (isMirror) there.spiegel = true; else there.glides = glide;
+          if (isMirror) there.mirror = true; else there.glides = glide;
         } else {
-          collected.push({ punkt: a.punkt, richtung: d, normale: a.normale, segment,
-            spiegel: isMirror, glides: isMirror ? null : glide });
+          collected.push({ point: a.point, direction: d, normal: a.normal, segment,
+            mirror: isMirror, glides: isMirror ? null : glide });
         }
       }
     }
   }
   // Spiegellinie hat Vorrang (eine Gleitung auf derselben Linie folgt dann aus einer Gittertranslation)
-  const lines = collected.map(({ richtung: direction, normale: normal_, segment, spiegel: mirror, glides }) => ({
-    punkt: [(segment[0][0] + segment[1][0]) / 2, (segment[0][1] + segment[1][1]) / 2],
-    richtung: direction, normale: normal_, segment,
-    art: mirror ? 'spiegel' : 'gleit',
-    gleit: mirror ? [0, 0] : (glides as Vec2),
+  const lines = collected.map(({ direction: direction, normal: normal_, segment, mirror: mirror, glides }) => ({
+    point: [(segment[0][0] + segment[1][0]) / 2, (segment[0][1] + segment[1][1]) / 2],
+    direction: direction, normal: normal_, segment,
+    art: mirror ? 'mirror' : 'glide',
+    glide: mirror ? [0, 0] : (glides as Vec2),
   } as Line));
-  return { drehpunkte: rotationPoints, lines };
+  return { rotationPoints: rotationPoints, lines };
 }
 
 /**
@@ -147,10 +147,10 @@ export function distanceToPosition(M: Mat2, c: Vec2, p: Vec2) {
  * Zähligkeit, unter gleichen die nächste. Gibt alle Lagen mit diesem Abstand zurück (bei Gleichstand mehrere).
  */
 export function posRule(ita: Transcript, p: Vec2, tol: number): string[] {
-  const centr = ita.zentrierung ?? [[0, 0]];
+  const centr = ita.centring ?? [[0, 0]];
   const near = ita.wyckoff.map((w) => ({
     b: w.b, n: w.n,
-    d: Math.min(...w.koord.flatMap((k) => centr.map((z) => { const o = readOp(k); return distanceToPosition(o.R, [o.t[0] + z[0], o.t[1] + z[1]], p); }))),
+    d: Math.min(...w.coord.flatMap((k) => centr.map((z) => { const o = readOp(k); return distanceToPosition(o.R, [o.t[0] + z[0], o.t[1] + z[1]], p); }))),
   })).filter((x) => x.d < tol);
   const n = Math.min(...near.map((x) => x.n));
   const d = Math.min(...near.filter((x) => x.n === n).map((x) => x.d));
@@ -160,7 +160,7 @@ export function posRule(ita: Transcript, p: Vec2, tol: number): string[] {
 /** Operationen der Gruppe, die p festhalten (mit passender ganzzahliger Translation). */
 export function stabilizerSoFar(g: Group, p: Vec2, tol = TOL_EXACT): Op[] {
   const out: Op[] = [];
-  for (const op of g.alle) {
+  for (const op of g.all) {
     const q = applyTo(op, p);
     if (distanceModLattice(q, p) >= tol) continue;
     out.push({ R: op.R, t: [op.t[0] - Math.round(q[0] - p[0]), op.t[1] - Math.round(q[1] - p[1])] });
@@ -176,8 +176,8 @@ export function posSymbolSoFar(g: Group, stab: readonly Op[]) {
   const system = g.data.system;
   const rotations = stab.filter((o) => nearby(det(o.R), 1));
   const n = Math.max(...rotations.map((o) => rotFoldness(o.R)));
-  if (system === 'schiefwinklig') return String(n);
-  const normals = stab.filter((o) => nearby(det(o.R), -1)).map((o) => (kindSoFar(o) as Extract<Kind, { normale: Vec2 }>).normale);
+  if (system === 'oblique') return String(n);
+  const normals = stab.filter((o) => nearby(det(o.R), -1)).map((o) => (kindSoFar(o) as Extract<Kind, { normal: Vec2 }>).normal);
   let s = n > 1 ? String(n) : '.';
   for (const set_ of SYMMETRY_DIRECTIONS[system]) {
     const withMirror = set_.filter((r) => normals.some((nv) => parallel(nv, r)));
@@ -195,7 +195,7 @@ export function posSymbolSoFar(g: Group, stab: readonly Op[]) {
 /** Bahn von p: alle äquivalenten Punkte in [0, 1)², ohne Doppelte. */
 export function orbitSoFar(g: Group, p: Vec2, tol = TOL_EXACT): Vec2[] {
   const out: Vec2[] = [];
-  for (const op of g.alle) {
+  for (const op of g.all) {
     const q = (applyTo(op, p).map(mod1) as Vec2);
     if (!out.some((r) => distanceModLattice(r, q) < tol)) out.push(q);
   }
@@ -207,10 +207,10 @@ export function describeSoFar(op: Op) {
   const a = kindSoFar(op);
   if (a.art === '1') return '1';
   if (a.art === 't') return `t(${fraction(a.t[0])},${fraction(a.t[1])})`;
-  if (a.art === 'dreh') return `${a.n}${a.sense} ${fraction(a.punkt[0])},${fraction(a.punkt[1])}`;
-  const place_ = lineText(a.punkt, a.richtung);
-  if (a.art === 'spiegel') return `m ${place_}`;
-  const [w0, w1] = a.gleit;
+  if (a.art === 'rot') return `${a.n}${a.sense} ${fraction(a.point[0])},${fraction(a.point[1])}`;
+  const place_ = lineText(a.point, a.direction);
+  if (a.art === 'mirror') return `m ${place_}`;
+  const [w0, w1] = a.glide;
   if (nearby(w1, 0) && nearby(Math.abs(w0), 1 / 2)) return `a ${place_}`;
   if (nearby(w0, 0) && nearby(Math.abs(w1), 1 / 2)) return `b ${place_}`;
   return `g(${fraction(w0)},${fraction(w1)}) ${place_}`;

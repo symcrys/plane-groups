@@ -32,7 +32,7 @@ export type Kinds = [string, Vec2[]][];
 /**
  * Ergebnis von bestimme() (siehe dort).
  */
-export type Determination = { symbol: string, gruppe: PlaneGroup, ordering: number, system: System, a: Cartesian<Vec2>, b: Cartesian<Vec2>, zelle: Mat2, origin: Vec2, points: StructurePoint[], primitive: number };
+export type Determination = { symbol: string, group: PlaneGroup, ordering: number, system: System, a: Cartesian<Vec2>, b: Cartesian<Vec2>, cell: Mat2, origin: Vec2, points: StructurePoint[], primitive: number };
 
 /** Toleranz für Lagen in Bruchteilen der Zelle (auch beim Zusammenfassen zu Vertretern, orbits.ts). */
 export const TOL = 1e-4;
@@ -145,8 +145,8 @@ function system(mats: readonly Mat2[]): System {
   const n = Math.max(...mats.filter((R) => det(R) > 0).map(ord));
   const mirror = mats.some((R) => det(R) < 0);
   if (n === 3 || n === 6) return 'hexagonal';
-  if (n === 4) return 'quadratisch';
-  return mirror ? 'rechteckig' : 'schiefwinklig';
+  if (n === 4) return 'square';
+  return mirror ? 'rectangular' : 'oblique';
 }
 
 /** Kleinster ganzzahliger Vektor in Richtung v. */
@@ -158,7 +158,7 @@ function primitiveVector(v: Vec2): Vec2 {
 /** Kandidaten für die konventionelle Zelle (Spalten in Koordinaten der primitiven Zelle). */
 function cellCandidates(sys: System, mats: readonly Mat2[], G: Mat2) {
   const bases: Mat2[] = [];
-  if (sys === 'rechteckig') {
+  if (sys === 'rectangular') {
     // Achsen entlang der Normalen und der Richtung einer Spiegel- oder Gleitspiegellinie
     for (const R of mats.filter((M) => det(M) < 0)) {
       const RmI: Mat2 = [[R[0][0] - 1, R[0][1]], [R[1][0], R[1][1] - 1]];
@@ -299,11 +299,11 @@ export function determine(st: StructureData): Determination | null {
       const cell = mat(P, C);
       const cart = (v: Vec2) => (vec(A0, v) as Cartesian<Vec2>); // A0 hat die kartesischen a, b als Spalten
       let best: { origin: Vec2, dist: number } | null = null;
-      for (const target_ of g.alle.filter((o) => o.R.every((z, i) => z.every((w, j) => w === probeIt.R[i][j])))) {
+      for (const target_ of g.all.filter((o) => o.R.every((z, i) => z.every((w, j) => w === probeIt.R[i][j])))) {
         for (const s of originCandidates(probeIt.R, [target_.t[0] - probeIt.t[0], target_.t[1] - probeIt.t[1]])) {
           // Operation im neuen Ursprung s: x'' = x' − s → {R | t + R·s − s}
           const shifted = conv.map((o) => { const Rs = vec(o.R, s); return ({ R: o.R, t: [o.t[0] + Rs[0] - s[0], o.t[1] + Rs[1] - s[1]] } as Op); });
-          if (!equalSets(shifted, g.alle)) continue;
+          if (!equalSets(shifted, g.all)) continue;
           // Werte knapp unter 1 (innerhalb der Toleranz der Erkennung) als 0, aber nur, wenn die
           // Operationen auch mit dem gerundeten Ursprung noch stimmen
           const u0 = (vec(cell, s).map(mod1) as Vec2);
@@ -311,7 +311,7 @@ export function determine(st: StructureData): Determination | null {
           if (u.some((x, i) => x !== u0[i])) {
             const sr = vec(inv(cell), u);
             const vr = conv.map((o) => { const Rs = vec(o.R, sr); return ({ R: o.R, t: [o.t[0] + Rs[0] - sr[0], o.t[1] + Rs[1] - sr[1]] } as Op); });
-            if (!equalSets(vr, g.alle)) u = u0;
+            if (!equalSets(vr, g.all)) u = u0;
           }
           const dist = distanceToLattice(u);
           // bei gleichem Abstand: kleinere Koordinaten zuerst, damit die Wahl eindeutig ist
@@ -328,9 +328,9 @@ export function determine(st: StructureData): Determination | null {
           return { p: (x.map(mod1) as Vec2), art: q.art };
         });
         return {
-          symbol: d.symbol, gruppe: d, ordering: g.ordering, system: sys,
+          symbol: d.symbol, group: d, ordering: g.ordering, system: sys,
           a: cart([cell[0][0], cell[1][0]]), b: cart([cell[0][1], cell[1][1]]),
-          zelle: cell, origin, points, primitive: T.length,
+          cell: cell, origin, points, primitive: T.length,
         };
       }
     }

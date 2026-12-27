@@ -35,7 +35,7 @@ async function page(o: BrowserContextOptions = {}): Promise<Page> {
   ERRORS.set(p, error);
   p.on('pageerror', (e) => error.push(String(e)));
   await p.goto(url);
-  await p.waitForSelector('body[data-bereit]');
+  await p.waitForSelector('body[data-ready]');
   return p;
 }
 async function close_(p: Page) {
@@ -45,8 +45,8 @@ async function close_(p: Page) {
 }
 const appState = (p: Page) => p.evaluate(() => {
   const k = (document.getElementById('export') as HTMLElement);
-  const m = (document.getElementById('export-menue') as HTMLElement);
-  return { offen: !m.hidden, expanded: k.getAttribute('aria-expanded'), focusEl: document.activeElement?.textContent ?? '', text: k.textContent };
+  const m = (document.getElementById('export-menu') as HTMLElement);
+  return { opened: !m.hidden, expanded: k.getAttribute('aria-expanded'), focusEl: document.activeElement?.textContent ?? '', text: k.textContent };
 });
 const calls = (p: Page) => p.evaluate(() => ((window as unknown) as { calls: string[] }).calls.slice());
 
@@ -57,7 +57,7 @@ test('ARIA: Knopf mit Menü, Einträge als menuitem, anfangs zu', async () => {
     const m = document.getElementById(k.getAttribute('aria-controls') ?? '');
     return {
       haspopup: k.getAttribute('aria-haspopup'), expanded: k.getAttribute('aria-expanded'),
-      roll: m?.getAttribute('role'), labelled: m?.getAttribute('aria-labelledby'), versteckt: m?.hidden,
+      roll: m?.getAttribute('role'), labelled: m?.getAttribute('aria-labelledby'), hidden: m?.hidden,
       entryList: [...(m?.children ?? [])].map((e) => [e.getAttribute('role'), e.getAttribute('tabindex'), e.textContent]),
     };
   });
@@ -65,26 +65,26 @@ test('ARIA: Knopf mit Menü, Einträge als menuitem, anfangs zu', async () => {
   assert.equal(a.expanded, 'false');
   assert.equal(a.roll, 'menu');
   assert.equal(a.labelled, 'export');
-  assert.equal(a.versteckt, true);
+  assert.equal(a.hidden, true);
   assert.deepEqual(a.entryList.map((e) => e[0]), ['menuitem', 'menuitem', 'menuitem', 'menuitem']);
   assert.deepEqual(a.entryList.map((e) => e[1]), ['-1', '-1', '-1', '-1'], 'Einträge nicht im Tab-Ablauf');
-  assert.equal(await p.locator('#export-menue').isVisible(), false);
+  assert.equal(await p.locator('#export-menu').isVisible(), false);
   await close_(p);
 });
 
 test('Maus: öffnen, Eintrag wählen, Rückmeldung im Knopf; Klick ausserhalb schliesst', async () => {
   const p = await page();
   await p.click('#export');
-  assert.deepEqual(await appState(p), { offen: true, expanded: 'true', focusEl: 'Kopieren (PNG)', text: 'Export' });
-  assert.equal(await p.locator('#export-menue').isVisible(), true);
+  assert.deepEqual(await appState(p), { opened: true, expanded: 'true', focusEl: 'Kopieren (PNG)', text: 'Export' });
+  assert.equal(await p.locator('#export-menu').isVisible(), true);
   await p.click('text=Kopieren (PNG)');
-  assert.deepEqual(await calls(p), ['kopieren']);
+  assert.deepEqual(await calls(p), ['copy']);
   await p.waitForFunction(() => document.getElementById('export')?.textContent === 'Kopiert');
   // Name des Knopfs bleibt, die Rückmeldung steht auch in der Statusmeldung (Screenreader)
   assert.deepEqual(await p.evaluate(() => [document.getElementById('export')?.getAttribute('aria-label'),
-    document.querySelector('#export-menue + [role="status"]')?.textContent]), ['Export', 'Kopiert']);
+    document.querySelector('#export-menu + [role="status"]')?.textContent]), ['Export', 'Kopiert']);
   const z = await appState(p);
-  assert.equal(z.offen, false);
+  assert.equal(z.opened, false);
   assert.equal(z.expanded, 'false');
   await p.waitForFunction(() => document.getElementById('export')?.textContent === 'Export', null, { timeout: 3000 });
   // abgelehntes Promise und sofortiger Fehler: „Nicht möglich“
@@ -97,11 +97,11 @@ test('Maus: öffnen, Eintrag wählen, Rückmeldung im Knopf; Klick ausserhalb sc
   // Klick ausserhalb schliesst, ohne etwas auszulösen; erneuter Klick auf den Knopf schliesst ebenso
   await p.click('#export');
   await p.mouse.click(700, 500);
-  assert.equal((await appState(p)).offen, false);
+  assert.equal((await appState(p)).opened, false);
   await p.click('#export');
   await p.click('#export');
-  assert.equal((await appState(p)).offen, false);
-  assert.deepEqual(await calls(p), ['kopieren', 'png']);
+  assert.equal((await appState(p)).opened, false);
+  assert.deepEqual(await calls(p), ['copy', 'png']);
   await close_(p);
 });
 
@@ -122,20 +122,20 @@ test('Tastatur: Pfeile, Pos1, Ende, Enter, Esc, Tab', async () => {
   await p.keyboard.press('Enter');
   assert.deepEqual(await calls(p), ['svg']);
   let z = await appState(p);
-  assert.equal(z.offen, false);
+  assert.equal(z.opened, false);
   assert.equal(z.focusEl, 'Export', 'Fokus zurück auf dem Knopf');
   // Pfeil auf öffnet auf dem letzten Eintrag, Esc schliesst und gibt den Fokus zurück
   await p.keyboard.press('ArrowUp');
   assert.equal((await appState(p)).focusEl, 'Wirft');
   await p.keyboard.press('Escape');
   z = await appState(p);
-  assert.deepEqual([z.offen, z.expanded, z.focusEl], [false, 'false', 'Export']);
+  assert.deepEqual([z.opened, z.expanded, z.focusEl], [false, 'false', 'Export']);
   // Leertaste öffnet, Tab schliesst und geht weiter
   await p.keyboard.press(' ');
   assert.equal((await appState(p)).focusEl, 'Kopieren (PNG)');
   await p.keyboard.press('Tab');
   z = await appState(p);
-  assert.equal(z.offen, false);
+  assert.equal(z.opened, false);
   assert.equal(z.focusEl, 'Zweites', 'nächstes Bedienelement');
   assert.deepEqual(await calls(p), ['svg']);
   await close_(p);
@@ -145,16 +145,16 @@ test('Touch (pointer: coarse): Knopf, Einträge und Symbolknopf mindestens 40 px
   const p = await page({ hasTouch: true, isMobile: true });
   assert.equal(await p.evaluate(() => matchMedia('(pointer: coarse)').matches), true, 'Voraussetzung des Tests');
   await p.tap('#export');
-  assert.equal((await appState(p)).offen, true);
-  const dims = await p.evaluate(() => [...document.querySelectorAll('#export, #export-menue button, #lupe')]
+  assert.equal((await appState(p)).opened, true);
+  const dims = await p.evaluate(() => [...document.querySelectorAll('#export, #export-menu button, #loupe')]
     .map((e) => { const r = e.getBoundingClientRect(); return [e.id || e.textContent, Math.round(r.width), Math.round(r.height)]; }));
   for (const [name, b, h] of dims) {
     assert.ok(Number(h) >= 40, `${name}: Höhe ${h}`);
-    if (name === 'lupe') assert.ok(Number(b) >= 40, `${name}: Breite ${b}`);
+    if (name === 'loupe') assert.ok(Number(b) >= 40, `${name}: Breite ${b}`);
   }
   // Tippen ausserhalb schliesst
   await p.tap('svg');
-  assert.equal((await appState(p)).offen, false);
+  assert.equal((await appState(p)).opened, false);
   await close_(p);
 });
 
@@ -162,7 +162,7 @@ test('Knopf am Anfang einer Zeile: Menü linksbündig, innerhalb der Tafel', asy
   const p = await page();
   const pos = async () => p.evaluate(() => {
     const t = (document.querySelector('.panel') as HTMLElement).getBoundingClientRect();
-    const m = (document.getElementById('export-menue') as HTMLElement).getBoundingClientRect();
+    const m = (document.getElementById('export-menu') as HTMLElement).getBoundingClientRect();
     return { inside_: m.left >= t.left && m.right <= t.right };
   });
   await p.click('#export');
@@ -177,19 +177,19 @@ test('Knopf am Anfang einer Zeile: Menü linksbündig, innerhalb der Tafel', asy
   });
   await p.click('#export');
   assert.equal((await pos()).inside_, true, 'Knopf am Zeilenanfang');
-  assert.equal(await p.evaluate(() => document.getElementById('export-menue')?.classList.contains('links')), true);
+  assert.equal(await p.evaluate(() => document.getElementById('export-menu')?.classList.contains('links')), true);
   await close_(p);
 });
 
 test('Zwei Menüs auf einer Seite, Shift+Tab, Klick auf ein anderes Bedienelement', async () => {
   const p = await page();
-  const opened = () => p.evaluate(() => ['export-menue', 'export2-menue'].map((id) => !document.getElementById(id)?.hidden));
+  const opened = () => p.evaluate(() => ['export-menu', 'export2-menu'].map((id) => !document.getElementById(id)?.hidden));
   await p.click('#export');
   assert.deepEqual(await opened(), [true, false]);
   await p.click('#export2');
   assert.deepEqual(await opened(), [false, true], 'das andere schliesst');
   await p.keyboard.press('Enter');
-  assert.deepEqual(await calls(p), ['zweites']);
+  assert.deepEqual(await calls(p), ['second']);
   // Shift+Tab im Menü: schliesst, Fokus auf dem Knopf
   await p.focus('#export');
   await p.keyboard.press('ArrowDown');
@@ -198,7 +198,7 @@ test('Zwei Menüs auf einer Seite, Shift+Tab, Klick auf ein anderes Bedienelemen
   assert.equal(await p.evaluate(() => document.activeElement?.id), 'export');
   // Klick auf ein anderes Bedienelement schliesst
   await p.click('#export');
-  await p.click('#lupe');
+  await p.click('#loupe');
   assert.deepEqual(await opened(), [false, false]);
   // ein zweites Menü für denselben Knopf und ein leeres sind Fehler
   assert.match(await p.evaluate(() => {

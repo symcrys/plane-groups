@@ -27,12 +27,12 @@ function structure(id: string): TestStructure {
   const d = (PLANE_GROUPS.find((x) => x.symbol === id) as PlaneGroup);
   const M = metric(LATTICE_START[d.system]);
   const points: { p: Vec2, art: string }[] = [];
-  for (const op of g.alle) for (const m of motif([0.137, 0.291])) points.push({ p: applyTo(op, m.p), art: m.art });
+  for (const op of g.all) for (const m of motif([0.137, 0.291])) points.push({ p: applyTo(op, m.p), art: m.art });
   // eine spezielle Lage mit eigener Art (falls vorhanden): Bahn eines Punktes auf ihr
   const w = group(d.symbol).wyckoff[group(d.symbol).wyckoff.length - 1];
   if (w !== group(d.symbol).wyckoff[0]) {
     const s = pointOnPosition(g, w.b, [0.21, 0.37]);
-    for (const op of g.alle) points.push({ p: applyTo(op, s), art: 'W' });
+    for (const op of g.all) points.push({ p: applyTo(op, s), art: 'W' });
   }
   return { a: M.a, b: M.b, points };
 }
@@ -86,7 +86,7 @@ test('Spezielle Lage: Die Punkte der Art W sitzen nach der Bestimmung auf einer 
     const r = determined(converted(structure(d.symbol), [[1, 0], [0, 1]], [0.3, 0.6], 0));
     const p = (r.points.find((q) => q.art === 'W') as { p: Vec2 }).p;
     const l = pos(group(d.symbol), p, 1e-6);
-    assert.equal(l.zaehligkeit, w.n, d.symbol);
+    assert.equal(l.multiplicity, w.n, d.symbol);
     assert.equal(l.symbol, w.sym, d.symbol);
   }
 });
@@ -122,7 +122,7 @@ test('Dreiecksbeispiel mit Spitzen entlang a: dieselben Gruppen, Achsen vertausc
     const r = level(z, art);
     assert.equal(r.symbol, symbol);
     // konventionelle Achse a liegt nun entlang der gegebenen b (Spiegellinie ⊥ a nach ITA)
-    assert.ok(Math.abs(r.zelle[0][0]) < 1e-9, `${symbol}: a′ = ±b`);
+    assert.ok(Math.abs(r.cell[0][0]) < 1e-9, `${symbol}: a′ = ±b`);
   }
 });
 

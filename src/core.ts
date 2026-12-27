@@ -13,14 +13,14 @@ import type { Op, Kind } from './symmetry.ts';
 import type { Condition } from './asymmetric-unit.ts';
 import type { Wyckoff } from './plane-groups.ts';
 
-const groups: Map<string, { gruppe: PlaneGroup, setting: Setting<PlaneGroup> }> = new Map();
+const groups: Map<string, { group: PlaneGroup, setting: Setting<PlaneGroup> }> = new Map();
 
 /** Gruppe und ihre Aufstellung aus symcrys, je Symbol einmal. @param symbol Kurzsymbol, z. B. 'p2mg' */
 function from(symbol: string) {
   let g = groups.get(symbol);
   if (!g) {
     const group = PlaneGroup.of(symbol);
-    g = { gruppe: group, setting: group.standardSetting() };
+    g = { group: group, setting: group.standardSetting() };
     groups.set(symbol, g);
   }
   return g;
@@ -38,11 +38,11 @@ const asOp = (op: AffineOp): Op => {
  * (t in [0, 1)), zuerst die allgemeine Lage in der Nummerierung der ITA, bei c-Gruppen danach derselbe Satz mit der
  * Zentrierung; `ops` der (0,0)+ Satz; `zentr` die Zentrierungstranslationen mit [0, 0] vorne.
  */
-export function coreOperations(symbol: string): { ops: Op[], alle: Op[], centr: Vec2[] } {
-  const { gruppe: group, setting } = from(symbol);
+export function coreOperations(symbol: string): { ops: Op[], all: Op[], centr: Vec2[] } {
+  const { group: group, setting } = from(symbol);
   const centr: Vec2[] = [[0, 0], ...group.centringTranslations().map(asVector)];
   const all = setting.operations().map(asOp);
-  return { ops: all.slice(0, all.length / centr.length), alle: all, centr };
+  return { ops: all.slice(0, all.length / centr.length), all: all, centr };
 }
 
 /**
@@ -77,7 +77,7 @@ export function coreSiteSymmetry(symbol: string, p: Vec2, tol: number): number[]
  * Zähligkeit, unter gleichen die nächste), Buchstabe, Zähligkeit, orientiertes Symbol und Zahl der freien Parameter,
  * dazu der gesetzte Punkt in [0, 1)². symcrys verlangt 0 < tol < ½.
  */
-export function corePosition(symbol: string, p: Vec2, tol: number): { letter: string, zaehligkeit: number, symbol: string, freiheitsgrade: number, punkt: Vec2 } {
+export function corePosition(symbol: string, p: Vec2, tol: number): { letter: string, multiplicity: number, symbol: string, degreesOfFreedom: number, point: Vec2 } {
   const { setting } = from(symbol);
   const options = { tolerance: Math.min(tol, 0.49) };
   const w = setting.wyckoffPosition(p, options);
@@ -86,8 +86,8 @@ export function corePosition(symbol: string, p: Vec2, tol: number): { letter: st
   const L = w.coordinates()[0].linear;
   const rank = L[0][0] * L[1][1] - L[0][1] * L[1][0] !== 0 ? 2 : (L.some((z) => z.some((v) => v !== 0)) ? 1 : 0);
   return {
-    letter: w.letter(), zaehligkeit: w.multiplicity(), symbol: w.siteSymmetrySymbol(), freiheitsgrade: rank,
-    punkt: [firstEntry.image[0], firstEntry.image[1]],
+    letter: w.letter(), multiplicity: w.multiplicity(), symbol: w.siteSymmetrySymbol(), degreesOfFreedom: rank,
+    point: [firstEntry.image[0], firstEntry.image[1]],
   };
 }
 
@@ -97,7 +97,7 @@ export function corePosition(symbol: string, p: Vec2, tol: number): { letter: st
  */
 export function coreWyckoffPositions(symbol: string): Wyckoff[] {
   return from(symbol).setting.wyckoffPositions().map((w) => ({
-    b: w.letter(), n: w.multiplicity(), sym: w.siteSymmetrySymbol(), koord: w.coordinates().map(String),
+    b: w.letter(), n: w.multiplicity(), sym: w.siteSymmetrySymbol(), coord: w.coordinates().map(String),
   }));
 }
 
@@ -151,14 +151,14 @@ export function coreKind(op: Op): Kind {
     case 'Translation': return { art: 't', t: asVector((d.translation as readonly Rational[])) };
     case 'Rotation': {
       const sense = d.linear.sense === 'Plus' ? '+' : (d.linear.sense === 'Minus' ? '-' : '');
-      return { art: 'dreh', n: d.linear.n, sense, punkt: point() };
+      return { art: 'rot', n: d.linear.n, sense, point: point() };
     }
     case 'Reflection': case 'GlideReflection': {
       const direction = (d.lineDirection() as NonNullable<ReturnType<typeof d.lineDirection>>).indices;
       const normal_ = (d.linear.axis as NonNullable<typeof d.linear.axis>).indices;
       return {
-        art: d.kind === 'Reflection' ? 'spiegel' : 'gleit', richtung: [direction[0], direction[1]], normale: [normal_[0], normal_[1]],
-        punkt: point(), gleit: d.intrinsicTranslation ? asVector(d.intrinsicTranslation) : [0, 0],
+        art: d.kind === 'Reflection' ? 'mirror' : 'glide', direction: [direction[0], direction[1]], normal: [normal_[0], normal_[1]],
+        point: point(), glide: d.intrinsicTranslation ? asVector(d.intrinsicTranslation) : [0, 0],
       };
     }
     default: throw new Error(t(`keine Operation der Ebene: ${d.kind}`, `not an operation of the plane: ${d.kind}`));
@@ -166,7 +166,7 @@ export function coreKind(op: Op): Kind {
 }
 
 /** Spiegel- und Gleitspiegellinien, je Symbol, Richtung und Lage einmal gelesen. */
-const lines: Map<string, { art: 'spiegel' | 'gleit', gleit: Vec2 }> = new Map();
+const lines: Map<string, { art: 'mirror' | 'glide', glide: Vec2 }> = new Map();
 
 /**
  * Element der Ebenengruppe auf einer Linie, die zu einer ihrer Spiegelungen oder Gleitspiegelungen gehört: Spiegellinie,
@@ -174,7 +174,7 @@ const lines: Map<string, { art: 'spiegel' | 'gleit', gleit: Vec2 }> = new Map();
  * Richtung `richtung`. Eine Gleitspiegelung um eine Gittertranslation gehört damit zur Spiegellinie.
  * Das Ergebnis nicht verändern. @param point Punkt auf der Linie @param normal_ beide ganzzahlig wie bei kernArt
  */
-export function coreLine(symbol: string, point: Vec2, direction: Vec2, normal_: Vec2): { art: 'spiegel' | 'gleit', gleit: Vec2 } {
+export function coreLine(symbol: string, point: Vec2, direction: Vec2, normal_: Vec2): { art: 'mirror' | 'glide', glide: Vec2 } {
   const p = [asFraction(point[0]), asFraction(point[1])]; // vor dem Nachschlagen: weist fremde Linien immer ab
   const distance = Math.round((direction[0] * point[1] - direction[1] * point[0]) * 12);
   const ident = `${symbol};${direction};${distance}`;
@@ -185,15 +185,15 @@ export function coreLine(symbol: string, point: Vec2, direction: Vec2, normal_: 
     if (!x) throw new Error(t(`keine Linie von ${symbol} durch ${point} in Richtung ${direction}`, `no line of ${symbol} through ${point} in direction ${direction}`));
     const w = x.intrinsicTranslation ? asVector(x.intrinsicTranslation) : ([0, 0] as Vec2);
     const vz = w[0] * direction[0] < 0 || w[1] * direction[1] < 0 ? -1 : 1;
-    l = { art: x.kind === 'Mirror' ? 'spiegel' : 'gleit', gleit: [vz * w[0] + 0, vz * w[1] + 0] };
+    l = { art: x.kind === 'Mirror' ? 'mirror' : 'glide', glide: [vz * w[0] + 0, vz * w[1] + 0] };
     lines.set(ident, l);
   }
   return l;
 }
 
 /** Gerade eines Spiegel- oder Gleitspiegelelements. */
-export type StraightLine = { art: 'spiegel' | 'gleit', punkt: Vec2, richtung: Vec2, normale: Vec2, gleit: Vec2 };
-const elements: Map<string, { drehpunkte: { punkt: Vec2, n: number }[], straightLines: StraightLine[] }> = new Map();
+export type StraightLine = { art: 'mirror' | 'glide', point: Vec2, direction: Vec2, normal: Vec2, glide: Vec2 };
+const elements: Map<string, { rotationPoints: { point: Vec2, n: number }[], straightLines: StraightLine[] }> = new Map();
 
 /**
  * Symmetrieelemente, die die Elementarzelle [0, 1]² treffen (Rand eingeschlossen), aus symcrys, je Symbol einmal:
@@ -203,17 +203,17 @@ const elements: Map<string, { drehpunkte: { punkt: Vec2, n: number }[], straight
 export function coreElements(symbol: string) {
   let e = elements.get(symbol);
   if (e) return e;
-  e = { drehpunkte: [], straightLines: [] };
+  e = { rotationPoints: [], straightLines: [] };
   for (const x of from(symbol).setting.symmetryElementsIn([Rational.ZERO, Rational.ZERO], [Rational.ONE, Rational.ONE])) {
     const point = asVector(x.location.constant);
-    if (x.kind === 'Rotation') { e.drehpunkte.push({ punkt: point, n: x.n }); continue; }
+    if (x.kind === 'Rotation') { e.rotationPoints.push({ point: point, n: x.n }); continue; }
     if (x.kind !== 'Mirror' && x.kind !== 'Glide') throw new Error(t(`kein Element der Ebene: ${x.kind}`, `not an element of the plane: ${x.kind}`));
     const L = x.location.linear;
     const k = L[0][0] !== 0 || L[1][0] !== 0 ? 0 : 1; // die Spalte des freien Parameters
     const normal_ = (x.axis as NonNullable<typeof x.axis>).indices;
     e.straightLines.push({
-      art: x.kind === 'Mirror' ? 'spiegel' : 'gleit', punkt: point, richtung: [L[0][k], L[1][k]], normale: [normal_[0], normal_[1]],
-      gleit: x.intrinsicTranslation ? asVector(x.intrinsicTranslation) : [0, 0],
+      art: x.kind === 'Mirror' ? 'mirror' : 'glide', point: point, direction: [L[0][k], L[1][k]], normal: [normal_[0], normal_[1]],
+      glide: x.intrinsicTranslation ? asVector(x.intrinsicTranslation) : [0, 0],
     });
   }
   elements.set(symbol, e);

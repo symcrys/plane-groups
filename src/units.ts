@@ -3,45 +3,45 @@
 
 import { t } from 'crystallography-shared/js/language.ts';
 
-export type Unit = { kapitel: number, titel: string, abschnitte: string[] };
+export type Unit = { chapter: number, title: string, sections: string[] };
 
 export const UNITS: readonly Unit[] = [
-  { kapitel: 1, titel: t('Muster, Gitter, Elementarzelle', 'Pattern, lattice, unit cell'), abschnitte: ['muster', 'gitter', 'elementarzelle'] },
-  { kapitel: 1, titel: t('Koordinaten, Basis, Gitter und Basis', 'Coordinates, basis, lattice and basis'), abschnitte: ['koordinaten', 'basis', 'basis-gitter'] },
-  { kapitel: 2, titel: t('Drehpunkte und Zähligkeit', 'Rotation points and order'), abschnitte: ['drehpunkte', 'zaehligkeit'] },
-  { kapitel: 2, titel: t('Kristallsysteme und Zellen', 'Crystal systems and cells'), abschnitte: ['kristallsysteme', 'zentriert', 'konventionell'] },
-  { kapitel: 3, titel: t('Punktgruppen in der Ebene', 'Point groups in the plane'), abschnitte: ['punktgruppen-ebene'] },
-  { kapitel: 3, titel: t('Gitter und Motiv', 'Lattice and motif'), abschnitte: ['gitter-und-motiv', 'orientierung', 'zellwechsel'] },
-  { kapitel: 4, titel: t('Gleitspiegelung und Operationen', 'Glide reflection and operations'), abschnitte: ['gleitung', 'operationen', 'ita-liste'] },
-  { kapitel: 4, titel: t('Operationen verknüpfen', 'Composing operations'), abschnitte: ['verknuepfung', 'mehr-elemente'] },
-  { kapitel: 5, titel: t('Die 17 Ebenengruppen', 'The 17 plane groups'), abschnitte: ['siebzehn'] },
-  { kapitel: 5, titel: t('Symbol, Diagramme, Punktgruppe', 'Symbol, diagrams, point group'), abschnitte: ['symbol', 'diagramme', 'punktgruppe-system'] },
-  { kapitel: 6, titel: t('Allgemeine und spezielle Lagen', 'General and special positions'), abschnitte: ['allgemein-speziell', 'wyckoff'] },
-  { kapitel: 6, titel: t('Asymmetrische Einheit und ITA-Seite', 'Asymmetric unit and ITA page'), abschnitte: ['asymmetrische-einheit', 'ita-seite'] },
-  { kapitel: 6, titel: t('Eine Struktur beschreiben', 'Describing a structure'), abschnitte: ['struktur-beschreiben'] },
-  { kapitel: 7, titel: t('Tapeten und Mauerwerk', 'Wallpapers and brickwork'), abschnitte: ['tapetengruppen', 'mauerwerk'] },
-  { kapitel: 7, titel: t('Fliesen, Escher, Farbe', 'Tiles, Escher, colour'), abschnitte: ['fliesen', 'escher', 'farbe'] },
-  { kapitel: 8, titel: t('Vorgehen beim Bestimmen', 'How to determine a group'), abschnitte: ['vorgehen', 'leitfragen', 'flussdiagramm'] },
-  { kapitel: 8, titel: t('Bestimmen üben', 'Practising determination'), abschnitte: ['beispiele', 'fehler', 'ergebnis'] },
-  { kapitel: 9, titel: t('Signatur nach Conway', 'Conway signature'), abschnitte: ['merkmale', 'preis', 'siebzehn-signaturen'] },
+  { chapter: 1, title: t('Muster, Gitter, Elementarzelle', 'Pattern, lattice, unit cell'), sections: ['pattern', 'lattice', 'unitCell'] },
+  { chapter: 1, title: t('Koordinaten, Basis, Gitter und Basis', 'Coordinates, basis, lattice and basis'), sections: ['coordinates', 'basis', 'basis-lattice'] },
+  { chapter: 2, title: t('Drehpunkte und Zähligkeit', 'Rotation points and order'), sections: ['rotationPoints', 'multiplicity'] },
+  { chapter: 2, title: t('Kristallsysteme und Zellen', 'Crystal systems and cells'), sections: ['crystalSystems', 'centred', 'conventional'] },
+  { chapter: 3, title: t('Punktgruppen in der Ebene', 'Point groups in the plane'), sections: ['pointGroups-plane'] },
+  { chapter: 3, title: t('Gitter und Motiv', 'Lattice and motif'), sections: ['lattice-und-motif', 'orientation', 'cellChange'] },
+  { chapter: 4, title: t('Gleitspiegelung und Operationen', 'Glide reflection and operations'), sections: ['glide', 'operations', 'ita-list'] },
+  { chapter: 4, title: t('Operationen verknüpfen', 'Composing operations'), sections: ['composition', 'more-elements'] },
+  { chapter: 5, title: t('Die 17 Ebenengruppen', 'The 17 plane groups'), sections: ['seventeen'] },
+  { chapter: 5, title: t('Symbol, Diagramme, Punktgruppe', 'Symbol, diagrams, point group'), sections: ['symbol', 'diagramme', 'pointGroup-system'] },
+  { chapter: 6, title: t('Allgemeine und spezielle Lagen', 'General and special positions'), sections: ['general-special', 'wyckoff'] },
+  { chapter: 6, title: t('Asymmetrische Einheit und ITA-Seite', 'Asymmetric unit and ITA page'), sections: ['asymmetric-unit', 'ita-page'] },
+  { chapter: 6, title: t('Eine Struktur beschreiben', 'Describing a structure'), sections: ['structure-describe'] },
+  { chapter: 7, title: t('Tapeten und Mauerwerk', 'Wallpapers and brickwork'), sections: ['wallpaperGroups', 'masonry'] },
+  { chapter: 7, title: t('Fliesen, Escher, Farbe', 'Tiles, Escher, colour'), sections: ['tiles', 'escher', 'color'] },
+  { chapter: 8, title: t('Vorgehen beim Bestimmen', 'How to determine a group'), sections: ['procedure', 'guidingQuestions', 'flowchart'] },
+  { chapter: 8, title: t('Bestimmen üben', 'Practising determination'), sections: ['examples', 'error', 'result'] },
+  { chapter: 9, title: t('Signatur nach Conway', 'Conway signature'), sections: ['features', 'price', 'seventeen-signatures'] },
 ];
 
 /** Nummer (ab 1) der Einheit mit dem Abschnitt, sonst 0. */
-export const unitOfSection = (anchor: string | undefined) => (anchor ? UNITS.findIndex((e) => e.abschnitte.includes(anchor)) + 1 : 0);
+export const unitOfSection = (anchor: string | undefined) => (anchor ? UNITS.findIndex((e) => e.sections.includes(anchor)) + 1 : 0);
 
 /** Erste Einheit eines Kapitels (für Anker, die keine Einheit nennen). */
-const firstOfChapter = (chapter: number) => UNITS.findIndex((e) => e.kapitel === chapter) + 1;
+const firstOfChapter = (chapter: number) => UNITS.findIndex((e) => e.chapter === chapter) + 1;
 
 /**
  * Einheit eines Experiments: nach dem ersten Abschnitt, auf den seine Schritte verweisen, sonst nach dem Kapitel.
  */
 export function unitOfExperiment(x: import('crystallography-shared/js/walkthrough.ts').Experiment) {
-  const steps = 'schritte' in x ? x.schritte : x.make(x.params()[0]);
+  const steps = 'steps' in x ? x.steps : x.make(x.params()[0]);
   for (const s of steps) {
-    const n = unitOfSection(s.skript);
+    const n = unitOfSection(s.notes);
     if (n) return n;
   }
-  return firstOfChapter(x.kapitel ?? 1);
+  return firstOfChapter(x.chapter ?? 1);
 }
 
 /**
@@ -52,12 +52,12 @@ export function questionsPerUnit(candidates: readonly import('crystallography-sh
   const from_: Map<number, import('crystallography-shared/js/quiz-core.ts').Candidate[]> = new Map(UNITS.map((_, i) => [i + 1, []]));
   const generator: Map<string, string | undefined> = new Map();
   for (const k of candidates) {
-    let anchor = k.frage?.skript;
+    let anchor = k.question?.notes;
     if (k.gen) {
-      if (!generator.has(k.gen.id)) generator.set(k.gen.id, k.gen.make((k.param as string), k.stufe).skript);
+      if (!generator.has(k.gen.id)) generator.set(k.gen.id, k.gen.make((k.param as string), k.level).notes);
       anchor = generator.get(k.gen.id);
     }
-    from_.get(unitOfSection(anchor) || firstOfChapter(k.kapitel))?.push(k);
+    from_.get(unitOfSection(anchor) || firstOfChapter(k.chapter))?.push(k);
   }
   return from_;
 }

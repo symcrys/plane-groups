@@ -17,7 +17,7 @@ for (const d of PLANE_GROUPS) {
       const p = pointOnPosition(g, w.b, [0.12, 0.31]);
       const l = pos(g, p);
       const s = stepData(g, p, g.ordering + 1);
-      assert.equal(s.different, l.zaehligkeit, `${d.symbol} ${w.b}`);
+      assert.equal(s.different, l.multiplicity, `${d.symbol} ${w.b}`);
       assert.ok(s.translations);
       const html = stepHTML(g, s, l);
       assert.ok(!/undefined|NaN/.test(html), `${d.symbol} ${w.b}`);
@@ -30,11 +30,11 @@ test('pm: Objekt auf der Spiegellinie: Bild (2) fällt auf Bild (1)', () => {
   const g = group('pm');
   const s = stepData(g, [0, 0.3], 2);
   assert.equal(s.images[1].equal, 0);
-  assert.equal(s.images[1].gitter, false);
+  assert.equal(s.images[1].lattice, false);
   assert.equal(s.different, 1);
   // auf x = 1/2 nur bis auf eine Gittertranslation
   const t = stepData(g, [0.5, 0.3], 2);
-  assert.equal(t.images[1].gitter, true);
+  assert.equal(t.images[1].lattice, true);
   const h = stepHTML(g, s, pos(g, [0, 0.3]));
   assert.match(h, /fällt genau auf Bild \(1\)/);
   // Zahl der Stellen nur beim Zusammenfallen, mit Einzahl und dem Bezug auf die Gittertranslationen
@@ -60,23 +60,23 @@ test('Zahl der Stellen in der Mehrzahl, bis auf Gittertranslationen (c2mm, Lage 
 test('c2mm: zweite Hälfte der Liste mit (½, ½)+, Nummern mit Strich', () => {
   const g = group('c2mm');
   const s = stepData(g, [0.12, 0.31], 5);
-  assert.equal(s.images[4].nr, 1);
+  assert.equal(s.images[4].no, 1);
   assert.deepEqual(s.images[4].centr, [0.5, 0.5]);
   assert.match(stepHTML(g, s, pos(g, [0.12, 0.31])), /Operation \(1′\)/);
 });
 
 test('Tafel A: Bilder ausserhalb der Zelle, Weg der aktuellen Operation, Zeile markiert im Link', () => {
-  const z = { ...startState(), gruppe: 'p4mm', schritt: 2 };
+  const z = { ...startState(), group: 'p4mm', step: 2 };
   const a = panelA('p4mm', z, F);
-  assert.match(a.svg, /class="schritte"/);
+  assert.match(a.svg, /class="steps"/);
   assert.match(a.svg, /\(2\)/);
   const empty = panelA('p4mm', startState(), F);
   assert.ok(a.view.s < empty.view.s, 'Ansicht schliesst x̄, ȳ ausserhalb der Zelle ein');
-  const t = panelA('p4mm', { ...z, schritt: 9 }, F);
-  assert.match(t.svg, /class="objekte"|<g class="schritte">/);
+  const t = panelA('p4mm', { ...z, step: 9 }, F);
+  assert.match(t.svg, /class="objects"|<g class="steps">/);
   assert.match(hashOf(z), /schritt=2/);
-  const z2 = startState(); applyHash(z2, '#m=eg&g=p4mm&schritt=3');
-  assert.equal(z2.schritt, 3);
-  applyHash(z2, '#m=eg&g=p4mm&schritt=x');
-  assert.equal(z2.schritt, 0);
+  const z2 = startState(); applyHash(z2, '#m=group&g=p4mm&step=3');
+  assert.equal(z2.step, 3);
+  applyHash(z2, '#m=group&g=p4mm&step=x');
+  assert.equal(z2.step, 0);
 });

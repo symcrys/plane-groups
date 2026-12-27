@@ -25,5 +25,5 @@ function image(spec: string, alt: string | undefined, opt: import('crystallograp
 
 initLanguage();
 insertVersion(VERSION);
-initQuiz({ bank: BANK, generatorList: GENERATORS, kapitel: CHAPTERS, speicher: STORAGE, bild: image });
+initQuiz({ bank: BANK, generatorList: GENERATORS, chapter: CHAPTERS, storage: STORAGE, image: image });
 offline();

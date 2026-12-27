@@ -64,10 +64,10 @@ function visibility(g: import('./symmetry.ts').Group, p: Vec2) {
   let m = Math.min(...b.flatMap((r) => [r[0], 1 - r[0], r[1], 1 - r[1]])) * 2;
   for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) m = Math.min(m, distance(b[i], b[j], hex));
   for (const r of b) {
-    for (const d of el.drehpunkte) { const a = distance(r, d.punkt, hex); if (a > 1e-6) m = Math.min(m, 2 * a); }
+    for (const d of el.rotationPoints) { const a = distance(r, d.point, hex); if (a > 1e-6) m = Math.min(m, 2 * a); }
     for (const l of el.lines) {
-      const a = lineSpacing(r, l.punkt, l.richtung, hex);
-      if (l.art === 'gleit') { if (general && a < 1e-6) return -1; continue; }
+      const a = lineSpacing(r, l.point, l.direction, hex);
+      if (l.art === 'glide') { if (general && a < 1e-6) return -1; continue; }
       if (a > 1e-6) m = Math.min(m, 2 * a);
     }
   }
@@ -131,7 +131,7 @@ export function pointInside(id: string, b: string) {
  * Kann die Lage einen Punkt mit allen Bildern im Innern haben? Genau dann nicht, wenn eine Koordinate fest 0 ist
  * (z. B. „0,y“, „x,0“, „1/2,0“): Modulo Gitter bleibt der Punkt dann auf dem Rand. Aus den Daten, ohne Rechnung.
  */
-export const possibleInside = (w: { koord: string[] }) => !w.koord.some((k) => k.split(',').some((c) => c.trim() === '0'));
+export const possibleInside = (w: { coord: string[] }) => !w.coord.some((k) => k.split(',').some((c) => c.trim() === '0'));
 
 /** Adresse und Kenndaten zu einem Parameter (Gruppe:Buchstabe). */
 export function foldnessData(param: string) {
@@ -140,9 +140,9 @@ export function foldnessData(param: string) {
   const { p, value_ } = (pointInside(id, b) as { p: Vec2, value_: number });
   const l = pos(g, p);
   return {
-    id, b, p, value_, symbol: l.symbol, zaehligkeit: l.zaehligkeit, ordering: g.ordering,
-    zentriert: g.centr.length > 1, spots: orbit(g, p).length,
-    hash: `#m=eg&g=${id}&x=${coordText(p[0])}&y=${coordText(p[1])}${value_ < TIGHT ? '&og=0.5' : ''}`,
+    id, b, p, value_, symbol: l.symbol, multiplicity: l.multiplicity, ordering: g.ordering,
+    centred: g.centr.length > 1, spots: orbit(g, p).length,
+    hash: `#m=group&g=${id}&x=${coordText(p[0])}&y=${coordText(p[1])}${value_ < TIGHT ? '&os=0.5' : ''}`,
   };
 }
 
@@ -173,24 +173,24 @@ function distractors(correct: number, n: number, cand: number[]) {
 const an = (x: number) => (x === 1 ? t('an einer', 'at one') : t(`an ${x}`, `at ${x}`));
 
 export const FOLDNESS: Generated = {
-  id: 'zaehligkeit', modus: 'eg', kapitel: 6, titel: t('An wie vielen Stellen?', 'At how many sites?'),
+  id: 'multiplicity', mode: 'group', chapter: 6, title: t('An wie vielen Stellen?', 'At how many sites?'),
   params: FOLDNESS_PARAMS,
   make(param) {
     const d = foldnessData(param);
     const k = posParts(d.symbol).ordering;
     // typische Fehler: Lage vergessen (alle Operationen), Ordnung der Lagesymmetrie, doppelt bzw. halb so viele
-    const wrong = distractors(d.zaehligkeit, d.ordering, [d.ordering, k, d.zaehligkeit * 2, d.zaehligkeit / 2, 1]);
-    const nums = [d.zaehligkeit, ...wrong].sort((a, b) => b - a);
-    const per = d.zentriert ? t(' je Elementarzelle (mit der Zentrierung)', ' per unit cell (including the centring)') : t(' je Elementarzelle', ' per unit cell');
+    const wrong = distractors(d.multiplicity, d.ordering, [d.ordering, k, d.multiplicity * 2, d.multiplicity / 2, 1]);
+    const nums = [d.multiplicity, ...wrong].sort((a, b) => b - a);
+    const per = d.centred ? t(' je Elementarzelle (mit der Zentrierung)', ' per unit cell (including the centring)') : t(' je Elementarzelle', ' per unit cell');
     const s: Step = {
-      frage: question(d.id, d.symbol),
-      guess: nums.map(an), richtig: nums.indexOf(d.zaehligkeit),
+      question: question(d.id, d.symbol),
+      guess: nums.map(an), correct: nums.indexOf(d.multiplicity),
       action: { text: t('Objekt dorthin setzen', 'Put the object there'), hash: d.hash },
-      observation: t(`${an(d.zaehligkeit).replace(/^an/, 'An')} Stelle${d.zaehligkeit === 1 ? '' : 'n'}.`, `${an(d.zaehligkeit).replace(/^at/, 'At')} site${d.zaehligkeit === 1 ? '' : 's'}.`),
-      erklaerung: k === 1
+      observation: t(`${an(d.multiplicity).replace(/^an/, 'An')} Stelle${d.multiplicity === 1 ? '' : 'n'}.`, `${an(d.multiplicity).replace(/^at/, 'At')} site${d.multiplicity === 1 ? '' : 's'}.`),
+      explanation: k === 1
         ? t(`Keine Operation ausser der Identität hält das Objekt fest; die ${d.ordering} Operationen${per} bringen es an ${d.ordering} verschiedene Stellen.`, `No operation other than the identity leaves the object in place; the ${d.ordering} operations${per} take it to ${d.ordering} different sites.`)
-        : t(`Die Lagesymmetrie ${posHTML(d.symbol)} hat ${k} Operationen; sie halten das Objekt fest. Zähligkeit mal Ordnung der Lagesymmetrie ergibt die ${d.ordering} Operationen${per}: ${d.zaehligkeit} · ${k} = ${d.ordering}.`, `The site symmetry ${posHTML(d.symbol)} has ${k} operations; they leave the object in place. Multiplicity times order of the site symmetry gives the ${d.ordering} operations${per}: ${d.zaehligkeit} · ${k} = ${d.ordering}.`),
-      skript: 'wyckoff',
+        : t(`Die Lagesymmetrie ${posHTML(d.symbol)} hat ${k} Operationen; sie halten das Objekt fest. Zähligkeit mal Ordnung der Lagesymmetrie ergibt die ${d.ordering} Operationen${per}: ${d.multiplicity} · ${k} = ${d.ordering}.`, `The site symmetry ${posHTML(d.symbol)} has ${k} operations; they leave the object in place. Multiplicity times order of the site symmetry gives the ${d.ordering} operations${per}: ${d.multiplicity} · ${k} = ${d.ordering}.`),
+      notes: 'wyckoff',
     };
     return [s];
   },

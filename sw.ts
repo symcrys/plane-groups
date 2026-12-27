@@ -27,7 +27,7 @@ function checksum(text: string) {
 }
 
 // Präfix je App eindeutig wählen und nicht ändern: activate löscht alte Caches nach dem Präfix
-const CACHE = `ebenengruppen-${VERSION}-${checksum(JSON.stringify(LIST))}`;
+const CACHE = `planeGroups-${VERSION}-${checksum(JSON.stringify(LIST))}`;
 const FILES = ['./', ...LIST.map((e) => e.url)];
 
 /** Eigenständige Seiten; jeder andere Seitenaufruf (z. B. ./ oder ?sw) führt zur App. */
@@ -42,7 +42,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('ebenengruppen-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('planeGroups-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

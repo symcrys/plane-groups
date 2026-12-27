@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { Question, QuestionContent, Generator, Chapter, ImageOptions, ImageAnswer } from '../js/quiz-core.ts';
-export type ChapterName = Pick<Chapter, 'nr' | 'titel'>;
+export type ChapterName = Pick<Chapter, 'no' | 'title'>;
 /** Bild als eigenständige SVG-Datei (Text) zu einer Bildangabe. */
 export type ImageSVG = (spec: string, opt?: ImageOptions) => string;
 
@@ -65,30 +65,30 @@ function share(n: number) {
  * Eine Frage (Aufbau wie in quiz-core.ts) als <question type="multichoice">.
  * kapitel: [{ nr, titel }]; bildSVG(angabe, opt): eigenständige SVG-Datei (Text) zu einer Bildangabe.
  */
-export function questionXML(q: QuestionContent & { id: string, kapitel: number }, { kapitel: chapter, imageSVG }: { kapitel: readonly ChapterName[], imageSVG: ImageSVG }) {
-  const simple = q.richtig.length === 1;
+export function questionXML(q: QuestionContent & { id: string, chapter: number }, { chapter: chapter, imageSVG }: { chapter: readonly ChapterName[], imageSVG: ImageSVG }) {
+  const simple = q.correct.length === 1;
   const files: string[] = [];
-  let text = html(q.frage);
-  if (q.bild) {
+  let text = html(q.question);
+  if (q.image) {
     text += `<p><img src="@@PLUGINFILE@@/bild.svg" alt="${attrEsc(q.imageAlt || 'Stereogramm')}" width="320" height="320"></p>`;
-    files.push(file('bild.svg', imageSVG(q.bild, q.imageOpt)));
+    files.push(file('bild.svg', imageSVG(q.image, q.imageOpt)));
   }
-  if (q.typ === 'mehrfach') text += '<p><i>Mehrere Antworten können richtig sein.</i></p>';
-  const nWrong = q.antworten.length - q.richtig.length;
-  const answers = q.antworten.map((a, i) => {
-    const ok = q.richtig.includes(i);
-    const frac = ok ? share(q.richtig.length) : simple ? '0' : `-${share(nWrong)}`;
+  if (q.typ === 'multiple') text += '<p><i>Mehrere Antworten können richtig sein.</i></p>';
+  const nWrong = q.answers.length - q.correct.length;
+  const answers = q.answers.map((a, i) => {
+    const ok = q.correct.includes(i);
+    const frac = ok ? share(q.correct.length) : simple ? '0' : `-${share(nWrong)}`;
     const fb = q.notes_?.[i] ? `<feedback format="html"><text>${cdata(html(q.notes_[i]))}</text></feedback>` : '';
-    if (q.typ === 'text-bild' || q.typ === 'bild-bild') {
+    if (q.typ === 'text-image' || q.typ === 'image-image') {
       const b = (a as ImageAnswer);
-      const name = `antwort${i + 1}.svg`;
+      const name = `answer${i + 1}.svg`;
       return `<answer fraction="${frac}" format="html"><text>${cdata(`<img src="@@PLUGINFILE@@/${name}" alt="${attrEsc(b.alt)}" width="200" height="200">`)}</text>${file(name, imageSVG(b.app, { ...q.imageOpt, small: true }))}${fb}</answer>`;
     }
     return `<answer fraction="${frac}" format="html"><text>${cdata(html(a))}</text>${fb}</answer>`;
   });
-  const ch = (chapter.find((k) => k.nr === q.kapitel) as ChapterName);
-  const target_ = q.lernziel ? `<p><small>${t('Lernziel (Kap.', 'Learning goal (ch.')} ${ch.nr}): ${html(q.lernziel)}</small></p>` : '';
-  const general = `<p>${html(q.erklaerung)}</p>${target_}<p><small>${t('Skript: Kap.', 'Notes: ch.')} ${ch.nr} ${xmlEsc(ch.titel)} · ${t('Quelle', 'Source')}: ${xmlEsc(q.quelle)}</small></p>`;
+  const ch = (chapter.find((k) => k.no === q.chapter) as ChapterName);
+  const target_ = q.learningGoal ? `<p><small>${t('Lernziel (Kap.', 'Learning goal (ch.')} ${ch.no}): ${html(q.learningGoal)}</small></p>` : '';
+  const general = `<p>${html(q.explanation)}</p>${target_}<p><small>${t('Skript: Kap.', 'Notes: ch.')} ${ch.no} ${xmlEsc(ch.title)} · ${t('Quelle', 'Source')}: ${xmlEsc(q.source)}</small></p>`;
   return `<question type="multichoice">
 <name><text>${xmlEsc(q.id)}</text></name>
 <questiontext format="html"><text>${cdata(text)}</text>${files.join('')}</questiontext>
@@ -104,25 +104,25 @@ ${answers.join('\n')}
 /**
  * Alle (geprüften) Fragen, nach Kapitel und Stufe in Kategorien unter dem Kursnamen.
  */
-export function moodleXML({ bank, generatorList = [], kapitel: chapter, course, imageSVG, entwurf: design = false }: { bank: readonly Question[], generatorList?: readonly Generator[], kapitel: readonly ChapterName[], course: string, imageSVG: ImageSVG, entwurf?: boolean }) {
-  const ok = (s: Question['status']) => s === 'geprüft' || design;
+export function moodleXML({ bank, generatorList = [], chapter: chapter, course, imageSVG, design: design = false }: { bank: readonly Question[], generatorList?: readonly Generator[], chapter: readonly ChapterName[], course: string, imageSVG: ImageSVG, design?: boolean }) {
+  const ok = (s: Question['status']) => s === 'reviewed' || design;
   const questions = bank.filter((q) => ok(q.status));
   for (const g of generatorList) {
     if (!ok(g.status)) continue;
-    for (const s of g.stufen) for (const p of g.params(s)) questions.push({ ...g.make(p, s), id: `${g.id}:${p}`, stufe: s, kapitel: g.kapitel, status: g.status });
+    for (const s of g.levels) for (const p of g.params(s)) questions.push({ ...g.make(p, s), id: `${g.id}:${p}`, level: s, chapter: g.chapter, status: g.status });
   }
-  questions.sort((a, b) => a.kapitel - b.kapitel || a.stufe - b.stufe);
+  questions.sort((a, b) => a.chapter - b.chapter || a.level - b.level);
   const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<quiz>'];
   let cat = null;
   for (const q of questions) {
-    const ch = (chapter.find((k) => k.nr === q.kapitel) as ChapterName);
-    const k = `$course$/top/${course}/${t('Kap.', 'Ch.')} ${ch.nr} ${ch.titel}/${t('Stufe', 'Level')} ${q.stufe}`;
+    const ch = (chapter.find((k) => k.no === q.chapter) as ChapterName);
+    const k = `$course$/top/${course}/${t('Kap.', 'Ch.')} ${ch.no} ${ch.title}/${t('Stufe', 'Level')} ${q.level}`;
     if (k !== cat) {
       out.push(`<question type="category"><category><text>${xmlEsc(k)}</text></category></question>`);
       cat = k;
     }
-    out.push(questionXML(q, { kapitel: chapter, imageSVG }));
+    out.push(questionXML(q, { chapter: chapter, imageSVG }));
   }
   out.push('</quiz>');
-  return { xml: out.join('\n'), anzahl: questions.length };
+  return { xml: out.join('\n'), count: questions.length };
 }

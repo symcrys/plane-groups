@@ -2,6 +2,7 @@
 // für den Moodle-Export). Farben in der Form der Tafeln (farbenAus in quiz-image.ts).
 
 import { f2, pt, rotSymbol } from './drawing.ts';
+import { t } from 'crystallography-shared/js/language.ts';
 import { OPERATIONS } from './point-operations.ts';
 
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
@@ -133,7 +134,7 @@ export function tile(v: string, f: Colors, symbols: boolean = true) {
       else copies.push([(q) => [2 - q[0] + i - 1, 1 - q[1] + j], false, [i, j]]);
     }
   } else for (let i = -2; i <= 3; i++) for (let j = -2; j <= 3; j++) copies.push([(q) => [q[0] + i, q[1] + j], true, [i, j]]);
-  const construction = v === 'p1-bau';
+  const construction = v === 'p1-construction';
   const s = construction ? 250 : 140; const o = construction ? [135, 135] : [190, 190];
   const B = (q: Vec2): Vec2 => [o[0] + s * q[0], o[1] + s * q[1]];
   const path_ = (pts: Vec2[]) => pts.map((q) => pt(B(q))).join(' ');
@@ -182,7 +183,7 @@ export function flowchart(root_: import('./determine.ts').Node, questions: Recor
   let sheet = 0;
   // Tiefe des tiefsten Kastens: Blätter stehen in der Spalte dahinter
   const depth = (k: import('./determine.ts').Node): number => (typeof k === 'string' ? 0 : 1 + Math.max(...children(k).map(([, c]) => depth(c))));
-  function children(k: Exclude<import('./determine.ts').Node, string>): [string, import('./determine.ts').Node][] { return 'zweige' in k ? ['6', '4', '3', '2', '1'].map((z) => [z, k.zweige[(z as '6')]]) : [['ja', k.ja], ['nein', k.nein]]; }
+  function children(k: Exclude<import('./determine.ts').Node, string>): [string, import('./determine.ts').Node][] { return 'branches' in k ? ['6', '4', '3', '2', '1'].map((z) => [z, k.branches[(z as '6')]]) : [[t('ja', 'yes'), k.yes], [t('nein', 'no'), k.no]]; }
   const sheetColumn = depth(root_);
   /** @returns y der Mitte */
   function setIt(k: import('./determine.ts').Node, d: number): number {
@@ -211,7 +212,7 @@ export function flowchart(root_: import('./determine.ts').Node, questions: Recor
       svg.push(`<text x="${f2(x + BB / 2)}" y="${f2(y + 6)}" font-family="Source Serif 4, serif" font-size="17" fill="${f.ink}" text-anchor="middle">${symbolTspans(node)}</text>`);
       continue;
     }
-    const rows = questions[node.frage].short.split('\n');
+    const rows = questions[node.question].short.split('\n');
     svg.push(`<rect x="${f2(x)}" y="${f2(y - KH / 2)}" width="${KB}" height="${KH}" rx="8" fill="${f.paper}" stroke="${f.ink}" stroke-width="1.4"/>`);
     rows.forEach((z, i) => svg.push(text([x + KB / 2, y + 5 + (i - (rows.length - 1) / 2) * 16], z.replace(/\bm\b/, '<tspan font-family="Source Serif 4, serif" font-style="italic">m</tspan>'), `${SANS} font-size="13.5" fill="${f.ink}" text-anchor="middle"`)));
   }

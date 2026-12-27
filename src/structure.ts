@@ -27,7 +27,7 @@ export type Area = [[number, number], [number, number]];
  * asymmetrische Einheit der bestimmten Gruppe mit allen Bildern gefüllt, zoom: Zoom von Tafel A mit der Mitte des
  * Ausschnitts (Bruchkoordinaten der gegebenen Zelle; ohne Angabe die ganze Ansicht, #162).
  */
-export type Display = { elemente?: boolean, zelle?: boolean, ae?: boolean, bindungen?: boolean, farben?: boolean, k?: number, fuell?: boolean, zoom?: { factor: number, centre: Vec2 } | null };
+export type Display = { elements?: boolean, cell?: boolean, au?: boolean, bonds?: boolean, colors?: boolean, k?: number, fill?: boolean, zoom?: { factor: number, centre: Vec2 } | null };
 
 
 /** Farben der Atomsorten (Motivfarben). */
@@ -44,10 +44,10 @@ export function strokeSVG(g: import('./symmetry.ts').Group, A: View, strokes: im
     if (s.points.length < 2) continue;
     for (const k of copies(g, s.points, lo, hi)) {
       const d = k.points.map((p, i) => `${i ? 'L' : 'M'}${pt(A.toImage(p))}`).join('');
-      parts.push(`<path d="${d}" fill="none" stroke="${cs[s.farbe] ?? cs[0]}" stroke-width="${f2(width)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+      parts.push(`<path d="${d}" fill="none" stroke="${cs[s.color] ?? cs[0]}" stroke-width="${f2(width)}" stroke-linecap="round" stroke-linejoin="round"/>`);
     }
   }
-  return parts.length ? `<g class="striche">${parts.join('')}</g>` : '';
+  return parts.length ? `<g class="strokes">${parts.join('')}</g>` : '';
 }
 
 /** Symmetrie der Struktur st = { ba, gamma, basis }: Ergebnis von bestimme() oder null. */
@@ -69,18 +69,18 @@ export function structureSymmetry(st: Structure) {
  * bei 0, 0 (die Gruppe steht im Entwurf in der Aufstellung nach ITA). Damit zeichnen Tafel A und B den Entwurf mit
  * denselben Bausteinen wie eine bestimmte Struktur; die Punkte der Struktur fehlen (nichts wird bestimmt).
  */
-export function fixedDetermination(en: { ba: number, gamma: Degrees, gruppe: string }): Determination {
-  const g = group(en.gruppe); const M = metric(en);
-  return { symbol: en.gruppe, gruppe: g.data, ordering: g.ordering, system: g.data.system, a: M.a, b: M.b, zelle: [[1, 0], [0, 1]], origin: [0, 0], points: [], primitive: 1 };
+export function fixedDetermination(en: { ba: number, gamma: Degrees, group: string }): Determination {
+  const g = group(en.group); const M = metric(en);
+  return { symbol: en.group, group: g.data, ordering: g.ordering, system: g.data.system, a: M.a, b: M.b, cell: [[1, 0], [0, 1]], origin: [0, 0], points: [], primitive: 1 };
 }
 /** Zuletzt bestimmte Strukturen (höchstens 4). Das Ergebnis wird nirgends verändert. */
 const LAST: { key_: string, r: Determination | null }[] = [];
 
 /** Bruchkoordinaten (gegebene Zelle) eines Punktes x in der konventionellen Zelle des Ergebnisses. */
-export const fromConventional: (r: Determination, x: Vec2) => Vec2 = (r, x) => [r.origin[0] + r.zelle[0][0] * x[0] + r.zelle[0][1] * x[1], r.origin[1] + r.zelle[1][0] * x[0] + r.zelle[1][1] * x[1]];
+export const fromConventional: (r: Determination, x: Vec2) => Vec2 = (r, x) => [r.origin[0] + r.cell[0][0] * x[0] + r.cell[0][1] * x[1], r.origin[1] + r.cell[1][0] * x[0] + r.cell[1][1] * x[1]];
 /** Umgekehrt: Punkt p (gegebene Zelle) in Bruchkoordinaten der konventionellen Zelle, ohne Reduktion auf [0, 1). */
 function convRaw(r: Determination, p: Vec2): Vec2 {
-  const Z = r.zelle; const d = Z[0][0] * Z[1][1] - Z[0][1] * Z[1][0];
+  const Z = r.cell; const d = Z[0][0] * Z[1][1] - Z[0][1] * Z[1][0];
   const v = [p[0] - r.origin[0], p[1] - r.origin[1]];
   return [(Z[1][1] * v[0] - Z[0][1] * v[1]) / d, (-Z[1][0] * v[0] + Z[0][0] * v[1]) / d];
 }
@@ -94,22 +94,22 @@ export function inConventional(r: Determination, p: Vec2): Vec2 {
  */
 function convRange(r: Determination, A: View): [number, number] {
   const [dx, dy] = A.above ?? [0, 0];
-  const all = ([[-dx, -dy], [A.groesse + dx, -dy], [-dx, A.groesse + dy], [A.groesse + dx, A.groesse + dy]] as Vec2[]).flatMap((q) => convRaw(r, A.fromImage(q)));
+  const all = ([[-dx, -dy], [A.size + dx, -dy], [-dx, A.size + dy], [A.size + dx, A.size + dy]] as Vec2[]).flatMap((q) => convRaw(r, A.fromImage(q)));
   return [Math.floor(Math.min(...all)) - 1, Math.ceil(Math.max(...all)) + 1];
 }
 
 /**
  * Ein Motiv als SVG, an der Lage p (Bruchkoordinaten der gegebenen Zelle).
  */
-export function motifSVG(e: BasisEntry, p: Vec2, A: View, M: Metric, color: string, paper: string, { auswahl: selection = false }: { auswahl?: boolean } = {}) {
-  const d = MOTIFS[e.motiv];
+export function motifSVG(e: BasisEntry, p: Vec2, A: View, M: Metric, color: string, paper: string, { selection: selection = false }: { selection?: boolean } = {}) {
+  const d = MOTIFS[e.motif];
   const image = (c: Cartesian<Vec2>) => { const f = fractionOf(M, c); return A.toImage([p[0] + f[0], p[1] + f[1]]); };
   const q = motifCart(e).map((x) => image(x.c));
   const centre = A.toImage(p);
-  const s = (e.groesse ?? d.groesse) * A.s;
+  const s = (e.size ?? d.size) * A.s;
   let svg;
-  if (d.form === 'kreis') svg = `<circle cx="${f2(centre[0])}" cy="${f2(centre[1])}" r="${f2(s)}" fill="${color}" stroke="${paper}" stroke-width="1"/>`;
-  else if (d.form === 'fahne') {
+  if (d.form === 'circle') svg = `<circle cx="${f2(centre[0])}" cy="${f2(centre[1])}" r="${f2(s)}" fill="${color}" stroke="${paper}" stroke-width="1"/>`;
+  else if (d.form === 'flag') {
     svg = `<line x1="${f2(q[0][0])}" y1="${f2(q[0][1])}" x2="${f2(q[1][0])}" y2="${f2(q[1][1])}" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`
       + `<polygon points="${[q[1], q[2], q[3]].map(pt).join(' ')}" fill="${color}"/>`;
   } else if (d.form === 'ornament') {
@@ -119,7 +119,7 @@ export function motifSVG(e: BasisEntry, p: Vec2, A: View, M: Metric, color: stri
   } else if (d.form === 'stab') {
     // Abgerundetes Stäbchen durch die Endpunkte (lokal ±1, 0) und die Seiten (0, ±0,32): Halbkreise mit Radius 0,32
     // um (±0,68, 0), dazwischen gerade Seiten
-    const rad = ((e.winkel ?? 0) * Math.PI) / 180; const g = e.groesse ?? d.groesse;
+    const rad = ((e.angle ?? 0) * Math.PI) / 180; const g = e.size ?? d.size;
     const r = 0.32; const n = 14;
     const local: [number, number][] = [];
     for (const [cx, w0] of ([[1 - r, -Math.PI / 2], [-(1 - r), Math.PI / 2]] as [number, number][])) {
@@ -140,20 +140,20 @@ export function motifSymbol(motif: string, color: string, paper: string) {
   const M = metric({ ba: 1, gamma: (90 as Degrees) });
   const A = view(M, [0, 0, 1, 1], SYMBOL, 0);
   // das Atom ist ein Kreis mit Radius groesse · s, die übrigen Motive reichen etwa eine Einheit weit
-  const size = MOTIFS[motif].form === 'kreis' ? 0.2 : 0.4;
+  const size = MOTIFS[motif].form === 'circle' ? 0.2 : 0.4;
   // die Mitte des Rechtecks um die Punkte in die Mitte des Felds: Das Fähnchen liegt mit dem Fuss auf der Lage und ragt
   // zwei Einheiten nach oben; auf die Mitte gesetzt, läge die Fahne ausserhalb des Felds
-  const f = motifCart({ motiv: motif, groesse: size }).map((q) => fractionOf(M, q.c));
+  const f = motifCart({ motif: motif, size: size }).map((q) => fractionOf(M, q.c));
   const means = (i: number) => (Math.min(...f.map((q) => q[i])) + Math.max(...f.map((q) => q[i]))) / 2;
   const p = ([0.5 - means(0), 0.5 - means(1)] as Vec2);
-  return `<svg class="motivsym" width="${SYMBOL}" height="${SYMBOL}" viewBox="0 0 ${SYMBOL} ${SYMBOL}" aria-hidden="true" focusable="false">${motifSVG({ motiv: motif, p, groesse: size }, p, A, M, color, paper)}</svg>`;
+  return `<svg class="motifSym" width="${SYMBOL}" height="${SYMBOL}" viewBox="0 0 ${SYMBOL} ${SYMBOL}" aria-hidden="true" focusable="false">${motifSVG({ motif: motif, p, size: size }, p, A, M, color, paper)}</svg>`;
 }
 /** Seitenlänge des Symbols eines Motivs in der Auswahl, in Bildpunkten. */
 const SYMBOL = 30;
 
 /** Bereich der Bruchkoordinaten (gegebene Zelle), den das Bild der Ansicht A zeigt, mit Rand. */
 function imageRange(A: View, edge = 0.3): Area {
-  const corners = ([[0, 0], [A.groesse, 0], [0, A.groesse], [A.groesse, A.groesse]] as Vec2[]).map((q) => A.fromImage(q));
+  const corners = ([[0, 0], [A.size, 0], [0, A.size], [A.size, A.size]] as Vec2[]).map((q) => A.fromImage(q));
   return ([0, 1].map((i) => [Math.min(...corners.map((e) => e[i])) - edge, Math.max(...corners.map((e) => e[i])) + edge]) as Area);
 }
 
@@ -174,7 +174,7 @@ function basisSVG(st: Structure, A: View, M: Metric, range: Area, colors: Colors
     for (let i = Math.floor(a0) - 1; i <= Math.ceil(b0); i++) for (let j = Math.floor(a1) - 1; j <= Math.ceil(b1); j++) {
       const p: Vec2 = [p0[0] + i, p0[1] + j];
       if (p[0] < a0 || p[0] > b0 || p[1] < a1 || p[1] > b1) continue;
-      out.push(motifSVG(e, p, A, M, f[(e.farbe ?? 0) % f.length], colors.paper, { auswahl: selection === k && !i && !j }));
+      out.push(motifSVG(e, p, A, M, f[(e.color ?? 0) % f.length], colors.paper, { selection: selection === k && !i && !j }));
     }
   });
   return out.join('');
@@ -188,7 +188,7 @@ function basisSVG(st: Structure, A: View, M: Metric, range: Area, colors: Colors
  * Zahl der Atome im Bild.
  */
 export function bondsBasis(st: Structure, M: Metric): { k: number, l: number, t: Vec2, from: number[], nach: number[] }[] {
-  const atoms = st.basis.filter((e) => e.motiv === 'atom').map((e) => e.p.map(mod1));
+  const atoms = st.basis.filter((e) => e.motif === 'atom').map((e) => e.p.map(mod1));
   if (!atoms.length) return [];
   const a = cart(M, [1, 0]); const b = cart(M, [0, 1]);
   const area = Math.abs(a[0] * b[1] - a[1] * b[0]);
@@ -238,7 +238,7 @@ const convView: (A: View, r: Determination) => View = (A, r) => ({ ...A, toImage
  * Ist die konventionelle Zelle die gegebene (gleiche Achsen, Ursprung bei 0, 0)? Mit Toleranz: Bei zentrierten
  * Gittern entsteht die Zelle aus der primitiven und trägt Rundungsfehler (z. B. 0,9999999999999999).
  */
-export const isGiven = (r: Determination) => [[1, 0], [0, 1]].every((z, i) => z.every((x, j) => Math.abs(r.zelle[i][j] - x) < 1e-9))
+export const isGiven = (r: Determination) => [[1, 0], [0, 1]].every((z, i) => z.every((x, j) => Math.abs(r.cell[i][j] - x) < 1e-9))
   && Math.abs(r.origin[0]) < 1e-9 && Math.abs(r.origin[1]) < 1e-9;
 
 /**
@@ -263,7 +263,7 @@ function axesSVG(Az: View, namen: [string, string], color: string, paper: string
  * @param selection Nummer des ausgewählten Basiseintrags
  * @param given Ergebnis, das statt der Bestimmung gilt (Entwurf: festeBestimmung)
  */
-export function structurePanelA(st: Structure, display: Display, colors: Colors, selection: number | null = null, fixed: View | null = null, given: Determination | null | undefined = undefined): { svg: string, view: View, ergebnis: Determination | null } {
+export function structurePanelA(st: Structure, display: Display, colors: Colors, selection: number | null = null, fixed: View | null = null, given: Determination | null | undefined = undefined): { svg: string, view: View, result: Determination | null } {
   const M = metric(st);
   const r = given === undefined ? structureSymmetry(st) : given;
   let A0 = fixed;
@@ -288,37 +288,37 @@ export function structurePanelA(st: Structure, display: Display, colors: Colors,
   if (!isCell) {
     // gestrichelt neben der konventionellen Zelle; ohne sie ist die gegebene Zelle die einzige
     const poly = ([[0, 0], [1, 0], [1, 1], [0, 1]] as Vec2[]).map((p) => pt(A.toImage(p))).join(' ');
-    parts.push(display.zelle || !r
+    parts.push(display.cell || !r
       ? `<polygon points="${poly}" fill="none" stroke="${colors.muted}" stroke-width="1.4" stroke-dasharray="4 3"/>`
       : `<polygon points="${poly}" fill="none" stroke="${colors.accent}" stroke-width="2.2"/>`);
   }
   if (r) {
     const Ak = convView(A, r);
     const cell = ([[0, 0], [1, 0], [1, 1], [0, 1]] as Vec2[]).map((p) => pt(Ak.toImage(p))).join(' ');
-    if (display.ae) {
-      const ae = group(r.symbol).ae.map((p) => pt(Ak.toImage(p))).join(' ');
+    if (display.au) {
+      const ae = group(r.symbol).au.map((p) => pt(Ak.toImage(p))).join(' ');
       parts.push(`<polygon points="${ae}" fill="${colors.crystal}" fill-opacity="0.6" stroke="${colors.accent}" stroke-width="1.4" stroke-dasharray="5 3"/>`);
     }
-    if (display.fuell) {
+    if (display.fill) {
       const [lo, hi] = convRange(r, A);
       parts.push(...aeFilling(group(r.symbol), Ak, lo, hi, colors, null, true));
     }
-    if (display.zelle) parts.push(`<polygon class="konv-zelle" points="${cell}" fill="none" stroke="${colors.accent}" stroke-width="2.2"/>`);
+    if (display.cell) parts.push(`<polygon class="conv-cell" points="${cell}" fill="none" stroke="${colors.accent}" stroke-width="2.2"/>`);
   }
-  if (display.bindungen) parts.push(bondsSVG(st, A, M, imageRange(A), colors.muted));
-  if (r && st.striche?.length) {
+  if (display.bonds) parts.push(bondsSVG(st, A, M, imageRange(A), colors.muted));
+  if (r && st.strokes?.length) {
     const [[a0, a1], [b0, b1]] = imageRange(A);
-    parts.push(strokeSVG(group(r.symbol), convView(A, r), st.striche, Math.floor(Math.min(a0, b0)), Math.ceil(Math.max(a1, b1)), colors, 2.6 * Math.min(display.k ?? 1, 1.4)));
+    parts.push(strokeSVG(group(r.symbol), convView(A, r), st.strokes, Math.floor(Math.min(a0, b0)), Math.ceil(Math.max(a1, b1)), colors, 2.6 * Math.min(display.k ?? 1, 1.4)));
   }
   parts.push(basisSVG(st, A, M, imageRange(A), colors, selection));
   // Symmetrieelemente über den Motiven, damit Drehpunkte auf Atomen sichtbar bleiben
-  if (r && display.elemente) parts.push(elementsSVG(group(r.symbol), elementsInRange(group(r.symbol), 1), convView(A, r), colors, display.farben, { k: display.k ?? 1 }));
+  if (r && display.elements) parts.push(elementsSVG(group(r.symbol), elementsInRange(group(r.symbol), 1), convView(A, r), colors, display.colors, { k: display.k ?? 1 }));
   // Achsen: gegebene Zelle a, b; konventionelle a′, b′ (nur wenn verschieden)
   // Beschriftung der Achsen wie in Tafel A der Ebenengruppen (drawing.ts): wächst mit der Symbolgrösse k
   const font = f2(19 * Math.min(display.k ?? 1, 1.4));
-  parts.push(axesSVG(A, ['a', 'b'], isCell || !display.zelle ? colors.accent : colors.muted, colors.paper, font));
-  if (r && !isCell && display.zelle) parts.push(axesSVG(convView(A, r), ['a′', 'b′'], colors.accent, colors.paper, font));
-  return { svg: parts.join(''), view: A, ergebnis: r };
+  parts.push(axesSVG(A, ['a', 'b'], isCell || !display.cell ? colors.accent : colors.muted, colors.paper, font));
+  if (r && !isCell && display.cell) parts.push(axesSVG(convView(A, r), ['a′', 'b′'], colors.accent, colors.paper, font));
+  return { svg: parts.join(''), view: A, result: r };
 }
 
 /**
@@ -327,7 +327,7 @@ export function structurePanelA(st: Structure, display: Display, colors: Colors,
  * „Symmetrieelemente im Muster“ der App); richtungsfarben: die Elemente in den Farben ihrer Blickrichtung; fuell: die
  * asymmetrische Einheit der bestimmten Gruppe mit allen Bildern gefüllt, einfarbig (Tapete) in einer Farbe.
  */
-export function structurePanelB(st: Structure, colors: Colors, r: Determination | null, zoom: number = 1, { zelle: withCell = true, elemente: elements = false, directionColors = false, fuell: fill = false, monochrome = false, feld: field = 1 }: { zelle?: boolean, elemente?: boolean, directionColors?: boolean, fuell?: boolean, monochrome?: boolean, feld?: number } = {}): { svg: string, view: View, viewBox: string } {
+export function structurePanelB(st: Structure, colors: Colors, r: Determination | null, zoom: number = 1, { cell: withCell = true, elements: elements = false, directionColors = false, fill: fill = false, monochrome = false, field: field = 1 }: { cell?: boolean, elements?: boolean, directionColors?: boolean, fill?: boolean, monochrome?: boolean, field?: number } = {}): { svg: string, view: View, viewBox: string } {
   const M = metric(st);
   const centre = cart(M, [0.5, 0.5]);
   const w = (4.4 * Math.max(1, st.ba)) / zoom;
@@ -339,7 +339,7 @@ export function structurePanelB(st: Structure, colors: Colors, r: Determination 
   const [ux, uy] = [dx / A.s, dy / A.s];
   const corners = ([[box[0] - ux, box[1] - uy], [box[2] + ux, box[1] - uy], [box[0] - ux, box[3] + uy], [box[2] + ux, box[3] + uy]] as Cartesian<Vec2>[]).map((c) => fractionOf(M, c));
   const lo = Math.floor(Math.min(...corners.flat())) - 1; const hi = Math.ceil(Math.max(...corners.flat())) + 1;
-  const parts = [`<defs><clipPath id="ausschnitt-s"><rect ${frame} rx="6"/></clipPath></defs>`,
+  const parts = [`<defs><clipPath id="viewport-s"><rect ${frame} rx="6"/></clipPath></defs>`,
     `<rect x="${-dx}" y="${-dy}" width="${520 + 2 * dx}" height="${520 + 2 * dy}" fill="${colors.paper}"/>`, '<g clip-path="url(#ausschnitt-s)">'];
   if (r && withCell) {
     const Ak = convView(A, r);
@@ -350,22 +350,22 @@ export function structurePanelB(st: Structure, colors: Colors, r: Determination 
     const [lo1, hi1] = convRange(r, A);
     parts.push(...aeFilling(group(r.symbol), convView(A, r), lo1, hi1, colors, monochrome ? colors.upper : null, true));
   }
-  if (st.bindungen !== false) parts.push(bondsSVG(st, A, M, [[lo, hi], [lo, hi]], colors.muted));
-  if (r && st.striche?.length) parts.push(strokeSVG(group(r.symbol), convView(A, r), st.striche, lo, hi, colors, 2));
+  if (st.bonds !== false) parts.push(bondsSVG(st, A, M, [[lo, hi], [lo, hi]], colors.muted));
+  if (r && st.strokes?.length) parts.push(strokeSVG(group(r.symbol), convView(A, r), st.strokes, lo, hi, colors, 2));
   parts.push(basisSVG(st, A, M, [[lo, hi], [lo, hi]], colors));
   if (r && elements) {
     // Elemente einer konventionellen Zelle, über den ganzen Ausschnitt wiederholt (der Ausschnitt schneidet ab)
     const g = group(r.symbol);
     const e = elementsInRange(g, 1);
-    const all: { drehpunkte: typeof e.drehpunkte, lines: typeof e.lines } = { drehpunkte: [], lines: [] };
+    const all: { rotationPoints: typeof e.rotationPoints, lines: typeof e.lines } = { rotationPoints: [], lines: [] };
     const Ak = convView(A, r);
     const n = Math.ceil(hi - lo) + 2;
     // nur, was ins Bild reicht (mit Rand für die Symbole)
     const inImage = (q: Vec2) => { const b = Ak.toImage(q); return b[0] > -40 - dx && b[0] < 560 + dx && b[1] > -40 - dy && b[1] < 560 + dy; };
     for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
-      for (const d of e.drehpunkte) {
-        const q: Vec2 = [d.punkt[0] + i, d.punkt[1] + j];
-        if (inImage(q)) all.drehpunkte.push({ ...d, punkt: q });
+      for (const d of e.rotationPoints) {
+        const q: Vec2 = [d.point[0] + i, d.point[1] + j];
+        if (inImage(q)) all.rotationPoints.push({ ...d, point: q });
       }
       for (const l of e.lines) {
         const st = (l.segment.map((q) => [q[0] + i, q[1] + j]) as [Vec2, Vec2]);
@@ -382,13 +382,13 @@ export function structurePanelB(st: Structure, colors: Colors, r: Determination 
 /**
  * Lage jedes Basiseintrags in der gefundenen Gruppe (Wyckoff-Lage der Motivmitte).
  */
-export function basisPositions(st: Structure, r: Determination | null): { x: Vec2, zaehligkeit: number, letter: string, symbol: string }[] {
+export function basisPositions(st: Structure, r: Determination | null): { x: Vec2, multiplicity: number, letter: string, symbol: string }[] {
   if (!r) return [];
   const g = group(r.symbol);
   return st.basis.map((e) => {
     const x = inConventional(r, (e.p.map(mod1) as Vec2));
     const l = pos(g, x, 1e-4);
-    return { x, zaehligkeit: l.zaehligkeit, letter: l.letter, symbol: l.symbol };
+    return { x, multiplicity: l.multiplicity, letter: l.letter, symbol: l.symbol };
   });
 }
 
@@ -409,20 +409,20 @@ export function cellText(z: Mat2) {
  * @param conversion nach dem Übergang aus „Gitter und Basis“: die neue
  * Zelle in Vielfachen der vorherigen und der neue Ursprung
  */
-export function designHTML(en: import('./state.ts').DesignState, colors: Colors, conversion: { zelle: Mat2 | null, origin: Vec2 | null } | null = null) {
-  const g = group(en.gruppe); const d = g.data; const M = metric(en);
+export function designHTML(en: import('./state.ts').DesignState, colors: Colors, conversion: { cell: Mat2 | null, origin: Vec2 | null } | null = null) {
+  const g = group(en.group); const d = g.data; const M = metric(en);
   const f = motifColors(colors);
   const parts = [t(`
     <div class="info-head">
-      <div class="hm-big">${symbolHTML(en.gruppe)}</div>
-      <div class="hm-meta"><span>Ebenengruppe Nr. ${d.nr} · ${SYSTEMS[d.system].name}</span><span>gewählt, nicht bestimmt · <button class="linkbtn" type="button" data-zu-eg="${en.gruppe}" data-tip="Die Gruppe mit Symmetriegerüst, Lagen und Operationen ansehen.">im Modus „Ebenengruppen“ ansehen</button></span></div>
+      <div class="hm-big">${symbolHTML(en.group)}</div>
+      <div class="hm-meta"><span>Ebenengruppe Nr. ${d.no} · ${SYSTEMS[d.system].name}</span><span>gewählt, nicht bestimmt · <button class="linkbtn" type="button" data-to-group="${en.group}" data-tip="Die Gruppe mit Symmetriegerüst, Lagen und Operationen ansehen.">im Modus „Ebenengruppen“ ansehen</button></span></div>
     </div>`, `
     <div class="info-head">
-      <div class="hm-big">${symbolHTML(en.gruppe)}</div>
-      <div class="hm-meta"><span>Plane group No. ${d.nr} · ${SYSTEMS[d.system].name}</span><span>chosen, not determined · <button class="linkbtn" type="button" data-zu-eg="${en.gruppe}" data-tip="See the group with its symmetry diagram, positions and operations.">view in the mode “Plane groups”</button></span></div>
+      <div class="hm-big">${symbolHTML(en.group)}</div>
+      <div class="hm-meta"><span>Plane group No. ${d.no} · ${SYSTEMS[d.system].name}</span><span>chosen, not determined · <button class="linkbtn" type="button" data-to-group="${en.group}" data-tip="See the group with its symmetry diagram, positions and operations.">view in the mode “Plane groups”</button></span></div>
     </div>`)];
-  if (conversion && (conversion.zelle || conversion.origin)) {
-    const cell = conversion.zelle ? cellText(conversion.zelle) : null;
+  if (conversion && (conversion.cell || conversion.origin)) {
+    const cell = conversion.cell ? cellText(conversion.cell) : null;
     parts.push(t(`<p class="note">Beim Übergang auf die konventionelle Zelle nach ITA umgestellt: ${[
       cell ? `${cell} der vorherigen Zelle` : '',
       conversion.origin ? `neuer Ursprung bei ${coordText(conversion.origin)} der vorherigen Zelle` : '',
@@ -433,11 +433,11 @@ export function designHTML(en: import('./state.ts').DesignState, colors: Colors,
   }
   parts.push(t(`<dl class="facts">
       <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.punktgruppe)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.punktgruppe)})</span></dd></div>
+      <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
       <div><dt>Operationen je Zelle</dt><dd class="num">${g.ordering}</dd></div>
     </dl>`, `<dl class="facts">
       <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Point group</dt><dd>${symbolHTML(d.punktgruppe)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.punktgruppe)})</span></dd></div>
+      <div><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
       <div><dt>Operations per cell</dt><dd class="num">${g.ordering}</dd></div>
     </dl>`));
   if (!en.basis.length) {
@@ -448,17 +448,17 @@ export function designHTML(en: import('./state.ts').DesignState, colors: Colors,
     const l = pos(g, e.p, 1e-4);
     const images = imagesWithOperation(g, M, e).length;
     const mehr = overlay(g, M, e);
-    return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIFS[e.motiv].name}${e.spiegel ? t(' (gespiegelt)', ' (mirrored)') : ''}</td><td data-titel="${t('Eigene Symmetrie', 'Own symmetry')}">${posHTML(MOTIFS[e.motiv].symmetry)}</td>
-      <td data-titel="${t('Lage (x, y)', 'Position (x, y)')}">${coordText(e.p.map(mod1))}</td><td class="num" data-titel="${t('Wyckoff-Lage', 'Wyckoff position')}">${l.zaehligkeit} <span class="wy">${l.letter}</span></td><td data-titel="${t('Lagesymmetrie', 'Site symmetry')}">${posHTML(l.symbol)}</td>
-      <td class="num" data-titel="${t('Bilder je Zelle', 'Images per cell')}">${images}${mehr > 1 ? t(`, davon ${mehr} überlagert`, `, ${mehr} of them superimposed`) : ''}</td></tr>`;
+    return `<tr><td><i class="sw" style="background:${f[(e.color ?? 0) % f.length]}"></i> ${MOTIFS[e.motif].name}${e.mirror ? t(' (gespiegelt)', ' (mirrored)') : ''}</td><td data-title="${t('Eigene Symmetrie', 'Own symmetry')}">${posHTML(MOTIFS[e.motif].symmetry)}</td>
+      <td data-title="${t('Lage (x, y)', 'Position (x, y)')}">${coordText(e.p.map(mod1))}</td><td class="num" data-title="${t('Wyckoff-Lage', 'Wyckoff position')}">${l.multiplicity} <span class="wy">${l.letter}</span></td><td data-title="${t('Lagesymmetrie', 'Site symmetry')}">${posHTML(l.symbol)}</td>
+      <td class="num" data-title="${t('Bilder je Zelle', 'Images per cell')}">${images}${mehr > 1 ? t(`, davon ${mehr} überlagert`, `, ${mehr} of them superimposed`) : ''}</td></tr>`;
   }).join('');
   parts.push(t(`<h3>Motive</h3>
-    <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>x</i>, <i>y</i>)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th><th>Bilder je Zelle</th></tr></thead><tbody>${rows}</tbody></table></div>`, `<h3>Motifs</h3>
-    <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motif</th><th>Own symmetry</th><th>Position (<i>x</i>, <i>y</i>)</th><th>Wyckoff position</th><th>Site symmetry</th><th>Images per cell</th></tr></thead><tbody>${rows}</tbody></table></div>`));
+    <div class="tabwrap"><table class="itatab blocks"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>x</i>, <i>y</i>)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th><th>Bilder je Zelle</th></tr></thead><tbody>${rows}</tbody></table></div>`, `<h3>Motifs</h3>
+    <div class="tabwrap"><table class="itatab blocks"><thead><tr><th>Motif</th><th>Own symmetry</th><th>Position (<i>x</i>, <i>y</i>)</th><th>Wyckoff position</th><th>Site symmetry</th><th>Images per cell</th></tr></thead><tbody>${rows}</tbody></table></div>`));
   const unfitting = en.basis.filter((e) => notFittingPosition(g, M, e));
   if (unfitting.length) {
-    const list = unfitting.map((e) => t(`<li>${MOTIFS[e.motiv].name}${e.spiegel ? ', gespiegelt' : ''}: ${overlay(g, M, e)} verschiedene Bilder an derselben Stelle</li>`, `<li>${MOTIFS[e.motiv].name}${e.spiegel ? ', mirrored' : ''}: ${overlay(g, M, e)} different images at the same place</li>`)).join('');
-    parts.push(t(`<div class="erklaerbox"><strong>Überlagerte Bilder.</strong> Diese Motive haben die Lagesymmetrie ihrer Lage nicht in ihrer Ausrichtung:<ul>${list}</ul>Ihre Bilder fallen auf dieselbe Stelle, aber nicht aufeinander; in einem Kristall wäre das Fehlordnung. Ein Motiv mit mindestens der Lagesymmetrie, passend ausgerichtet, erscheint dort nur einmal.</div>`, `<div class="erklaerbox"><strong>Superimposed images.</strong> These motifs do not have the site symmetry of their position in their orientation:<ul>${list}</ul>Their images fall on the same place but not onto each other; in a crystal this would be disorder. A motif with at least the site symmetry, suitably oriented, appears there only once.</div>`));
+    const list = unfitting.map((e) => t(`<li>${MOTIFS[e.motif].name}${e.mirror ? ', gespiegelt' : ''}: ${overlay(g, M, e)} verschiedene Bilder an derselben Stelle</li>`, `<li>${MOTIFS[e.motif].name}${e.mirror ? ', mirrored' : ''}: ${overlay(g, M, e)} different images at the same place</li>`)).join('');
+    parts.push(t(`<div class="explainBox"><strong>Überlagerte Bilder.</strong> Diese Motive haben die Lagesymmetrie ihrer Lage nicht in ihrer Ausrichtung:<ul>${list}</ul>Ihre Bilder fallen auf dieselbe Stelle, aber nicht aufeinander; in einem Kristall wäre das Fehlordnung. Ein Motiv mit mindestens der Lagesymmetrie, passend ausgerichtet, erscheint dort nur einmal.</div>`, `<div class="explainBox"><strong>Superimposed images.</strong> These motifs do not have the site symmetry of their position in their orientation:<ul>${list}</ul>Their images fall on the same place but not onto each other; in a crystal this would be disorder. A motif with at least the site symmetry, suitably oriented, appears there only once.</div>`));
   }
   parts.push(t('<p class="note">Gruppe und Zelle bleiben fest, die App bestimmt die Symmetrie des Musters nicht. Was ein Muster tatsächlich für eine Symmetrie hat, zeigt der Modus „Gitter und Basis“.</p>', '<p class="note">Group and cell stay fixed, the app does not determine the symmetry of the pattern. The mode “Lattice and basis” shows which symmetry a pattern really has.</p>'));
   return parts.join('');
@@ -470,51 +470,51 @@ export function designHTML(en: import('./state.ts').DesignState, colors: Colors,
  * „In ‚Muster entwerfen‘ weiterbearbeiten“ mit Grund und Folge (HTML, structure-ui.ts), bei der bestimmten Gruppe
  * (Leitfaden Abschn. 5.1, #162).
  */
-export function structureHTML(st: Structure, r: Determination | null, previous: string | null, colors: Colors, next_: { knopf: string, note_: string } = { knopf: '', note_: '' }) {
+export function structureHTML(st: Structure, r: Determination | null, previous: string | null, colors: Colors, next_: { button: string, note_: string } = { button: '', note_: '' }) {
   if (!r) return t('<p>Die Basis ist leer: Mit „Hinzufügen“ ein Motiv in die Struktur setzen.</p>', '<p>The basis is empty: place a motif in the structure with “Add”.</p>');
-  const d = r.gruppe;
+  const d = r.group;
   const f = motifColors(colors);
   const positions = basisPositions(st, r);
-  const cell = cellText(r.zelle);
+  const cell = cellText(r.cell);
   const modification = previous && previous !== r.symbol
-    ? t(`<div class="erklaerbox"><strong>Geändert: ${symbolHTML(previous)} → ${symbolHTML(r.symbol)}</strong> (Operationen je Zelle ${group(previous).ordering} → ${r.ordering})</div>`, `<div class="erklaerbox"><strong>Changed: ${symbolHTML(previous)} → ${symbolHTML(r.symbol)}</strong> (operations per cell ${group(previous).ordering} → ${r.ordering})</div>`) : '';
+    ? t(`<div class="explainBox"><strong>Geändert: ${symbolHTML(previous)} → ${symbolHTML(r.symbol)}</strong> (Operationen je Zelle ${group(previous).ordering} → ${r.ordering})</div>`, `<div class="explainBox"><strong>Changed: ${symbolHTML(previous)} → ${symbolHTML(r.symbol)}</strong> (operations per cell ${group(previous).ordering} → ${r.ordering})</div>`) : '';
   const rows = st.basis.map((e, k) => {
     const l = positions[k];
-    return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIFS[e.motiv].name}${e.spiegel ? t(' (gespiegelt)', ' (mirrored)') : ''}</td><td data-titel="${t('Eigene Symmetrie', 'Own symmetry')}">${posHTML(MOTIFS[e.motiv].symmetry)}</td>
-      <td data-titel="${t('Lage (a, b)', 'Position (a, b)')}">${coordText(e.p.map(mod1))}</td><td data-titel="${t('Lage (a′, b′)', 'Position (a′, b′)')}">${coordText(l.x)}</td>
-      <td class="num" data-titel="${t('Wyckoff-Lage', 'Wyckoff position')}">${l.zaehligkeit} <span class="wy">${l.letter}</span></td><td data-titel="${t('Lagesymmetrie', 'Site symmetry')}">${posHTML(l.symbol)}</td></tr>`;
+    return `<tr><td><i class="sw" style="background:${f[(e.color ?? 0) % f.length]}"></i> ${MOTIFS[e.motif].name}${e.mirror ? t(' (gespiegelt)', ' (mirrored)') : ''}</td><td data-title="${t('Eigene Symmetrie', 'Own symmetry')}">${posHTML(MOTIFS[e.motif].symmetry)}</td>
+      <td data-title="${t('Lage (a, b)', 'Position (a, b)')}">${coordText(e.p.map(mod1))}</td><td data-title="${t('Lage (a′, b′)', 'Position (a′, b′)')}">${coordText(l.x)}</td>
+      <td class="num" data-title="${t('Wyckoff-Lage', 'Wyckoff position')}">${l.multiplicity} <span class="wy">${l.letter}</span></td><td data-title="${t('Lagesymmetrie', 'Site symmetry')}">${posHTML(l.symbol)}</td></tr>`;
   }).join('');
   return t(`
     <div class="info-head">
       <div class="hm-big">${symbolHTML(r.symbol)}</div>
-      <div class="hm-meta"><span>Ebenengruppe Nr. ${d.nr} · ${SYSTEMS[d.system].name}</span><span>bestimmt aus Gitter und Basis · <button class="linkbtn" type="button" data-zu-eg="${r.symbol}" data-tip="Die Gruppe mit Symmetriegerüst, Lagen und Operationen ansehen.">im Modus „Ebenengruppen“ ansehen</button>${next_.knopf ? ` · ${next_.knopf}` : ''}</span></div>
+      <div class="hm-meta"><span>Ebenengruppe Nr. ${d.no} · ${SYSTEMS[d.system].name}</span><span>bestimmt aus Gitter und Basis · <button class="linkbtn" type="button" data-to-group="${r.symbol}" data-tip="Die Gruppe mit Symmetriegerüst, Lagen und Operationen ansehen.">im Modus „Ebenengruppen“ ansehen</button>${next_.button ? ` · ${next_.button}` : ''}</span></div>
     </div>
     ${next_.note_}
     ${modification}
     <dl class="facts">
       <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.punktgruppe)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.punktgruppe)})</span></dd></div>
+      <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
       <div><dt>Operationen je Zelle</dt><dd class="num">${r.ordering}</dd></div>
       <div class="wide"><dt>Konventionelle Zelle nach ITA</dt><dd>${cell ?? 'die gegebene Zelle (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; die gegebene Zelle enthält ${r.primitive} Gitterpunkte, die kleinste Zelle ist ${r.primitive}-mal kleiner` : ''}</dd></div>
       <div class="wide"><dt>Ursprung nach ITA</dt><dd>bei ${coordText(r.origin)} der gegebenen Zelle</dd></div>
     </dl>
     <h3>Basis</h3>
-    <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>a</i>, <i>b</i>)</th><th>Lage (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="tabwrap"><table class="itatab blocks"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>a</i>, <i>b</i>)</th><th>Lage (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="note">Die Lagesymmetrie einer Motivmitte ist höchstens so hoch wie die eigene Symmetrie des Motivs. Ist sie kleiner, nutzt die Struktur nicht die ganze Symmetrie des Motivs.</p>`, `
     <div class="info-head">
       <div class="hm-big">${symbolHTML(r.symbol)}</div>
-      <div class="hm-meta"><span>Plane group No. ${d.nr} · ${SYSTEMS[d.system].name}</span><span>determined from lattice and basis · <button class="linkbtn" type="button" data-zu-eg="${r.symbol}" data-tip="See the group with its symmetry diagram, positions and operations.">view in the mode “Plane groups”</button>${next_.knopf ? ` · ${next_.knopf}` : ''}</span></div>
+      <div class="hm-meta"><span>Plane group No. ${d.no} · ${SYSTEMS[d.system].name}</span><span>determined from lattice and basis · <button class="linkbtn" type="button" data-to-group="${r.symbol}" data-tip="See the group with its symmetry diagram, positions and operations.">view in the mode “Plane groups”</button>${next_.button ? ` · ${next_.button}` : ''}</span></div>
     </div>
     ${next_.note_}
     ${modification}
     <dl class="facts">
       <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Point group</dt><dd>${symbolHTML(d.punktgruppe)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.punktgruppe)})</span></dd></div>
+      <div><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
       <div><dt>Operations per cell</dt><dd class="num">${r.ordering}</dd></div>
       <div class="wide"><dt>Conventional cell of ITA</dt><dd>${cell ?? 'the given cell (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; the given cell contains ${r.primitive} lattice points, the smallest cell is ${r.primitive} times smaller` : ''}</dd></div>
       <div class="wide"><dt>Origin of ITA</dt><dd>at ${coordText(r.origin)} of the given cell</dd></div>
     </dl>
     <h3>Basis</h3>
-    <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motif</th><th>Own symmetry</th><th>Position (<i>a</i>, <i>b</i>)</th><th>Position (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff position</th><th>Site symmetry</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="tabwrap"><table class="itatab blocks"><thead><tr><th>Motif</th><th>Own symmetry</th><th>Position (<i>a</i>, <i>b</i>)</th><th>Position (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff position</th><th>Site symmetry</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="note">The site symmetry of a motif centre is at most as high as the motif’s own symmetry. If it is lower, the structure does not use the whole symmetry of the motif.</p>`);
 }

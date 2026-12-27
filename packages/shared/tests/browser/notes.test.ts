@@ -28,17 +28,17 @@ test('abschnitte: Nummern und Links', async () => {
   const error: string[] = [];
   p.on('pageerror', (e) => error.push(String(e)));
   await p.goto(url);
-  await p.waitForSelector('body[data-bereit]');
+  await p.waitForSelector('body[data-ready]');
   const r = await p.evaluate(() => ({
-    anzahl: (window as any).anzahl,
+    count: (window as any).count,
     h3: [...document.querySelectorAll('article h3')].map((h) => h.textContent),
     toc: [...document.querySelectorAll('.toc ol ol a')].map((a) => a.textContent),
-    links: [...document.querySelectorAll('a.abschnitt-link')].map((a) => `${a.textContent?.replace(/\u00a0/g, ' ')}|${a.getAttribute('href')}|${a.getAttribute('title')}`),
+    links: [...document.querySelectorAll('a.section-link')].map((a) => `${a.textContent?.replace(/\u00a0/g, ' ')}|${a.getAttribute('href')}|${a.getAttribute('title')}`),
     p1: document.getElementById('p1')?.textContent,
     p2: document.getElementById('p2')?.textContent,
-    quelle: document.querySelector('#q a'),
+    source: document.querySelector('#q a'),
   }));
-  assert.equal(r.anzahl, 3);
+  assert.equal(r.count, 3);
   assert.deepEqual(r.h3, ['1.1 Erster', '1.2 Zweiter', '2.1 Dritter'], 'Nummern einmal, auch nach zweitem Aufruf');
   assert.deepEqual(r.toc, ['1.1 Erster', '1.2 Zweiter', '2.1 Dritter']);
   assert.deepEqual(r.links, [
@@ -51,9 +51,9 @@ test('abschnitte: Nummern und Links', async () => {
   assert.equal(await p.locator('svg a, #p3 b a').count(), 0, 'kein Link in SVG und über eine Elementgrenze');
   assert.equal(r.p1?.replace(/\u00a0/g, ' '), 'Siehe Abschnitt 1.2 „Zweiter“ und Skript, Abschnitt 1.1; Abschnitte 1.1–2.1, auch Werk, Abschn. 1.1.', 'Titel nur beim einzelnen Verweis, sonst Text unverändert');
   assert.match(r.p2 ?? '', /\(Abschnitt 9\.9\)/);
-  assert.equal(r.quelle, null, 'Quellen bleiben Text');
+  assert.equal(r.source, null, 'Quellen bleiben Text');
   // ein Link führt zum Abschnitt
-  await p.click('#p1 a.abschnitt-link');
+  await p.click('#p1 a.section-link');
   assert.equal(await p.evaluate(() => location.hash), '#b');
   assert.deepEqual(error, []);
   await p.close();

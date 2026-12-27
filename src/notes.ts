@@ -46,7 +46,7 @@ function stateOf(hash: string) {
  * etwas weniger.
  */
 function symbolSize(fig: HTMLElement, panelB: boolean) {
-  if (fig.dataset.gross) return Number(fig.dataset.gross);
+  if (fig.dataset.large) return Number(fig.dataset.large);
   const row_ = fig.parentElement?.classList;
   const k = row_?.contains('fig-row3') ? 2.3 : row_?.contains('fig-grid5') ? 1.9 : row_?.contains('fig-row') ? 1.5 : 1.4;
   return panelB ? 1 + (k - 1) * 0.5 : k;
@@ -56,23 +56,23 @@ function symbolSize(fig: HTMLElement, panelB: boolean) {
 function appPanel(fig: HTMLElement, f: Colors) {
   const app = (fig.dataset.app as string);
   const z = stateOf(app);
-  const b = fig.dataset.tafel === 'b';
-  if (z.modus === 'struktur') {
-    const st = z.struktur;
-    const a = structurePanelA(st, { elemente: st.elemente, zelle: st.zelle, ae: st.ae, bindungen: st.bindungen, farben: false }, f);
+  const b = fig.dataset.panel === 'b';
+  if (z.mode === 'structure') {
+    const st = z.structure;
+    const a = structurePanelA(st, { elements: st.elements, cell: st.cell, au: st.au, bonds: st.bonds, colors: false }, f);
     // data-zelle="0": ohne konventionelle Zelle; data-elemente="1": Symmetrieelemente im Muster (Kap. 8)
-    return b ? structurePanelB(st, f, a.ergebnis, z.zoomB, { zelle: fig.dataset.zelle !== '0', elemente: fig.dataset.elemente === '1' }).svg : a.svg;
+    return b ? structurePanelB(st, f, a.result, z.zoomB, { cell: fig.dataset.cell !== '0', elements: fig.dataset.elements === '1' }).svg : a.svg;
   }
-  if (z.modus === 'entwurf') {
-    const st = { ...writtenOut(z.entwurf), bindungen: false }; // die Bahnen der Vertreter ausgeschrieben, wie in der App
-    const r = fixedDetermination(z.entwurf);
-    const a = structurePanelA(st, { elemente: z.entwurf.elemente, zelle: true, ae: z.entwurf.ae, bindungen: false, farben: false }, f, null, null, r);
+  if (z.mode === 'design') {
+    const st = { ...writtenOut(z.design), bonds: false }; // die Bahnen der Vertreter ausgeschrieben, wie in der App
+    const r = fixedDetermination(z.design);
+    const a = structurePanelA(st, { elements: z.design.elements, cell: true, au: z.design.au, bonds: false, colors: false }, f, null, null, r);
     // Tapete (tap=1) ohne Zelle und einfarbig wie in der App; die Elemente nur mit data-elemente="1" (auch über der Tapete)
-    return b ? structurePanelB(st, f, r, z.zoomB, { zelle: fig.dataset.zelle !== '0' && !z.tapete, elemente: fig.dataset.elemente === '1', directionColors: z.farben, fuell: z.aeFuell, monochrome: z.tapete }).svg : a.svg;
+    return b ? structurePanelB(st, f, r, z.zoomB, { cell: fig.dataset.cell !== '0' && !z.wallpaper, elements: fig.dataset.elements === '1', directionColors: z.colors, fill: z.aeFill, monochrome: z.wallpaper }).svg : a.svg;
   }
   // Mit Grösse des Objekts (og) in der Adresse zeigt die Abbildung genau, was die App zeigt
   const k = /[#&]og=/.test(app) ? 1 : symbolSize(fig, b);
-  return b ? panelB(z.gruppe, z, f, { k }).svg : panelA(z.gruppe, z, f, { k }).svg;
+  return b ? panelB(z.group, z, f, { k }).svg : panelA(z.group, z, f, { k }).svg;
 }
 
 // ------------------------------------------------------------------ Skizzen
@@ -97,7 +97,7 @@ function sideways(p: Vec2, q: Vec2, d: number): Vec2 {
  * (data-metrik="b/a,γ").
  */
 function latticeSketch(fig: HTMLElement, f: NotesColors) {
-  const [ba, gamma] = (fig.dataset.metrik || '1.25,105').split(',').map(Number);
+  const [ba, gamma] = (fig.dataset.metric || '1.25,105').split(',').map(Number);
   const M = metric({ ba, gamma: degrees(gamma) });
   const corners = ([[-1.3, -1.3], [3.3, -1.3], [-1.3, 2.6], [3.3, 2.6]] as Vec2[]).map((p) => cart(M, p));
   const A = view(M, [Math.min(...corners.map((c) => c[0])), Math.min(...corners.map((c) => c[1])), Math.max(...corners.map((c) => c[0])), Math.max(...corners.map((c) => c[1]))], 520, 10);
@@ -127,21 +127,21 @@ function latticeSketch(fig: HTMLElement, f: NotesColors) {
 function cellsSketch(fig: HTMLElement, f: NotesColors) {
   const M = metric({ ba: 1.25, gamma: degrees(105) });
   const A = view(M, [cart(M, [0, 0]), cart(M, [5, 5]), cart(M, [0, 5]), cart(M, [5, 0])].reduce((b, c) => [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[0]), Math.max(b[3], c[1])], ([Infinity, Infinity, -Infinity, -Infinity] as Box)), 520, 30);
-  const cells: { name: string, o: Vec2, a: Vec2, b: Vec2, farbe: string }[] = [
-    { name: 'I', o: [0.0, 0.0], a: [1, 0], b: [0, 1], farbe: f.accent },
-    { name: 'II', o: [0, 2], a: [1, 0], b: [1, 1], farbe: f.fc[1] },
-    { name: 'III', o: [3, 1], a: [1, -1], b: [0, 1], farbe: f.fc[2] },
-    { name: 'IV', o: [3, 3], a: [1, 1], b: [-1, 1], farbe: f.fc[4] },
+  const cells: { name: string, o: Vec2, a: Vec2, b: Vec2, color: string }[] = [
+    { name: 'I', o: [0.0, 0.0], a: [1, 0], b: [0, 1], color: f.accent },
+    { name: 'II', o: [0, 2], a: [1, 0], b: [1, 1], color: f.fc[1] },
+    { name: 'III', o: [3, 1], a: [1, -1], b: [0, 1], color: f.fc[2] },
+    { name: 'IV', o: [3, 3], a: [1, 1], b: [-1, 1], color: f.fc[4] },
   ];
   const svg = [`<rect width="520" height="520" fill="${f.paper}"/>`];
   for (const z of cells) {
     const e: Vec2[] = [z.o, [z.o[0] + z.a[0], z.o[1] + z.a[1]], [z.o[0] + z.a[0] + z.b[0], z.o[1] + z.a[1] + z.b[1]], [z.o[0] + z.b[0], z.o[1] + z.b[1]]];
     const q = e.map((p) => A.toImage(p));
-    svg.push(`<polygon points="${q.map(pt).join(' ')}" fill="${z.farbe}" fill-opacity="0.16" stroke="${z.farbe}" stroke-width="2.4" stroke-linejoin="round"/>`);
+    svg.push(`<polygon points="${q.map(pt).join(' ')}" fill="${z.color}" fill-opacity="0.16" stroke="${z.color}" stroke-width="2.4" stroke-linejoin="round"/>`);
     const m = A.toImage([z.o[0] + (z.a[0] + z.b[0]) / 2, z.o[1] + (z.a[1] + z.b[1]) / 2]);
     // Name nicht auf einen Gitterpunkt (Zelle IV hat einen in der Mitte); Hof in der Papierfarbe, weil die Farbe
     // auf der Tönung der Zelle 4,5 : 1 verfehlt (Leitfaden Abschn. 5.4, #114)
-    svg.push(text([m[0], m[1] + (z.name === 'IV' ? -22 : 0)], z.name, `${SANS} font-weight="600" font-size="19" fill="${z.farbe}" stroke="${f.paper}" stroke-width="5" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="middle"`));
+    svg.push(text([m[0], m[1] + (z.name === 'IV' ? -22 : 0)], z.name, `${SANS} font-weight="600" font-size="19" fill="${z.color}" stroke="${f.paper}" stroke-width="5" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="middle"`));
   }
   svg.push(points(A, -1, 6, f));
   return svg.join('');
@@ -152,14 +152,14 @@ function cellsSketch(fig: HTMLElement, f: NotesColors) {
  * mit den Anteilen x a und y b (data-punkt="x,y").
  */
 function coordSketch(fig: HTMLElement, f: NotesColors) {
-  const [ba, gamma] = (fig.dataset.metrik || '1,90').split(',').map(Number);
-  const [x, y] = (fig.dataset.punkt || '0.75,0.3333333').split(',').map(Number);
+  const [ba, gamma] = (fig.dataset.metric || '1,90').split(',').map(Number);
+  const [x, y] = (fig.dataset.point || '0.75,0.3333333').split(',').map(Number);
   const M = metric({ ba, gamma: degrees(gamma) });
   const corners = ([[-0.12, -0.12], [1.12, 1.12], [-0.12, 1.12], [1.12, -0.12]] as Vec2[]).map((p) => cart(M, p));
   const A = view(M, [Math.min(...corners.map((c) => c[0])), Math.min(...corners.map((c) => c[1])), Math.max(...corners.map((c) => c[0])), Math.max(...corners.map((c) => c[1]))], 520, 30);
   const o = A.toImage([0, 0]); const P = A.toImage([x, y]); const X = A.toImage([x, 0]);
   const cell = ([[0, 0], [1, 0], [1, 1], [0, 1]] as Vec2[]).map((p) => pt(A.toImage(p))).join(' ');
-  const svg = [`<defs>${arrowHead(`ka${fig.dataset.nr}`, f.accent)}${arrowHead(`kx${fig.dataset.nr}`, f.fc[1])}</defs>`,
+  const svg = [`<defs>${arrowHead(`ka${fig.dataset.no}`, f.accent)}${arrowHead(`kx${fig.dataset.no}`, f.fc[1])}</defs>`,
     `<rect width="520" height="520" fill="${f.paper}"/>`,
     `<polygon points="${cell}" fill="${f.crystal}" fill-opacity="0.35" stroke="${f.line}" stroke-width="1.4"/>`];
   // Hilfslinien: Gitterlinien in Schritten von 1/4 (dünn)
@@ -167,10 +167,10 @@ function coordSketch(fig: HTMLElement, f: NotesColors) {
     svg.push(line(A.toImage([k / 4, 0]), A.toImage([k / 4, 1]), `stroke="${f.line}" stroke-width="0.8" stroke-dasharray="3 3"`));
     svg.push(line(A.toImage([0, k / 4]), A.toImage([1, k / 4]), `stroke="${f.line}" stroke-width="0.8" stroke-dasharray="3 3"`));
   }
-  svg.push(line(o, A.toImage([1, 0]), `stroke="${f.accent}" stroke-width="2.6" marker-end="url(#ka${fig.dataset.nr})"`));
-  svg.push(line(o, A.toImage([0, 1]), `stroke="${f.accent}" stroke-width="2.6" marker-end="url(#ka${fig.dataset.nr})"`));
-  svg.push(line(o, X, `stroke="${f.fc[1]}" stroke-width="3.2" marker-end="url(#kx${fig.dataset.nr})"`));
-  svg.push(line(X, P, `stroke="${f.fc[1]}" stroke-width="3.2" marker-end="url(#kx${fig.dataset.nr})"`));
+  svg.push(line(o, A.toImage([1, 0]), `stroke="${f.accent}" stroke-width="2.6" marker-end="url(#ka${fig.dataset.no})"`));
+  svg.push(line(o, A.toImage([0, 1]), `stroke="${f.accent}" stroke-width="2.6" marker-end="url(#ka${fig.dataset.no})"`));
+  svg.push(line(o, X, `stroke="${f.fc[1]}" stroke-width="3.2" marker-end="url(#kx${fig.dataset.no})"`));
+  svg.push(line(X, P, `stroke="${f.fc[1]}" stroke-width="3.2" marker-end="url(#kx${fig.dataset.no})"`));
   svg.push(points(A, 0, 1, f, 4.6));
   svg.push(`<circle cx="${f2(P[0])}" cy="${f2(P[1])}" r="7" fill="${f.accent2}" stroke="${f.paper}" stroke-width="1.5"/>`);
   svg.push(text([P[0] + 14, P[1] - 12], 'P', `${SERIF} font-size="22" fill="${f.accent2}"`));
@@ -211,17 +211,17 @@ function fiveSketch(fig: HTMLElement, f: NotesColors) {
  * 10 Punktgruppen: 1, 2, m, 2mm, 3, 3m, 4, 4mm, 6, 6mm.
  */
 function motifSketch(fig: HTMLElement, f: NotesColors) {
-  const list = ['fahne', 'w2', 'dreieck', 'insel', 'w3', 'dreieck3', 'w4', 'quadrat', 'w6', 'sechseck'];
+  const list = ['flag', 'w2', 'triangle', 'island', 'w3', 'triangle3', 'w4', 'square', 'w6', 'hexagon'];
   const M = metric({ ba: 1, gamma: degrees(90) }); // a nach unten, b nach rechts: Zeilen entlang a
   const A = view(M, [0, 0, 5, 2], 520, 6);
   const color = motifColors(f)[0];
   const svg = [`<rect width="520" height="520" fill="${f.paper}"/>`];
   list.forEach((id, k) => {
     const p: Vec2 = [Math.floor(k / 5) + 0.42, (k % 5) + 0.5];
-    const size = id === 'insel' ? 0.34 : 0.27;
+    const size = id === 'island' ? 0.34 : 0.27;
     // das Fähnchen liegt mit dem Fuss auf der Lage und ragt um 2 Einheiten nach oben: eine Einheit tiefer, damit es mittig bleibt
-    const pm: Vec2 = id === 'fahne' ? [p[0] + size, p[1]] : p;
-    svg.push(motifSVG({ motiv: id, farbe: 0, p: pm, winkel: degrees(0), groesse: size }, pm, A, M, color, f.paper));
+    const pm: Vec2 = id === 'flag' ? [p[0] + size, p[1]] : p;
+    svg.push(motifSVG({ motif: id, color: 0, p: pm, angle: degrees(0), size: size }, pm, A, M, color, f.paper));
     const t = A.toImage([p[0] + 0.43, p[1]]);
     const sym = MOTIFS[id].symmetry.replace(/m/g, '<tspan font-style="italic">m</tspan>');
     svg.push(text(t, sym, `font-family="Source Serif 4, serif" font-size="22" fill="${f.ink}" text-anchor="middle"`));
@@ -273,9 +273,9 @@ function trailsSketch(fig: HTMLElement, f: NotesColors) {
  */
 function conwaySketch(fig: HTMLElement, f: NotesColors) {
   const z = stateOf((fig.dataset.app as string));
-  const en = z.entwurf;
+  const en = z.design;
   // das Muster des Modus „Muster entwerfen“ als Tapete, mit den Symmetrieelementen darüber (die App sperrt sie bei der Tapete)
-  const r = structurePanelB({ ...writtenOut(en), bindungen: false }, f, fixedDetermination(en), z.zoomB, { zelle: false, elemente: true, directionColors: false, monochrome: z.tapete });
+  const r = structurePanelB({ ...writtenOut(en), bonds: false }, f, fixedDetermination(en), z.zoomB, { cell: false, elements: true, directionColors: false, monochrome: z.wallpaper });
   const A = r.view;
   const representative = en.basis[0].p; // Lage des Motivs, dessen Bilder das Muster bilden
   // eine Markierungsfarbe, deutlich verschieden vom Blau der Motive
@@ -297,24 +297,24 @@ function conwaySketch(fig: HTMLElement, f: NotesColors) {
     const [a, b] = [image(p), image(q)]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     return font([(a[0] + b[0]) / 2 - d * (b[1] - a[1]) / l, (a[1] + b[1]) / 2 + d * (b[0] - a[0]) / l], t);
   };
-  const g = group(en.gruppe);
+  const g = group(en.group);
   const parts = [r.svg];
-  const v = fig.dataset.variante;
+  const v = fig.dataset.variant;
   if (v === '4*2') {
     // Kreisel: 4-zähliger Drehpunkt auf keiner Spiegellinie; Kaleidoskop: Ecke zweier Spiegellinien (2-zählig)
     const e = symmetrieElemente(g);
     /** Drehpunkt der Zähligkeit n nahe der Zellmitte. */
-    const nearby = (n: number): Vec2 => (e.drehpunkte.filter((d) => d.n === n)
-      .sort((a, b) => Math.hypot(a.punkt[0] - 0.5, a.punkt[1] - 0.5) - Math.hypot(b.punkt[0] - 0.5, b.punkt[1] - 0.5)
-        || a.punkt[0] - b.punkt[0] || b.punkt[1] - a.punkt[1])[0].punkt as Vec2);
+    const nearby = (n: number): Vec2 => (e.rotationPoints.filter((d) => d.n === n)
+      .sort((a, b) => Math.hypot(a.point[0] - 0.5, a.point[1] - 0.5) - Math.hypot(b.point[0] - 0.5, b.point[1] - 0.5)
+        || a.point[0] - b.point[0] || b.point[1] - a.point[1])[0].point as Vec2);
     parts.push(ring(nearby(4), '4'), ring(nearby(2), '*2'));
   } else if (v === '*x') {
     // Kaleidoskop: eine Spiegellinie; Wunder: Weg vom Motiv zu seinem Spiegelbild, der keine Spiegellinie kreuzt
     // Spiegellinien x = n/2 (aus symmetry.ts); das Motiv in den Streifen 0 < x < ½ bringen (Translation,
     // nötigenfalls Spiegelung an x = ½), dann bleibt sein Bild unter der Gleitspiegelung x = ¼ im selben Streifen
-    const gl = (g.alle.find((o) => art(o).art === 'gleit') as import('./symmetry.ts').Op);
-    const sp = symmetrieElemente(g).lines.filter((l) => l.art === 'spiegel' && Math.abs(l.richtung[0]) < 1e-9);
-    const x0 = sp.map((l) => l.punkt[0]).filter((x) => x > 0.25).sort((a, b) => a - b)[0];
+    const gl = (g.all.find((o) => art(o).art === 'glide') as import('./symmetry.ts').Op);
+    const sp = symmetrieElemente(g).lines.filter((l) => l.art === 'mirror' && Math.abs(l.direction[0]) < 1e-9);
+    const x0 = sp.map((l) => l.point[0]).filter((x) => x > 0.25).sort((a, b) => a - b)[0];
     const xr = representative[0] - Math.floor(representative[0]);
     const p: Vec2 = [xr > 0.5 ? 1 - xr : xr, representative[1]];
     const q = applyTo(gl, p);
@@ -328,9 +328,9 @@ function conwaySketch(fig: HTMLElement, f: NotesColors) {
   return parts.join('');
 }
 
-const SKETCHES: Record<string, (fig: HTMLElement, f: NotesColors) => string> = { conway: conwaySketch, kachel: (fig, f) => tile(fig.dataset.variante || 'p1', f), dreieck3m: (fig, f) => triangle3m(f), punktgruppe: (fig, f) => pointGroup((fig.dataset.pg as '2mm' | '4mm' | '6mm'), f), gitter: latticeSketch, zellen: cellsSketch, koord: coordSketch, fuenf: fiveSketch, motive: motifSketch, spuren: trailsSketch,
+const SKETCHES: Record<string, (fig: HTMLElement, f: NotesColors) => string> = { conway: conwaySketch, tile: (fig, f) => tile(fig.dataset.variant || 'p1', f), triangle3m: (fig, f) => triangle3m(f), pointGroup: (fig, f) => pointGroup((fig.dataset.pg as '2mm' | '4mm' | '6mm'), f), lattice: latticeSketch, cells: cellsSketch, coord: coordSketch, five: fiveSketch, motifs: motifSketch, trails: trailsSketch,
   // Flussdiagramm (Kap. 8): Grösse aus der Zeichnung
-  fluss: (fig, f) => { const r = flowchart(FLOWCHART, KEY_QUESTIONS, f); fig.dataset.viewbox = `0 0 ${r.width} ${r.height}`; return r.svg; } };
+  flow: (fig, f) => { const r = flowchart(FLOWCHART, KEY_QUESTIONS, f); fig.dataset.viewbox = `0 0 ${r.width} ${r.height}`; return r.svg; } };
 
 function figures() {
   const f = colors();
@@ -340,7 +340,7 @@ function figures() {
     const child = (fig.dataset.kind as string);
     const content = child === 'app' ? appPanel(fig, f) : SKETCHES[child](fig, f);
     art.innerHTML = `<svg viewBox="${fig.dataset.viewbox || '0 0 520 520'}" role="img" aria-label="${fig.dataset.alt || t('Abbildung', 'Figure')}">${content}</svg>`;
-    if (child === 'app' && fig.dataset.tafel !== 'b' && !fig.dataset.viewbox) trim((art.firstElementChild as SVGSVGElement));
+    if (child === 'app' && fig.dataset.panel !== 'b' && !fig.dataset.viewbox) trim((art.firstElementChild as SVGSVGElement));
   }
 }
 

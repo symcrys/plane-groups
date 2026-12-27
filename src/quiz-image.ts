@@ -19,7 +19,7 @@ const SKETCHES: Record<string, [(f: Colors) => string, number, number?]> = {
   '2mm': [(f) => pointGroup('2mm', f), 200],
   '4mm': [(f) => pointGroup('4mm', f), 200],
   '6mm': [(f) => pointGroup('6mm', f), 200],
-  'kachel-p2': [(f) => tile('p2', f, false), 260, 1],
+  'tile-p2': [(f) => tile('p2', f, false), 260, 1],
 };
 
 /** Farben aus CSS-Variablen ({ paper: '#fff', …, dir1, dir2, dir3, fc0 … fc5 }) in der Form der Tafeln. */
@@ -38,11 +38,11 @@ const K_SKETCH = 1.25;
 /**
  * Bildangabe → { tafel: 'a' | 'b', hash, k } oder { skizze } (k: Grösse der Symbole oder null).
  */
-export function decompose(spec: string): { sketch: string, hash: string, tafel?: undefined, k?: undefined } | { tafel: 'a' | 'b', hash: string, k: number | null, sketch?: undefined } {
+export function decompose(spec: string): { sketch: string, hash: string, panel?: undefined, k?: undefined } | { panel: 'a' | 'b', hash: string, k: number | null, sketch?: undefined } {
   if (spec.startsWith('skizze:')) return { sketch: spec.slice(7), hash: '' };
   const [rest, large] = spec.split('@');
   const b = rest.startsWith('B#');
-  return { tafel: b ? 'b' : 'a', hash: b ? rest.slice(1) : rest, k: large ? Number(large) : null };
+  return { panel: b ? 'b' : 'a', hash: b ? rest.slice(1) : rest, k: large ? Number(large) : null };
 }
 
 /** Gibt es die Skizze? */
@@ -56,7 +56,7 @@ export const appUrl = (spec: string) => decompose(spec).hash;
  * Gibt null zurück, wenn die Link-Adresse keinen Modus enthält.
  */
 export function imageContent(spec: string, f: Colors, opt: ImageOptions = {}): string | null {
-  const { tafel: panel, hash, k: large, sketch } = decompose(spec);
+  const { panel: panel, hash, k: large, sketch } = decompose(spec);
   if (sketch) {
     if (!isSketch(sketch)) return null;
     const [drawIt, centre, k = K_SKETCH] = SKETCHES[sketch];
@@ -64,20 +64,20 @@ export function imageContent(spec: string, f: Colors, opt: ImageOptions = {}): s
   }
   const z = startState();
   if (!applyHash(z, hash)) return null;
-  if (z.modus === 'struktur') {
-    const st = z.struktur;
-    const a = structurePanelA(st, { elemente: st.elemente, zelle: st.zelle, ae: st.ae, bindungen: st.bindungen, farben: false, k: large ?? K_QUESTION }, f);
-    return panel === 'b' ? structurePanelB(st, f, a.ergebnis, z.zoomB).svg : a.svg;
+  if (z.mode === 'structure') {
+    const st = z.structure;
+    const a = structurePanelA(st, { elements: st.elements, cell: st.cell, au: st.au, bonds: st.bonds, colors: false, k: large ?? K_QUESTION }, f);
+    return panel === 'b' ? structurePanelB(st, f, a.result, z.zoomB).svg : a.svg;
   }
-  if (z.modus === 'entwurf') {
-    const st = { ...writtenOut(z.entwurf), bindungen: false }; // die Bahnen der Vertreter ausgeschrieben, wie in der App
-    const r = fixedDetermination(z.entwurf);
-    const a = structurePanelA(st, { elemente: z.entwurf.elemente, zelle: true, ae: z.entwurf.ae, bindungen: false, farben: false, k: large ?? K_QUESTION }, f, null, null, r);
-    return panel === 'b' ? structurePanelB(st, f, r, z.zoomB, { zelle: !z.tapete, monochrome: z.tapete, directionColors: z.farben, fuell: z.aeFuell }).svg : a.svg;
+  if (z.mode === 'design') {
+    const st = { ...writtenOut(z.design), bonds: false }; // die Bahnen der Vertreter ausgeschrieben, wie in der App
+    const r = fixedDetermination(z.design);
+    const a = structurePanelA(st, { elements: z.design.elements, cell: true, au: z.design.au, bonds: false, colors: false, k: large ?? K_QUESTION }, f, null, null, r);
+    return panel === 'b' ? structurePanelB(st, f, r, z.zoomB, { cell: !z.wallpaper, monochrome: z.wallpaper, directionColors: z.colors, fill: z.aeFill }).svg : a.svg;
   }
   // Tafel A: Symbole in allen Fragebildern gleich gross (K_FRAGE), in Antwortbildern grösser; das Fähnchen
   // im selben Verhältnis zur Zelle wie in der App. Tafel B (Muster): eigene, kleinere Grösse für Symbole
   // und Fähnchen, damit sich die Fähnchen nicht überdecken
-  if (panel === 'b') return panelB(z.gruppe, z, f, { k: large ?? K_PATTERN }).svg;
-  return panelA(z.gruppe, z, f, { k: large ?? (opt.small ? K_ANSWER : K_QUESTION) }).svg;
+  if (panel === 'b') return panelB(z.group, z, f, { k: large ?? K_PATTERN }).svg;
+  return panelA(z.group, z, f, { k: large ?? (opt.small ? K_ANSWER : K_QUESTION) }).svg;
 }

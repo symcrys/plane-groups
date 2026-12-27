@@ -56,9 +56,9 @@ const header_ = (links: string, right_: string) => `<div style="font: 7.5pt sans
  * @param optionen.chrome Pfad eines vorhandenen Chromium (Standard: CHROMIUM_PFAD, sonst der von Playwright)
  */
 export async function notesPDF({
-  root, out, base, titel: title, version, page: htmlFile = 'notes.html', prepare = async () => {},
+  root, out, base, title: title, version, page: htmlFile = 'notes.html', prepare = async () => {},
   statisch = 'figure[data-kind="3d"]', remainders = '.lbl3d', interactive = [], css = '', chrome = process.env.CHROMIUM_PFAD,
-}: { root: string; out: string; base: string; titel: string; version: string; page?: string; prepare?: (page: import('playwright').Page) => Promise<void>; statisch?: string; remainders?: string; interactive?: string[]; css?: string; chrome?: string }): Promise<{ anzahl: number, fehler: string[] }> {
+}: { root: string; out: string; base: string; title: string; version: string; page?: string; prepare?: (page: import('playwright').Page) => Promise<void>; statisch?: string; remainders?: string; interactive?: string[]; css?: string; chrome?: string }): Promise<{ count: number, error: string[] }> {
   const { chromium }: typeof import('playwright') = require('playwright');
   const srv = await server(root);
   const url = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/${htmlFile}`;
@@ -103,7 +103,7 @@ export async function notesPDF({
         const h = a.getAttribute('href');
         if (!h || h.startsWith('#') || /^[a-z]+:/i.test(h)) continue;
         // aus der deutschen Fassung öffnen App, Quiz und Hilfe deutsch
-        a.setAttribute('href', BASE + (german ? h.replace(/^(index|quiz|hilfe)\.html(\?|(?=#)|$)/, (_, s, q) => `${s}.html?lang=de${q ? '&' : ''}`) : h));
+        a.setAttribute('href', BASE + (german ? h.replace(/^(index|quiz|help)\.html(\?|(?=#)|$)/, (_, s, q) => `${s}.html?lang=de${q ? '&' : ''}`) : h));
         a.removeAttribute('target');
       }
       for (const id of interactive) {
@@ -129,5 +129,5 @@ export async function notesPDF({
     await browser.close();
     srv.close();
   }
-  return { anzahl: count, fehler: error };
+  return { count: count, error: error };
 }

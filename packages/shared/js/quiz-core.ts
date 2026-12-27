@@ -19,8 +19,8 @@
 import { t } from './language.ts';
 
 export type Level = 1 | 2 | 3;
-export type Status = 'entwurf' | 'geprüft';
-export type QuestionType = 'einfach' | 'mehrfach' | 'bild-text' | 'text-bild' | 'bild-bild';
+export type Status = 'design' | 'reviewed';
+export type QuestionType = 'simple' | 'multiple' | 'image-text' | 'text-image' | 'image-image';
 /** Was die Bildfunktion der App versteht, üblich eine Link-Adresse der App. */
 export type ImageSpec = string;
 /** An die Bildfunktion der App weitergereicht; klein für Antwortbilder. */
@@ -35,22 +35,22 @@ export type ImageAnswer = { app: ImageSpec, alt: string };
  */
 export type QuestionContent = {
   typ: QuestionType;
-  frage: string;
-  lernziel?: string;
-  bild?: ImageSpec;
+  question: string;
+  learningGoal?: string;
+  image?: ImageSpec;
   imageAlt?: string;
   imageOpt?: ImageOptions;
-  antworten: (string | ImageAnswer)[];
-  richtig: number[];
+  answers: (string | ImageAnswer)[];
+  correct: number[];
   notes_?: (string | null)[] | null;
-  erklaerung: string;
-  skript?: string;
+  explanation: string;
+  notes?: string;
   app?: string;
-  quelle: string;
+  source: string;
   checkRun?: { art?: string, [name: string]: unknown };
 };
 /** Frage mit Einordnung. */
-export type Question = QuestionContent & { id: string, stufe: Level, kapitel: number, status: Status };
+export type Question = QuestionContent & { id: string, level: Level, chapter: number, status: Status };
 /** Gestellte Frage: Antworten gemischt, key wie beim Kandidaten. */
 export type PosedQuestion = Question & { key: string };
 /**
@@ -58,20 +58,20 @@ export type PosedQuestion = Question & { key: string };
  */
 export type Generator = {
   id: string;
-  kapitel: number;
+  chapter: number;
   status: Status;
-  stufen: Level[];
+  levels: Level[];
   params: (s: Level) => string[];
   make: (p: string, s: Level) => QuestionContent;
 };
 /** Kapitel des Skripts. */
-export type Chapter = { nr: number, titel: string, short: string, anchor: string };
+export type Chapter = { no: number, title: string, short: string, anchor: string };
 /** Kandidat für ein Quiz: eine handgeschriebene Frage oder ein Parameter eines Generators. */
-export type Candidate = { key: string, stufe: Level, kapitel: number, frage?: Question, gen?: Generator, param?: string };
+export type Candidate = { key: string, level: Level, chapter: number, question?: Question, gen?: Generator, param?: string };
 /** Antworten auf eine Frage: Versuche n, davon richtig r, letzte richtig (1) oder falsch (0), Zeitpunkt t. */
 export type AnswerState = { n: number, r: number, lastOne: 0 | 1, t: number };
 /** Fortschritt im Browser. */
-export type Progress = { v: 1, fragen: Record<string, AnswerState> };
+export type Progress = { v: 1, questions: Record<string, AnswerState> };
 
 /** Die drei Stufen (Konzept „Quiz“, Abschnitt 2). */
 export const LEVELS: Record<Level, { name: string, text: string }> = {
@@ -111,18 +111,18 @@ export function shuffle<T>(arr: readonly T[], edge: () => number): T[] {
   return a;
 }
 
-const visible = (status: Status, drafts: boolean) => status === 'geprüft' || drafts;
+const visible = (status: Status, drafts: boolean) => status === 'reviewed' || drafts;
 
 /**
  * Alle Kandidaten für ein Quiz: handgeschriebene Fragen und je Generator eine Kandidatin je Parameter.
  * Kandidat: { key, stufe, kapitel, frage?: Frage, gen?: Generator, param? }.
  */
-export function candidates(bank: readonly Question[], gens: readonly Generator[], { entwurf: drafts = false }: { entwurf?: boolean } = {}): Candidate[] {
+export function candidates(bank: readonly Question[], gens: readonly Generator[], { design: drafts = false }: { design?: boolean } = {}): Candidate[] {
   const out: Candidate[] = [];
-  for (const q of bank) if (visible(q.status, drafts)) out.push({ key: q.id, stufe: q.stufe, kapitel: q.kapitel, frage: q });
+  for (const q of bank) if (visible(q.status, drafts)) out.push({ key: q.id, level: q.level, chapter: q.chapter, question: q });
   for (const g of gens) {
     if (!visible(g.status, drafts)) continue;
-    for (const s of g.stufen) for (const param of g.params(s)) out.push({ key: `${g.id}:${param}`, stufe: s, kapitel: g.kapitel, gen: g, param });
+    for (const s of g.levels) for (const param of g.params(s)) out.push({ key: `${g.id}:${param}`, level: s, chapter: g.chapter, gen: g, param });
   }
   // Der Schlüssel trägt den Fortschritt und enthält keine Stufe: Ein Parameter darf nur auf einer Stufe vorkommen.
   // Geprüft werden nur sichtbare Kandidaten; die Tests der Apps rufen kandidaten() deshalb mit { entwurf: true } auf.
@@ -131,7 +131,7 @@ export function candidates(bank: readonly Question[], gens: readonly Generator[]
     const previous = seen.get(k.key);
     if (previous) {
       throw new Error(k.gen
-        ? `Quiz: Generator ${k.gen.id} hat den Parameter ${k.param} auf Stufe ${previous.stufe} und ${k.stufe}; Parameter müssen über alle Stufen eindeutig sein`
+        ? `Quiz: Generator ${k.gen.id} hat den Parameter ${k.param} auf Stufe ${previous.level} und ${k.level}; Parameter müssen über alle Stufen eindeutig sein`
         : `Quiz: Schlüssel ${k.key} doppelt (Frage-ID oder Generator-Schlüssel); jeder Schlüssel nur einmal`);
     }
     seen.set(k.key, k);
@@ -145,8 +145,8 @@ export function candidates(bank: readonly Question[], gens: readonly Generator[]
 export function count_(kands: readonly Candidate[]): Record<number, Record<Level, number>> {
   const n: Record<number, Record<Level, number>> = {};
   for (const k of kands) {
-    n[k.kapitel] ??= { 1: 0, 2: 0, 3: 0 };
-    n[k.kapitel][k.stufe] += 1;
+    n[k.chapter] ??= { 1: 0, 2: 0, 3: 0 };
+    n[k.chapter][k.level] += 1;
   }
   return n;
 }
@@ -163,7 +163,7 @@ function byPriority(list: readonly Candidate[], progress: Progress | null, edge:
  * erzeugten Experimente in walkthrough.ts, damit beide gleich wählen).
  */
 export function priority(progress: Progress | null | undefined, key: string) {
-  const p = progress?.fragen?.[key];
+  const p = progress?.questions?.[key];
   return !p ? 0 : p.lastOne ? 2 : 1;
 }
 
@@ -172,8 +172,8 @@ export function priority(progress: Progress | null | undefined, key: string) {
  * Stufe s enthält auch Fragen der niedrigeren Stufen (ANTEILE); fehlt Nachschub, füllen die anderen Stufen auf.
  * `nur`: nur diese Schlüssel (Wiederholen der falsch beantworteten Fragen).
  */
-export function drag(kands: readonly Candidate[], { stufe: level, kapitel: chapter = null, n = 10, progress = null, edge = Math.random, nur: only = null }: { stufe: Level, kapitel?: number[] | null, n?: number, progress?: Progress | null, edge?: () => number, nur?: string[] | null }): Candidate[] {
-  let pool = kands.filter((k) => k.stufe <= level && (!chapter || chapter.includes(k.kapitel)));
+export function drag(kands: readonly Candidate[], { level: level, chapter: chapter = null, n = 10, progress = null, edge = Math.random, only: only = null }: { level: Level, chapter?: number[] | null, n?: number, progress?: Progress | null, edge?: () => number, only?: string[] | null }): Candidate[] {
+  let pool = kands.filter((k) => k.level <= level && (!chapter || chapter.includes(k.chapter)));
   if (only) pool = pool.filter((k) => only.includes(k.key));
   // auch wenn das Quiz mangels handgeschriebener Fragen kürzer wird: g ≤ (h + g) · GEN_GESAMT, also g ≤ h · GEN_GESAMT / (1 − GEN_GESAMT)
   const hand = pool.filter((k) => !k.gen).length;
@@ -197,7 +197,7 @@ export function drag(kands: readonly Candidate[], { stufe: level, kapitel: chapt
   for (const s of (Object.keys(shares).map(Number) as Level[]).sort((a, b) => b - a)) {
     const expected_ = Math.round(n * (shares[s] as number));
     let taken = 0;
-    for (const k of byPriority(pool.filter((x) => x.stufe === s), progress, edge)) {
+    for (const k of byPriority(pool.filter((x) => x.level === s), progress, edge)) {
       if (taken >= expected_) break;
       if (take(k)) taken += 1;
     }
@@ -250,28 +250,28 @@ export function drag(kands: readonly Candidate[], { stufe: level, kapitel: chapt
 export function spots(cand: Candidate, edge: () => number = Math.random): PosedQuestion {
   // ohne Frage stammt der Kandidat von einem Generator (kandidaten())
   const gen = (cand.gen as Generator);
-  const q0 = cand.frage || { ...gen.make((cand.param as string), cand.stufe), id: cand.key, stufe: cand.stufe, kapitel: gen.kapitel, status: gen.status };
-  const order = shuffle(q0.antworten.map((_, i) => i), edge);
+  const q0 = cand.question || { ...gen.make((cand.param as string), cand.level), id: cand.key, level: cand.level, chapter: gen.chapter, status: gen.status };
+  const order = shuffle(q0.answers.map((_, i) => i), edge);
   const h = q0.notes_;
   return {
     ...q0,
     key: cand.key,
-    antworten: order.map((i) => q0.antworten[i]),
+    answers: order.map((i) => q0.answers[i]),
     notes_: h ? order.map((i) => h[i]) : null,
-    richtig: q0.richtig.map((i) => order.indexOf(i)).sort((a, b) => a - b),
+    correct: q0.correct.map((i) => order.indexOf(i)).sort((a, b) => a - b),
   };
 }
 
 /**
  * Richtig nur, wenn genau die richtigen Antworten gewählt sind.
  */
-export function check(q: { richtig: readonly number[] }, selected: readonly number[]) {
+export function check(q: { correct: readonly number[] }, selected: readonly number[]) {
   const a = [...new Set(selected)].sort((x, y) => x - y);
-  return a.length === q.richtig.length && a.every((x, i) => x === q.richtig[i]);
+  return a.length === q.correct.length && a.every((x, i) => x === q.correct[i]);
 }
 
 // ------------------------------------------------------------------ Fortschritt (lokal im Browser)
-export const emptyProgress = (): Progress => ({ v: 1, fragen: {} });
+export const emptyProgress = (): Progress => ({ v: 1, questions: {} });
 
 /**
  * Gespeicherten Fortschritt lesen; Unbrauchbares ergibt einen leeren Fortschritt.
@@ -279,7 +279,7 @@ export const emptyProgress = (): Progress => ({ v: 1, fragen: {} });
 export function progressFrom(text: string | null): Progress {
   try {
     const p = JSON.parse((text as string)); // null (nichts gespeichert) ergibt null
-    if (p && p.v === 1 && p.fragen && typeof p.fragen === 'object' && !Array.isArray(p.fragen)) return p;
+    if (p && p.v === 1 && p.questions && typeof p.questions === 'object' && !Array.isArray(p.questions)) return p;
   } catch { /* leer weiter */ }
   return emptyProgress();
 }
@@ -288,20 +288,20 @@ export function progressFrom(text: string | null): Progress {
  * Antwort vermerken: Zahl der Versuche n, davon richtig r, letzte Antwort richtig (1) oder falsch (0).
  */
 export function noteDown(progress: Progress, key: string, ok: boolean, t: number = Date.now()) {
-  const p = progress.fragen[key] || { n: 0, r: 0, lastOne: 0, t: 0 };
-  progress.fragen[key] = { n: p.n + 1, r: p.r + (ok ? 1 : 0), lastOne: ok ? 1 : 0, t };
+  const p = progress.questions[key] || { n: 0, r: 0, lastOne: 0, t: 0 };
+  progress.questions[key] = { n: p.n + 1, r: p.r + (ok ? 1 : 0), lastOne: ok ? 1 : 0, t };
   return progress;
 }
 
 /**
  * Je Kapitel: Zahl der Kandidaten und davon zuletzt richtig beantwortet.
  */
-export function snapshot(kands: readonly Candidate[], progress: Progress): Record<number, { total: number, richtig: number }> {
-  const out: Record<number, { total: number, richtig: number }> = {};
+export function snapshot(kands: readonly Candidate[], progress: Progress): Record<number, { total: number, correct: number }> {
+  const out: Record<number, { total: number, correct: number }> = {};
   for (const k of kands) {
-    out[k.kapitel] ??= { total: 0, richtig: 0 };
-    out[k.kapitel].total += 1;
-    if (progress.fragen[k.key]?.lastOne) out[k.kapitel].richtig += 1;
+    out[k.chapter] ??= { total: 0, correct: 0 };
+    out[k.chapter].total += 1;
+    if (progress.questions[k.key]?.lastOne) out[k.chapter].correct += 1;
   }
   return out;
 }

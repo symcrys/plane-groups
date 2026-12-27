@@ -21,12 +21,12 @@ import { coreLine } from './core.ts';
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
 import type { Op, Group, RotationPoint, Line } from './symmetry.ts';
 /** Drehpunkt als Element einer Operation. */
-export type RotationElement = { typ: 'dreh', n: number, punkt: Vec2, sense: '+' | '-' | '' };
+export type RotationElement = { typ: 'rot', n: number, point: Vec2, sense: '+' | '-' | '' };
 /**
  * Spiegel- oder Gleitspiegellinie als Element einer Operation: punkt kanonisch, gleit reduziert,
  * gleitRoh die Gleitkomponente der Operation.
  */
-export type LineElement = { typ: 'spiegel' | 'gleit', punkt: Vec2, richtung: Vec2, normale: Vec2, gleit: Vec2, gleitRoh: Vec2 };
+export type LineElement = { typ: 'mirror' | 'glide', point: Vec2, direction: Vec2, normal: Vec2, glide: Vec2, glideRaw: Vec2 };
 /** Element einer Operation (elementVonOp()). */
 export type Element = RotationElement | LineElement;
 /** Element aus elementVonOp() oder gezeichnet (elemente(), elementeImBereich()). */
@@ -35,7 +35,7 @@ export type ElementShape = Element | RotationPoint | Line;
 export type Node = { op: Op, depth: number, a: Op | null, b: string | null };
 /** Erste Herkunft eines Elements. */
 export type Derivation = { op: Op, depth: number, key_: string, element: Element, rest: number };
-export type DerivationData = { node: Map<string, Node>, elemente: Map<string, Derivation>, classes: Map<string, number>, maxDepth: number };
+export type DerivationData = { node: Map<string, Node>, elements: Map<string, Derivation>, classes: Map<string, number>, maxDepth: number };
 
 /** Bereich der Translationsanteile, in dem gesucht wird (deckt 2 × 2 Zellen mit Rand ab). */
 const BOUND = [-4, 5];
@@ -64,12 +64,12 @@ const isTranslation = (op: Op) => op.R[0][0] === 1 && op.R[1][1] === 1 && op.R[0
  */
 export function elementOfOp(g: Group, op: Op): Element | null {
   const a = art(op);
-  if (a.art === 'dreh') return { typ: 'dreh', n: a.n, punkt: a.punkt, sense: a.sense };
-  if (a.art !== 'spiegel' && a.art !== 'gleit') return null;
-  const l = coreLine(g.data.symbol, a.punkt, a.richtung, a.normale);
+  if (a.art === 'rot') return { typ: 'rot', n: a.n, point: a.point, sense: a.sense };
+  if (a.art !== 'mirror' && a.art !== 'glide') return null;
+  const l = coreLine(g.data.symbol, a.point, a.direction, a.normal);
   return {
-    typ: l.art, punkt: canonical(a.punkt, a.richtung), richtung: a.richtung, normale: a.normale,
-    gleit: [l.gleit[0], l.gleit[1]], gleitRoh: a.gleit,
+    typ: l.art, point: canonical(a.point, a.direction), direction: a.direction, normal: a.normal,
+    glide: [l.glide[0], l.glide[1]], glideRaw: a.glide,
   };
 }
 
@@ -77,19 +77,19 @@ export function elementOfOp(g: Group, op: Op): Element | null {
  * Drehpunkt (aus elementVonOp() mit typ, gezeichnet mit n und ohne richtung)?
  */
 const isRotation = (el: ElementShape): el is RotationElement | RotationPoint => {
-  const e = (el as { typ?: string, n?: number, richtung?: Vec2 });
-  return e.typ === 'dreh' || (e.n !== undefined && !e.richtung);
+  const e = (el as { typ?: string, n?: number, direction?: Vec2 });
+  return e.typ === 'rot' || (e.n !== undefined && !e.direction);
 };
 const lineKind = (el: ElementShape) => {
   const e = (el as { typ?: string, art?: string });
-  return (e.typ ?? e.art) === 'spiegel' ? 'm' : 'g';
+  return (e.typ ?? e.art) === 'mirror' ? 'm' : 'g';
 };
 
 /** Schlüssel eines Elements, auch für die Link-Adresse: „4;1/2,1/2“ oder „m;1/4,0;0,1“. */
 export function elementKey(el: ElementShape) {
-  if (isRotation(el)) return `${el.n};${b0(el.punkt[0])},${b0(el.punkt[1])}`;
-  const p = canonical(el.punkt, el.richtung);
-  return `${lineKind(el)};${b0(p[0])},${b0(p[1])};${el.richtung[0]},${el.richtung[1]}`;
+  if (isRotation(el)) return `${el.n};${b0(el.point[0])},${b0(el.point[1])}`;
+  const p = canonical(el.point, el.direction);
+  return `${lineKind(el)};${b0(p[0])},${b0(p[1])};${el.direction[0]},${el.direction[1]}`;
 }
 
 /**
@@ -98,15 +98,15 @@ export function elementKey(el: ElementShape) {
  */
 export function classKeys(g: Group, el: ElementShape) {
   if (isRotation(el)) {
-    const cand = g.centr.map((z) => [mod1(el.punkt[0] + z[0]), mod1(el.punkt[1] + z[1])]);
+    const cand = g.centr.map((z) => [mod1(el.point[0] + z[0]), mod1(el.point[1] + z[1])]);
     cand.sort((u, v) => u[0] - v[0] || u[1] - v[1]);
     return `${el.n};${b0(cand[0][0])},${b0(cand[0][1])}`;
   }
-  const d = el.richtung; const e = [-d[1], d[0]];
+  const d = el.direction; const e = [-d[1], d[0]];
   // Verschiebungen von e·p durch Gittervektoren: ganze Zahlen, mit Zentrierung evtl. Halbe
   let per = 1;
   for (const z of g.centr) { const s = mod1(e[0] * z[0] + e[1] * z[1]); if (s > EPS) per = Math.min(per, s); }
-  const c = e[0] * el.punkt[0] + e[1] * el.punkt[1];
+  const c = e[0] * el.point[0] + e[1] * el.point[1];
   const r = c / per - Math.floor(c / per + EPS);
   return `${lineKind(el)};${d[0]},${d[1]};${b0(Math.abs(r) < 1e-7 ? 0 : r * per)}`;
 }
@@ -123,7 +123,7 @@ const cache: Map<number, DerivationData> = new Map();
  * }
  */
 export function derivation(g: Group): DerivationData {
-  const there = cache.get(g.data.nr);
+  const there = cache.get(g.data.no);
   if (there) return there;
   const pointGen = generators(g).filter((op) => !isTranslation(op));
   // Gittertranslationen als eine Erzeugende je Vektor, kurze zuerst
@@ -167,7 +167,7 @@ export function derivation(g: Group): DerivationData {
     const el = elementOfOp(g, kn.op);
     if (!el) continue;
     const s = elementKey(el);
-    const rest = 'gleitRoh' in el && el.gleitRoh ? Math.hypot(el.gleitRoh[0] - el.gleit[0], el.gleitRoh[1] - el.gleit[1]) : 0;
+    const rest = 'glideRaw' in el && el.glideRaw ? Math.hypot(el.glideRaw[0] - el.glide[0], el.glideRaw[1] - el.glide[1]) : 0;
     const alt = elements.get(s);
     if (!alt || kn.depth < alt.depth || (kn.depth === alt.depth && rest < alt.rest - EPS)) {
       elements.set(s, { op: kn.op, depth: kn.depth, key_: k, element: el, rest });
@@ -175,8 +175,8 @@ export function derivation(g: Group): DerivationData {
     const ks = classKeys(g, el);
     classes.set(ks, Math.min(classes.get(ks) ?? Infinity, kn.depth));
   }
-  const h = { node, elemente: elements, classes, maxDepth: Math.max(0, ...classes.values()) };
-  cache.set(g.data.nr, h);
+  const h = { node, elements: elements, classes, maxDepth: Math.max(0, ...classes.values()) };
+  cache.set(g.data.no, h);
   return h;
 }
 
@@ -202,7 +202,7 @@ export function reasoning(g: Group, opKey: string): { c: Op, a: Op, b: Op, aTran
 
 /** Herkunft eines gezeichneten Elements (aus elemente() bzw. elementeImBereich()). */
 export function derivationOf(g: Group, el: ElementShape) {
-  return derivation(g).elemente.get(elementKey(el));
+  return derivation(g).elements.get(elementKey(el));
 }
 
 /** Schritt eines gezeichneten Elements im Aufbau (Klasse modulo Gitter). */
@@ -223,20 +223,20 @@ export function model_(g: Group, el: ElementShape): { key_: string, element: Ele
   const own = elementKey(el);
   const cls = classKeys(g, el);
   let best: { k: string, e: Derivation, rank: number[] } | null = null;
-  for (const [k, e] of h.elemente) {
+  for (const [k, e] of h.elements) {
     const v = e.element;
     if (classKeys(g, v) !== cls) continue;
     let rank: number[];
     if (isRotation(v)) {
-      if (v.punkt.some((x) => x < -EPS || x > 1 - EPS)) continue;
-      rank = [v.punkt[0], v.punkt[1]];
+      if (v.point.some((x) => x < -EPS || x > 1 - EPS)) continue;
+      rank = [v.point[0], v.point[1]];
     } else {
       // nur Linien, die die Zelle wenigstens berühren (z. B. x, −x in der Ecke); davon die mit
       // dem kleinsten Abstand vom Ursprung, dann die mit grösserem x des kanonischen Punkts
-      if (!clipLinie(v.punkt, v.richtung, [0, 0, 1, 1])) continue;
-      const d = v.richtung; const n = [-d[1], d[0]];
-      const c = (n[0] * v.punkt[0] + n[1] * v.punkt[1]) / Math.hypot(...n);
-      rank = [Math.abs(c), -v.punkt[0], -v.punkt[1]];
+      if (!clipLinie(v.point, v.direction, [0, 0, 1, 1])) continue;
+      const d = v.direction; const n = [-d[1], d[0]];
+      const c = (n[0] * v.point[0] + n[1] * v.point[1]) / Math.hypot(...n);
+      rank = [Math.abs(c), -v.point[0], -v.point[1]];
     }
     const b = best;
     const i = b ? rank.findIndex((x, j) => Math.abs(x - b.rank[j]) > 1e-9) : -1;
@@ -245,12 +245,12 @@ export function model_(g: Group, el: ElementShape): { key_: string, element: Ele
   if (!best || best.k === own) return null;
   const v = best.e.element;
   let t: Vec2;
-  if (isRotation(el)) t = [el.punkt[0] - v.punkt[0], el.punkt[1] - v.punkt[1]];
+  if (isRotation(el)) t = [el.point[0] - v.point[0], el.point[1] - v.point[1]];
   else {
     // kürzester Gittervektor (mit Zentrierung), der die Linie des Vorbilds auf die des Elements
     // schiebt; bei gleicher Länge zuerst entlang a, dann b
-    const d = el.richtung; const n = [-d[1], d[0]];
-    const delta = n[0] * (el.punkt[0] - v.punkt[0]) + n[1] * (el.punkt[1] - v.punkt[1]);
+    const d = el.direction; const n = [-d[1], d[0]];
+    const delta = n[0] * (el.point[0] - v.point[0]) + n[1] * (el.point[1] - v.point[1]);
     let short: { w: Vec2, r: number[] } | null = null;
     for (const z of g.centr) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
       const w: Vec2 = [i + z[0], j + z[1]];

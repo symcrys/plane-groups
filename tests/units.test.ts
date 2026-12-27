@@ -27,7 +27,7 @@ function sections() {
 test('Einheiten: jeder Abschnitt des Skripts in genau einer Einheit, im richtigen Kapitel und in der Reihenfolge', () => {
   const expected_ = sections();
   for (const k of CHAPTERS) {
-    const ist = UNITS.filter((e) => e.kapitel === k.nr).flatMap((e) => e.abschnitte);
+    const ist = UNITS.filter((e) => e.chapter === k.no).flatMap((e) => e.sections);
     assert.deepEqual(ist, expected_.get(k.anchor), k.anchor);
   }
   assert.equal(UNITS.length, 18);
@@ -37,7 +37,7 @@ test('Einheiten: jedes Experiment hat eine Einheit', () => {
   for (const x of EXPERIMENTS) {
     const n = unitOfExperiment(x);
     assert.ok(n >= 1 && n <= UNITS.length, x.id);
-    assert.equal(UNITS[n - 1].kapitel, x.kapitel, x.id);
+    assert.equal(UNITS[n - 1].chapter, x.chapter, x.id);
   }
 });
 
@@ -45,11 +45,11 @@ test('Einheiten: jede geprüfte Frage steht in genau einer Einheit ihres Kapitel
   const all = candidates(BANK, GENERATORS);
   const per = questionsPerUnit(all);
   assert.equal([...per.values()].reduce((n, l) => n + l.length, 0), all.length);
-  for (const [n, list] of per) for (const k of list) assert.equal(UNITS[n - 1].kapitel, k.kapitel, `${k.key} in Einheit ${n}`);
+  for (const [n, list] of per) for (const k of list) assert.equal(UNITS[n - 1].chapter, k.chapter, `${k.key} in Einheit ${n}`);
 });
 
 test('Einheiten: Anker', () => {
-  assert.equal(unitOfSection('drehpunkte'), 3);
-  assert.equal(unitOfSection('gibt-es-nicht'), 0);
+  assert.equal(unitOfSection('rotationPoints'), 3);
+  assert.equal(unitOfSection('gibt-es-not'), 0);
   assert.equal(unitOfSection(undefined), 0);
 });

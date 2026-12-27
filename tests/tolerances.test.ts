@@ -37,7 +37,7 @@ const ONE_POINT: StructurePoint[] = [{ p: [0, 0], art: 'A' }];
 for (const [name, cases] of ([
   // b/a = 1, γ = 90°: quadratisch. Daneben ungleich lange Achsen (rechteckig) oder gleich lange schiefe
   // (rhombisch, also zentriert rechteckig wie im Test „Leeres Gitter“ in determination.test.ts).
-  ['quadratisch', [
+  ['square', [
     [1, 90, 'p4mm'],
     [1.01, 90, 'p2mm'], [0.99, 90, 'p2mm'], [1.001, 90, 'p2mm'],
     [1, 89.5, 'c2mm'], [1, 90.5, 'c2mm'], [1, 90.01, 'c2mm'],
@@ -129,8 +129,8 @@ test('Lage knapp neben einer Spiegellinie im rechteckigen Gitter: Zähligkeit wi
   const st = (delta: number): Structure => ({
     ba: 1.35, gamma: degrees(90),
     basis: [
-      ({ motiv: 'atom', farbe: 0, p: [0, 0] } as BasisEntry),
-      ...g.alle.map((op) => ({ motiv: 'atom', farbe: 1, p: applyTo(op, [delta, 0.3]) } as BasisEntry)),
+      ({ motif: 'atom', color: 0, p: [0, 0] } as BasisEntry),
+      ...g.all.map((op) => ({ motif: 'atom', color: 1, p: applyTo(op, [delta, 0.3]) } as BasisEntry)),
     ],
   });
   for (const [delta, foldness] of ([[0, 2], [0.001, 4], [1e-6, 2]] as [number, number][])) {
@@ -138,8 +138,8 @@ test('Lage knapp neben einer Spiegellinie im rechteckigen Gitter: Zähligkeit wi
     const r = (structureSymmetry(s) as Determination);
     assert.equal(r.symbol, 'p2mm', `δ = ${delta}`);
     const positions = basisPositions(s, r);
-    assert.equal(positions[0].zaehligkeit, 1, `δ = ${delta}: Atom im Ursprung`);
-    assert.ok(positions.slice(1).every((l) => l.zaehligkeit === foldness), `δ = ${delta}: Zähligkeit ${positions.slice(1).map((l) => l.zaehligkeit)}, erwartet ${foldness}`);
+    assert.equal(positions[0].multiplicity, 1, `δ = ${delta}: Atom im Ursprung`);
+    assert.ok(positions.slice(1).every((l) => l.multiplicity === foldness), `δ = ${delta}: Zähligkeit ${positions.slice(1).map((l) => l.multiplicity)}, erwartet ${foldness}`);
   }
 });
 
@@ -151,7 +151,7 @@ test('Skalierung: a und b mit einem gemeinsamen Faktor ergeben dieselbe Gruppe, 
     const g = group(d.symbol);
     const M = metric(LATTICE_START[d.system]);
     const points: StructurePoint[] = [];
-    for (const op of g.alle) {
+    for (const op of g.all) {
       for (const [dp, art] of ([[[0, 0], 'A'], [[0.031, 0.007], 'B'], [[-0.004, 0.043], 'C']] as [Vec2, string][])) {
         points.push({ p: applyTo(op, [0.137 + dp[0], 0.291 + dp[1]]), art });
       }
@@ -163,7 +163,7 @@ test('Skalierung: a und b mit einem gemeinsamen Faktor ergeben dieselbe Gruppe, 
       const r = (determine({ a: times(M.a), b: times(M.b), points }) as Determination);
       assert.equal(r?.symbol, d.symbol, `${d.symbol}, Faktor ${f}`);
       // Zelle bis auf Rundungsfehler (die Einträge sind nicht immer exakt ganzzahlig, #125)
-      assert.ok(r.zelle.every((z, i) => z.every((x, j) => Math.abs(x - r0.zelle[i][j]) < 1e-9)), `${d.symbol}, Faktor ${f}: Zelle ${JSON.stringify(r.zelle)}`);
+      assert.ok(r.cell.every((z, i) => z.every((x, j) => Math.abs(x - r0.cell[i][j]) < 1e-9)), `${d.symbol}, Faktor ${f}: Zelle ${JSON.stringify(r.cell)}`);
       assert.ok(r.origin.every((x, i) => Math.abs(x - r0.origin[i]) < 1e-9), `${d.symbol}, Faktor ${f}: Ursprung`);
       for (const k of (['a', 'b'] as const)) {
         assert.ok(r[k].every((x, i) => Math.abs(x - f * r0[k][i]) < 1e-9 * Math.max(1, f)), `${d.symbol}, Faktor ${f}: ${k}`);
@@ -177,7 +177,7 @@ test('Skalierung des Gitters allein: ein Punkt je Zelle behält die Holoedrie', 
   // kleines Gitter zu viel Symmetrie zeigen, ein grosses zu wenig. Die Holoedrien der Startgitter der App:
   // schiefwinklig p2, rechteckig p2mm, quadratisch p4mm, hexagonal p6mm.
   for (const [sys, expected] of ([
-    ['schiefwinklig', 'p2'], ['rechteckig', 'p2mm'], ['quadratisch', 'p4mm'], ['hexagonal', 'p6mm'],
+    ['oblique', 'p2'], ['rectangular', 'p2mm'], ['square', 'p4mm'], ['hexagonal', 'p6mm'],
   ] as [keyof typeof LATTICE_START, string][])) {
     const M = metric(LATTICE_START[sys]);
     for (const f of [1e3, 1e-3, 7.3]) {
@@ -192,11 +192,11 @@ test('Zelle mit Rundungsfehlern gilt als die gegebene (c2mm in der Standardaufst
   // konventionelle Zelle die gegebene. bestimme() liefert hier eine Zelle wie [[1, 0], [0, 0,9999999999999999]] oder [[1, 5,6·10⁻¹⁷], [0, 1]]; mit
   // exaktem Vergleich zeichnete Tafel A zusätzlich a′, b′ über a, b.
   const g = group('c2mm');
-  const M = metric(LATTICE_START.rechteckig);
+  const M = metric(LATTICE_START.rectangular);
   for (const q of ([[0.137, 0.291], [0.083, 0.417]] as Vec2[])) {
-    const r = (determine({ a: M.a, b: M.b, points: g.alle.map((op) => ({ p: applyTo(op, q), art: 'A' })) }) as Determination);
+    const r = (determine({ a: M.a, b: M.b, points: g.all.map((op) => ({ p: applyTo(op, q), art: 'A' })) }) as Determination);
     assert.equal(r.symbol, 'c2mm', String(q));
-    assert.ok(r.zelle.every((z, i) => z.every((x, j) => Math.abs(x - (i === j ? 1 : 0)) < 1e-12)), `${q}: Zelle ${JSON.stringify(r.zelle)}`);
+    assert.ok(r.cell.every((z, i) => z.every((x, j) => Math.abs(x - (i === j ? 1 : 0)) < 1e-12)), `${q}: Zelle ${JSON.stringify(r.cell)}`);
     assert.ok(isGiven(r), `${q}: gegebene Zelle`);
   }
 });
@@ -243,7 +243,7 @@ test('Überstruktur jeder Ebenengruppe mit Lagen auf 6 Stellen: dieselbe Gruppe,
       }
       assert.equal(offset_.length, n, `${JSON.stringify(S)}: ${n} Gitterpunkte je gegebener Zelle`);
       const points: StructurePoint[] = [];
-      for (const op of g.alle) {
+      for (const op of g.all) {
         for (const [dp, art] of ([[[0, 0], 'A'], [[0.031, 0.007], 'B'], [[-0.004, 0.043], 'C']] as [Vec2, string][])) {
           const p = mv(Si, applyTo(op, [0.083 + dp[0], 0.417 + dp[1]]));
           for (const w of offset_) points.push({ p: ([p[0] + w[0], p[1] + w[1]].map(sixPlaces) as Vec2), art });
@@ -253,7 +253,7 @@ test('Überstruktur jeder Ebenengruppe mit Lagen auf 6 Stellen: dieselbe Gruppe,
       const r = determine({ a: cart([S[0][0], S[1][0]]), b: cart([S[0][1], S[1][1]]), points });
       const case_ = `${d.symbol} in ${JSON.stringify(S)}`;
       assert.equal(r?.symbol, d.symbol, case_);
-      const Z = (r as Determination).zelle;
+      const Z = (r as Determination).cell;
       // Standardzelle in der konventionellen: Z⁻¹ · S⁻¹ ganzzahlig mit Determinante ±1
       const Zi = invers(Z);
       const U = [0, 1].map((k) => [0, 1].map((l) => Zi[k][0] * Si[0][l] + Zi[k][1] * Si[1][l]));

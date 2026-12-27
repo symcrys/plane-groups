@@ -93,7 +93,7 @@ export function limitEnterKey() {
  * @param prefix Präfix der App, z. B. 'stereo' (Leitfaden Abschn. 5.2)
  */
 export function resetAllSettings(prefix: string) {
-  const owned = prefix + '-', quiz = prefix + '-quiz', experiments = prefix + '-experimente'; // Lernstand bleibt
+  const owned = prefix + '-', quiz = prefix + '-quiz', experiments = prefix + '-experiments'; // Lernstand bleibt
   const remove_ = () => {
     try {
       const way = [];
@@ -157,7 +157,7 @@ export function exportMenu(button: HTMLButtonElement, entryList: ExportEntry[]):
   if (!entryList.length) throw new Error('exportMenue: keine Einträge');
   const menu = document.createElement('div');
   menu.className = 'exportmenue';
-  menu.id = `${button.id}-menue`;
+  menu.id = `${button.id}-menu`;
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-labelledby', button.id);
   menu.hidden = true;

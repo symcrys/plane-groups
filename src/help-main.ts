@@ -10,5 +10,5 @@ import { VERSION } from './version.ts';
 
 initLanguage();
 insertVersion(VERSION);
-helpPage($('hilfe'), HELP, $('hilfe-inhalt'));
+helpPage($('help'), HELP, $('help-content'));
 toc();

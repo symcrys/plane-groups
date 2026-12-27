@@ -19,11 +19,11 @@ import type { Op } from '../src/symmetry.ts';
 function soFar(symbol: string) {
   const d = ita2006(symbol);
   const ops = d.ops.map(readOp);
-  const centr = d.zentrierung ?? [[0, 0]];
+  const centr = d.centring ?? [[0, 0]];
   const all: Op[] = [];
   for (const z of centr) for (const op of ops) all.push(reduced(compose(translation(z), op)));
   const gen_ = [...d.generators.map((i) => ops[i - 1]), ...centr.filter((z) => z[0] !== 0 || z[1] !== 0).map(translation)];
-  return { ops, alle: all, centr, gen_ };
+  return { ops, all: all, centr, gen_ };
 }
 
 
@@ -32,8 +32,8 @@ for (const d of PLANE_GROUPS) {
     const alt = soFar(d.symbol);
     const fresh_ = coreOperations(d.symbol);
     assert.deepEqual(fresh_.centr, alt.centr);
-    assert.equal(fresh_.alle.length, alt.alle.length);
-    assert.deepEqual(fresh_.alle, alt.alle);
+    assert.equal(fresh_.all.length, alt.all.length);
+    assert.deepEqual(fresh_.all, alt.all);
     assert.deepEqual(fresh_.ops, alt.ops);
     assert.deepEqual(coreGenerators(d.symbol), alt.gen_);
   });
@@ -46,13 +46,13 @@ for (const d of PLANE_GROUPS) {
   test(`${d.symbol}: Bahn, Lagesymmetrie, Zähligkeit und Symbol aus symcrys wie bisher`, () => {
     const g = group(d.symbol);
     for (const w of ita2006(d.symbol).wyckoff) {
-      for (const z of g.centr) for (const k of w.koord) {
+      for (const z of g.centr) for (const k of w.coord) {
         const p = (applyTo(readOp(k), [0.137, 0.291]).map((v, i) => mod1(v + z[i])) as [number, number]);
         const stab = stabilizer(g, p);
         assert.deepEqual(stab, stabilizerSoFar(g, p), `${w.b} ${k}: Lagesymmetrie`);
         const l = pos(g, p);
         assert.equal(l.letter, w.b);
-        assert.equal(l.zaehligkeit, g.ordering / stabilizerSoFar(g, p).length, `${w.b}: Zähligkeit`);
+        assert.equal(l.multiplicity, g.ordering / stabilizerSoFar(g, p).length, `${w.b}: Zähligkeit`);
         assert.equal(l.symbol, posSymbolSoFar(g, stab), `${w.b}: Symbol wie bisher berechnet`);
         assert.equal(l.symbol, w.sym, `${w.b}: Symbol wie ITA 2006`);
         const fresh_ = orbit(g, p);
@@ -69,7 +69,7 @@ for (const d of PLANE_GROUPS) {
 for (const d of PLANE_GROUPS) {
   test(`${d.symbol}: Ecken der asymmetrischen Einheit aus symcrys wie in der Abschrift`, () => {
     const roundIt = (poly: readonly (readonly number[])[]) => poly.map((p) => p.map((v) => Math.round(v * 1e9) / 1e9));
-    assert.deepEqual(roundIt(group(d.symbol).ae), roundIt(ita2006(d.symbol).corners));
+    assert.deepEqual(roundIt(group(d.symbol).au), roundIt(ita2006(d.symbol).corners));
   });
 }
 
@@ -105,14 +105,14 @@ const nums = (v: readonly number[]) => v.map((x) => Math.round(x * 1e9) / 1e9 + 
 function comparable(a: import('../src/symmetry.ts').Kind) {
   if (a.art === '1') return a;
   if (a.art === 't') return { art: a.art, t: nums(a.t) };
-  if (a.art === 'dreh') return { art: a.art, n: a.n, sense: a.sense, punkt: nums(a.punkt) };
-  return { art: a.art, richtung: nums(a.richtung), normale: nums(a.normale), gleit: nums(a.gleit), line: lineText(a.punkt, a.richtung) };
+  if (a.art === 'rot') return { art: a.art, n: a.n, sense: a.sense, point: nums(a.point) };
+  return { art: a.art, direction: nums(a.direction), normal: nums(a.normal), glide: nums(a.glide), line: lineText(a.point, a.direction) };
 }
 
 for (const d of PLANE_GROUPS) {
   test(`${d.symbol}: Art der Operationen und ihrer Kopien aus symcrys wie bisher`, () => {
     const g = group(d.symbol);
-    for (const op of g.alle) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+    for (const op of g.all) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
       const o = { R: op.R, t: ([op.t[0] + i, op.t[1] + j] as [number, number]) };
       assert.deepEqual(comparable(art(o)), comparable(kindSoFar(o)), `${d.symbol} ${JSON.stringify(o)}`);
     }
@@ -120,11 +120,11 @@ for (const d of PLANE_GROUPS) {
 
   test(`${d.symbol}: Schreibweise der Operationen und ihrer Kopien aus symcrys wie bisher`, () => {
     const g = group(d.symbol);
-    for (const op of g.alle) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+    for (const op of g.all) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
       const o = { R: op.R, t: ([op.t[0] + i, op.t[1] + j] as [number, number]) };
       const a = art(o);
       // a und b stehen in symcrys nur für +½; die frühere Rechnung schrieb sie auch für −½
-      const minus = a.art === 'gleit' && a.gleit.some((v) => v === -0.5) && a.gleit.some((v) => v === 0);
+      const minus = a.art === 'glide' && a.glide.some((v) => v === -0.5) && a.glide.some((v) => v === 0);
       const soFar = describeSoFar(o);
       assert.equal(describe(o), minus ? soFar.replace(/^a /, 'g(-1/2,0) ').replace(/^b /, 'g(0,-1/2) ') : soFar);
     }
@@ -134,8 +134,8 @@ for (const d of PLANE_GROUPS) {
     const g = group(d.symbol);
     // als Menge: Die Reihenfolge ist die von symcrys
     const set_ = (e: ReturnType<typeof elements>) => ({
-      drehpunkte: e.drehpunkte.map((p) => `${nums(p.punkt)} ${p.n}`).sort(),
-      lines: e.lines.map((l) => `${l.art} ${nums(l.richtung)} ${nums(l.normale)} ${nums(l.gleit)} ${nums(l.punkt)} ${nums(l.segment[0])} ${nums(l.segment[1])}`).sort(),
+      rotationPoints: e.rotationPoints.map((p) => `${nums(p.point)} ${p.n}`).sort(),
+      lines: e.lines.map((l) => `${l.art} ${nums(l.direction)} ${nums(l.normal)} ${nums(l.glide)} ${nums(l.point)} ${nums(l.segment[0])} ${nums(l.segment[1])}`).sort(),
     });
     assert.deepEqual(set_(elements(g)), set_(elementsSoFar(g)));
   });
@@ -147,12 +147,12 @@ for (const d of PLANE_GROUPS) {
   test(`${d.symbol}: Einrasten aus symcrys nach der Regel „kleinste Zähligkeit, dann die nächste Lage“`, () => {
     const g = group(d.symbol);
     const ita = ita2006(d.symbol);
-    let s = 7 * d.nr;
+    let s = 7 * d.no;
     const chance = () => { s = (1664525 * s + 1013904223) >>> 0; return s / 2 ** 32; };
     const tol = 0.03;
     const points = [];
     for (let i = 0; i < 200; i++) points.push([chance(), chance()]);
-    for (const w of ita.wyckoff) for (const k of w.koord) {
+    for (const w of ita.wyckoff) for (const k of w.coord) {
       for (let i = 0; i < 20; i++) {
         const q = applyTo(readOp(k), [chance(), chance()]);
         points.push([mod1(q[0] + (chance() - 0.5) * 3 * tol), mod1(q[1] + (chance() - 0.5) * 3 * tol)]);
@@ -163,36 +163,36 @@ for (const d of PLANE_GROUPS) {
       assert.ok(posRule(ita, p, tol).includes(l.letter), `${d.symbol} (${p}): ${l.letter}, Regel ${posRule(ita, p, tol)}`);
       // Der gesetzte Punkt liegt auf der Lage, höchstens tol vom Ausgangspunkt
       const w = ita.wyckoff.find((x) => x.b === l.letter);
-      const distance = Math.min(...(w as NonNullable<typeof w>).koord.flatMap((k) => g.centr.map((z) => {
+      const distance = Math.min(...(w as NonNullable<typeof w>).coord.flatMap((k) => g.centr.map((z) => {
         const o = readOp(k);
-        return distanceToPosition(o.R, [o.t[0] + z[0], o.t[1] + z[1]], l.punkt);
+        return distanceToPosition(o.R, [o.t[0] + z[0], o.t[1] + z[1]], l.point);
       })));
       assert.ok(distance < 1e-9, `${d.symbol} (${p}): gesetzter Punkt nicht auf ${l.letter}`);
-      const way = Math.max(...[0, 1].map((k) => Math.abs(l.punkt[k] - p[k] - Math.round(l.punkt[k] - p[k]))));
-      assert.ok(way < tol + 1e-9, `${d.symbol} (${p}) → (${l.punkt})`);
+      const way = Math.max(...[0, 1].map((k) => Math.abs(l.point[k] - p[k] - Math.round(l.point[k] - p[k]))));
+      assert.ok(way < tol + 1e-9, `${d.symbol} (${p}) → (${l.point})`);
       // … und zwar auf die nächste Stelle der Lage, nicht auf eine entferntere Linie oder Kopie
-      const shortest = Math.min(...(w as NonNullable<typeof w>).koord.flatMap((k) => g.centr.map((z) => {
+      const shortest = Math.min(...(w as NonNullable<typeof w>).coord.flatMap((k) => g.centr.map((z) => {
         const o = readOp(k);
         return distanceToPosition(o.R, [o.t[0] + z[0], o.t[1] + z[1]], p);
       })));
-      assert.ok(way < shortest + 1e-9, `${d.symbol} (${p}) → (${l.punkt}): ${way}, nächste Stelle ${shortest}`);
+      assert.ok(way < shortest + 1e-9, `${d.symbol} (${p}) → (${l.point}): ${way}, nächste Stelle ${shortest}`);
       // Freie Parameter: die Variablen der ersten Koordinate der Lage
-      const free = new Set((w as NonNullable<typeof w>).koord[0].match(/[xy]/g) ?? []).size;
-      assert.equal(l.freiheitsgrade, free, `${d.symbol} ${l.letter}: freie Parameter`);
+      const free = new Set((w as NonNullable<typeof w>).coord[0].match(/[xy]/g) ?? []).size;
+      assert.equal(l.degreesOfFreedom, free, `${d.symbol} ${l.letter}: freie Parameter`);
     }
   });
 }
 
 test('Reihenfolge der Elemente: Drehpunkte nach Koordinaten, parallele Linien beieinander, die ursprungsnächste zuerst', () => {
   for (const d of PLANE_GROUPS) {
-    const { drehpunkte: rotationPoints, lines } = elements(group(d.symbol));
+    const { rotationPoints: rotationPoints, lines } = elements(group(d.symbol));
     for (let i = 1; i < rotationPoints.length; i++) {
-      const [a, b] = [rotationPoints[i - 1].punkt, rotationPoints[i].punkt];
+      const [a, b] = [rotationPoints[i - 1].point, rotationPoints[i].point];
       assert.ok(a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]), `${d.symbol}: (${a}) vor (${b})`);
     }
-    const directions = lines.map((l) => String(l.richtung));
+    const directions = lines.map((l) => String(l.direction));
     assert.equal(directions.filter((r, i) => r !== directions[i - 1]).length, new Set(directions).size, `${d.symbol}: Richtungen`);
-    const distance = lines.map((l) => Math.abs(l.richtung[0] * l.segment[0][1] - l.richtung[1] * l.segment[0][0]));
+    const distance = lines.map((l) => Math.abs(l.direction[0] * l.segment[0][1] - l.direction[1] * l.segment[0][0]));
     for (let i = 1; i < lines.length; i++) {
       if (directions[i] === directions[i - 1]) assert.ok(distance[i] > distance[i - 1] - 1e-9, `${d.symbol}: Linie ${i}`);
     }
@@ -219,7 +219,7 @@ test('Bahn am Rand der Zelle wie bisher', () => {
 
 test('Punkt auf einer Wyckoff-Lage: die ersten Koordinaten der ITA 2006 mit den Werten für x und y', () => {
   for (const d of PLANE_GROUPS) for (const w of ita2006(d.symbol).wyckoff) for (const p of ([[0.137, 0.291], [-1.25, 2.5], [0, 0]] as [number, number][])) {
-    const expected_ = applyTo(readOp(w.koord[0]), p);
+    const expected_ = applyTo(readOp(w.coord[0]), p);
     corePointOnPosition(d.symbol, w.b, p).forEach((v, i) => assert.ok(Math.abs(v - expected_[i]) < 1e-12, `${d.symbol} ${w.b} (${p})`));
   }
   assert.throws(() => pointOnPosition(group('p2'), 'z', [0, 0]), /keine Wyckoff-Lage z in p2/);

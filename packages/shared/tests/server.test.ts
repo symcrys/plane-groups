@@ -23,8 +23,8 @@ test('Server: Dateien im Ordner ja, ausserhalb und im Nachbarordner nein', async
   const app = join(basis, 'app'), privat = join(basis, 'app-privat');
   mkdirSync(app); mkdirSync(privat);
   writeFileSync(join(app, 'index.html'), 'start');
-  writeFileSync(join(privat, 'geheim.txt'), 'geheim');
-  writeFileSync(join(basis, 'aussen.txt'), 'aussen');
+  writeFileSync(join(privat, 'secret.txt'), 'secret');
+  writeFileSync(join(basis, 'outside.txt'), 'outside');
   const srv = await server(app);
   const port = (srv.address() as import('node:net').AddressInfo).port;
   try {
@@ -32,7 +32,7 @@ test('Server: Dateien im Ordner ja, ausserhalb und im Nachbarordner nein', async
     for (const p of ['/%5c../app-privat/geheim.txt', '/../app-privat/geheim.txt', '/..%2fapp-privat/geheim.txt', '/%5c../aussen.txt', '/..%2f..%2fetc/passwd']) {
       const r = await fetch_(port, p);
       assert.notEqual(r.status, 200, p);
-      assert.ok(!['geheim', 'aussen'].includes(r.body), p);
+      assert.ok(!['secret', 'outside'].includes(r.body), p);
     }
   } finally {
     srv.close();
@@ -43,12 +43,12 @@ test('Server: Dateien im Ordner ja, ausserhalb und im Nachbarordner nein', async
 test('Server: Ordner liefern index.html, ohne Schrägstrich Umleitung', async () => {
   const basis = mkdtempSync(join(tmpdir(), 'srv-'));
   mkdirSync(join(basis, 'app'));
-  writeFileSync(join(basis, 'index.html'), 'dach');
+  writeFileSync(join(basis, 'index.html'), 'roof');
   writeFileSync(join(basis, 'app', 'index.html'), 'app');
   const srv = await server(basis);
   const port = (srv.address() as import('node:net').AddressInfo).port;
   try {
-    assert.deepEqual(await fetch_(port, '/'), { status: 200, body: 'dach' });
+    assert.deepEqual(await fetch_(port, '/'), { status: 200, body: 'roof' });
     assert.deepEqual(await fetch_(port, '/app/'), { status: 200, body: 'app' });
     assert.equal((await fetch_(port, '/app', true)).location, '/app/');
     const around = await fetch_(port, '/app?sw=1&blick=2', true);

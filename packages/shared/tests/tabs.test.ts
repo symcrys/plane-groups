@@ -30,15 +30,15 @@ function buildUp() {
   };
   const attr: Record<string, string> = {};
   const setIt = (n: string, w: string) => { attr[n] = w; };
-  const content = { id: 'inhalt', attr, setAttribute: setIt };
+  const content = { id: 'content', attr, setAttribute: setIt };
   const m = modeTabs((list as any), (content as any));
   const press = (key: string, mod: Record<string, boolean> = {}) => { let way = false; (handler as any)({ key, ...mod, preventDefault: () => { way = true; } }); return way; };
-  return { tabs, inhalt: content, m, press };
+  return { tabs, content: content, m, press };
 }
 
 test('Tabs: aria-controls, gewählter Tab im Fokus-Ablauf, Panel beschriftet', () => {
-  const { tabs, inhalt: content } = buildUp();
-  for (const t of tabs) assert.equal(t.attr['aria-controls'], 'inhalt');
+  const { tabs, content: content } = buildUp();
+  for (const t of tabs) assert.equal(t.attr['aria-controls'], 'content');
   assert.deepEqual(tabs.map((t) => t.tabIndex), [0, -1, -1]);
   assert.equal(content.attr['aria-labelledby'], 'tab-a');
 });
@@ -68,7 +68,7 @@ test('Tabs: der schon gewählte Tab wird nicht noch einmal ausgelöst', () => {
 });
 
 test('Tabs: Grenzfälle (#81)', () => {
-  const { tabs, inhalt: content, press, m } = buildUp();
+  const { tabs, content: content, press, m } = buildUp();
   assert.throws(() => m.markIt('tab-x'), /kein Tab/);
   m.markIt('tab-c');
   assert.equal(content.attr['aria-labelledby'], 'tab-c');

@@ -15,12 +15,12 @@ import type { Op, Kind, Group } from './symmetry.ts';
  * Was elementName() und bestimmt() von einem Element brauchen (Element aus derivation.ts oder eine Angabe
  * aus den gezeichneten Elementen).
  */
-export type ElementSpec = { typ: 'dreh', n: number, punkt: Vec2 } | { typ: 'spiegel' | 'gleit', punkt: Vec2, richtung: Vec2 };
+export type ElementSpec = { typ: 'rot', n: number, point: Vec2 } | { typ: 'mirror' | 'glide', point: Vec2, direction: Vec2 };
 import type { Metric, Explanation } from './drawing.ts';
 
 const nearby = (a: number, b: number, tol: number = 1e-7) => Math.abs(a - b) < tol;
 /** Spiegelung oder Gleitspiegelung? */
-const isRef = (a: Kind): a is Extract<Kind, { richtung: Vec2 }> => a.art === 'spiegel' || a.art === 'gleit';
+const isRef = (a: Kind): a is Extract<Kind, { direction: Vec2 }> => a.art === 'mirror' || a.art === 'glide';
 
 /** Vektor in Bruchteilen als Ausdruck in a und b: [1,0] → a, [1/2,1/2] → (a + b)/2, [2,-1] → 2a − b. */
 export function vectorText(v: readonly number[]) {
@@ -43,14 +43,14 @@ export function vectorText(v: readonly number[]) {
  * artikel: true „ein 4-zähliger Drehpunkt …“, „eine Spiegellinie …“.
  */
 export function elementName(el: ElementSpec, article: boolean = false) {
-  if (el.typ === 'dreh') return t(`${article ? 'ein ' : ''}${el.n}-zähliger Drehpunkt bei (${el.punkt.map((v) => fractionChar(fraction(v))).join(', ')})`, `${article ? 'a ' : ''}${el.n}-fold rotation point at (${el.punkt.map((v) => fractionChar(fraction(v))).join(', ')})`);
-  const place_ = coordHTML(lineText(el.punkt, el.richtung));
-  return `${article ? t('eine ', 'a ') : ''}${el.typ === 'spiegel' ? t('Spiegellinie', 'mirror line') : t('Gleitspiegellinie', 'glide line')} ${place_}`;
+  if (el.typ === 'rot') return t(`${article ? 'ein ' : ''}${el.n}-zähliger Drehpunkt bei (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`, `${article ? 'a ' : ''}${el.n}-fold rotation point at (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`);
+  const place_ = coordHTML(lineText(el.point, el.direction));
+  return `${article ? t('eine ', 'a ') : ''}${el.typ === 'mirror' ? t('Spiegellinie', 'mirror line') : t('Gleitspiegellinie', 'glide line')} ${place_}`;
 }
 
 /** Element mit bestimmtem Artikel: „der 4-zählige Drehpunkt bei (0, 0)“, „die Spiegellinie x, 0“. */
 export function determined(el: ElementSpec) {
-  if (el.typ === 'dreh') return t(`der ${el.n}-zählige Drehpunkt bei (${el.punkt.map((v) => fractionChar(fraction(v))).join(', ')})`, `the ${el.n}-fold rotation point at (${el.punkt.map((v) => fractionChar(fraction(v))).join(', ')})`);
+  if (el.typ === 'rot') return t(`der ${el.n}-zählige Drehpunkt bei (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`, `the ${el.n}-fold rotation point at (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`);
   return t(`die ${elementName(el)}`, `the ${elementName(el)}`);
 }
 
@@ -60,12 +60,12 @@ export function opName(op: Op) {
   const ita = `<span class="muted">(${opHTML(describe(op))})</span>`;
   if (a.art === '1') return t('Identität', 'identity');
   if (a.art === 't') return t(`Translation um ${vectorText(a.t)} ${ita}`, `translation by ${vectorText(a.t)} ${ita}`);
-  if (a.art === 'dreh') {
+  if (a.art === 'rot') {
     const sense = a.n === 2 ? '' : a.sense === '+' ? t(' gegen den Uhrzeigersinn', ' anticlockwise') : t(' im Uhrzeigersinn', ' clockwise');
-    return t(`Drehung um ${360 / a.n}°${sense} um (${a.punkt.map((v) => fractionChar(fraction(v))).join(', ')}) ${ita}`, `rotation by ${360 / a.n}°${sense} about (${a.punkt.map((v) => fractionChar(fraction(v))).join(', ')}) ${ita}`);
+    return t(`Drehung um ${360 / a.n}°${sense} um (${a.point.map((v) => fractionChar(fraction(v))).join(', ')}) ${ita}`, `rotation by ${360 / a.n}°${sense} about (${a.point.map((v) => fractionChar(fraction(v))).join(', ')}) ${ita}`);
   }
-  const place_ = coordHTML(lineText(a.punkt, a.richtung));
-  if (a.art === 'spiegel') return t(`Spiegelung an der Linie ${place_} ${ita}`, `reflection in the line ${place_} ${ita}`);
+  const place_ = coordHTML(lineText(a.point, a.direction));
+  if (a.art === 'mirror') return t(`Spiegelung an der Linie ${place_} ${ita}`, `reflection in the line ${place_} ${ita}`);
   return t(`Gleitspiegelung an der Linie ${place_} ${ita}`, `glide reflection in the line ${place_} ${ita}`);
 }
 
@@ -79,44 +79,44 @@ function lineAngle(M: Metric, d1: Vec2, d2: Vec2) {
 /** Regel, nach der C = A ∘ B entsteht (Text), oder null. */
 export function rule(A: Op, B: Op, C: Op, M: Metric) {
   const a = art(A); const b = art(B); const c = art(C);
-  if (a.art === 't' && b.art === 'dreh') {
+  if (a.art === 't' && b.art === 'rot') {
     return b.n === 2
       ? t('Drehung um 180° + Translation = Drehung um 180° um einen anderen Punkt: Er liegt in der Mitte der Translation.', 'Rotation by 180° + translation = rotation by 180° about another point: it lies in the middle of the translation.')
       : t('Drehung + Translation = Drehung um denselben Winkel um einen verschobenen Punkt.', 'Rotation + translation = rotation by the same angle about a shifted point.');
   }
   if (a.art === 't' && isRef(b)) {
     // Anteile der Translation senkrecht und parallel zur Linie (kartesisch)
-    const v = cart(M, a.t); const d = cart(M, b.richtung); const l = Math.hypot(...d);
+    const v = cart(M, a.t); const d = cart(M, b.direction); const l = Math.hypot(...d);
     const par = (v[0] * d[0] + v[1] * d[1]) / l;
     const perp = Math.hypot(v[0] - (par * d[0]) / l, v[1] - (par * d[1]) / l);
     if (nearby(perp, 0)) return t('Translation parallel zur Linie: Die Linie bleibt, nur die Gleitkomponente ändert sich.', 'Translation parallel to the line: the line stays, only the glide component changes.');
-    if (b.art === 'spiegel' && c.art === 'spiegel') return t('Spiegelung + Translation senkrecht zur Spiegellinie = Spiegelung an einer parallelen Linie im halben Abstand der Translation.', 'Reflection + translation perpendicular to the mirror line = reflection in a parallel line at half the distance of the translation.');
-    if (b.art === 'spiegel') return t('Spiegelung + Translation schräg zur Spiegellinie = Gleitspiegelung: Der Anteil der Translation senkrecht zur Linie verschiebt sie um die Hälfte, der Anteil parallel zur Linie wird zur Gleitkomponente.', 'Reflection + translation oblique to the mirror line = glide reflection: the part of the translation perpendicular to the line shifts it by half, the part parallel to the line becomes the glide component.');
-    return t(`Gleitspiegelung + Translation = ${c.art === 'spiegel' ? 'Spiegelung' : 'Gleitspiegelung'} an einer parallelen Linie: Der Anteil der Translation senkrecht zur Linie verschiebt sie um die Hälfte, der parallele Anteil verrechnet sich mit der Gleitkomponente.`, `Glide reflection + translation = ${c.art === 'spiegel' ? 'reflection' : 'glide reflection'} in a parallel line: the part of the translation perpendicular to the line shifts it by half, the parallel part adds to the glide component.`);
+    if (b.art === 'mirror' && c.art === 'mirror') return t('Spiegelung + Translation senkrecht zur Spiegellinie = Spiegelung an einer parallelen Linie im halben Abstand der Translation.', 'Reflection + translation perpendicular to the mirror line = reflection in a parallel line at half the distance of the translation.');
+    if (b.art === 'mirror') return t('Spiegelung + Translation schräg zur Spiegellinie = Gleitspiegelung: Der Anteil der Translation senkrecht zur Linie verschiebt sie um die Hälfte, der Anteil parallel zur Linie wird zur Gleitkomponente.', 'Reflection + translation oblique to the mirror line = glide reflection: the part of the translation perpendicular to the line shifts it by half, the part parallel to the line becomes the glide component.');
+    return t(`Gleitspiegelung + Translation = ${c.art === 'mirror' ? 'Spiegelung' : 'Gleitspiegelung'} an einer parallelen Linie: Der Anteil der Translation senkrecht zur Linie verschiebt sie um die Hälfte, der parallele Anteil verrechnet sich mit der Gleitkomponente.`, `Glide reflection + translation = ${c.art === 'mirror' ? 'reflection' : 'glide reflection'} in a parallel line: the part of the translation perpendicular to the line shifts it by half, the parallel part adds to the glide component.`);
   }
-  if (isRef(a) && isRef(b) && c.art === 'dreh') {
-    const w = lineAngle(M, a.richtung, b.richtung);
-    const both = a.art === 'spiegel' && b.art === 'spiegel';
+  if (isRef(a) && isRef(b) && c.art === 'rot') {
+    const w = lineAngle(M, a.direction, b.direction);
+    const both = a.art === 'mirror' && b.art === 'mirror';
     return t(`Zwei ${both ? 'Spiegelungen' : '(Gleit-)Spiegelungen'} an Linien, die sich unter ${w}° schneiden, ergeben eine Drehung um 2 · ${w}° = ${2 * w}°${both ? ' um ihren Schnittpunkt' : ''}.`, `Two ${both ? 'reflections' : '(glide) reflections'} in lines that intersect at ${w}° give a rotation by 2 · ${w}° = ${2 * w}°${both ? ' about their intersection' : ''}.`);
   }
-  if ((a.art === 'dreh' && isRef(b)) || (isRef(a) && b.art === 'dreh')) {
+  if ((a.art === 'rot' && isRef(b)) || (isRef(a) && b.art === 'rot')) {
     return t('Drehung und Spiegelung ergeben wieder eine Spiegelung oder Gleitspiegelung, an einer um den halben Drehwinkel gedrehten Linie.', 'A rotation and a reflection give again a reflection or glide reflection, in a line turned by half the rotation angle.');
   }
-  if (a.art === 'dreh' && b.art === 'dreh') return t('Zwei Drehungen ergeben eine Drehung; die Drehwinkel addieren sich.', 'Two rotations give a rotation; the rotation angles add.');
+  if (a.art === 'rot' && b.art === 'rot') return t('Zwei Drehungen ergeben eine Drehung; die Drehwinkel addieren sich.', 'Two rotations give a rotation; the rotation angles add.');
   return null;
 }
 
 /**
  * HTML der Erklärung (Kasten in den Kenndaten). d: Ergebnis von erklaerungsDaten(); g: Gruppe;
  * M: Metrik; phase: angezeigter Schritt (0 … 3). Knöpfe: data-phase, data-abspielen,
- * data-erkl-zu (schliessen), data-erkl (Element von B wählen).
+ * data-explain-close (schliessen), data-erkl (Element von B wählen).
  */
 /** Wie eine Operation das Fähnchen bewegt, passend zu ihrem Weg in Tafel A (drawing.ts, weg). */
 export function pathText(op: Op) {
   const a = art(op);
-  if (a.art === 'gleit') return t('spiegelt es an der Gleitspiegellinie (blasses Zwischenbild) und verschiebt es dann um die Gleitkomponente entlang der Linie. Beide Teile gehören zu der einen Operation', 'reflects it in the glide line (faint intermediate image) and then shifts it by the glide component along the line. Both parts belong to the one operation');
-  if (a.art === 'spiegel') return t('spiegelt es an der Spiegellinie', 'reflects it in the mirror line');
-  if (a.art === 'dreh') return t('dreht es um den Drehpunkt', 'rotates it about the rotation point');
+  if (a.art === 'glide') return t('spiegelt es an der Gleitspiegellinie (blasses Zwischenbild) und verschiebt es dann um die Gleitkomponente entlang der Linie. Beide Teile gehören zu der einen Operation', 'reflects it in the glide line (faint intermediate image) and then shifts it by the glide component along the line. Both parts belong to the one operation');
+  if (a.art === 'mirror') return t('spiegelt es an der Spiegellinie', 'reflects it in the mirror line');
+  if (a.art === 'rot') return t('dreht es um den Drehpunkt', 'rotates it about the rotation point');
   return t('verschiebt es', 'shifts it');
 }
 
@@ -131,35 +131,35 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
   const badge = (k: string) => `<span class="ab ${k.toLowerCase()}">${k}</span>`;
   const spot = (i: number, cls: string = `st${i}`) => `<span class="st ${cls}" title="${t(`Stelle ${i}`, `Place ${i}`)}">${i}</span>`;
   const header_ = t(`<h3>Warum ist da ${elementName(d.element, true)}?</h3>`, `<h3>Why is there ${elementName(d.element, true)}?</h3>`);
-  const phasen = (namen: [number, string][]) => t(`<div class="phasen">${namen.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-abspielen data-tip="Die Schritte nacheinander zeigen.">Abspielen</button><button class="linkbtn" type="button" data-erkl-zu data-tip="Die Erklärung schliessen.">Schliessen</button></div>`, `<div class="phasen">${namen.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-abspielen data-tip="Show the steps one after another.">Play</button><button class="linkbtn" type="button" data-erkl-zu data-tip="Close the explanation.">Close</button></div>`);
-  if (d.art === 'kopie') {
+  const phasen = (namen: [number, string][]) => t(`<div class="phases">${namen.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-play data-tip="Die Schritte nacheinander zeigen.">Abspielen</button><button class="linkbtn" type="button" data-explain-close data-tip="Die Erklärung schliessen.">Schliessen</button></div>`, `<div class="phases">${namen.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-play data-tip="Show the steps one after another.">Play</button><button class="linkbtn" type="button" data-explain-close data-tip="Close the explanation.">Close</button></div>`);
+  if (d.art === 'copy') {
     const around = vectorText(d.t);
     return t(`${header_}
-    <p>Das Muster wiederholt sich bei jeder Gittertranslation, und mit ihm jedes Symmetrieelement. Darum ist ${d.element.typ === 'dreh' ? 'er' : 'sie'} nur ${determined(d.model_.element)}, um ${around} verschoben${d.t.some((x) => Math.abs(x - Math.round(x)) > 1e-9) ? ' (die Zentrierung ist eine Gittertranslation)' : ''}.</p>
+    <p>Das Muster wiederholt sich bei jeder Gittertranslation, und mit ihm jedes Symmetrieelement. Darum ist ${d.element.typ === 'rot' ? 'er' : 'sie'} nur ${determined(d.model_.element)}, um ${around} verschoben${d.t.some((x) => Math.abs(x - Math.round(x)) > 1e-9) ? ' (die Zentrierung ist eine Gittertranslation)' : ''}.</p>
     <p>${badge('V')} ${opName(d.V)}<br>${badge('t')} Gittertranslation um ${around}<br>${badge('C')} ${opName(d.C)}</p>
-    <ul class="wege">
+    <ul class="paths">
       <li>${badge('V')} ${spot(0)} → ${spot(1)}: ${pathText(d.V)}.</li>
       <li>${badge('t')} ${spot(0)} → ${spot(2, 'st2')}, ${spot(1)} → ${spot(3, 'st2')}: verschiebt beide Fähnchen um ${around}.</li>
       <li>${badge('C')} ${spot(2, 'st2')} → ${spot(3, 'st2')}: ${pathText(d.C)}, genau wie ${badge('V')} von 0 nach 1, nur um ${around} verschoben.</li>
     </ul>
     ${phasen([[0, 'Ausgangsobjekt'], [1, 'Vorbild V'], [2, 'um t verschoben'], [3, 'C']])}
-    <p><button class="linkbtn" type="button" data-erkl="${d.model_.key_}">Woher kommt ${badge('V')}?</button></p>`, `${header_}
+    <p><button class="linkbtn" type="button" data-explain="${d.model_.key_}">Woher kommt ${badge('V')}?</button></p>`, `${header_}
     <p>The pattern repeats with every lattice translation, and with it every symmetry element. That is why it is just ${determined(d.model_.element)}, shifted by ${around}${d.t.some((x) => Math.abs(x - Math.round(x)) > 1e-9) ? ' (the centring is a lattice translation)' : ''}.</p>
     <p>${badge('V')} ${opName(d.V)}<br>${badge('t')} lattice translation by ${around}<br>${badge('C')} ${opName(d.C)}</p>
-    <ul class="wege">
+    <ul class="paths">
       <li>${badge('V')} ${spot(0)} → ${spot(1)}: ${pathText(d.V)}.</li>
       <li>${badge('t')} ${spot(0)} → ${spot(2, 'st2')}, ${spot(1)} → ${spot(3, 'st2')}: shifts both flags by ${around}.</li>
       <li>${badge('C')} ${spot(2, 'st2')} → ${spot(3, 'st2')}: ${pathText(d.C)}, just like ${badge('V')} from 0 to 1, only shifted by ${around}.</li>
     </ul>
     ${phasen([[0, 'Original object'], [1, 'Model V'], [2, 'shifted by t'], [3, 'C']])}
-    <p><button class="linkbtn" type="button" data-erkl="${d.model_.key_}">Where does ${badge('V')} come from?</button></p>`);
+    <p><button class="linkbtn" type="button" data-explain="${d.model_.key_}">Where does ${badge('V')} come from?</button></p>`);
   }
   if (d.generators) {
     const no_ = generatorNumber(g, d.C) - 1;
     return t(`${header_}<p>Sie gehört zur ${opName(d.C)}. Diese Operation ist eine der Erzeugenden der Gruppe nach den International Tables${no_ >= 0 ? ` („Generators selected“: (${no_ + 1}))` : ''}. Aus den Erzeugenden und den Gittertranslationen folgen alle übrigen Symmetrieelemente.</p>
-      <ul class="wege"><li>${badge('C')} ${spot(0)} → ${spot(1, 'stc')}: ${pathText(d.C)}.</li></ul>
+      <ul class="paths"><li>${badge('C')} ${spot(0)} → ${spot(1, 'stc')}: ${pathText(d.C)}.</li></ul>
       ${phasen([[0, 'Ausgangsobjekt'], [3, 'Bild unter C']])}`, `${header_}<p>It belongs to the ${opName(d.C)}. This operation is one of the generators of the group as in the International Tables${no_ >= 0 ? ` (“Generators selected”: (${no_ + 1}))` : ''}. All other symmetry elements follow from the generators and the lattice translations.</p>
-      <ul class="wege"><li>${badge('C')} ${spot(0)} → ${spot(1, 'stc')}: ${pathText(d.C)}.</li></ul>
+      <ul class="paths"><li>${badge('C')} ${spot(0)} → ${spot(1, 'stc')}: ${pathText(d.C)}.</li></ul>
       ${phasen([[0, 'Original object'], [3, 'Image under C']])}`);
   }
   const r = rule(d.A, d.B, d.C, M);
@@ -176,13 +176,13 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
     return no_ ? t(` – Erzeugende (${no_}) nach ITA`, ` – generator (${no_}) as in ITA`) : '';
   };
   const elB = elementOfOp(g, d.B);
-  const whence = elB && !generatorNumber(g, d.B) ? t(`<button class="linkbtn" type="button" data-erkl="${elementKey(elB)}">Woher kommt ${badge('B')}?</button>`, `<button class="linkbtn" type="button" data-erkl="${elementKey(elB)}">Where does ${badge('B')} come from?</button>`) : '';
+  const whence = elB && !generatorNumber(g, d.B) ? t(`<button class="linkbtn" type="button" data-explain="${elementKey(elB)}">Woher kommt ${badge('B')}?</button>`, `<button class="linkbtn" type="button" data-explain="${elementKey(elB)}">Where does ${badge('B')} come from?</button>`) : '';
   return t(`${header_}
     <p>Sie gehört zur Operation ${badge('C')} ${opName(d.C)}.</p>
-    <p class="gleichung">${badge('C')} = ${badge('A')} ∘ ${badge('B')}: zuerst ${badge('B')}, dann ${badge('A')}.</p>
+    <p class="equation">${badge('C')} = ${badge('A')} ∘ ${badge('B')}: zuerst ${badge('B')}, dann ${badge('A')}.</p>
     <p>${badge('B')} ${opName(d.B)}${derivationText(d.B)}<br>${badge('A')} ${opName(d.A)}${derivationText(d.A)}</p>
-    ${r ? `<p class="regel">${r}</p>` : ''}
-    <ul class="wege">
+    ${r ? `<p class="rule">${r}</p>` : ''}
+    <ul class="paths">
       <li>${badge('B')} ${spot(0)} → ${spot(1)}: ${pathText(d.B)}.</li>
       <li>${badge('A')} ${spot(1)} → ${spot(2)}: ${pathText(d.A)}.</li>
       <li>${badge('C')} ${spot(0)} → ${spot(2)}: ${pathText(d.C)}. Das Fähnchen landet an derselben Stelle, mit derselben Orientierung.</li>
@@ -191,10 +191,10 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
     ${whence ? `<p>${whence}</p>` : ''}
     ${chain}`, `${header_}
     <p>It belongs to the operation ${badge('C')} ${opName(d.C)}.</p>
-    <p class="gleichung">${badge('C')} = ${badge('A')} ∘ ${badge('B')}: first ${badge('B')}, then ${badge('A')}.</p>
+    <p class="equation">${badge('C')} = ${badge('A')} ∘ ${badge('B')}: first ${badge('B')}, then ${badge('A')}.</p>
     <p>${badge('B')} ${opName(d.B)}${derivationText(d.B)}<br>${badge('A')} ${opName(d.A)}${derivationText(d.A)}</p>
-    ${r ? `<p class="regel">${r}</p>` : ''}
-    <ul class="wege">
+    ${r ? `<p class="rule">${r}</p>` : ''}
+    <ul class="paths">
       <li>${badge('B')} ${spot(0)} → ${spot(1)}: ${pathText(d.B)}.</li>
       <li>${badge('A')} ${spot(1)} → ${spot(2)}: ${pathText(d.A)}.</li>
       <li>${badge('C')} ${spot(0)} → ${spot(2)}: ${pathText(d.C)}. The flag ends up at the same place, with the same orientation.</li>

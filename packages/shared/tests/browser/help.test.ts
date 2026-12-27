@@ -38,7 +38,7 @@ async function page(o: BrowserContextOptions = {}): Promise<Page> {
   ERRORS.set(p, error);
   p.on('pageerror', (e) => error.push(String(e)));
   await p.goto(url);
-  await p.waitForSelector('body[data-bereit]');
+  await p.waitForSelector('body[data-ready]');
   return p;
 }
 /** Seite schliessen; Fehler der Seite lassen den Test scheitern. */
@@ -65,7 +65,7 @@ const infoWidth = async (p: Page) => Math.round((await p.locator('.infobtn').fir
 
 test('Laptop mit Maus: Tooltip beim Überfahren, Texte für die Maus, ⓘ mit kleiner Trefferfläche (#140)', async () => {
   const p = await page();
-  assert.equal(await visible(p, '#fein'), true);
+  assert.equal(await visible(p, '#fine'), true);
   assert.equal(await visible(p, '#grob'), false);
   assert.equal(await visible(p, '#h-a .infobtn'), true);
   assert.equal(await infoWidth(p), 28);
@@ -77,32 +77,32 @@ test('Laptop mit Maus: Tooltip beim Überfahren, Texte für die Maus, ⓘ mit kl
   await p.click('#sect-lang .infobtn');
   assert.match(await p.locator('#sect-lang .helpbox').innerText(), /Einleitung des Abschnitts\.[\s\S]*Tooltip 2\.[\s\S]*Mehr in der Hilfe/);
   // Verweis auf die Hilfeseite mit dem Modus beim Aufklappen (#114); ohne `hilfe` kein Verweis
-  assert.equal(await p.locator('#sect-lang .helpbox .hilfe-verweis a').getAttribute('href'), 'help.html#a-lang');
+  assert.equal(await p.locator('#sect-lang .helpbox .help-reference a').getAttribute('href'), 'help.html#a-lang');
   await p.click('#sect-lang .infobtn');
-  await p.evaluate(() => { document.body.dataset.modus = 'b'; });
+  await p.evaluate(() => { document.body.dataset.mode = 'b'; });
   await p.click('#sect-lang .infobtn');
-  assert.equal(await p.locator('#sect-lang .helpbox .hilfe-verweis a').getAttribute('href'), 'help.html#b-lang');
+  assert.equal(await p.locator('#sect-lang .helpbox .help-reference a').getAttribute('href'), 'help.html#b-lang');
   // ohne Modus auf den Anfang der Hilfeseite statt auf einen Anker „-lang“, den es nicht gibt
   await p.click('#sect-lang .infobtn');
-  await p.evaluate(() => { document.body.dataset.modus = ''; });
+  await p.evaluate(() => { document.body.dataset.mode = ''; });
   await p.click('#sect-lang .infobtn');
-  assert.equal(await p.locator('#sect-lang .helpbox .hilfe-verweis a').getAttribute('href'), 'help.html');
+  assert.equal(await p.locator('#sect-lang .helpbox .help-reference a').getAttribute('href'), 'help.html');
   await p.click('#h-a .infobtn');
-  assert.equal(await p.locator('#h-a + .helpbox .hilfe-verweis, #h-a ~ .helpbox .hilfe-verweis').count(), 0);
-  await hover_(p, '#knopf');
+  assert.equal(await p.locator('#h-a + .helpbox .help-reference, #h-a ~ .helpbox .help-reference').count(), 0);
+  await hover_(p, '#button');
   await awaitTip(p);
   assert.equal(await tip(p), 'Tooltip des Knopfs.');
-  assert.equal(await p.evaluate(() => document.documentElement.dataset.zeiger), 'maus');
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'mouse');
   await close_(p);
 });
 
 test('Tastatur: Tooltip beim Fokus, auch nach Tippen auf den Touchscreen', async () => {
   const p = await page({ hasTouch: true });
   // das ⓘ kommt in der Reihenfolge vor dem Knopf
-  for (let i = 0; i < 4 && await p.evaluate(() => document.activeElement?.id) !== 'knopf'; i++) await p.keyboard.press('Tab');
-  assert.equal(await p.evaluate(() => document.activeElement?.id), 'knopf');
+  for (let i = 0; i < 4 && await p.evaluate(() => document.activeElement?.id) !== 'button'; i++) await p.keyboard.press('Tab');
+  assert.equal(await p.evaluate(() => document.activeElement?.id), 'button');
   assert.equal(await tip(p), 'Tooltip des Knopfs.');
-  await p.tap('#feld');
+  await p.tap('#field');
   assert.equal(await tip(p), null, 'Tippen in ein Feld: kein Tooltip');
   await p.keyboard.press('Shift+Tab');
   assert.equal(await tip(p), 'Tooltip des Knopfs.', 'danach wieder die Tastatur');
@@ -114,19 +114,19 @@ test('Touchscreen als primäres Zeigegerät (pointer: coarse): Tippen ohne, Maus
   assert.equal(await p.evaluate(() => matchMedia('(pointer: coarse)').matches), true, 'Voraussetzung des Tests');
   // vor jeder Eingabe entscheidet die Media Query
   assert.equal(await visible(p, '#grob'), true);
-  assert.equal(await visible(p, '#fein'), false);
-  await p.tap('#knopf');
+  assert.equal(await visible(p, '#fine'), false);
+  await p.tap('#button');
   await p.waitForTimeout(700); // länger als die Verzögerung von 450 ms: es darf keiner erscheinen
   assert.equal(await tip(p), null);
-  assert.equal(await p.evaluate(() => document.documentElement.dataset.zeiger), 'touch');
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'touch');
   // dieselbe Seite mit einer Maus: Tooltip und Texte für die Maus, obwohl der Browser pointer: coarse meldet
   assert.equal(await infoWidth(p), 40);
   assert.ok(await targetHeight(p) >= 40, 'Touch-Ziel 40 px');
-  await hover_(p, '#feld');
+  await hover_(p, '#field');
   await awaitTip(p);
   assert.equal(await tip(p), 'Tooltip des Felds.');
-  assert.equal(await p.evaluate(() => document.documentElement.dataset.zeiger), 'maus');
-  assert.equal(await visible(p, '#fein'), true);
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'mouse');
+  assert.equal(await visible(p, '#fine'), true);
   assert.equal(await visible(p, '#grob'), false);
   assert.equal(await infoWidth(p), 28, 'mit der Maus kleines ⓘ, obwohl pointer: coarse');
   assert.ok(await targetHeight(p) < 40, 'mit der Maus kleine Ziele, obwohl pointer: coarse (#135)');
@@ -143,11 +143,11 @@ test('Laptop mit Touchscreen, der hover: hover meldet: nach dem Tippen Texte fü
   assert.equal(await infoWidth(p), 40);
   assert.ok(await targetHeight(p) >= 40, 'nach dem Tippen Touch-Ziele, obwohl pointer: fine (#135)');
   assert.equal(await visible(p, '#grob'), true);
-  assert.equal(await visible(p, '#fein'), false);
+  assert.equal(await visible(p, '#fine'), false);
   // mit der Maus danach: Texte für die Maus, das ⓘ wieder klein, es klappt die Erklärungen auf
   await p.click('#h-a .infobtn');
-  assert.equal(await p.evaluate(() => document.documentElement.dataset.zeiger), 'maus');
-  assert.equal(await visible(p, '#fein'), true);
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'mouse');
+  assert.equal(await visible(p, '#fine'), true);
   assert.equal(await infoWidth(p), 28);
   assert.ok(await targetHeight(p) < 40);
   assert.match(await p.locator('.helpbox').innerText(), /Tooltip des Knopfs/);
@@ -169,14 +169,14 @@ test('Tippen bei ruhender Maus: Touch bleibt, auch wenn das Layout unter dem Zei
     await p.waitForTimeout(300);
     const later_ = await p.evaluate(() => document.querySelector('#sect-lang > summary')?.getBoundingClientRect().top);
     assert.ok((later_ ?? 0) > (previous ?? 0), 'Voraussetzung: das Layout hat sich unter dem Zeiger verschoben');
-    assert.equal(await p.evaluate(() => document.documentElement.dataset.zeiger), 'touch', JSON.stringify(o));
+    assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'touch', JSON.stringify(o));
     assert.ok(await targetHeight(p) >= 40);
     await p.waitForTimeout(600);
     assert.equal(await tip(p), null, 'kein Tooltip ohne Bewegung der Maus');
     // bewegt sich die Maus wieder, gilt sie
-    await hover_(p, '#knopf');
+    await hover_(p, '#button');
     await awaitTip(p);
-    assert.equal(await p.evaluate(() => document.documentElement.dataset.zeiger), 'maus');
+    assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'mouse');
     await close_(p);
   }
 });
@@ -193,11 +193,11 @@ test('ⓘ bricht nie allein in eine neue Zeile, mit Maus und Touch (#140)', asyn
       rg.selectNodeContents(word);
       const z = [...rg.getClientRects()].at(-1);
       return {
-        titel: s.querySelector('.sumtitel')?.textContent,
+        title: s.querySelector('.sumTitle')?.textContent,
         note_: s.querySelector('.sumlabel > .sumhint')?.textContent,
         rows: (() => {
           const t = document.createRange();
-          t.selectNodeContents((s.querySelector('.sumtitel') as Node));
+          t.selectNodeContents((s.querySelector('.sumTitle') as Node));
           return new Set([...t.getClientRects()].map((q) => Math.round(q.bottom))).size;
         })(),
         sameRow: !!z && b.top + b.height / 2 > z.top && b.top + b.height / 2 < z.bottom,
@@ -205,9 +205,9 @@ test('ⓘ bricht nie allein in eine neue Zeile, mit Maus und Touch (#140)', asyn
       };
     }));
     assert.equal(r.length, 2);
-    for (const x of r) assert.equal(x.sameRow, true, `ⓘ in eigener Zeile: ${x.titel}`);
+    for (const x of r) assert.equal(x.sameRow, true, `ⓘ in eigener Zeile: ${x.title}`);
     // Titel unverändert (das ⓘ hat keinen Text ausser „i“), Hinweis ausserhalb des Titels
-    assert.equal(r[0].titel, 'Symmetrie und allgemeine Lagei');
+    assert.equal(r[0].title, 'Symmetrie und allgemeine Lagei');
     assert.equal(r[0].note_, 'Gerüst, Objekt');
     assert.ok(r[0].rows >= 2, 'Voraussetzung: der Titel bricht um');
     // endet der Titel mit einem Element, bleibt es beim ⓘ

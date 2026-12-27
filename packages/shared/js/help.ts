@@ -16,7 +16,7 @@ import { esc } from './format.ts';
  * „Mehr in der Hilfe“, #114); `{modus}` darin steht für den Modus beim Aufklappen (Anker eines Bereichs der Hilfeseite:
  * `{modus}-<id>`).
  */
-export type Section = { heading: string, intro?: string, ids: string[], hilfe?: string };
+export type Section = { heading: string, intro?: string, ids: string[], help?: string };
 /** Element mit Tooltip (data-tip), auch in SVG. */
 export type WithTip = HTMLElement | SVGElement;
 /**
@@ -58,7 +58,7 @@ const attributeName = (attrs: string, name: string) => {
  * @param html Inhalt von index.html
  * @param tips Texte der Tooltips je id (TIPS der App)
  */
-export function checkTooltips(html: string, tips: Record<string, string>, { ohne: without = [], max = TIP_MAX, longer = [] }: { ohne?: string[], max?: number, longer?: string[] } = {}): string[] {
+export function checkTooltips(html: string, tips: Record<string, string>, { without: without = [], max = TIP_MAX, longer = [] }: { without?: string[], max?: number, longer?: string[] } = {}): string[] {
   const f: string[] = [];
   const ids: Set<string> = new Set();
   for (const [, tag, attrs] of html.matchAll(CONTROL)) {
@@ -186,8 +186,8 @@ function buildHelpBox(sec: Section) {
   // Verweis auf die Hilfeseite (#114), mit dem Modus in diesem Moment; ohne Modus auf den Anfang der Seite statt auf
   // einen Anker, den es nicht gibt
   const mode = cfg.helpMode();
-  const anchor = sec.hilfe && (!sec.hilfe.includes('{modus}') || mode) ? `#${encodeURIComponent(sec.hilfe.replace('{modus}', mode))}` : '';
-  const mehr = sec.hilfe ? t(`<p class="hilfe-verweis"><a href="${esc(`help.html${anchor}`)}">Mehr in der Hilfe</a></p>`, `<p class="hilfe-verweis"><a href="${esc(`help.html${anchor}`)}">More in Help</a></p>`) : '';
+  const anchor = sec.help && (!sec.help.includes('{mode}') || mode) ? `#${encodeURIComponent(sec.help.replace('{mode}', mode))}` : '';
+  const mehr = sec.help ? t(`<p class="help-reference"><a href="${esc(`help.html${anchor}`)}">Mehr in der Hilfe</a></p>`, `<p class="help-reference"><a href="${esc(`help.html${anchor}`)}">More in Help</a></p>`) : '';
   box.innerHTML = `${sec.intro ? `<p>${sec.intro}</p>` : ''}${rows ? `<dl>${rows}</dl>` : ''}${mehr}`;
   return box;
 }
@@ -241,9 +241,9 @@ export function initHelp({ tips = {}, sections = [], labels = {}, helpMode = () 
   const device = (e: PointerEvent) => {
     mouse = e.pointerType === 'mouse';
     // für CSS (.only-fine, .only-coarse, Touch-Ziele): nur bei einem Wechsel schreiben
-    const pointer = mouse ? 'maus' : 'touch';
+    const pointer = mouse ? 'mouse' : 'touch';
     const d = document.documentElement.dataset;
-    if (d.zeiger !== pointer) d.zeiger = pointer;
+    if (d.pointer !== pointer) d.pointer = pointer;
   };
   document.addEventListener('pointerdown', (e) => { device(e); keyboard = false; }, true);
   document.addEventListener('keydown', () => { keyboard = true; }, true);
@@ -306,7 +306,7 @@ export function initHelp({ tips = {}, sections = [], labels = {}, helpMode = () 
     if (h.tagName === 'SUMMARY') {
       // Titel (ohne .sumhint) in einem eigenen Element, das ⓘ fest am letzten Wort (#140)
       const title = document.createElement('span');
-      title.className = 'sumtitel';
+      title.className = 'sumTitle';
       const notes_ = [...h.childNodes].filter((n) => n instanceof Element && n.classList.contains('sumhint'));
       title.append(...[...h.childNodes].filter((n) => !notes_.includes(n)));
       pin(title, btn);

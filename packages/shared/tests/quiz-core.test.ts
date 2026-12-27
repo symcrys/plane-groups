@@ -8,15 +8,15 @@ import {
 
 import type { Question, Generator, Candidate, Level, Status } from '../js/quiz-core.ts';
 
-const question = (id: string, level: Level, chapter: number, status: Status = 'geprüft'): Question => ({
-  id, stufe: level, kapitel: chapter, status, typ: 'einfach', frage: id, antworten: ['a', 'b', 'c', 'd'], richtig: [0],
-  notes_: [null, 'b falsch', 'c falsch', 'd falsch'], erklaerung: '', quelle: '',
+const question = (id: string, level: Level, chapter: number, status: Status = 'reviewed'): Question => ({
+  id, level: level, chapter: chapter, status, typ: 'simple', question: id, answers: ['a', 'b', 'c', 'd'], correct: [0],
+  notes_: [null, 'b falsch', 'c falsch', 'd falsch'], explanation: '', source: '',
 });
 const BANK: Question[] = [];
 for (const k of [1, 2]) for (const s of ([1, 2, 3] as Level[])) for (let i = 0; i < 8; i++) BANK.push(question(`k${k}-s${s}-${i}`, s, k));
-BANK.push(question('entwurf', 1, 1, 'entwurf'));
-const GEN: Generator[] = [{ id: 'gen', kapitel: 1, status: 'geprüft', stufen: [1, 2], params: (s) => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].map((p) => `${s}-${p}`),
-  make: (p) => ({ typ: 'einfach', frage: `g${p}`, antworten: ['x', 'y'], richtig: [1], erklaerung: '', quelle: '' }) }];
+BANK.push(question('design', 1, 1, 'design'));
+const GEN: Generator[] = [{ id: 'gen', chapter: 1, status: 'reviewed', levels: [1, 2], params: (s) => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].map((p) => `${s}-${p}`),
+  make: (p) => ({ typ: 'simple', question: `g${p}`, answers: ['x', 'y'], correct: [1], explanation: '', source: '' }) }];
 
 test('Stufen und Anteile', () => {
   assert.deepEqual(Object.keys(LEVELS), ['1', '2', '3']);
@@ -25,8 +25,8 @@ test('Stufen und Anteile', () => {
 
 test('Kandidaten: Entwürfe nur auf Wunsch, Generatoren je Parameter und Stufe', () => {
   const k = candidates(BANK, GEN);
-  assert.ok(!k.some((x) => x.key === 'entwurf'));
-  assert.ok(candidates(BANK, GEN, { entwurf: true }).some((x) => x.key === 'entwurf'));
+  assert.ok(!k.some((x) => x.key === 'design'));
+  assert.ok(candidates(BANK, GEN, { design: true }).some((x) => x.key === 'design'));
   assert.equal(k.filter((x) => x.gen).length, 20);
   assert.equal(count_(k)[1][1], 8 + 10);
 });
@@ -34,9 +34,9 @@ test('Kandidaten: Entwürfe nur auf Wunsch, Generatoren je Parameter und Stufe',
 test('Ziehen: Anzahl, Kapitel, Stufe, höchstens 30 % je Generator und 50 % erzeugt', () => {
   const k = candidates(BANK, GEN);
   for (let seed = 1; seed < 40; seed++) {
-    const z = drag(k, { stufe: 2, kapitel: [1], n: 10, edge: rng(seed) });
+    const z = drag(k, { level: 2, chapter: [1], n: 10, edge: rng(seed) });
     assert.equal(z.length, 10);
-    assert.ok(z.every((x) => x.kapitel === 1 && x.stufe <= 2));
+    assert.ok(z.every((x) => x.chapter === 1 && x.level <= 2));
     const gen = z.filter((x) => x.gen).length;
     assert.ok(gen <= 10 * GEN_SHARE && gen <= 10 * GEN_TOTAL);
   }
@@ -55,12 +55,12 @@ const strict = (z: Candidate[]) => {
 };
 
 test('Ziehen: Grenzen streng, wenn die Länge so erreichbar ist; sonst nie mehr erzeugte als handgeschriebene (#61)', () => {
-  const g = (id: string): Generator => ({ ...GEN[0], id, stufen: [1], params: () => Array.from({ length: 20 }, (_, i) => String(i)) });
-  const pool = (hand: number, gens: Generator[]) => candidates(BANK.filter((q) => q.kapitel === 1 && q.stufe === 1).slice(0, hand), gens);
+  const g = (id: string): Generator => ({ ...GEN[0], id, levels: [1], params: () => Array.from({ length: 20 }, (_, i) => String(i)) });
+  const pool = (hand: number, gens: Generator[]) => candidates(BANK.filter((q) => q.chapter === 1 && q.level === 1).slice(0, hand), gens);
   for (const gens of [[g('a')], [g('a'), g('b')], [g('a'), g('b'), g('c')]]) for (const hand of [0, 1, 2, 3, 5, 6, 8]) {
     const k = pool(hand, gens);
     for (const n of [5, 10, 20]) for (let seed = 1; seed < 20; seed++) {
-      const z = drag(k, { stufe: 1, n, edge: rng(seed) });
+      const z = drag(k, { level: 1, n, edge: rng(seed) });
       const info = `${gens.length} Generatoren, hand ${hand}, n ${n}, seed ${seed}: ${z.map((x) => x.key).join(' ')}`;
       const h = z.filter((x) => !x.gen).length, e = z.length - h;
       if (z.length < n) assert.equal(h, hand, info); // kürzer als gewählt nur, wenn alle handgeschriebenen drin sind
@@ -76,7 +76,7 @@ test('Ziehen: Grenzen streng, wenn die Länge so erreichbar ist; sonst nie mehr 
     }
   }
   // Beispiele von Hand (n = 10)
-  const run = (hand: number, gens: Generator[]) => drag(pool(hand, gens), { stufe: 1, n: 10, edge: rng(5) });
+  const run = (hand: number, gens: Generator[]) => drag(pool(hand, gens), { level: 1, n: 10, edge: rng(5) });
   const many = [g('a'), g('b'), g('c')];
   assert.equal(run(8, many).length, 10);
   assert.ok(strict(run(8, many)));
@@ -86,7 +86,7 @@ test('Ziehen: Grenzen streng, wenn die Länge so erreichbar ist; sonst nie mehr 
   assert.equal(run(0, many).length, 0);
   // volle Quizrunde mit 5 Fragen und genug handgeschriebenen: höchstens 1 je Generator (nicht 2 durch Runden)
   const full = candidates(BANK, many);
-  for (let seed = 1; seed < 30; seed++) assert.ok(strict(drag(full, { stufe: 1, kapitel: [1], n: 5, edge: rng(seed) })));
+  for (let seed = 1; seed < 30; seed++) assert.ok(strict(drag(full, { level: 1, chapter: [1], n: 5, edge: rng(seed) })));
 });
 
 test('Ziehen: Zufallsprüfung der Regel für erzeugte Fragen über Stufen, Kapitel, kleine Generatoren und Fortschritt (#61)', () => {
@@ -100,14 +100,14 @@ test('Ziehen: Zufallsprüfung der Regel für erzeugte Fragen über Stufen, Kapit
     const gens: Generator[] = [];
     for (let j = 0; j < num_(3); j++) {
       const s = ((1 + num_(2)) as Level), count = num_(5);
-      gens.push({ ...GEN[0], id: `g${j}`, kapitel: 1 + num_(1), stufen: [s], params: () => Array.from({ length: count }, (_, i) => String(i)) });
+      gens.push({ ...GEN[0], id: `g${j}`, chapter: 1 + num_(1), levels: [s], params: () => Array.from({ length: count }, (_, i) => String(i)) });
     }
     const k = candidates(bank, gens);
     const p = emptyProgress();
     for (const x of k) if (r() < 0.4) noteDown(p, x.key, r() < 0.5);
-    const z = drag(k, { stufe: level, kapitel: chapter, n, progress: p, edge: rng(run + 1) });
+    const z = drag(k, { level: level, chapter: chapter, n, progress: p, edge: rng(run + 1) });
     // Referenz, unabhängig vom Code: verfügbare Kandidaten je Art
-    const available = k.filter((x) => x.stufe <= level && (!chapter || chapter.includes(x.kapitel)));
+    const available = k.filter((x) => x.level <= level && (!chapter || chapter.includes(x.chapter)));
     const H = available.filter((x) => !x.gen).length;
     const P: Record<string, number> = {};
     for (const x of available) if (x.gen) P[x.gen.id] = (P[x.gen.id] || 0) + 1;
@@ -126,43 +126,43 @@ test('Ziehen: Zufallsprüfung der Regel für erzeugte Fragen über Stufen, Kapit
       for (const a of Object.keys(P)) for (const b of Object.keys(P)) if ((per[a] || 0) > (per[b] || 0) + 1) assert.equal(per[b] || 0, P[b], `gleichmässig: ${info}`);
       // Vorrang innerhalb eines Generators: keine beantwortete Frage, solange eine nie beantwortete fehlt
       for (const x of available) {
-        if (!x.gen || z.includes(x) || p.fragen[x.key]) continue;
-        assert.ok(!z.some((y) => y.gen?.id === x.gen?.id && p.fragen[y.key]), `Vorrang: ${info}`);
+        if (!x.gen || z.includes(x) || p.questions[x.key]) continue;
+        assert.ok(!z.some((y) => y.gen?.id === x.gen?.id && p.questions[y.key]), `Vorrang: ${info}`);
       }
     }
   }
 });
 
 test('Kandidaten: derselbe Parameter auf zwei Stufen ist ein Fehler (#60)', () => {
-  const twice: Generator = { ...GEN[0], id: 'd', stufen: [1, 2], params: () => ['p'] };
+  const twice: Generator = { ...GEN[0], id: 'd', levels: [1, 2], params: () => ['p'] };
   assert.throws(() => candidates([], [twice]), /Generator d hat den Parameter p auf Stufe 1 und 2/);
   assert.throws(() => candidates([BANK[0], BANK[0]], []), /k1-s1-0 doppelt/);
-  const separate: Generator = { ...GEN[0], id: 'd', stufen: [1, 2], params: (s) => [`p${s}`] };
+  const separate: Generator = { ...GEN[0], id: 'd', levels: [1, 2], params: (s) => [`p${s}`] };
   assert.equal(candidates([], [separate]).length, 2);
 });
 
 test('Ziehen: Vorrang für nie beantwortete Fragen', () => {
-  const k = candidates(BANK, []).filter((x) => x.kapitel === 2 && x.stufe === 1);
+  const k = candidates(BANK, []).filter((x) => x.chapter === 2 && x.level === 1);
   const p = emptyProgress();
   for (const x of k.slice(0, 4)) noteDown(p, x.key, true);
-  const z = drag(k, { stufe: 1, n: 4, progress: p, edge: rng(3) });
-  assert.ok(z.every((x) => !p.fragen[x.key]));
+  const z = drag(k, { level: 1, n: 4, progress: p, edge: rng(3) });
+  assert.ok(z.every((x) => !p.questions[x.key]));
 });
 
 test('Stellen und Prüfen: gemischte Antworten, richtige mitgeführt', () => {
-  const q = spots({ key: 'a', stufe: 1, kapitel: 1, frage: BANK[0] }, rng(7));
-  assert.equal(q.antworten[q.richtig[0]], 'a');
-  assert.equal(q.notes_?.[q.richtig[0]], null);
-  assert.ok(check(q, q.richtig));
-  assert.ok(!check(q, [...q.richtig, (q.richtig[0] + 1) % 4]));
+  const q = spots({ key: 'a', level: 1, chapter: 1, question: BANK[0] }, rng(7));
+  assert.equal(q.answers[q.correct[0]], 'a');
+  assert.equal(q.notes_?.[q.correct[0]], null);
+  assert.ok(check(q, q.correct));
+  assert.ok(!check(q, [...q.correct, (q.correct[0] + 1) % 4]));
   assert.deepEqual(shuffle([1, 2, 3], rng(1)).sort(), [1, 2, 3]);
 });
 
 test('Fortschritt: speichern, lesen, Unbrauchbares ergibt leeren Stand', () => {
   const p = noteDown(noteDown(emptyProgress(), 'x', false, 1), 'x', true, 2);
-  assert.deepEqual(p.fragen.x, { n: 2, r: 1, lastOne: 1, t: 2 });
+  assert.deepEqual(p.questions.x, { n: 2, r: 1, lastOne: 1, t: 2 });
   assert.deepEqual(progressFrom(JSON.stringify(p)), p);
-  assert.deepEqual(progressFrom('kaputt'), emptyProgress());
-  const kands: Candidate[] = [{ key: 'x', stufe: 1, kapitel: 1 }, { key: 'y', stufe: 1, kapitel: 1 }];
-  assert.deepEqual(snapshot(kands, p), { 1: { total: 2, richtig: 1 } });
+  assert.deepEqual(progressFrom('broken'), emptyProgress());
+  const kands: Candidate[] = [{ key: 'x', level: 1, chapter: 1 }, { key: 'y', level: 1, chapter: 1 }];
+  assert.deepEqual(snapshot(kands, p), { 1: { total: 2, correct: 1 } });
 });

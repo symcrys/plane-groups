@@ -24,10 +24,10 @@ test('Element an Lage → Koordinaten: richtige Antwort ist die Operation des El
     const op = elementOp(e);
     const a = art(op);
     if (e.art === '2') {
-      assert.equal(a.art, 'dreh'); assert.equal(a.n, 2);
-      assert.deepEqual(applyTo(op, e.punkt), e.punkt, id); // Drehpunkt bleibt
+      assert.equal(a.art, 'rot'); assert.equal(a.n, 2);
+      assert.deepEqual(applyTo(op, e.point), e.point, id); // Drehpunkt bleibt
     } else {
-      assert.equal(a.art, e.art === 'm' ? 'spiegel' : 'gleit', id);
+      assert.equal(a.art, e.art === 'm' ? 'mirror' : 'glide', id);
       const k = e.axis === 'x' ? 0 : 1;
       // Punkte der Linie: Spiegelung lässt sie fest, Gleitspiegelung verschiebt sie um ½ entlang der Linie
       const p: Vec2 = k === 0 ? [e.c, 0.3] : [0.3, e.c];
@@ -36,16 +36,16 @@ test('Element an Lage → Koordinaten: richtige Antwort ist die Operation des El
       assert.ok(Math.abs(Math.abs(q[1 - k] - p[1 - k]) - (e.art === 'g' ? 0.5 : 0)) < 1e-12, id);
     }
     const q = COORDINATES.make(id);
-    const ops = q.antworten.map(asOp);
-    assert.ok(equalModLattice(ops[0], op), `${id}: ${q.antworten[0]}`);
+    const ops = q.answers.map(asOp);
+    assert.ok(equalModLattice(ops[0], op), `${id}: ${q.answers[0]}`);
     for (let i = 1; i < 4; i++) {
-      assert.ok(!equalModLattice(ops[i], op), `${id}: Ablenker ${q.antworten[i]}`);
+      assert.ok(!equalModLattice(ops[i], op), `${id}: Ablenker ${q.answers[i]}`);
       for (let j = 1; j < i; j++) assert.ok(!equalModLattice(ops[i], ops[j]), `${id}: doppelt`);
       // der Hinweis nennt das Element, das zu den Koordinaten des Ablenkers gehört
       const d = art(ops[i]);
       const h = text((q.notes_[i] as string));
-      if (d.art === 'dreh') assert.match(h, /Drehung um 180°/, id);
-      else assert.match(h, d.art === 'spiegel' ? /Spiegelung an/ : /Gleitspiegelung an/, id);
+      if (d.art === 'rot') assert.match(h, /Drehung um 180°/, id);
+      else assert.match(h, d.art === 'mirror' ? /Spiegelung an/ : /Gleitspiegelung an/, id);
     }
   }
 });
@@ -56,10 +56,10 @@ test('Gleitspiegellinien, die das Symbol nicht nennt: aus den Elementen der App'
   assert.deepEqual([...ps].sort(), ['c2mm', 'cm', 'p31m', 'p3m1', 'p4mm', 'p6mm']);
   for (const g of ps) {
     const q = UNNAMED_GLIDES.make(g);
-    const [correct, ...from] = q.antworten.map(text);
+    const [correct, ...from] = q.answers.map(text);
     assert.equal(correct, g);
-    assert.ok(!g.includes('g') && lines(g).some((l) => l.art === 'gleit'), g);
-    for (const x of from) assert.ok(!lines(x).some((l) => l.art === 'gleit'), `${g}: ${x} hat Gleitspiegellinien`);
+    assert.ok(!g.includes('g') && lines(g).some((l) => l.art === 'glide'), g);
+    for (const x of from) assert.ok(!lines(x).some((l) => l.art === 'glide'), `${g}: ${x} hat Gleitspiegellinien`);
   }
 });
 
@@ -67,20 +67,20 @@ test('Gleitspiegellinien: Erklärung (parallel zu Spiegellinien, mitten zwischen
   const ps = (UNNAMED_GLIDES as Generator).params(2);
   for (const g of ps) {
     const l = elements(group(g)).lines;
-    for (const gl of l.filter((x) => x.art === 'gleit')) {
+    for (const gl of l.filter((x) => x.art === 'glide')) {
       // k · p ist längs der Linie konstant (k · richtung = 0); Gittertranslationen ändern es um ganze Zahlen
-      const r = gl.richtung; const k = [r[1], -r[0]];
+      const r = gl.direction; const k = [r[1], -r[0]];
       /** @param p Lage der Linie quer zu ihr, modulo Gittertranslation */
       const c = (p: Vec2) => (((k[0] * p[0] + k[1] * p[1]) % 1) + 1) % 1;
       const parallel = (q: Vec2) => q[0] * r[1] - q[1] * r[0] === 0;
-      const mirror = [...new Set(l.filter((x) => x.art === 'spiegel' && parallel(x.richtung)).map((x) => +c(x.punkt).toFixed(6)))].sort((u, v) => u - v);
+      const mirror = [...new Set(l.filter((x) => x.art === 'mirror' && parallel(x.direction)).map((x) => +c(x.point).toFixed(6)))].sort((u, v) => u - v);
       assert.ok(mirror.length > 0, `${g}: keine Spiegellinie parallel zur Gleitspiegellinie`);
-      const cg = c(gl.punkt);
+      const cg = c(gl.point);
       // nächste Spiegellinien unterhalb und oberhalb (zyklisch) haben von der Gleitspiegellinie gleichen Abstand
       const below_ = Math.max(...mirror.map((m) => (m <= cg + 1e-9 ? m : m - 1)));
       const top_ = Math.min(...mirror.map((m) => (m >= cg - 1e-9 ? m : m + 1)));
       assert.ok(Math.abs((cg - below_) - (top_ - cg)) < 1e-9 && top_ - below_ > 1e-9, `${g}: Gleitspiegellinie nicht mitten zwischen Spiegellinien`);
-      if (g === 'p4mm') assert.ok(Math.abs(gl.richtung[0]) === Math.abs(gl.richtung[1]), 'p4mm: Gleitspiegellinie nicht diagonal');
+      if (g === 'p4mm') assert.ok(Math.abs(gl.direction[0]) === Math.abs(gl.direction[1]), 'p4mm: Gleitspiegellinie nicht diagonal');
     }
     // Hinweise sagen, dass der Ablenker keine Gleitspiegellinien hat
     for (const h of UNNAMED_GLIDES.make(g).notes_.slice(1)) assert.match(text((h as string)), /keine (Spiegel- oder )?Gleitspiegellinien|Gleitspiegellinien hat sie keine/, g);
@@ -93,7 +93,7 @@ test('Punktgruppe aus dem Symbol: die genannten Schritte ergeben die Punktgruppe
     let s = d.symbol.slice(1);
     if (r.includes('die 1')) s = s.replace(/1/g, '');
     if (r.includes('liest g als m')) s = s.replace(/g/g, 'm');
-    assert.equal(s || '1', d.punktgruppe, d.symbol);
+    assert.equal(s || '1', d.pointGroup, d.symbol);
     assert.equal(r.includes('die 1'), d.symbol !== 'p1' && d.symbol.slice(1).includes('1'), d.symbol);
     assert.equal(r.includes('liest g als m'), d.symbol.includes('g'), d.symbol);
   }
@@ -104,7 +104,7 @@ test('Reihenfolge der Verknüpfung: abelsch genau dann, wenn die Gruppentafel sy
   const idx = (pg: PG, n: string) => OPERATIONS[pg].findIndex((o) => o.name === n);
   for (const p of (SEQUENCE as Generator).params(2)) {
     const q = SEQUENCE.make(p);
-    const pgs = (q.antworten.map((a) => text(a)) as PG[]);
+    const pgs = (q.answers.map((a) => text(a)) as PG[]);
     assert.equal(abelian(pgs[0]), !q.checkRun.comes, p);
     for (const x of pgs.slice(1)) assert.equal(abelian(x), q.checkRun.comes, `${p}: ${x}`);
     // jede Aussage „A ∘ B = C“ in Erklärung und Hinweisen stimmt
@@ -116,7 +116,7 @@ test('Reihenfolge der Verknüpfung: abelsch genau dann, wenn die Gruppentafel sy
         if (m[3]) assert.equal(c(m[3], m[4]), m[5], `${p}: ${m[0]}`);
       }
     };
-    check_(q.erklaerung, pgs[0]);
+    check_(q.explanation, pgs[0]);
     q.notes_.forEach((h, i) => { if (h) check_(h, pgs[i]); });
   }
 });
@@ -125,12 +125,12 @@ test('Muster → Ebenengruppe: 16 Gruppen (ohne p1), Bild ist das Muster (Tafel 
   assert.equal((PATTERN as Generator).params(2).length, PLANE_GROUPS.length - 1); // ohne p1
   for (const g of (PATTERN as Generator).params(2)) {
     const q = PATTERN.make(g);
-    assert.ok(q.bild.startsWith('B#') && !/[&#]mel=1/.test(q.bild), g);
-    assert.equal(text(q.antworten[0]), g);
+    assert.ok(q.image.startsWith('B#') && !/[&#]mel=1/.test(q.image), g);
+    assert.equal(text(q.answers[0]), g);
     // Lage und Grösse des Fähnchens kommen in der App an (ausserhalb des Bereichs fiele og still weg)
-    const z = startState(); applyHash(z, q.bild.slice(1));
-    const og = Number(new URLSearchParams(q.bild.split('#')[1]).get('og') ?? 1);
+    const z = startState(); applyHash(z, q.image.slice(1));
+    const og = Number(new URLSearchParams(q.image.split('#')[1]).get('og') ?? 1);
     assert.equal(z.objectSize, og, g);
-    assert.equal(z.gruppe, g);
+    assert.equal(z.group, g);
   }
 });

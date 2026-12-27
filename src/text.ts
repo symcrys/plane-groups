@@ -32,7 +32,7 @@ export function coordHTML(s: string) {
     });
     return out;
   };
-  return `<span class="koord">${s.split(',').map(part).join(', ')}</span>`;
+  return `<span class="coord">${s.split(',').map(part).join(', ')}</span>`;
 }
 
 /** Operation wie in ITA „Symmetry operations“ als HTML: „4+ 0,0“ → 4⁺ 0, 0; „m 1/4,y“ → m ¼, y. */
@@ -53,7 +53,7 @@ export function opHTML(s: string) {
 export const aeHTML = (s: string) => s.replace(/-/g, '−').replace(/[xy]/g, '<i>$&</i>').replace(/\d+\/\d+/g, (b) => fractionChar(b));
 
 /** Orientierte Lagesymmetrie („.m.“, „2mm.“) als HTML mit kursivem m. */
-export const posHTML = (s: string) => `<span class="koord">${s.replace(/m/g, '<i>m</i>')}</span>`;
+export const posHTML = (s: string) => `<span class="coord">${s.replace(/m/g, '<i>m</i>')}</span>`;
 
 /** Hermann-Mauguin-Symbol einer Ebenengruppe oder Punktgruppe, Buchstaben kursiv. */
 export const symbolHTML = (s: string) => s.replace(/([a-z])/g, '<i>$1</i>');
@@ -93,9 +93,9 @@ export const directionHTML = (d: readonly number[]) => `[${d.map((x) => (x < 0 ?
  * Gemeinsam für „Ebenengruppen“ (main.ts) und „Gitter und Basis“ (structure-ui.ts).
  * @param reference_ HTML hinter den Richtungen, z. B. wenn sie sich auf eine andere Zelle als die gegebene beziehen
  */
-export function directionsLegend(system: System, lines: readonly { normale: Vec2 }[], colors: Colors, reference_: string = ''): string[] {
-  if (system === 'schiefwinklig') return [];
-  const positionen = new Set(lines.map((l) => viewDirection(system, l.normale)));
+export function directionsLegend(system: System, lines: readonly { normal: Vec2 }[], colors: Colors, reference_: string = ''): string[] {
+  if (system === 'oblique') return [];
+  const positionen = new Set(lines.map((l) => viewDirection(system, l.normal)));
   return [2, 3].filter((pos) => positionen.has(pos)).map((pos) => t(`<span class="lg"><i class="sw" style="background:${colors.dir[pos - 1]}"></i><span>Normale ∥ ${SYMMETRY_DIRECTIONS[system][pos - 2].map(directionHTML).join(', ')}${reference_}</span></span>`, `<span class="lg"><i class="sw" style="background:${colors.dir[pos - 1]}"></i><span>normal ∥ ${SYMMETRY_DIRECTIONS[system][pos - 2].map(directionHTML).join(', ')}${reference_}</span></span>`));
 }
 

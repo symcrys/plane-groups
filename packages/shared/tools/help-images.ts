@@ -54,7 +54,7 @@ const WIDTH = 1280, HEIGHT = 900, HEIGHT_MAX = 4000;
  * Hilfeseite; chrome: Pfad zu einem anderen Chromium.
  * Gibt die geschriebenen Dateien und die Fehler zurück (z. B. fehlendes Element).
  */
-export async function makeHelpImages({ root, target_ = root, data, chrome = process.env.CHROMIUM_PFAD, lang = 'en' }: { root: string, target_?: string, data: HelpData, chrome?: string, lang?: 'en' | 'de' }): Promise<{ files: string[], fehler: string[] }> {
+export async function makeHelpImages({ root, target_ = root, data, chrome = process.env.CHROMIUM_PFAD, lang = 'en' }: { root: string, target_?: string, data: HelpData, chrome?: string, lang?: 'en' | 'de' }): Promise<{ files: string[], error: string[] }> {
   const require = createRequire(import.meta.url);
   const { chromium }: typeof import('playwright') = require('playwright');
   const app = data.app ?? 'index.html';
@@ -79,11 +79,11 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
         // die App zeichnet erst nach dem Laden des Rechenkerns; fehlt das Element dann noch, meldet es der Schritt unten
         for (const sel of b.showIt) await page.waitForSelector(sel, { state: 'attached', timeout: 5000 }).catch(() => {});
         // 1. Abschnitte aufklappen, Ausschnitt bestimmen und die nötige Höhe des Fensters messen
-        const prepared = await page.evaluate(({ showIt, ausschnitt: viewport, buildingBlock, numbers, space }) => {
+        const prepared = await page.evaluate(({ showIt, viewport: viewport, buildingBlock, numbers, space }) => {
           const els: Element[] = [];
           for (const sel of showIt) {
             const el = document.querySelector(sel);
-            if (!(el instanceof HTMLElement || el instanceof SVGElement)) return { fehlt: sel };
+            if (!(el instanceof HTMLElement || el instanceof SVGElement)) return { isMissing: sel };
             // Abschnitte um das Element aufklappen; ist es die Überschrift eines Abschnitts, bleibt dieser zu (der
             // Schritt zeigt, wo man ihn öffnet)
             const start = el.tagName === 'SUMMARY' ? el.parentElement?.parentElement : el.parentElement;
@@ -104,7 +104,7 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
             }
           }
           const frame = viewport ? document.querySelector(viewport) : null;
-          if (viewport && !frame) return { fehlt: viewport };
+          if (viewport && !frame) return { isMissing: viewport };
           const boxes = frame ? [frame] : [...new Set(els.map((el) => el.closest(buildingBlock) ?? el))];
           // Höhe, damit alle Bausteine samt eigenem Scrollbereich ganz ins Fenster passen
           let height = 0;
@@ -115,9 +115,9 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
             height = Math.max(height, top_ + full);
           }
           return { height: Math.ceil(height + 40) };
-        }, { showIt: b.showIt, ausschnitt: b.ausschnitt ?? null, buildingBlock: BUILDING_BLOCK, numbers: b.numbers, space: SPACE });
-        if ('fehlt' in prepared) throw new Error(`kein Element ${prepared.fehlt} unter ${b.urlState}`);
-        if (prepared.height > HEIGHT_MAX) error.push(`${b.quelle}: Ausschnitt ${prepared.height} px hoch, abgeschnitten bei ${HEIGHT_MAX} px`);
+        }, { showIt: b.showIt, viewport: b.viewport ?? null, buildingBlock: BUILDING_BLOCK, numbers: b.numbers, space: SPACE });
+        if ('isMissing' in prepared) throw new Error(`kein Element ${prepared.isMissing} unter ${b.urlState}`);
+        if (prepared.height > HEIGHT_MAX) error.push(`${b.source}: Ausschnitt ${prepared.height} px hoch, abgeschnitten bei ${HEIGHT_MAX} px`);
         if (prepared.height > HEIGHT) {
           await page.setViewportSize({ width: WIDTH, height: Math.min(HEIGHT_MAX, prepared.height) });
           await page.waitForTimeout(100);
@@ -125,7 +125,7 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
         // Bedienhandlungen für Zustand, der nicht in der Adresse steht (Werkzeug, Striche): nach dem Aufklappen und der
         // Grösse des Fensters, damit kein Neuzeichnen danach den Zustand ändert
         for (const h of b.previous ?? []) {
-          if ('klick' in h) { await page.click(h.klick, { timeout: 5000 }); continue; }
+          if ('click' in h) { await page.click(h.click, { timeout: 5000 }); continue; }
           if (h.points.length < 2) throw new Error(`Ziehen über ${h.drag} ohne mindestens zwei Punkte`);
           const place_ = page.locator(h.drag);
           await place_.scrollIntoViewIfNeeded({ timeout: 5000 });
@@ -146,7 +146,7 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
           await page.waitForTimeout(200);
         }
         // 2. an den Ausschnitt scrollen, Marken zeichnen, Ausschnitt in Koordinaten des Fensters zurückgeben
-        const frame = await page.evaluate(({ showIt, numbers, ausschnitt: viewport, buildingBlock, edge, mark }) => {
+        const frame = await page.evaluate(({ showIt, numbers, viewport: viewport, buildingBlock, edge, mark }) => {
           const els = showIt.map((sel) => (document.querySelector(sel) as Element));
           const frameEl = viewport ? document.querySelector(viewport) : null;
           const boxes = frameEl ? [frameEl] : [...new Set(els.map((el) => el.closest(buildingBlock) ?? el))];
@@ -162,7 +162,7 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
           els.forEach((el, i) => {
             const r = rects[i];
             const m = document.createElement('div');
-            m.setAttribute('data-hilfe-marke', '');
+            m.setAttribute('data-help-mark', '');
             Object.assign(m.style, {
               position: 'fixed', left: `${r.left - 4}px`, top: `${r.top - 4}px`, width: `${r.width + 8}px`, height: `${r.height + 8}px`,
               border: `${numbers ? 2 : 3}px solid ${mark}`, borderRadius: '8px', pointerEvents: 'none', zIndex: '2147483646', boxSizing: 'border-box',
@@ -189,7 +189,7 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
             const [x, y] = free ?? (large ? [r.left + 10 + h, Math.max(h + 2, r.top - 4)] : [r.left + h + 2, r.top + h + 2]);
             const cx = x, cy = y;
             const n = document.createElement('div');
-            n.setAttribute('data-hilfe-marke', '');
+            n.setAttribute('data-help-mark', '');
             n.textContent = String(i + 1);
             Object.assign(n.style, {
               position: 'fixed', left: `${cx - h}px`, top: `${cy - h}px`, width: `${d}px`, height: `${d}px`, borderRadius: '50%',
@@ -204,16 +204,16 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
           const links = Math.max(0, Math.min(...parts.map((t) => t.left)) - edge), top_ = Math.max(0, Math.min(...parts.map((t) => t.top)) - edge);
           const right_ = Math.min(innerWidth, Math.max(...parts.map((t) => t.right)) + edge), below_ = Math.min(innerHeight, Math.max(...parts.map((t) => t.bottom)) + edge);
           return { x: links, y: top_, width: right_ - links, height: below_ - top_, fallback };
-        }, { showIt: b.showIt, numbers: b.numbers, ausschnitt: b.ausschnitt ?? null, buildingBlock: BUILDING_BLOCK, edge: MARGIN, mark: MARK });
+        }, { showIt: b.showIt, numbers: b.numbers, viewport: b.viewport ?? null, buildingBlock: BUILDING_BLOCK, edge: MARGIN, mark: MARK });
         if (frame.width < 1 || frame.height < 1) throw new Error(`${b.showIt.join(', ')} ist nicht sichtbar`);
-        if (frame.fallback.length) error.push(`${b.quelle}: Nummer ${frame.fallback.join(', ')} ohne freien Platz (Notlösung)`);
+        if (frame.fallback.length) error.push(`${b.source}: Nummer ${frame.fallback.join(', ')} ohne freien Platz (Notlösung)`);
         await page.screenshot({ path: join(folder, b.file), clip: { x: frame.x, y: frame.y, width: frame.width, height: frame.height }, animations: 'disabled' });
         files.push(b.file);
-        if (console_.length) error.push(`${b.quelle}: Fehler der Seite: ${console_.join('; ')}`);
+        if (console_.length) error.push(`${b.source}: Fehler der Seite: ${console_.join('; ')}`);
       } catch (e) {
         // ein altes Bild nicht stehen lassen: pruefeHilfe() meldet das fehlende, ein veraltetes bliebe unbemerkt
         rmSync(join(folder, b.file), { force: true });
-        error.push(`${b.quelle}: ${e instanceof Error ? e.message : String(e)}`);
+        error.push(`${b.source}: ${e instanceof Error ? e.message : String(e)}`);
       } finally {
         await ctx.close();
       }
@@ -225,7 +225,7 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
   // nicht mehr gebrauchte Bilder entfernen, damit pruefeHilfe() keine überzähligen meldet
   const used = new Set(helpImages(data).map((b) => b.file));
   for (const f of readdirSync(folder)) if (f.endsWith('.png') && !used.has(f)) rmSync(join(folder, f));
-  return { files, fehler: error };
+  return { files, error: error };
 }
 
 // Direkt gestartet: im Ordner der App
@@ -233,7 +233,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const app = resolve('.');
   const module_: { HELP?: HelpData } = await import(pathToFileURL(join(app, 'src/help-data.ts')).href);
   if (!module_.HELP) { console.error('src/help-data.ts exportiert kein HILFE'); process.exit(2); }
-  const { files, fehler: error } = await makeHelpImages({ root: join(app, 'dist'), target_: join(app, 'public'), data: module_.HELP, lang });
+  const { files, error: error } = await makeHelpImages({ root: join(app, 'dist'), target_: join(app, 'public'), data: module_.HELP, lang });
   console.log(`${files.length} Bilder in public/${module_.HELP.images ?? 'help/'}`);
   for (const f of error) console.error(f);
   process.exit(error.length ? 1 : 0);

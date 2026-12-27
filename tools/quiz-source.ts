@@ -20,8 +20,8 @@ export function quizSource() {
     return content ? `<svg viewBox="0 0 520 520">${content}</svg>` : null;
   };
   return {
-    app: 'plane-groups', titel: 'Symmetrie in der Ebene', short: 'Ebene',
-    kapitel: CHAPTERS, bank: BANK, generatorList: GENERATORS,
-    bild: image, urlState: (spec: string) => (spec ? appUrl(spec) : null),
+    app: 'plane-groups', title: 'Symmetrie in der Ebene', short: 'Ebene',
+    chapter: CHAPTERS, bank: BANK, generatorList: GENERATORS,
+    image: image, urlState: (spec: string) => (spec ? appUrl(spec) : null),
   };
 }

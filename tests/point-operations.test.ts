@@ -22,7 +22,7 @@ const name = (h: string) => h.replace(/<sub>(?:<i>)?(\w)(?:<\/i>)?<\/sub>/g, '$1
 const index = (pg: PG, n: string) => { const i = OPERATIONS[pg].findIndex((o) => o.name === n); assert.ok(i >= 0, `${pg}: ${n}`); return i; };
 
 test('Gruppentafel 3m wie im Skript', () => {
-  const tab = notes.slice(notes.indexOf('<table class="tab tafel">'), notes.indexOf('</table>', notes.indexOf('<table class="tab tafel">')));
+  const tab = notes.slice(notes.indexOf('<table class="tab panel">'), notes.indexOf('</table>', notes.indexOf('<table class="tab panel">')));
   const rows = [...tab.matchAll(/<tr><th>(.*?)<\/th>(.*?)<\/tr>/g)].filter((m) => !m[1].includes('∘'))
     .map((m) => [name(m[1]), ...[...m[2].matchAll(/<td>(.*?)<\/td>/g)].map((x) => name(x[1]))]);
   assert.equal(rows.length, 6);
@@ -64,8 +64,8 @@ test('Erzeugte Fragen zu Untergruppen: Antworten und Hinweise nachgerechnet', ()
     const q = SUBGROUP.make(p);
     const pg = q.checkRun.pg;
     const set_ = (h: string) => name(h).replace(/[{}]/g, '').split(', ').map((x) => index(pg, x));
-    const sets = q.antworten.map(set_);
-    sets.forEach((s, i) => assert.equal(isGroup(pg, s), q.richtig.includes(i), `${p}: ${q.antworten[i]}`));
+    const sets = q.answers.map(set_);
+    sets.forEach((s, i) => assert.equal(isGroup(pg, s), q.correct.includes(i), `${p}: ${q.answers[i]}`));
     assert.deepEqual(sets[0], q.checkRun.set_, p);
     // jede Aussage „A ∘ B = C“ stimmt; in Hinweisen liegt C nicht in der Menge
     const check_ = (t: string, s: number[] | null) => {
@@ -76,7 +76,7 @@ test('Erzeugte Fragen zu Untergruppen: Antworten und Hinweise nachgerechnet', ()
       if (s) assert.ok(s.includes(index(pg, m[1])) && s.includes(index(pg, m[2])) && !s.includes(c), `${p}: ${t}`);
     };
     q.notes_.forEach((h, i) => { if (h) check_(h, sets[i]); });
-    check_(q.erklaerung, null);
+    check_(q.explanation, null);
     // keine äussere Eigenschaft verrät die richtige Antwort
     const memo = (s: number[]) => [s.length, s.filter((i) => OPERATIONS[pg][i].art === 'm').length, s.includes(0)];
     const mr = memo(sets[0]);
@@ -86,13 +86,13 @@ test('Erzeugte Fragen zu Untergruppen: Antworten und Hinweise nachgerechnet', ()
 
 test('Spiegelungen: Index = Richtung senkrecht zur Linie, mit den Achsen der App; in 6mm ⊥ bzw. ∥ zur Achse', () => {
   const st = startState();
-  const direction = (sys: System, v: Vec2) => { const c = cart(metric(st.gitter[sys]), v); return [c[0], -c[1]]; }; // y im Bild nach oben
+  const direction = (sys: System, v: Vec2) => { const c = cart(metric(st.lattice[sys]), v); return [c[0], -c[1]]; }; // y im Bild nach oben
   const axes: Record<string, Record<string, Vec2>> = {
-    rechteckig: { a: [1, 0], b: [0, 1] },
-    quadratisch: { a: [1, 0], b: [0, 1], 'a+b': [1, 1], 'a−b': [1, -1] },
+    rectangular: { a: [1, 0], b: [0, 1] },
+    square: { a: [1, 0], b: [0, 1], 'a+b': [1, 1], 'a−b': [1, -1] },
     hexagonal: { a1: [1, 0], a2: [0, 1], a3: [-1, -1] },
   };
-  const sys: Record<string, System> = { '2mm': 'rechteckig', '4mm': 'quadratisch', '6mm': 'hexagonal' };
+  const sys: Record<string, System> = { '2mm': 'rectangular', '4mm': 'square', '6mm': 'hexagonal' };
   for (const pg of (['2mm', '4mm', '6mm'] as PG[])) {
     const ms = OPERATIONS[pg].filter((o) => o.art === 'm');
     for (const o of ms) {
@@ -110,8 +110,8 @@ test('Spiegelungen: Index = Richtung senkrecht zur Linie, mit den Achsen der App
     }
   }
   // p3m1 hat die Spiegelungen m_ai⊥, p31m die Spiegelungen m_ai∥ (Skript Abschn. 4.4)
-  const angle = (g: string) => elements(group(g)).lines.filter((l) => l.art === 'spiegel')
-    .map((l) => { const d = direction('hexagonal', l.richtung); return Math.round(mod180((Math.atan2(d[1], d[0]) * 180) / Math.PI)); });
+  const angle = (g: string) => elements(group(g)).lines.filter((l) => l.art === 'mirror')
+    .map((l) => { const d = direction('hexagonal', l.direction); return Math.round(mod180((Math.atan2(d[1], d[0]) * 180) / Math.PI)); });
   const expected_ = (z: string) => OPERATIONS['6mm'].filter((o) => o.art === 'm' && o.char === z).map((o) => o.w).sort((x, y) => x - y);
   assert.deepEqual([...new Set(angle('p3m1'))].sort((x, y) => x - y), expected_('⊥'));
   assert.deepEqual([...new Set(angle('p31m'))].sort((x, y) => x - y), expected_('∥'));

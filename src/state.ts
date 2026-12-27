@@ -17,64 +17,64 @@ import type { System } from './plane-groups.ts';
 /**
  * Struktur im Modus „Gitter und Basis“ mit den Schaltern ihrer Tafeln: alle Motive der Basis.
  */
-export type StructureState = LatticeParams & { preset: string, basis: BasisEntry[], elemente: boolean, zelle: boolean, ae: boolean, bindungen: boolean };
+export type StructureState = LatticeParams & { preset: string, basis: BasisEntry[], elements: boolean, cell: boolean, au: boolean, bonds: boolean };
 /**
  * Entwurf im Modus „Muster entwerfen“ (#136): die Ebenengruppe (immer fest; ein eigenes Feld, nicht `gruppe` von
  * „Ebenengruppen“), das Gitter im System der Gruppe und je Bahn ein Vertreter (orbits.ts); elemente und ae sind
  * die Anzeigen von Tafel A.
  */
-export type DesignState = LatticeParams & { gruppe: string, basis: BasisEntry[], striche: Stroke[], elemente: boolean, ae: boolean, bindungen: boolean };
+export type DesignState = LatticeParams & { group: string, basis: BasisEntry[], strokes: Stroke[], elements: boolean, au: boolean, bonds: boolean };
 /**
  * Zustand der App (Felder siehe startzustand()).
  */
 export type AppState = {
-  modus: 'eg' | 'struktur' | 'entwurf';
-  gruppe: string;
-  punkt: Vec2;
-  elemente: boolean;
-  objekt: boolean;
-  ae: boolean;
-  zellen: number;
+  mode: 'group' | 'structure' | 'design';
+  group: string;
+  point: Vec2;
+  elements: boolean;
+  object: boolean;
+  au: boolean;
+  cells: number;
   /** 0: freie App, sonst Nummer der gezeigten Einheit */
   unit: number;
   form: string;
-  tapete: boolean;
+  wallpaper: boolean;
   zoomB: number;
   objectSize: number;
-  farben: boolean;
-  einrasten: boolean;
+  colors: boolean;
+  snap: boolean;
   zoomA: number;
-  ausschnitt: Viewport;
+  viewport: Viewport;
   orbit: boolean;
-  musterElemente: boolean;
-  herkunft: boolean;
-  erkl: string | null;
-  aufbau: number;
-  aeFuell: boolean;
-  schritt: number;
+  patternElements: boolean;
+  derivation: boolean;
+  explain: string | null;
+  buildUp: number;
+  aeFill: boolean;
+  step: number;
   aeParts: number[];
-  gitter: Record<System, LatticeParams>;
-  struktur: StructureState;
-  entwurf: DesignState;
+  lattice: Record<System, LatticeParams>;
+  structure: StructureState;
+  design: DesignState;
 };
 /** Schalter des Zustands (Wahrheitswerte in der Adresse). */
-export type ToggleField = 'elemente' | 'objekt' | 'ae' | 'farben' | 'einrasten' | 'musterElemente' | 'orbit' | 'aeFuell' | 'tapete';
+export type ToggleField = 'elements' | 'object' | 'au' | 'colors' | 'snap' | 'patternElements' | 'orbit' | 'aeFill' | 'wallpaper';
 /**
  * Mitte des Ausschnitts von Tafel A je Modus (Bruchkoordinaten der Zelle des Modus), nur im Speicher, nicht im Link
  * (Thomas, 13.11.2026, #162); null: um das Objekt bzw. das gewählte Motiv, sonst die Mitte der Zelle.
  */
-export type Viewport = { eg: Vec2 | null, struktur: Vec2 | null, entwurf: Vec2 | null };
-export type StructureToggleField = 'elemente' | 'zelle' | 'ae' | 'bindungen';
+export type Viewport = { group: Vec2 | null, structure: Vec2 | null, design: Vec2 | null };
+export type StructureToggleField = 'elements' | 'cell' | 'au' | 'bonds';
 
 
 /** Formen des Objekts (wie FORMEN in drawing.ts; tests/state.test.ts prüft die Übereinstimmung). */
-export const SHAPES = ['fahne', 'komma'];
+export const SHAPES = ['flag', 'comma'];
 
 /** Gittermetrik je Kristallsystem: b/a und γ (Grad). Frei nur, wo das System es erlaubt. */
 export const LATTICE_START: Record<System, LatticeParams> = ({
-  schiefwinklig: { ba: 1.25, gamma: 105 },
-  rechteckig: { ba: 1.35, gamma: 90 },
-  quadratisch: { ba: 1, gamma: 90 },
+  oblique: { ba: 1.25, gamma: 105 },
+  rectangular: { ba: 1.35, gamma: 90 },
+  square: { ba: 1, gamma: 90 },
   hexagonal: { ba: 1, gamma: 120 },
 } as Record<System, LatticeParams>);
 /**
@@ -88,25 +88,25 @@ export const LATTICE_RANGE: Record<'ba' | 'gamma', [number, number]> = {
 };
 /** Freie Gitterparameter je System. */
 export const FREE: Record<System, ('ba' | 'gamma')[]> = {
-  schiefwinklig: ['ba', 'gamma'],
-  rechteckig: ['ba'],
-  quadratisch: [],
+  oblique: ['ba', 'gamma'],
+  rectangular: ['ba'],
+  square: [],
   hexagonal: [],
 };
 
 /** Bereiche der Regler im Modus „Gitter und Basis“: die Gitterbereiche (GITTER_BEREICH) und die Grösse der Motive. */
-export const STRUCTURE_RANGE: Record<'ba' | 'gamma' | 'groesse', [number, number]> = { ...LATTICE_RANGE, groesse: [0.02, 1] };
+export const STRUCTURE_RANGE: Record<'ba' | 'gamma' | 'size', [number, number]> = { ...LATTICE_RANGE, size: [0.02, 1] };
 
 /** Schritte des Reglers für die Grösse der Motive: logarithmisch von STRUKTUR_BEREICH.groesse (Atome liegen meist zwischen 0,05 und 0,2); ein Schritt ändert die Grösse um 1,6 %, mehr als die Rundung auf drei Ziffern (höchstens 0,25 %), so läuft die Grösse im Zustand immer auf dieselbe Stellung zurück. */
 export const SIZE_STEPS = 250;
 /** Grösse zur Reglerstellung 0 … GROESSE_SCHRITTE, auf drei gültige Ziffern gerundet (kurze Adresse, Rücklauf stabil). */
 export function sizeFromSlider(notch: number) {
-  const [lo, hi] = STRUCTURE_RANGE.groesse;
+  const [lo, hi] = STRUCTURE_RANGE.size;
   return Number((lo * (hi / lo) ** (Math.min(Math.max(notch, 0), SIZE_STEPS) / SIZE_STEPS)).toPrecision(3));
 }
 /** Reglerstellung (ganzzahlig) zur Grösse. */
 export function sliderFromSize(size: number) {
-  const [lo, hi] = STRUCTURE_RANGE.groesse;
+  const [lo, hi] = STRUCTURE_RANGE.size;
   return Math.round(SIZE_STEPS * Math.log(Math.min(Math.max(size, lo), hi) / lo) / Math.log(hi / lo));
 }
 /** Höchste Nummer im Ablauf „Schritt für Schritt“ in Link und Speicher (die Anzeige begrenzt auf die Gruppe). */
@@ -117,13 +117,13 @@ export const BASIS_LIMIT = 48;
 export const ZOOM_RANGE: [number, number] = [0.5, 3];
 export const ZOOM_A_RANGE: [number, number] = [1, 8];
 export const OBJECT_RANGE: [number, number] = [0.5, 3];
-export const STRUCTURE_START = 'dreieck1';
+export const STRUCTURE_START = 'triangle1';
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
 /** Struktur im Modus „Gitter und Basis“ aus einer Vorgabe (presets.ts). */
 export function structureStart(id: string = STRUCTURE_START): StructureState {
   const v = ((preset(id) ?? preset(STRUCTURE_START)) as import('./presets.ts').Preset); // STRUKTUR_START gibt es
-  return { preset: v.id, ba: v.gitter.ba, gamma: v.gitter.gamma, basis: copy(v.basis), elemente: true, zelle: true, ae: false, bindungen: true };
+  return { preset: v.id, ba: v.lattice.ba, gamma: v.lattice.gamma, basis: copy(v.basis), elements: true, cell: true, au: false, bonds: true };
 }
 
 /** Gruppe des leeren Entwurfs. */
@@ -131,7 +131,7 @@ export const DESIGN_START = 'p4mm';
 /** Entwurf im Modus „Muster entwerfen“: leer, in der Gruppe ENTWURF_START mit dem Startgitter ihres Systems. */
 export function designStart(sym: string = DESIGN_START): DesignState {
   const latticeP = LATTICE_START[systemOf(sym)];
-  return { gruppe: sym, ba: latticeP.ba, gamma: latticeP.gamma, basis: [], striche: [], elemente: true, ae: false, bindungen: true };
+  return { group: sym, ba: latticeP.ba, gamma: latticeP.gamma, basis: [], strokes: [], elements: true, au: false, bonds: true };
 }
 
 /**
@@ -147,21 +147,21 @@ export const orbitWeight = (sym: string) => group(sym).ordering;
 export function latticeForGroup(ba: number, gamma: number, symbol: string): LatticeParams | null {
   const sys = systemOf(symbol);
   const near: (x: number, y: number, t: number) => boolean = (x, y, t) => Math.abs(x - y) <= t;
-  if (sys === 'schiefwinklig') return { ba, gamma: degrees(gamma) };
+  if (sys === 'oblique') return { ba, gamma: degrees(gamma) };
   if (!near(gamma, sys === 'hexagonal' ? 120 : 90, 0.005)) return null;
-  if (sys === 'rechteckig') return { ba, gamma: degrees(90) };
+  if (sys === 'rectangular') return { ba, gamma: degrees(90) };
   if (!near(ba, 1, 0.0005)) return null;
   return { ba: 1, gamma: degrees(sys === 'hexagonal' ? 120 : 90) };
 }
 /** Gleicht die Struktur (Gitter und Basis) noch ihrer Vorgabe? */
 export function likePreset(st: StructureState) {
   const v = preset(st.preset);
-  if (!v || Math.abs(v.gitter.ba - st.ba) > 1e-9 || Math.abs(v.gitter.gamma - st.gamma) > 1e-9 || v.basis.length !== st.basis.length) return false;
+  if (!v || Math.abs(v.lattice.ba - st.ba) > 1e-9 || Math.abs(v.lattice.gamma - st.gamma) > 1e-9 || v.basis.length !== st.basis.length) return false;
   return v.basis.every((e, i) => {
     const f = st.basis[i];
-    return e.motiv === f.motiv && (e.farbe ?? 0) === (f.farbe ?? 0) && Math.abs(e.p[0] - f.p[0]) < 1e-9 && Math.abs(e.p[1] - f.p[1]) < 1e-9
-      && Boolean(e.spiegel) === Boolean(f.spiegel) && Boolean(e.fuge) === Boolean(f.fuge)
-      && Math.abs((e.winkel ?? 0) - (f.winkel ?? 0)) < 1e-9 && Math.abs((e.groesse ?? MOTIFS[e.motiv].groesse) - (f.groesse ?? MOTIFS[f.motiv].groesse)) < 1e-9;
+    return e.motif === f.motif && (e.color ?? 0) === (f.color ?? 0) && Math.abs(e.p[0] - f.p[0]) < 1e-9 && Math.abs(e.p[1] - f.p[1]) < 1e-9
+      && Boolean(e.mirror) === Boolean(f.mirror) && Boolean(e.joint) === Boolean(f.joint)
+      && Math.abs((e.angle ?? 0) - (f.angle ?? 0)) < 1e-9 && Math.abs((e.size ?? MOTIFS[e.motif].size) - (f.size ?? MOTIFS[f.motif].size)) < 1e-9;
   });
 }
 
@@ -173,39 +173,39 @@ export const introSeen = (value_: string | null | undefined): Set<string> => new
 /** Startzustand. */
 export function startState(): AppState {
   return {
-    modus: 'eg',
+    mode: 'group',
     unit: 0, // 0: freie App; 1 … EINHEITEN.length: Einheit mit Skript, Experimenten und Fragen (unit.ts)
-    gruppe: 'p2mg',
-    punkt: [0.12, 0.31], // Objekt in allgemeiner Lage, Bruchkoordinaten
-    elemente: true, // Symmetrieelemente in Tafel A
-    objekt: true, // Objekt mit allen Bildern
-    ae: false, // asymmetrische Einheit
-    zellen: 1, // 1 oder 2 (2 × 2 Zellen) in Tafel A
-    form: 'fahne', // eine der FORMEN: Fähnchen oder Kreis mit Komma (ITA)
-    tapete: false, // Muster (Tafel B) als Tapete: ohne Zelle und Elemente, einfarbig
+    group: 'p2mg',
+    point: [0.12, 0.31], // Objekt in allgemeiner Lage, Bruchkoordinaten
+    elements: true, // Symmetrieelemente in Tafel A
+    object: true, // Objekt mit allen Bildern
+    au: false, // asymmetrische Einheit
+    cells: 1, // 1 oder 2 (2 × 2 Zellen) in Tafel A
+    form: 'flag', // eine der FORMEN: Fähnchen oder Kreis mit Komma (ITA)
+    wallpaper: false, // Muster (Tafel B) als Tapete: ohne Zelle und Elemente, einfarbig
     zoomB: 1, // Vergrösserung des Musters (Tafel B): kleinerer Ausschnitt, alles grösser (ZOOM_BEREICH)
     objectSize: 1, // Grösse des Objekts (Fähnchen, Komma) in beiden Tafeln (OBJ_BEREICH)
-    farben: true, // nach Blickrichtung färben
-    einrasten: true,
+    colors: true, // nach Blickrichtung färben
+    snap: true,
     zoomA: 1, // Zoom von Tafel A in allen Modi (ZOOM_A_BEREICH, zoomAusschnitt in drawing.ts; vorher die Lupe)
-    ausschnitt: { eg: null, struktur: null, entwurf: null }, // Mitte des Ausschnitts von Tafel A je Modus, nur im Speicher
+    viewport: { group: null, structure: null, design: null }, // Mitte des Ausschnitts von Tafel A je Modus, nur im Speicher
     orbit: false, // Bilder rund um die Zelle (wie in ITA), Rand ORBIT_RAND in drawing.ts
-    musterElemente: false, // Symmetrieelemente in Tafel B
-    herkunft: false, // „Herkunft der Elemente“: ein gewähltes Element zeigt, woher es kommt
-    erkl: null, // gewähltes Element (Schlüssel aus derivation.ts, z. B. „m;1/4,0;0,1“)
-    aufbau: 0, // Aufbau aus Erzeugenden: 0 aus, sonst Schritt 1, 2, …
-    aeFuell: false, // asymmetrische Einheit gefüllt und vervielfältigt
-    schritt: 0, // Schritt für Schritt: 0 aus, sonst Operation 1 … N der ITA-Liste, N + 1 Gittertranslationen
+    patternElements: false, // Symmetrieelemente in Tafel B
+    derivation: false, // „Herkunft der Elemente“: ein gewähltes Element zeigt, woher es kommt
+    explain: null, // gewähltes Element (Schlüssel aus derivation.ts, z. B. „m;1/4,0;0,1“)
+    buildUp: 0, // Aufbau aus Erzeugenden: 0 aus, sonst Schritt 1, 2, …
+    aeFill: false, // asymmetrische Einheit gefüllt und vervielfältigt
+    step: 0, // Schritt für Schritt: 0 aus, sonst Operation 1 … N der ITA-Liste, N + 1 Gittertranslationen
     aeParts: [], // angetippte Bedingungen der asymmetrischen Einheit (Nummern ab 0, aufsteigend)
-    gitter: JSON.parse(JSON.stringify(LATTICE_START)),
-    struktur: structureStart(), // Modus „Gitter und Basis“
-    entwurf: designStart(), // Modus „Muster entwerfen“
+    lattice: JSON.parse(JSON.stringify(LATTICE_START)),
+    structure: structureStart(), // Modus „Gitter und Basis“
+    design: designStart(), // Modus „Muster entwerfen“
   };
 }
 
 const SYMBOLE = new Set(PLANE_GROUPS.map((g) => g.symbol));
 const B = (v: boolean) => (v ? '1' : '0');
-const an = (s: string | null) => s === '1' || s === 'ja' || s === 'true';
+const an = (s: string | null) => s === '1' || s === 'yes' || s === 'true';
 /**
  * Zahl aus der Adresse („0.25“ oder Bruch „1/3“); fehlend, leer oder ausserhalb [lo, hi]: null. Für
  * Auswahlen (schritt, aufbau, Farbe) und Schutzgrenzen (Koordinaten); Regler: zahlBegrenzt.
@@ -255,39 +255,39 @@ const inBounds = (p: unknown) => numberPair(p) && (p as number[]).every((v) => M
  */
 export function checkState(z: AppState) {
   const s = startState();
-  if (!SYMBOLE.has(z.gruppe)) z.gruppe = s.gruppe;
-  if (z.modus !== 'eg' && z.modus !== 'struktur' && z.modus !== 'entwurf') z.modus = s.modus;
-  if (!inBounds(z.punkt)) z.punkt = s.punkt;
+  if (!SYMBOLE.has(z.group)) z.group = s.group;
+  if (z.mode !== 'group' && z.mode !== 'structure' && z.mode !== 'design') z.mode = s.mode;
+  if (!inBounds(z.point)) z.point = s.point;
   for (const [, f] of TOGGLES) if (typeof z[f] !== 'boolean') z[f] = s[f];
-  if (typeof z.herkunft !== 'boolean') z.herkunft = s.herkunft;
+  if (typeof z.derivation !== 'boolean') z.derivation = s.derivation;
   if (!SHAPES.includes(z.form)) z.form = s.form;
-  if (z.zellen !== 2) z.zellen = s.zellen;
+  if (z.cells !== 2) z.cells = s.cells;
   if (!Number.isInteger(z.unit) || z.unit < 0 || z.unit > UNITS.length) z.unit = s.unit;
-  if (!(typeof z.erkl === 'string' && EXPLAIN_PATTERN.test(z.erkl))) z.erkl = null;
-  if (!Number.isInteger(z.aufbau) || z.aufbau < 0 || z.aufbau > 20) z.aufbau = s.aufbau;
-  if (!Number.isInteger(z.schritt) || z.schritt < 0 || z.schritt > STEP_LIMIT) z.schritt = s.schritt;
+  if (!(typeof z.explain === 'string' && EXPLAIN_PATTERN.test(z.explain))) z.explain = null;
+  if (!Number.isInteger(z.buildUp) || z.buildUp < 0 || z.buildUp > 20) z.buildUp = s.buildUp;
+  if (!Number.isInteger(z.step) || z.step < 0 || z.step > STEP_LIMIT) z.step = s.step;
   // Ein gewähltes Element gibt es nur in „Herkunft der Elemente“ (Startwert, nicht umgedeutet)
-  if (!z.herkunft) z.erkl = null;
+  if (!z.derivation) z.explain = null;
   // „Schritt für Schritt“, Aufbau und „Herkunft der Elemente“ schliessen sich aus (eine Erklärung, Auswahl über Tafel A,
   // #162): zu zweit oder dritt ungültig, alle zum Startwert (Leitfaden Abschn. 5.2)
-  if (Number(z.schritt > 0) + Number(z.aufbau > 0) + Number(z.herkunft) > 1) {
-    z.schritt = s.schritt; z.aufbau = s.aufbau; z.herkunft = s.herkunft; z.erkl = s.erkl;
+  if (Number(z.step > 0) + Number(z.buildUp > 0) + Number(z.derivation) > 1) {
+    z.step = s.step; z.buildUp = s.buildUp; z.derivation = s.derivation; z.explain = s.explain;
   }
   z.zoomB = clamped(z.zoomB, ZOOM_RANGE) ?? s.zoomB;
   z.zoomA = clamped(z.zoomA, ZOOM_A_RANGE) ?? s.zoomA;
-  const from_ = ((z.ausschnitt && typeof z.ausschnitt === 'object' ? z.ausschnitt : {}) as Record<string, unknown>);
-  z.ausschnitt = { eg: null, struktur: null, entwurf: null };
-  for (const m of (['eg', 'struktur', 'entwurf'] as ('eg' | 'struktur' | 'entwurf')[])) {
+  const from_ = ((z.viewport && typeof z.viewport === 'object' ? z.viewport : {}) as Record<string, unknown>);
+  z.viewport = { group: null, structure: null, design: null };
+  for (const m of (['group', 'structure', 'design'] as ('group' | 'structure' | 'design')[])) {
     const p = from_[m];
-    if (inBounds(p)) z.ausschnitt[m] = (p as Vec2);
+    if (inBounds(p)) z.viewport[m] = (p as Vec2);
   }
   z.objectSize = clamped(z.objectSize, OBJECT_RANGE) ?? s.objectSize;
   // Bedingungen der asymmetrischen Einheit: Nummern der Gruppe, ohne Doppelte, aufsteigend
-  const partCount = group(z.gruppe).aeConditions.length;
+  const partCount = group(z.group).aeConditions.length;
   z.aeParts = Array.isArray(z.aeParts) ? [...new Set(z.aeParts.filter((i) => Number.isInteger(i) && i >= 0 && i < partCount))].sort((x, y) => x - y) : [];
-  z.gitter = checkLattice(z.gitter);
-  z.struktur = checkStructure(z.struktur) ?? structureStart();
-  z.entwurf = checkDesign(z.entwurf) ?? designStart();
+  z.lattice = checkLattice(z.lattice);
+  z.structure = checkStructure(z.structure) ?? structureStart();
+  z.design = checkDesign(z.design) ?? designStart();
   return z;
 }
 
@@ -337,12 +337,12 @@ export const STORAGE_VERSION = 5;
 export const storageState = (z: AppState) => ({ v: STORAGE_VERSION, z });
 
 /** Schalter in der Adresse: Schlüssel → Feld im Zustand. */
-const TOGGLES: [string, ToggleField][] = [['el', 'elemente'], ['obj', 'objekt'], ['ae', 'ae'], ['farb', 'farben'], ['rast', 'einrasten'], ['mel', 'musterElemente'], ['orbit', 'orbit'], ['fuell', 'aeFuell'], ['tap', 'tapete']];
+const TOGGLES: [string, ToggleField][] = [['el', 'elements'], ['obj', 'object'], ['au', 'au'], ['col', 'colors'], ['snap', 'snap'], ['pe', 'patternElements'], ['orbit', 'orbit'], ['fill', 'aeFill'], ['wall', 'wallpaper']];
 /**
  * „Darstellung“ und Einrasten gelten in allen Modi (Konzept „Muster entwerfen“, Schritt 3): dieselben Felder des
  * Zustands und dieselben Schlüssel im Link; die übrigen Schalter von SCHALTER gehören nur zu „Ebenengruppen“.
  */
-const COMMON_TOGGLES: [string, ToggleField][] = TOGGLES.filter(([k]) => ['farb', 'mel', 'tap', 'fuell', 'rast'].includes(k));
+const COMMON_TOGGLES: [string, ToggleField][] = TOGGLES.filter(([k]) => ['col', 'pe', 'wall', 'fill', 'snap'].includes(k));
 
 /**
  * Zoom beider Tafeln im Link, in allen Modi gleich (#162): `zoomA` (Tafel A), `zoomB` (Muster; vorher `zoom`, mit neuem
@@ -370,10 +370,10 @@ function readZoom(z: AppState, q: URLSearchParams) {
  */
 export function basisText(basis: BasisEntry[]) {
   return basis.map((e) => {
-    const parts = [e.motiv, String(e.farbe ?? 0), coordText(e.p[0]), coordText(e.p[1]), short(e.winkel ?? 0, 3)];
-    if (e.groesse !== undefined && Math.abs(e.groesse - MOTIFS[e.motiv].groesse) > 1e-9) parts.push(short(e.groesse, 4));
-    if (e.spiegel && chiral(e.motiv)) parts.push('m');
-    if (e.fuge && hasJoint(e.motiv)) parts.push('f');
+    const parts = [e.motif, String(e.color ?? 0), coordText(e.p[0]), coordText(e.p[1]), short(e.angle ?? 0, 3)];
+    if (e.size !== undefined && Math.abs(e.size - MOTIFS[e.motif].size) > 1e-9) parts.push(short(e.size, 4));
+    if (e.mirror && chiral(e.motif)) parts.push('m');
+    if (e.joint && hasJoint(e.motif)) parts.push('f');
     return parts.join(',');
   }).join(';');
 }
@@ -390,12 +390,12 @@ export function readBasis(text: string) {
     const [motif, color, x, y, angle, size] = fields;
     if (!Object.hasOwn(MOTIFS, motif ?? '')) continue;
     const f = num_(color, 0, 3); const px = num_(x, -1e3, 1e3); const py = num_(y, -1e3, 1e3);
-    const w = wrapAngle(num_(angle ?? '0', -Infinity, Infinity) ?? 0); const gr = size === undefined ? null : clampedNumber(size, ...STRUCTURE_RANGE.groesse);
+    const w = wrapAngle(num_(angle ?? '0', -Infinity, Infinity) ?? 0); const gr = size === undefined ? null : clampedNumber(size, ...STRUCTURE_RANGE.size);
     if (f === null || !Number.isInteger(f) || px === null || py === null) continue;
-    const e: BasisEntry = { motiv: motif, farbe: f, p: [px, py], winkel: degrees(w) };
-    if (gr !== null) e.groesse = gr;
-    if (mirrored && chiral(motif)) e.spiegel = true;
-    if (joint && hasJoint(motif)) e.fuge = true;
+    const e: BasisEntry = { motif: motif, color: f, p: [px, py], angle: degrees(w) };
+    if (gr !== null) e.size = gr;
+    if (mirrored && chiral(motif)) e.mirror = true;
+    if (joint && hasJoint(motif)) e.joint = true;
     out.push(e);
     if (out.length >= BASIS_LIMIT) break;
   }
@@ -422,15 +422,15 @@ function checkBasis(list: unknown[], weight: number): BasisEntry[] {
   for (const e of list) {
     if ((basis.length + 1) * weight > BASIS_LIMIT) break;
     if (!isObject(e)) continue;
-    const { motiv: motif, p } = e, color = e.farbe ?? 0, angle = e.winkel ?? 0;
-    const size = e.groesse === undefined ? undefined : clamped(e.groesse, STRUCTURE_RANGE.groesse);
+    const { motif: motif, p } = e, color = e.color ?? 0, angle = e.angle ?? 0;
+    const size = e.size === undefined ? undefined : clamped(e.size, STRUCTURE_RANGE.size);
     if (typeof motif !== 'string' || !Object.hasOwn(MOTIFS, motif) || !numberPair(p)) continue;
     if (typeof color !== 'number' || ![0, 1, 2, 3].includes(color) || typeof angle !== 'number' || !Number.isFinite(angle)) continue;
     if (size === null) continue;
     // gespiegelt nur, wenn ausdrücklich true und das Motiv chiral ist (sonst ohne Wirkung)
-    const mirror = e.spiegel === true && chiral(motif);
-    const joint = e.fuge === true && hasJoint(motif);
-    basis.push({ motiv: motif, farbe: color, p: [p[0], p[1]], winkel: degrees(wrapAngle(angle)), ...(size === undefined ? {} : { groesse: size }), ...(mirror ? { spiegel: true } : {}), ...(joint ? { fuge: true } : {}) });
+    const mirror = e.mirror === true && chiral(motif);
+    const joint = e.joint === true && hasJoint(motif);
+    basis.push({ motif: motif, color: color, p: [p[0], p[1]], angle: degrees(wrapAngle(angle)), ...(size === undefined ? {} : { size: size }), ...(mirror ? { mirror: true } : {}), ...(joint ? { joint: true } : {}) });
   }
   return basis;
 }
@@ -444,7 +444,7 @@ export function checkStructure(st: unknown): StructureState | null {
   // wie im Link (hashLesen): fehlt ba oder γ oder ist keine Zahl, gilt 1 bzw. 90°
   const ba = clamped(st.ba, STRUCTURE_RANGE.ba) ?? 1; const gamma = clamped(st.gamma, STRUCTURE_RANGE.gamma) ?? 90;
   const { preset } = st;
-  const display = { elemente: st.elemente !== false, zelle: st.zelle !== false, ae: st.ae === true, bindungen: st.bindungen !== false };
+  const display = { elements: st.elements !== false, cell: st.cell !== false, au: st.au === true, bonds: st.bonds !== false };
   const fromPreset = typeof preset === 'string' && PRESETS.some((v) => v.id === preset) ? preset : STRUCTURE_START;
   return { preset: fromPreset, ba, gamma: degrees(gamma), basis: checkBasis(st.basis, 1), ...display };
 }
@@ -458,8 +458,8 @@ export function checkStrokes(strokes: unknown): Stroke[] {
   const out: Stroke[] = [];
   for (const st of strokes) {
     if (!isObject(st) || !Array.isArray(st.points) || st.points.length < 2 || !st.points.every(inBounds)) continue;
-    const color = Number(st.farbe);
-    out.push({ points: st.points.map((p) => ([p[0], p[1]] as Vec2)), farbe: Number.isInteger(color) && color >= 0 && color < 4 ? color : 0 });
+    const color = Number(st.color);
+    out.push({ points: st.points.map((p) => ([p[0], p[1]] as Vec2)), color: Number.isInteger(color) && color >= 0 && color < 4 ? color : 0 });
   }
   let n = out.reduce((s, st) => s + st.points.length, 0);
   while (n > STROKE_LIMIT) n -= (out.shift() as Stroke).points.length;
@@ -474,23 +474,23 @@ export function checkStrokes(strokes: unknown): Stroke[] {
  */
 export function checkDesign(en: unknown): DesignState | null {
   if (!isObject(en) || !Array.isArray(en.basis)) return null;
-  const sym = en.gruppe;
+  const sym = en.group;
   if (typeof sym !== 'string' || !SYMBOLE.has(sym)) return null;
   const start = LATTICE_START[systemOf(sym)];
   const ba = clamped(en.ba, STRUCTURE_RANGE.ba) ?? start.ba; const gamma = clamped(en.gamma, STRUCTURE_RANGE.gamma) ?? start.gamma;
   const latticeP = latticeForGroup(ba, gamma, sym) ?? start;
-  return { gruppe: sym, ba: latticeP.ba, gamma: degrees(latticeP.gamma), basis: checkBasis(en.basis, orbitWeight(sym)), striche: checkStrokes(en.striche), elemente: en.elemente !== false, ae: en.ae === true, bindungen: en.bindungen !== false };
+  return { group: sym, ba: latticeP.ba, gamma: degrees(latticeP.gamma), basis: checkBasis(en.basis, orbitWeight(sym)), strokes: checkStrokes(en.strokes), elements: en.elements !== false, au: en.au === true, bonds: en.bonds !== false };
 }
 
-const STRUCTURE_TOGGLES: [string, StructureToggleField][] = [['sel', 'elemente'], ['szelle', 'zelle'], ['sae', 'ae'], ['sbind', 'bindungen']];
+const STRUCTURE_TOGGLES: [string, StructureToggleField][] = [['sel', 'elements'], ['scell', 'cell'], ['sau', 'au'], ['sbonds', 'bonds']];
 
 /**
  * Link-Adresse im Modus „Gitter und Basis“: immer die Vorgabe (v=…), damit „Zurücksetzen“ nach dem Öffnen des
  * Links zur richtigen Vorgabe führt; weicht die Struktur ab, dazu Gitter und Basis ausgeschrieben.
  */
 function structureHash(z: AppState, q: URLSearchParams) {
-  const st = z.struktur; const s0 = structureStart();
-  q.set('v', st.preset);
+  const st = z.structure; const s0 = structureStart();
+  q.set('p', st.preset);
   if (!likePreset(st)) {
     q.set('ba', short(st.ba, 3));
     q.set('gamma', short(st.gamma, 2));
@@ -507,13 +507,13 @@ function structureHash(z: AppState, q: URLSearchParams) {
  * Startgitter abweichen), Vertreter (basis, wenn es welche gibt), Anzeigen (el, ae, bind) und „Darstellung“.
  */
 function designHash(z: AppState, q: URLSearchParams) {
-  const en = z.entwurf; const s0 = designStart(); const sys = systemOf(en.gruppe); const start = LATTICE_START[sys];
-  q.set('g', en.gruppe);
+  const en = z.design; const s0 = designStart(); const sys = systemOf(en.group); const start = LATTICE_START[sys];
+  q.set('g', en.group);
   for (const k of FREE[sys]) if (Math.abs(en[k] - start[k]) > 1e-9) q.set(k, short(en[k], k === 'ba' ? 3 : 2));
   if (en.basis.length) q.set('basis', basisText(en.basis));
-  if (en.elemente !== s0.elemente) q.set('el', B(en.elemente));
-  if (en.ae !== s0.ae) q.set('ae', B(en.ae));
-  if (en.bindungen !== s0.bindungen) q.set('bind', B(en.bindungen));
+  if (en.elements !== s0.elements) q.set('el', B(en.elements));
+  if (en.au !== s0.au) q.set('au', B(en.au));
+  if (en.bonds !== s0.bonds) q.set('bonds', B(en.bonds));
   const s = startState();
   for (const [k, f] of COMMON_TOGGLES) if (z[f] !== s[f]) q.set(k, B(z[f]));
   zoomHash(z, q);
@@ -523,28 +523,28 @@ function designHash(z: AppState, q: URLSearchParams) {
 export function hashOf(z: AppState) {
   const s = startState();
   const q = new URLSearchParams();
-  q.set('m', z.modus);
-  if (z.unit) q.set('e', String(z.unit));
-  if (z.modus === 'struktur' || z.modus === 'entwurf') {
-    if (z.modus === 'struktur') structureHash(z, q); else designHash(z, q);
+  q.set('m', z.mode);
+  if (z.unit) q.set('u', String(z.unit));
+  if (z.mode === 'structure' || z.mode === 'design') {
+    if (z.mode === 'structure') structureHash(z, q); else designHash(z, q);
     return '#' + q.toString().replace(/%2F/g, '/').replace(/%3B/g, ';').replace(/%2C/g, ',');
   }
-  q.set('g', z.gruppe);
-  q.set('x', coordText(z.punkt[0]));
-  q.set('y', coordText(z.punkt[1]));
+  q.set('g', z.group);
+  q.set('x', coordText(z.point[0]));
+  q.set('y', coordText(z.point[1]));
   for (const [k, f] of TOGGLES) if (z[f] !== s[f]) q.set(k, B(z[f]));
-  if (z.zellen !== s.zellen) q.set('zellen', String(z.zellen));
+  if (z.cells !== s.cells) q.set('cells', String(z.cells));
   zoomHash(z, q);
-  if (z.objectSize !== s.objectSize) q.set('og', short(z.objectSize, 3));
+  if (z.objectSize !== s.objectSize) q.set('os', short(z.objectSize, 3));
   if (z.form !== s.form) q.set('form', z.form);
-  if (z.herkunft) q.set('herkunft', '1');
-  if (z.erkl) q.set('erkl', z.erkl);
-  if (z.aufbau > 0) q.set('aufbau', String(z.aufbau));
-  if (z.schritt > 0) q.set('schritt', String(z.schritt));
-  if (z.aeParts?.length) q.set('aet', z.aeParts.join(','));
-  const sys = systemOf(z.gruppe);
+  if (z.derivation) q.set('derivation', '1');
+  if (z.explain) q.set('explain', z.explain);
+  if (z.buildUp > 0) q.set('build', String(z.buildUp));
+  if (z.step > 0) q.set('step', String(z.step));
+  if (z.aeParts?.length) q.set('aup', z.aeParts.join(','));
+  const sys = systemOf(z.group);
   for (const k of FREE[sys]) {
-    const v = z.gitter[sys][k];
+    const v = z.lattice[sys][k];
     if (Math.abs(v - LATTICE_START[sys][k]) > 1e-9) q.set(k, short(v, 3));
   }
   // lesbar: Brüche (x=1/3) und Elementschlüssel (erkl=m;1/4,0;0,1)
@@ -559,14 +559,14 @@ function readHash(z: AppState, hash: string): boolean {
   // Struktur und Entwurf bleiben beim Öffnen eines Links erhalten (der Link des anderen Modus ändert sie nicht); die
   // Striche des Entwurfs stehen nicht im Link und bleiben auch im Entwurf erhalten (unten)
   // ebenso der Ausschnitt von Tafel A (nicht im Link, zoomLesen)
-  Object.assign(z, s, { gitter: JSON.parse(JSON.stringify(z.gitter ?? s.gitter)), struktur: z.struktur ?? s.struktur, entwurf: z.entwurf ?? s.entwurf, ausschnitt: z.ausschnitt ?? s.ausschnitt });
-  const e = num_(q.get('e'), 1, UNITS.length);
+  Object.assign(z, s, { lattice: JSON.parse(JSON.stringify(z.lattice ?? s.lattice)), structure: z.structure ?? s.structure, design: z.design ?? s.design, viewport: z.viewport ?? s.viewport });
+  const e = num_(q.get('u'), 1, UNITS.length);
   z.unit = e !== null && Number.isInteger(e) ? e : s.unit;
-  if (q.get('m') === 'eg') z.modus = 'eg';
-  if (q.get('m') === 'struktur') {
+  if (q.get('m') === 'group') z.mode = 'group';
+  if (q.get('m') === 'structure') {
     // Modus „Gitter und Basis“: Vorgabe, darauf Gitter und Basis aus dem Link
-    z.modus = 'struktur';
-    const st = structureStart(PRESETS.some((v) => v.id === q.get('v')) ? (q.get('v') as string) : STRUCTURE_START);
+    z.mode = 'structure';
+    const st = structureStart(PRESETS.some((v) => v.id === q.get('p')) ? (q.get('p') as string) : STRUCTURE_START);
     if (q.has('basis')) {
       st.basis = readBasis((q.get('basis') as string));
       st.ba = clampedNumber(q.get('ba'), ...STRUCTURE_RANGE.ba) ?? 1;
@@ -574,60 +574,60 @@ function readHash(z: AppState, hash: string): boolean {
     }
     for (const [k, f] of STRUCTURE_TOGGLES) if (q.has(k)) st[f] = an(q.get(k));
     for (const [k, f] of COMMON_TOGGLES) if (q.has(k)) z[f] = an(q.get(k));
-    z.struktur = st;
+    z.structure = st;
     readZoom(z, q);
     return true;
   }
-  if (q.get('m') === 'entwurf') {
+  if (q.get('m') === 'design') {
     // Modus „Muster entwerfen“: Gruppe, darauf Gitter und Vertreter aus dem Link; geprüft in pruefeEntwurf (über
     // zustandPruefen): unbekannte Gruppe oder ein Gitter, das nicht zum System passt, ergeben den Startwert
-    z.modus = 'entwurf';
+    z.mode = 'design';
     const sym = q.get('g');
     const known = sym !== null && SYMBOLE.has(sym);
     const en = designStart(known ? sym : DESIGN_START);
     if (known) { // unbekannte oder fehlende Gruppe: der leere Startentwurf, wie im Speicher (nicht umdeuten)
       en.ba = clampedNumber(q.get('ba'), ...STRUCTURE_RANGE.ba) ?? en.ba;
       en.gamma = degrees(clampedNumber(q.get('gamma'), ...STRUCTURE_RANGE.gamma) ?? en.gamma);
-      if (q.has('basis')) en.basis = readBasis((q.get('basis') as string)).slice(0, Math.floor(BASIS_LIMIT / orbitWeight(en.gruppe)));
-      if (q.has('el')) en.elemente = an(q.get('el'));
-      if (q.has('ae')) en.ae = an(q.get('ae'));
-      if (q.has('bind')) en.bindungen = an(q.get('bind'));
+      if (q.has('basis')) en.basis = readBasis((q.get('basis') as string)).slice(0, Math.floor(BASIS_LIMIT / orbitWeight(en.group)));
+      if (q.has('el')) en.elements = an(q.get('el'));
+      if (q.has('au')) en.au = an(q.get('au'));
+      if (q.has('bonds')) en.bonds = an(q.get('bonds'));
     }
     for (const [k, f] of COMMON_TOGGLES) if (q.has(k)) z[f] = an(q.get(k));
-    en.striche = checkStrokes(z.entwurf?.striche);
-    z.entwurf = en;
+    en.strokes = checkStrokes(z.design?.strokes);
+    z.design = en;
     readZoom(z, q);
     return true;
   }
   const g = q.get('g');
-  if (g !== null && SYMBOLE.has(g)) z.gruppe = g;
+  if (g !== null && SYMBOLE.has(g)) z.group = g;
   // Koordinaten einzeln: eine fehlende behält ihren Startwert
   const x = num_(q.get('x'), -1e6, 1e6); const y = num_(q.get('y'), -1e6, 1e6);
-  z.punkt = [x ?? s.punkt[0], y ?? s.punkt[1]];
+  z.point = [x ?? s.point[0], y ?? s.point[1]];
   for (const [k, f] of TOGGLES) if (q.has(k)) z[f] = an(q.get(k));
-  if (q.get('zellen') === '2') z.zellen = 2;
+  if (q.get('cells') === '2') z.cells = 2;
   readZoom(z, q);
-  z.objectSize = clampedNumber(q.get('og'), ...OBJECT_RANGE) ?? s.objectSize;
+  z.objectSize = clampedNumber(q.get('os'), ...OBJECT_RANGE) ?? s.objectSize;
   const form = q.get('form');
   if (form !== null && SHAPES.includes(form)) z.form = form;
-  if (q.has('herkunft')) z.herkunft = an(q.get('herkunft'));
-  const explain = q.get('erkl');
-  if (explain && EXPLAIN_PATTERN.test(explain)) z.erkl = explain;
-  const buildUp = num_(q.get('aufbau'), 0, 20);
-  if (buildUp !== null && Number.isInteger(buildUp)) z.aufbau = buildUp;
-  const step = num_(q.get('schritt'), 0, STEP_LIMIT);
-  if (step !== null && Number.isInteger(step)) z.schritt = step;
+  if (q.has('derivation')) z.derivation = an(q.get('derivation'));
+  const explain = q.get('explain');
+  if (explain && EXPLAIN_PATTERN.test(explain)) z.explain = explain;
+  const buildUp = num_(q.get('build'), 0, 20);
+  if (buildUp !== null && Number.isInteger(buildUp)) z.buildUp = buildUp;
+  const step = num_(q.get('step'), 0, STEP_LIMIT);
+  if (step !== null && Number.isInteger(step)) z.step = step;
   // Bedingungen der asymmetrischen Einheit: höchstens so viele, wie die Gruppe hat
-  const aet = q.get('aet');
+  const aet = q.get('aup');
   if (aet && /^\d(,\d)*$/.test(aet)) {
-    const partCount = group(z.gruppe).aeConditions.length;
+    const partCount = group(z.group).aeConditions.length;
     z.aeParts = [...new Set(aet.split(',').map(Number))].filter((i) => i < partCount).sort((a, b) => a - b);
   }
-  const sys = systemOf(z.gruppe);
-  z.gitter[sys] = { ...LATTICE_START[sys] };
+  const sys = systemOf(z.group);
+  z.lattice[sys] = { ...LATTICE_START[sys] };
   for (const k of FREE[sys]) {
     const v = clampedNumber(q.get(k), ...LATTICE_RANGE[k]);
-    if (v !== null) z.gitter[sys][k] = degrees(v); // ba oder gamma; grad() kennzeichnet nur
+    if (v !== null) z.lattice[sys][k] = degrees(v); // ba oder gamma; grad() kennzeichnet nur
   }
   return true;
 }

@@ -23,24 +23,24 @@ export type Op = { R: Mat2, t: Vec2 };
  */
 export type Kind = { art: '1' }
   | { art: 't', t: Vec2 }
-  | { art: 'dreh', n: number, sense: '+' | '-' | '', punkt: Vec2 }
-  | { art: 'spiegel' | 'gleit', richtung: Vec2, normale: Vec2, punkt: Vec2, gleit: Vec2 };
+  | { art: 'rot', n: number, sense: '+' | '-' | '', point: Vec2 }
+  | { art: 'mirror' | 'glide', direction: Vec2, normal: Vec2, point: Vec2, glide: Vec2 };
 /**
  * Ebenengruppe als Rechenobjekt (gruppe()).
  */
-export type Group = { data: PlaneGroup, ops: Op[], centr: Vec2[], alle: Op[], ordering: number, ae: Vec2[], aeConditions: Condition[],
+export type Group = { data: PlaneGroup, ops: Op[], centr: Vec2[], all: Op[], ordering: number, au: Vec2[], aeConditions: Condition[],
   wyckoff: Wyckoff[], opsText: string[], centrText: string[] | null, generatorNo: number[] };
 /** Drehpunkt in der Zelle mit der höchsten Zähligkeit an diesem Punkt. */
-export type RotationPoint = { punkt: Vec2, n: number };
+export type RotationPoint = { point: Vec2, n: number };
 /**
  * Spiegel- oder Gleitspiegellinie in der Zelle: punkt (Mitte des Abschnitts), richtung und normale
  * (ganzzahlig), gleit (Gleitkomponente, bei Spiegellinien [0, 0]), strecke (Abschnitt in der Zelle).
  */
-export type Line = { punkt: Vec2, richtung: Vec2, normale: Vec2, segment: [Vec2, Vec2], art: 'spiegel' | 'gleit', gleit: Vec2 };
+export type Line = { point: Vec2, direction: Vec2, normal: Vec2, segment: [Vec2, Vec2], art: 'mirror' | 'glide', glide: Vec2 };
 /**
  * Lage eines Punktes (lage()).
  */
-export type Position = { punkt: Vec2, wyckoff: Wyckoff, letter: string, zaehligkeit: number, symbol: string, freiheitsgrade: number, general: boolean };
+export type Position = { point: Vec2, wyckoff: Wyckoff, letter: string, multiplicity: number, symbol: string, degreesOfFreedom: number, general: boolean };
 
 const EPS = 1e-9;
 const nearby = (a: number, b: number, tol = 1e-6) => Math.abs(a - b) < tol;
@@ -172,11 +172,11 @@ const cache: Map<number, Group> = new Map();
  */
 export function group(id: string | number): Group {
   const data = planeGroup(id);
-  const there = cache.get(data.nr);
+  const there = cache.get(data.no);
   if (there) return there;
-  const { ops, alle: all, centr } = coreOperations(data.symbol);
+  const { ops, all: all, centr } = coreOperations(data.symbol);
   const g = {
-    data, ops, centr, alle: all, ordering: all.length, ae: coreAsymmetricUnit(data.symbol),
+    data, ops, centr, all: all, ordering: all.length, au: coreAsymmetricUnit(data.symbol),
     aeConditions: coreConditions(data.symbol),
     wyckoff: coreWyckoffPositions(data.symbol),
     opsText: ops.map(describe),
@@ -184,7 +184,7 @@ export function group(id: string | number): Group {
     generatorNo: coreGenerators(data.symbol).filter((e) => !matEqual(e.R, IDENTITY))
       .map((e) => ops.findIndex((op) => equalModLattice(op, e)) + 1),
   };
-  cache.set(data.nr, g);
+  cache.set(data.no, g);
   return g;
 }
 
@@ -196,7 +196,7 @@ export function generators(g: Group) {
 /** Punktgruppe: die Matrizen der Operationen ohne Translation. */
 export function pointGroup(g: Group) {
   const mats: Mat2[] = [];
-  for (const op of g.alle) if (!mats.some((M) => matEqual(M, op.R))) mats.push(op.R);
+  for (const op of g.all) if (!mats.some((M) => matEqual(M, op.R))) mats.push(op.R);
   const rot = Math.max(...mats.filter((M) => nearby(det(M), 1)).map(rotFoldness));
   const mirror = mats.some((M) => nearby(det(M), -1));
   let name = String(rot);
@@ -277,26 +277,26 @@ export function clipLinie(point: Vec2, direction: Vec2, box: [number, number, nu
  * (z. B. Drehpunkte an allen vier Ecken) sind eigene Einträge, wie im Diagramm der ITA. Von den Linien bleiben die,
  * die in der Zelle mehr als einen Punkt haben; strecke ist der Abschnitt in der Zelle, punkt seine Mitte.
  */
-export function elements(g: Group): { drehpunkte: RotationPoint[], lines: Line[] } {
-  const { drehpunkte: rotationPoints, straightLines } = coreElements(g.data.symbol);
+export function elements(g: Group): { rotationPoints: RotationPoint[], lines: Line[] } {
+  const { rotationPoints: rotationPoints, straightLines } = coreElements(g.data.symbol);
   const lines: Line[] = [];
   for (const l of straightLines) {
-    const segment = clipLinie(l.punkt, l.richtung);
+    const segment = clipLinie(l.point, l.direction);
     if (!segment || (nearby(segment[0][0], segment[1][0]) && nearby(segment[0][1], segment[1][1]))) continue;
     lines.push({
-      punkt: [(segment[0][0] + segment[1][0]) / 2, (segment[0][1] + segment[1][1]) / 2],
-      richtung: [l.richtung[0], l.richtung[1]], normale: [l.normale[0], l.normale[1]], segment, art: l.art, gleit: [l.gleit[0], l.gleit[1]],
+      point: [(segment[0][0] + segment[1][0]) / 2, (segment[0][1] + segment[1][1]) / 2],
+      direction: [l.direction[0], l.direction[1]], normal: [l.normal[0], l.normal[1]], segment, art: l.art, glide: [l.glide[0], l.glide[1]],
     });
   }
   // Feste Reihenfolge, weil „Herkunft der Elemente“ die Elemente auflistet und je Klasse gleichwertiger das erste nennt:
   // parallele Linien beieinander (Richtungen wie bei symcrys), darin die ursprungsnächste zuerst
-  const directions = [...new Set(lines.map((l) => String(l.richtung)))];
+  const directions = [...new Set(lines.map((l) => String(l.direction)))];
   /** @param l Abstand vom Ursprung, in Einheiten der Koordinaten */
-  const distance = (l: Line) => Math.abs(l.richtung[0] * l.punkt[1] - l.richtung[1] * l.punkt[0]);
-  lines.sort((a, b) => directions.indexOf(String(a.richtung)) - directions.indexOf(String(b.richtung)) || distance(a) - distance(b));
+  const distance = (l: Line) => Math.abs(l.direction[0] * l.point[1] - l.direction[1] * l.point[0]);
+  lines.sort((a, b) => directions.indexOf(String(a.direction)) - directions.indexOf(String(b.direction)) || distance(a) - distance(b));
   return {
-    drehpunkte: rotationPoints.map((d) => ({ punkt: ([d.punkt[0], d.punkt[1]] as Vec2), n: d.n }))
-      .sort((a, b) => a.punkt[0] - b.punkt[0] || a.punkt[1] - b.punkt[1]),
+    rotationPoints: rotationPoints.map((d) => ({ point: ([d.point[0], d.point[1]] as Vec2), n: d.n }))
+      .sort((a, b) => a.point[0] - b.point[0] || a.point[1] - b.point[1]),
     lines,
   };
 }
@@ -320,7 +320,7 @@ const TOL_EXACT = 1e-9;
  */
 export function stabilizer(g: Group, p: Vec2, tol = TOL_EXACT): Op[] {
   return coreSiteSymmetry(g.data.symbol, p, tol).map((i) => {
-    const op = g.alle[i];
+    const op = g.all[i];
     const q = applyTo(op, p);
     return { R: op.R, t: [op.t[0] - Math.round(q[0] - p[0]), op.t[1] - Math.round(q[1] - p[1])] };
   });
@@ -347,8 +347,8 @@ export function pos(g: Group, p: Vec2, tol = TOL_POSITION): Position {
   const wyckoff = g.wyckoff.find((w) => w.b === l.letter);
   if (!wyckoff) throw new Error(t(`keine Wyckoff-Lage ${l.letter} in ${g.data.symbol}`, `no Wyckoff position ${l.letter} in ${g.data.symbol}`));
   return {
-    punkt: (l.punkt.map(mod1) as Vec2), wyckoff, letter: l.letter, zaehligkeit: l.zaehligkeit,
-    symbol: l.symbol, freiheitsgrade: l.freiheitsgrade, general: l.zaehligkeit === g.ordering,
+    point: (l.point.map(mod1) as Vec2), wyckoff, letter: l.letter, multiplicity: l.multiplicity,
+    symbol: l.symbol, degreesOfFreedom: l.degreesOfFreedom, general: l.multiplicity === g.ordering,
   };
 }
 

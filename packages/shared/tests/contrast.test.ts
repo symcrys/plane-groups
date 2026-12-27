@@ -58,7 +58,7 @@ const PAIRS: Pair[] = [
   pair('Balken accent auf line', 'accent', 'line', THRESHOLD.graphic),
 ];
 
-for (const [schema, f] of ([['hell', LIGHT], ['dunkel', DARK]] as const)) {
+for (const [schema, f] of ([['light', LIGHT], ['dark', DARK]] as const)) {
   test(`Kontraste der Farben, ${schema}`, () => {
     const error: string[] = [];
     for (const { name, fg, bg, expected_ } of PAIRS) {

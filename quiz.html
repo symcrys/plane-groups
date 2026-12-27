@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-app="ebenen">
+<html lang="en" data-app="plane-groups">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -58,7 +58,7 @@
   <div class="headtools">
     <a class="linkcopy" href="notes.html" data-de="Skript">Notes</a>
     <a class="linkcopy" href="index.html" data-de="Zur App">To the app</a>
-    <button type="button" class="linkcopy sprache" data-lang-switch lang="de" data-de-lang="en" data-de="English">Deutsch</button>
+    <button type="button" class="linkcopy language" data-lang-switch lang="de" data-de-lang="en" data-de="English">Deutsch</button>
   </div>
 </header>
 
@@ -67,21 +67,21 @@
   <section id="start" aria-labelledby="start-title">
     <h2 id="start-title">Quiz</h2>
     <p class="lead" data-de="Prüfen Sie, ob Sie die Lernziele des Skripts erreichen. Nach jeder Antwort sehen Sie eine Erklärung und den passenden Abschnitt im Skript.">Check whether you reach the learning objectives of the lecture notes. After each answer you see an explanation and the matching section of the notes.</p>
-    <div class="card leer" id="leer" hidden>
+    <div class="card empty" id="empty" hidden>
       <h3 data-de="Noch keine Fragen">No questions yet</h3>
       <p data-de="Die Fragen werden gerade geprüft und erscheinen hier, sobald sie freigegeben sind.">The questions are being reviewed and will appear here once they are approved.</p>
     </div>
-    <form id="auswahl">
+    <form id="selection">
       <fieldset class="card">
         <legend class="sr" data-de="Stufe">Level</legend>
         <h3 data-de="Stufe">Level</h3>
-        <div class="stufen" id="stufen"></div>
+        <div class="levels" id="levels"></div>
         <p class="hint" data-de="Stufe 3 bedeutet mehr Stoff, nicht unbedingt schwierigere Fragen: Sie nimmt die Vertiefungen des Skripts dazu. Eine Bildfrage der Stufe 1 kann deshalb anspruchsvoller sein als eine Frage der Stufe 3.">Level 3 means more material, not necessarily harder questions: it adds the in-depth parts of the notes. A picture question of level 1 can therefore be more demanding than a question of level 3.</p>
       </fieldset>
       <fieldset class="card">
         <legend class="sr" data-de="Kapitel">Chapters</legend>
         <h3 data-de="Kapitel">Chapters</h3>
-        <div class="chips" id="kapitel"></div>
+        <div class="chips" id="chapter"></div>
         <p class="hint" data-de="Ausgegraute Kapitel haben in dieser Stufe noch keine Fragen.">Greyed-out chapters have no questions at this level yet.</p>
       </fieldset>
       <div class="card">
@@ -92,63 +92,63 @@
             <label><input type="radio" name="anzahl" value="10" checked><span>10</span></label>
             <label><input type="radio" name="anzahl" value="20"><span>20</span></label>
           </div>
-          <button class="btn" type="submit" id="los" data-de="Quiz starten">Start quiz</button>
+          <button class="btn" type="submit" id="go" data-de="Quiz starten">Start quiz</button>
         </div>
       </div>
     </form>
-    <div class="vorschau" id="vorschau" hidden>
-      <label class="schalter"><input type="checkbox" id="entwurf-schalter"> <span data-de="Auch ungeprüfte Fragen zeigen">Also show unreviewed questions</span></label>
-      <p class="hint" id="entwurf-hinweis"></p>
+    <div class="preview" id="preview" hidden>
+      <label class="switch"><input type="checkbox" id="design-switch"> <span data-de="Auch ungeprüfte Fragen zeigen">Also show unreviewed questions</span></label>
+      <p class="hint" id="design-note"></p>
     </div>
-    <div class="card" id="stand-card">
-      <h3><span data-de="Ihr Stand ·">Your progress ·</span> <span id="stand-stufe"></span></h3>
-      <ul class="stand" id="stand"></ul>
+    <div class="card" id="snapshot-card">
+      <h3><span data-de="Ihr Stand ·">Your progress ·</span> <span id="snapshot-level"></span></h3>
+      <ul class="snapshot" id="snapshot"></ul>
       <p class="hint"><span data-de="Gezählt werden die Fragen der gewählten Stufe und der Stufen darunter, wie in der Auswahl oben, und davon die, deren letzte Antwort richtig war. Der Stand wird nur in diesem Browser gespeichert.">Counted are the questions of the chosen level and the levels below, as selected above, and of these the ones whose last answer was correct. Progress is stored only in this browser.</span> <button class="linkbtn" type="button" id="reset" data-de="Zurücksetzen">Reset</button></p>
     </div>
   </section>
 
   <!-- Frage -->
-  <section id="frage-view" hidden aria-live="polite">
-    <div class="kopf">
-      <div class="fort" aria-hidden="true"><i id="fort"></i></div>
-      <span id="zaehler"></span>
-      <span class="tag" id="tag-kap"></span>
-      <span class="tag" id="tag-stufe"></span>
-      <span class="tag entwurf" id="tag-entwurf" hidden data-de="Entwurf">Draft</span>
-      <button class="linkbtn abbrechen" type="button" id="abbrechen" data-de="Quiz beenden">End quiz</button>
+  <section id="question-view" hidden aria-live="polite">
+    <div class="header">
+      <div class="continue" aria-hidden="true"><i id="continue"></i></div>
+      <span id="counter"></span>
+      <span class="tag" id="tag-ch"></span>
+      <span class="tag" id="tag-level"></span>
+      <span class="tag design" id="tag-design" hidden data-de="Entwurf">Draft</span>
+      <button class="linkbtn cancel" type="button" id="cancel" data-de="Quiz beenden">End quiz</button>
     </div>
-    <p class="frage" id="frage"></p>
-    <p class="mehrfach-hinweis" id="mehrfach" hidden data-de="Mehrere Antworten können richtig sein. Wählen Sie alle zutreffenden aus.">Several answers may be correct. Select all that apply.</p>
-    <figure class="bild" id="bild" hidden><div class="fig-art"></div></figure>
-    <ul class="antworten" id="antworten"></ul>
-    <div class="aktionen">
-      <button class="btn" type="button" id="pruefen" hidden data-de="Antwort prüfen">Check answer</button>
+    <p class="question" id="question"></p>
+    <p class="multiple-note" id="multiple" hidden data-de="Mehrere Antworten können richtig sein. Wählen Sie alle zutreffenden aus.">Several answers may be correct. Select all that apply.</p>
+    <figure class="image" id="image" hidden><div class="fig-art"></div></figure>
+    <ul class="answers" id="answers"></ul>
+    <div class="acts">
+      <button class="btn" type="button" id="check" hidden data-de="Antwort prüfen">Check answer</button>
     </div>
-    <div class="rueck" id="rueck" hidden>
-      <h3 id="urteil"></h3>
-      <div class="warum" id="warum"></div>
-      <p id="erklaerung"></p>
-      <p class="lernziel" id="lernziel"></p>
+    <div class="back" id="back" hidden>
+      <h3 id="verdict"></h3>
+      <div class="why" id="why"></div>
+      <p id="explanation"></p>
+      <p class="learningGoal" id="learningGoal"></p>
       <p class="links" id="links"></p>
-      <p class="quelle" id="quelle"></p>
-      <div class="aktionen"><button class="btn" type="button" id="weiter" data-de="Weiter">Next</button></div>
+      <p class="source" id="source"></p>
+      <div class="acts"><button class="btn" type="button" id="next" data-de="Weiter">Next</button></div>
     </div>
   </section>
 
   <!-- Auswertung -->
-  <section id="ende" hidden aria-labelledby="ende-title">
-    <h2 id="ende-title" data-de="Auswertung">Results</h2>
+  <section id="end" hidden aria-labelledby="end-title">
+    <h2 id="end-title" data-de="Auswertung">Results</h2>
     <div class="card">
-      <p class="ergebnis" id="ergebnis"></p>
-      <ul class="stand" id="ende-kap"></ul>
+      <p class="result" id="result"></p>
+      <ul class="snapshot" id="end-ch"></ul>
     </div>
-    <div class="card" id="falsch-card">
+    <div class="card" id="wrong-card">
       <h3 data-de="Zum Nachlesen">To read up</h3>
-      <ol class="falschliste" id="falschliste"></ol>
+      <ol class="wrongList" id="wrongList"></ol>
     </div>
     <div class="row">
-      <button class="btn" type="button" id="wiederholen" data-de="Falsch beantwortete wiederholen">Repeat the wrong ones</button>
-      <button class="btn zweit" type="button" id="neu" data-de="Neues Quiz">New quiz</button>
+      <button class="btn" type="button" id="retry" data-de="Falsch beantwortete wiederholen">Repeat the wrong ones</button>
+      <button class="btn second" type="button" id="fresh" data-de="Neues Quiz">New quiz</button>
     </div>
   </section>
 </main>

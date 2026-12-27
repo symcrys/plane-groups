@@ -21,13 +21,13 @@ const VERSION = (readFileSync(join(ROOT, 'src/version.ts'), 'utf8').match(/VERSI
 
 const EDITIONS = [
   // ?lang= legt die Sprache fest; sonst leitet die Seite auf die Fassung der gespeicherten Sprache um
-  { page: 'notes.html?lang=en', out: OUT, titel: 'Symmetry in the Plane' },
-  { page: 'notes.de.html?lang=de', out: OUT.replace(/(\.pdf)?$/, '.de.pdf'), titel: 'Symmetrie in der Ebene' },
+  { page: 'notes.html?lang=en', out: OUT, title: 'Symmetry in the Plane' },
+  { page: 'notes.de.html?lang=de', out: OUT.replace(/(\.pdf)?$/, '.de.pdf'), title: 'Symmetrie in der Ebene' },
 ];
 
-for (const { page, out, titel: title } of EDITIONS) {
-  const { anzahl: count, fehler: error } = await notesPDF({
-    root: join(ROOT, 'dist'), out, base: BASE, titel: title, page, version: VERSION,
+for (const { page, out, title: title } of EDITIONS) {
+  const { count: count, error: error } = await notesPDF({
+    root: join(ROOT, 'dist'), out, base: BASE, title: title, page, version: VERSION,
     // vorbereiten: async (page) => { … interaktive Abbildungen in einen festen Zustand bringen … },
     interactive: [],
   }).catch((e) => { console.error(e); process.exit(1); });

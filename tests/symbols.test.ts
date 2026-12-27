@@ -28,7 +28,7 @@ function price(sig: string) {
 const sorted = (a: number[]) => [...a].sort((x, y) => y - x);
 
 test('jede Punktgruppe hat ein Schoenflies-Symbol', () => {
-  for (const g of PLANE_GROUPS) assert.ok(SCHOENFLIES[g.punktgruppe], g.punktgruppe);
+  for (const g of PLANE_GROUPS) assert.ok(SCHOENFLIES[g.pointGroup], g.pointGroup);
   assert.equal(Object.keys(SCHOENFLIES).length, 10);
 });
 

@@ -13,13 +13,13 @@
 // `ohne` nennt weitere Ausnahmen der App als CSS-Selektoren (anders als bei pruefeTooltips, das IDs nimmt).
 
 /** Selektoren der Ausnahmen; ein Element in einem solchen Element ist ebenfalls ausgenommen. */
-export const EXCEPTIONS = ['a[href]', 'summary', '.intro-x', 'button[aria-label$="schliessen"]', '.exportknopf', '.exportmenue', '.ablauf-inhalt'];
+export const EXCEPTIONS = ['a[href]', 'summary', '.intro-x', 'button[aria-label$="close"]', '.exportknopf', '.exportmenue', '.walkthrough-content'];
 
 /**
  * Sichtbare Bedienelemente ohne Tooltip, als kurze Beschreibung („button#id „Text““).
  * aufklappen: alle Abschnitte (details) öffnen, damit auch ihr Inhalt geprüft wird (Standard ja).
  */
-export async function missingTooltips(page: import('playwright').Page, { ohne: without = [], expand = true }: { ohne?: string[], expand?: boolean } = {}): Promise<string[]> {
+export async function missingTooltips(page: import('playwright').Page, { without: without = [], expand = true }: { without?: string[], expand?: boolean } = {}): Promise<string[]> {
   return page.evaluate(({ exceptions, expand }) => {
     if (expand) for (const d of document.querySelectorAll('details')) (d as HTMLDetailsElement).open = true;
     const visible = (e: Element) => {

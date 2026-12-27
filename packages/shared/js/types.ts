@@ -27,20 +27,20 @@ export type Mat2 = [Vec2, Vec2];
 export type Mat3 = [Vec3, Vec3, Vec3];
 
 /** Richtung [uvw]: Komponenten bezüglich der Gittervektoren a, b, c. */
-export type Richtung = Vec3 & { readonly __kind: 'richtung' };
+export type Richtung = Vec3 & { readonly __kind: 'direction' };
 /** Flächennormale (hkl): Millersche Indizes, Komponenten bezüglich des reziproken Gitters. */
-export type Normal = Vec3 & { readonly __kind: 'normale' };
+export type Normal = Vec3 & { readonly __kind: 'normal' };
 
 /** Winkel in Grad. */
-export type Degrees = number & { readonly __unit: 'grad' };
+export type Degrees = number & { readonly __unit: 'degrees' };
 /** Winkel im Bogenmass. */
-export type Radians = number & { readonly __unit: 'bogenmass' };
+export type Radians = number & { readonly __unit: 'radians' };
 
 /**
  * Koordinaten bezüglich der Gittervektoren (Bruchkoordinaten).
  */
-export type Fractional<V> = V & { readonly __coord: 'fraktional' };
+export type Fractional<V> = V & { readonly __coord: 'fractional' };
 /**
  * Kartesische Koordinaten (orthonormale Achsen).
  */
-export type Cartesian<V> = V & { readonly __coord: 'kartesisch' };
+export type Cartesian<V> = V & { readonly __coord: 'cartesian' };

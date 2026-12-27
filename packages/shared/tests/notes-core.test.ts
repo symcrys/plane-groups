@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { sectionLinks, notesOutline, checkSectionLinks } from '../js/notes-core.ts';
 
 const numbers = (t: string) => sectionLinks(t).map((x) => x.number_);
-const texts = (t: string) => sectionLinks(t).map((x) => t.slice(x.start, x.ende));
+const texts = (t: string) => sectionLinks(t).map((x) => t.slice(x.start, x.end));
 
 test('abschnittsverweise: Formen eines Verweises', () => {
   assert.deepEqual(texts('wie in Abschnitt 4.2 gezeigt'), ['Abschnitt 4.2']);
@@ -28,18 +28,18 @@ test('abschnittsverweise: keine Verweise auf andere Werke', () => {
 });
 
 const HTML = `<!doctype html><html><body>
-<nav class="toc"><ol><li><a href="#k1"><span class="nr">1</span>Eins</a><ol><li><a href="#a">A</a></li></ol></li></ol></nav>
+<nav class="toc"><ol><li><a href="#k1"><span class="no">1</span>Eins</a><ol><li><a href="#a">A</a></li></ol></li></ol></nav>
 <main><article>
-<section id="aufbau"><h2>So ist das Skript aufgebaut</h2><p>Abschnitt 9.9 hier nicht, weil ohne Nummer?</p></section>
-<section id="k1"><h2><span class="nr">1</span>Eins</h2>
+<section id="buildUp"><h2>So ist das Skript aufgebaut</h2><p>Abschnitt 9.9 hier nicht, weil ohne Nummer?</p></section>
+<section id="k1"><h2><span class="no">1</span>Eins</h2>
   <p>Einleitung, siehe Abschnitt 1.2 und <a href="https://x/notes.html#y">Skript, Abschnitt 7.7</a>.</p>
   <section id="a"><h3>Erster &amp; bester</h3><p>Text<br>mehr <img src="x.png" alt=""></p></section>
-  <div class="box vertiefung"><h4>Vertiefung</h4><p>Kein Abschnitt.</p></div>
-  <section id="b" data-level="vertiefung" data-id="x"><h3>Zweiter</h3><p>Vgl. Abschn.&nbsp;1.1 und Abschnitt 1.3.</p>
+  <div class="box advanced"><h4>Vertiefung</h4><p>Kein Abschnitt.</p></div>
+  <section id="b" data-level="advanced" data-id="x"><h3>Zweiter</h3><p>Vgl. Abschn.&nbsp;1.1 und Abschnitt 1.3.</p>
     <figure><svg viewBox="0 0 10 10"><text x="1" y="1">Abschnitt 1.1</text><path d="M0 0" /></svg></figure></section>
-  <div class="quellen"><ul><li>Hoffmann (2016), Abschn. 4.2</li><li>Kleber Abschnitt 5.5</li></ul></div>
+  <div class="sources"><ul><li>Hoffmann (2016), Abschn. 4.2</li><li>Kleber Abschnitt 5.5</li></ul></div>
 </section>
-<section id="k2"><h2><span class="nr">2</span>Zwei</h2>
+<section id="k2"><h2><span class="no">2</span>Zwei</h2>
   <section id="c"><h3>Dritter</h3><p>Hoffmann zeigt das anders (Abschnitt 2.1). Doppelt: Abschnitt 1.1 „Erster &amp; bester“.</p></section>
   <section class=x><h3>Ohne id</h3><p>Wie in Abschnitt <b>1.1</b>.</p></section>
 </section>
@@ -47,7 +47,7 @@ const HTML = `<!doctype html><html><body>
 
 test('skriptGliederung: Nummern je Kapitel, Vertiefungen zählen mit', () => {
   const { numbers: n, text } = notesOutline(HTML);
-  assert.deepEqual([...n].map(([k, v]) => `${k} ${v.id} ${v.titel}`), ['1.1 a Erster & bester', '1.2 b Zweiter', '2.1 c Dritter', '2.2  Ohne id']);
+  assert.deepEqual([...n].map(([k, v]) => `${k} ${v.id} ${v.title}`), ['1.1 a Erster & bester', '1.2 b Zweiter', '2.1 c Dritter', '2.2  Ohne id']);
   assert.ok(!text.includes('7.7') && !text.includes('4.2') && !text.includes('5.5'), 'Links und Quellen sind gesperrt');
   assert.equal(text.match(/Abschnitt 1\.1/g)?.length, 1, 'Text in SVG ist gesperrt (nur der Verweis in Abschnitt 2.1 zählt)');
 });

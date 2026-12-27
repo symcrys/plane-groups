@@ -28,14 +28,14 @@ function imageSVG(spec: string, opt: import('crystallography-shared/js/quiz-core
   return withFont(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520">${imageContent(spec, col, opt) ?? ''}</svg>`, FONTS);
 }
 
-export function moodleXML({ entwurf: design = false }: { entwurf?: boolean } = {}) {
-  return moodleXMLCommon({ bank: BANK, generatorList: GENERATORS, kapitel: CHAPTERS, course: t('Symmetrie in der Ebene', 'Symmetry in the Plane'), imageSVG, entwurf: design });
+export function moodleXML({ design: design = false }: { design?: boolean } = {}) {
+  return moodleXMLCommon({ bank: BANK, generatorList: GENERATORS, chapter: CHAPTERS, course: t('Symmetrie in der Ebene', 'Symmetry in the Plane'), imageSVG, design: design });
 }
 
 if (CALL) {
-  const design = args.includes('--entwurf');
+  const design = args.includes('--design');
   const target_ = args.find((a, i) => !a.startsWith('--') && !(li >= 0 && i === li + 1)) || 'quiz-moodle.xml';
-  const { xml, anzahl: count } = moodleXML({ entwurf: design });
+  const { xml, count: count } = moodleXML({ design: design });
   writeFileSync(target_, xml);
   console.log(`${count} Fragen nach ${target_} geschrieben${design ? ' (mit Entwürfen)' : ''}.`);
 }

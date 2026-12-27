@@ -28,12 +28,12 @@ test('fehlendeTooltips: meldet nur Bedienelemente ohne Tooltip, die keine Ausnah
   try {
     const p = await b.newPage();
     await p.goto(url);
-    await p.waitForSelector('body[data-bereit]');
+    await p.waitForSelector('body[data-ready]');
     // nicht gemeldet: Knöpfe mit Tooltip (auch gesperrt, ohne id, im Code erzeugt, in Abschnitten), Link, Experiment
     // (geprüft im Bereich #tipprobe; die übrigen Karten der Testseite dienen anderen Tests)
     const inRange = (l: string[]) => l.filter((x) => x.includes('#tipprobe'));
     assert.deepEqual(inRange(await missingTooltips(p)), ['button in #tipprobe „Fehlt“']);
-    assert.deepEqual(inRange(await missingTooltips(p, { ohne: ['[data-art="b"]'] })), []);
+    assert.deepEqual(inRange(await missingTooltips(p, { without: ['[data-art="b"]'] })), []);
   } finally { await b.close(); }
 });
 
@@ -47,8 +47,8 @@ for (const [name, art] of ([['Chromium', chromium], ['Firefox', firefox], ['WebK
     try {
       const p = await b.newPage();
       await p.goto(url);
-      await p.waitForSelector('body[data-bereit]');
-      const box = ((await p.locator('#gesperrt').boundingBox()) as { x: number, y: number, width: number, height: number });
+      await p.waitForSelector('body[data-ready]');
+      const box = ((await p.locator('#locked').boundingBox()) as { x: number, y: number, width: number, height: number });
       await p.mouse.move(box.x - 20, box.y - 20);
       await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
       await p.waitForFunction(() => document.getElementById('tip')?.hidden === false, null, { timeout: 3000 }).catch(() => {});

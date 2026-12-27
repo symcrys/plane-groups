@@ -10,8 +10,8 @@ import type { HelpText } from './help-page.ts';
 /** Überblick: Teile der App und die Familie (eine neue App ergänzt sich dort, Leitfaden Abschn. 10), nach dem Zweck der App. */
 export const OVERVIEW: readonly HelpText[] = [
   {
-    id: 'teile',
-    titel: t('App, Skript, Quiz und Hilfe', 'App, notes, quiz and help'),
+    id: 'parts',
+    title: t('App, Skript, Quiz und Hilfe', 'App, notes, quiz and help'),
     text: t(`<p>Die <b>App</b> ist eine Werkbank: In der Seitenleiste wählt man, was dargestellt wird, die beiden Tafeln
       zeigen es, die Kenndaten darunter fassen zusammen, was man sieht. Das <b>Skript</b> erklärt die Begriffe und
       Konventionen; jede Abbildung öffnet mit „In der App öffnen“ genau diese Ansicht. Das <b>Quiz</b> übt die Lernziele
@@ -23,8 +23,8 @@ export const OVERVIEW: readonly HelpText[] = [
       Notes, quiz and help (“?”) are in the header of the app.</p>`),
   },
   {
-    id: 'familie',
-    titel: t('Die App-Familie', 'The family of apps'),
+    id: 'family',
+    title: t('Die App-Familie', 'The family of apps'),
     text: t(`<p>Die App gehört zu einer Familie von Lern-Apps zur Kristallographie mit derselben Bedienung. Bisher sind
       es <a href="../stereography/">Stereographische Projektion</a> und <a href="../plane-groups/">Symmetrie in der Ebene</a>.
       Wo ein Thema in einer anderen App weitergeht, führt ein Link dorthin, z. B. von einer Ebenengruppe zu ihrer
@@ -38,8 +38,8 @@ export const OVERVIEW: readonly HelpText[] = [
 /** Bedienkonzepte, die in allen Apps gelten (vor denen der App). */
 export const CONCEPTS: readonly HelpText[] = [
   {
-    id: 'seitenleiste-tafel',
-    titel: t('Seitenleiste, Tafeln und Kenndaten', 'Sidebar, panels and key data'),
+    id: 'sidebar-panel',
+    title: t('Seitenleiste, Tafeln und Kenndaten', 'Sidebar, panels and key data'),
     text: t(`<p>Die <b>Seitenleiste</b> sagt, <em>was</em> dargestellt ist: Gruppe, Objekt und seine Eigenschaften, Gitter,
       Darstellung. Was man <em>mit der Zeichnung tut</em>, steht in der <b>Tafel</b> oder nahe daran, etwa die Werkzeuge
       im Kopf der Tafel. Die <b>Legende</b> unter einer Zeichnung nennt ihre Zeichen und sagt, was ein Klick oder Tippen
@@ -50,8 +50,8 @@ export const CONCEPTS: readonly HelpText[] = [
       <b>key data</b> below the panels sum up what the view shows, also as text; terms in them lead into the notes.</p>`),
   },
   {
-    id: 'abschnitte',
-    titel: t('Abschnitte, Tooltips und ⓘ', 'Sections, tooltips and ⓘ'),
+    id: 'sections',
+    title: t('Abschnitte, Tooltips und ⓘ', 'Sections, tooltips and ⓘ'),
     text: t(`<p>Oben in der Seitenleiste steht, was man meist braucht; Weiteres liegt in einklappbaren Abschnitten, unter
       deren Überschrift steht, was sie enthalten. Mit der Maus oder der Tastatur zeigt jedes Bedienelement einen
       <b>Tooltip</b>, einen kurzen Satz zu seiner Funktion. Das <b>ⓘ</b> an einer Überschrift klappt die Erklärungen
@@ -63,8 +63,8 @@ export const CONCEPTS: readonly HelpText[] = [
       place on this page.</p>`),
   },
   {
-    id: 'werkzeuge',
-    titel: t('Werkzeuge, Schalter und Handlungen', 'Tools, switches and actions'),
+    id: 'tools',
+    title: t('Werkzeuge, Schalter und Handlungen', 'Tools, switches and actions'),
     text: t(`<p>Ein <b>Werkzeug</b> bestimmt, was ein Klick oder Tippen auf die Zeichnung tut, z. B. messen oder zeichnen.
       Von mehreren Werkzeugen ist höchstens eines gewählt; wählt man ein anderes, ist das erste abgewählt. Ein
       <b>Schalter</b> (ein Kontrollkästchen oder ein Knopf, der eingedrückt bleibt) blendet etwas ein oder aus oder
@@ -75,8 +75,8 @@ export const CONCEPTS: readonly HelpText[] = [
       delete, reset) takes effect immediately and has no state of its own.</p>`),
   },
   {
-    id: 'gesperrt',
-    titel: t('Gesperrte Bedienelemente', 'Disabled controls'),
+    id: 'locked',
+    title: t('Gesperrte Bedienelemente', 'Disabled controls'),
     text: t(`<p>Ein Schalter, der gerade nicht wirken kann, ist blass und gesperrt, bleibt aber gewählt; darunter oder bei
       der Tafel steht kurz, warum (z. B. weil das Kristallsystem einen Winkel festlegt). Fällt der Grund weg, wirkt er
       wieder. Ein Werkzeug, das gerade ausgeschlossen ist, ist abgewählt und gesperrt. Eine Handlung ist gesperrt,
@@ -88,8 +88,8 @@ export const CONCEPTS: readonly HelpText[] = [
       is not shown.</p>`),
   },
   {
-    id: 'farben',
-    titel: t('Zeichen und Farben', 'Symbols and colours'),
+    id: 'colors',
+    title: t('Zeichen und Farben', 'Symbols and colours'),
     text: t(`<p>Die Zeichen der Symmetrieelemente folgen den <i>International Tables for Crystallography</i>. Farben haben
       in allen Apps der Familie dieselbe Bedeutung: Drehachsen bzw. Drehpunkte nach ihrer Zähligkeit, die drei
       Blickrichtungen des Hermann-Mauguin-Symbols (wo man danach färben lässt) und unterscheidbare Formen oder Motive.
@@ -101,8 +101,8 @@ export const CONCEPTS: readonly HelpText[] = [
       the notes.</p>`),
   },
   {
-    id: 'einstieg',
-    titel: t('Erste Schritte und Experimente', 'First steps and experiments'),
+    id: 'firstSteps',
+    title: t('Erste Schritte und Experimente', 'First steps and experiments'),
     text: t(`<p>Beim ersten Aufruf eines Modus führt die Karte <b>„Erste Schritte“</b> in wenigen Schritten durch die
       Bedienung; ein Knopf in jedem Schritt bringt die App in den passenden Zustand. Die Karte lässt sich schliessen und
       erscheint nach „Alle Einstellungen zurücksetzen“ wieder. Der Abschnitt <b>„Experimente“</b> enthält kleine
@@ -120,7 +120,7 @@ export const CONCEPTS: readonly HelpText[] = [
 export const TECHNOLOGY: readonly HelpText[] = [
   {
     id: 'link',
-    titel: t('Link auf eine Ansicht', 'Link to a view'),
+    title: t('Link auf eine Ansicht', 'Link to a view'),
     text: t(`<p>Die Adresse der App enthält die Ansicht in lesbarer Form (nach dem Zeichen #). „Link kopieren“ legt sie in
       die Zwischenablage, etwa für Folien, Moodle oder ein Lesezeichen; wer den Link öffnet, sieht genau diese Ansicht.
       Ein Link hat Vorrang vor dem, was der Browser gespeichert hat. Die Apps sind noch in Entwicklung: Ändert sich das
@@ -130,8 +130,8 @@ export const TECHNOLOGY: readonly HelpText[] = [
       link no longer works and the app shows its start state.</p>`),
   },
   {
-    id: 'speicher',
-    titel: t('Was die App speichert', 'What the app saves'),
+    id: 'storage',
+    title: t('Was die App speichert', 'What the app saves'),
     text: t(`<p>Die App merkt sich im Browser die letzte Ansicht, je nach App weitere Einstellungen der Seite und den
       Stand von Quiz und Experimenten. Nichts davon verlässt das Gerät; es gibt kein Konto. Ein anderer Browser oder ein anderes Gerät
       beginnt leer. Ändert sich in der Entwicklung das Format, geht der gespeicherte Stand verloren.</p>`, `<p>The app remembers in the browser the last view, depending on the app further settings of the page, and the
@@ -139,8 +139,8 @@ export const TECHNOLOGY: readonly HelpText[] = [
       device starts empty. If the format changes during development, the saved progress is lost.</p>`),
   },
   {
-    id: 'zuruecksetzen',
-    titel: t('Zurücksetzen', 'Reset'),
+    id: 'reset',
+    title: t('Zurücksetzen', 'Reset'),
     text: t(`<p>„Zurücksetzen“ in einem Abschnitt stellt nur dessen Einstellungen zurück. „Alle Einstellungen
       zurücksetzen“ ganz unten in der Seitenleiste löscht alles, was die App gespeichert hat, ausser dem Stand von Quiz
       und Experimenten, und lädt sie im Startzustand neu; die Erste Schritte erscheinen wieder.</p>`, `<p>“Reset” in a section restores only the settings of that section. “Reset all settings” at the very bottom of
@@ -149,7 +149,7 @@ export const TECHNOLOGY: readonly HelpText[] = [
   },
   {
     id: 'offline',
-    titel: t('Offline und als Web-App', 'Offline and as a web app'),
+    title: t('Offline und als Web-App', 'Offline and as a web app'),
     text: t(`<p>Nach dem ersten Aufruf funktionieren App, Skript, Quiz und Hilfe auch ohne Netz; eine neue Version lädt die
       App beim nächsten Öffnen mit Netz. Über das Menü des Browsers lässt sie sich auf dem Home-Bildschirm ablegen
       (Safari: „Zum Home-Bildschirm“) bzw. als App installieren und dann wie eine App starten. Die App lädt keine
@@ -160,7 +160,7 @@ export const TECHNOLOGY: readonly HelpText[] = [
   },
   {
     id: 'export',
-    titel: t('Bilder exportieren', 'Exporting images'),
+    title: t('Bilder exportieren', 'Exporting images'),
     text: t(`<p>Der Knopf „Export“ im Kopf einer Tafel öffnet ein Menü: „Kopieren (PNG)“ legt das Bild in die
       Zwischenablage, „SVG-Datei speichern“ und „PNG-Datei speichern“ laden es herunter. Was eine Tafel nicht kann,
       fehlt im Menü. Exportiert wird immer in den hellen Farben mit durchsichtigem Hintergrund, auch wenn die App dunkel
@@ -169,8 +169,8 @@ export const TECHNOLOGY: readonly HelpText[] = [
       the light colours with a transparent background, even when the app is shown dark.</p>`),
   },
   {
-    id: 'geraete',
-    titel: t('Maus, Touch und Telefon', 'Mouse, touch and phone'),
+    id: 'devices',
+    title: t('Maus, Touch und Telefon', 'Mouse, touch and phone'),
     text: t(`<p>Gedacht sind die Apps für Laptop und iPad; auf dem Telefon lassen sie sich ebenfalls bedienen. Mit der Maus
       erscheint der Tooltip nach kurzem Verweilen; mit Touch steht dieselbe Erklärung im ⓘ. Hinweise, die nur für Maus
       oder Touch gelten, richten sich nach dem zuletzt benutzten Gerät. Auf dem Telefon steht eine Tafel oben, der
@@ -180,8 +180,8 @@ export const TECHNOLOGY: readonly HelpText[] = [
       and “Copy link” are not available there.</p>`),
   },
   {
-    id: 'tastatur',
-    titel: t('Tastatur und Screenreader', 'Keyboard and screen reader'),
+    id: 'keyboard',
+    title: t('Tastatur und Screenreader', 'Keyboard and screen reader'),
     text: t(`<p>Die Tabulatortaste führt durch die Bedienelemente; das Element mit dem Fokus zeigt seinen Tooltip, Escape
       schliesst ihn und ein offenes Menü. Liegt der Fokus auf einem Modus in der Kopfzeile, wechseln die Pfeiltasten den
       Modus, Pos1 und Ende springen zum ersten bzw. letzten. Für Screenreader werden Symbole Zeichen für Zeichen

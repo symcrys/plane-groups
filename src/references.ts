@@ -38,8 +38,8 @@ export const STEREO_HASH: Record<string, string> = {
 
 /** Schlüssel in STEREO_HASH: die Punktgruppe, bei 3m nach der Aufstellung der Ebenengruppe. */
 function key_(data: PlaneGroup) {
-  if (data.punktgruppe === '3m') return data.symbol === 'p31m' ? '31m' : '3m1';
-  return String(data.punktgruppe);
+  if (data.pointGroup === '3m') return data.symbol === 'p31m' ? '31m' : '3m1';
+  return String(data.pointGroup);
 }
 
 /** Link in die Stereo-App für die Punktgruppe einer Ebenengruppe. */

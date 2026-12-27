@@ -23,7 +23,7 @@ test('English and German notes have the same anchors, figures and links into the
 
 test('the learning goals of the quiz stand in the English notes', () => {
   const whole = text(en);
-  const goals = new Set([...BANK.map((f) => f.lernziel as string), ...GENERATORS.flatMap((g) => g.stufen.flatMap((level) => g.params(level).map((p) => g.make(p, level).lernziel as string)))]);
+  const goals = new Set([...BANK.map((f) => f.learningGoal as string), ...GENERATORS.flatMap((g) => g.levels.flatMap((level) => g.params(level).map((p) => g.make(p, level).learningGoal as string)))]);
   assert.deepEqual([...goals].filter((z) => !whole.includes(text(z))), []);
   assert.ok(goals.size > 20 && CHAPTERS.length === 9);
 });
