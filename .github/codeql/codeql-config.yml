@@ -1,5 +1,5 @@
-# Was CodeQL nicht prüft (Begründung im Leitfaden von crystallography-common, Abschn. 9):
-# Tests und Fremdcode.
+# What CodeQL does not check (reasons in the shared guide of crystallography-common, §9):
+# tests and third-party code.
 paths-ignore:
   - tests
-  - pakete/gemeinsam/tests
+  - packages/shared/tests

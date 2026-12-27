@@ -9,9 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  # Jeder geprüfte Stand auf main geht samt Skript-PDF auf die Testadresse (docs/cloudflare.md). Die Schlüssel liegen in
-  # der GitHub-Umgebung „test“, die nur main nutzen darf.
-  testseite:
+  # Every checked state of main goes to the test address including the notes PDF (docs/cloudflare.md). The keys live in
+  # the GitHub environment “test”, which only main may use.
+  test-site:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -19,7 +19,7 @@ jobs:
       name: test
       url: https://test.symcrys.org
     concurrency:
-      group: testseite
+      group: test-site
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,20 +29,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Gebaute App holen
+      - name: Fetch the built app
         uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist
-      # Feste Versionen aus tools/wrangler/package-lock.json, ohne Installationsskripte und ohne Zugang zu den Schlüsseln;
-      # nur der Schritt danach bekommt sie
-      - name: Wrangler holen
+      # Fixed versions from tools/wrangler/package-lock.json, without install scripts and without access to the keys;
+      # only the step after this one gets them
+      - name: Fetch Wrangler
         run: |
           mkdir -p "$RUNNER_TEMP/wrangler"
           cp tools/wrangler/package.json tools/wrangler/package-lock.json "$RUNNER_TEMP/wrangler/"
           npm ci --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/wrangler"
-      - name: Auf test.symcrys.org hochladen
-        # bash mit pipefail: Ein Fehler von git ls-remote bricht den Job ab, statt als «main ist weiter» zu gelten
+      - name: Upload to test.symcrys.org
+        # bash with pipefail: a failure of git ls-remote aborts the job instead of counting as “main has moved on”
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -50,19 +50,19 @@ jobs:
           WRANGLER_SEND_METRICS: 'false'
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "::warning::CLOUDFLARE_API_TOKEN fehlt, die Testadresse wird nicht aktualisiert (docs/cloudflare.md)."
+            echo "::warning::CLOUDFLARE_API_TOKEN is missing, the test address is not updated (docs/cloudflare.md)."
             exit 0
           fi
-          # Ein erneut gestarteter älterer Lauf darf keinen neueren Stand überschreiben
+          # A restarted older run must not overwrite a newer state
           head=$(git ls-remote origin refs/heads/main | cut -f1)
           if [ "$head" != "$GITHUB_SHA" ]; then
-            echo "::notice::main steht inzwischen auf $head, dieser Stand wird nicht hochgeladen."
+            echo "::notice::main is now at $head, this state is not uploaded."
             exit 0
           fi
           "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy
 
   test:
-    # Ubuntu 24.04: Bibliotheken für Chromium; ubuntu-latest wechselt auf Ubuntu 26
+    # Ubuntu 24.04: libraries for Chromium; ubuntu-latest moves to Ubuntu 26
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -74,34 +74,35 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
-      - name: Typen prüfen
-        run: npm run typen
+      - name: Type check
+        run: npm run typecheck
       - name: ESLint
         run: npm run lint
       - name: Tests
         run: npm test
       - name: Build
         run: npm run build
-      - name: Offline-Liste
-        run: node tools/bau-pruefen.ts
+      - name: Offline list
+        run: node tools/check-build.ts
       - name: Chromium
-        # ohne --with-deps: kein apt (Ausfall der Ubuntu-Paketquellen 11.11.2026, crystallography-common#128); die Bibliotheken sind auf dem Runner
+        # without --with-deps: no apt (outage of the Ubuntu package sources on 11.11.2026, crystallography-common#128);
+        # the libraries are on the runner
         run: npx playwright install chromium
-      # PDF-Fassung des Skripts wie bei Deploy und Release, damit Fehler vor dem Tag auffallen
-      - name: Skript als PDF
+      # PDF version of the notes as in deploy and release, so that errors show up before the tag
+      - name: Notes as PDF
         run: npm run pdf
-      - name: Bedienung im Browser
-        run: npm run pruefen:browser
-      - name: Gebaute App für die Testadresse
+      - name: Operation in the browser
+        run: npm run check:browser
+      - name: Built app for the test address
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist
           overwrite: true
-      - name: PDF als Artefakt
+      - name: PDF as artifact
         uses: actions/upload-artifact@v4
         with:
-          name: skript-pdf
-          path: dist/skript*.pdf
+          name: notes-pdf
+          path: dist/notes*.pdf
           overwrite: true

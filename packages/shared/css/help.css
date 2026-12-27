@@ -1,0 +1,42 @@
+/* Help page (shared guide §5.3, #24, #114): loaded after notes.css, same structure as the notes. Content from
+   js/help-page.ts (helpHTML). */
+
+.help-part + .help-part, .help-part + .help-mode, .help-mode + .help-mode, .help-mode + .help-part { margin-top: 64px; }
+.help-text + .help-text, .help-range + .help-range, .help-text + .help-range, .help-range + .help-text,
+.help-range + .help-guide, .help-guide + .help-guide, .help-experiments, .help-question + .help-question { margin-top: 36px; }
+.help-text > p, .help-question > p, .help-range > p { max-width: 70ch; }
+
+.help-steps { padding-left: 1.6em; margin: 0 0 12px; }
+.help-step { margin: 0 0 22px; }
+.help-step::marker { font-weight: 600; color: var(--muted); }
+.help-step > p { margin: 0 0 8px; }
+
+/* Images are sections of the app in light mode at double resolution (tools/help-images.ts); helpPage() sets the width
+   to half the pixel width. Without the frame of the figures of the notes: the section has its own. */
+article figure.help-image { margin: 8px 0 10px; padding: 0; border: 0; background: none; box-shadow: none; }
+.help-image img { display: block; max-width: 100%; height: auto; border-radius: 10px; }
+
+/* Areas for reference: list with numbers like the markers in the image (circle in the colour of the marker) */
+.help-marks { list-style: none; counter-reset: marke; padding: 0; margin: 4px 0 12px; max-width: 70ch; }
+.help-marks > li { counter-increment: marke; position: relative; padding: 0 0 8px 32px; }
+.help-marks > li::before {
+  content: counter(marke); content: counter(marke) / ''; position: absolute; left: 0; top: 0.1em; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--accent2); color: var(--paper); font: 700 11px/20px var(--font-ui);
+  text-align: center;
+}
+.help-further { padding-left: 1.2em; margin: 0 0 12px; max-width: 70ch; }
+.help-further > li { padding-bottom: 6px; }
+.help-modes { padding-left: 1.2em; max-width: 70ch; }
+.help-modes > li { padding-bottom: 6px; }
+.help-links { font-size: 0.9rem; }
+
+.help-list { list-style: none; padding: 0; margin: 0 0 12px; }
+.help-list > li { padding: 12px 0; border-top: 1px solid var(--line); max-width: 70ch; }
+.help-list > li:last-child { border-bottom: 1px solid var(--line); }
+.help-generated { color: var(--muted); }
+/* Experiments by chapters (#107, from 6 per mode on) */
+.help-experiments h4 { margin: 24px 0 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+
+@media print {
+  .help-step, .help-list > li, .help-marks > li, .help-image { break-inside: avoid; }
+}

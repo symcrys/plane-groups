@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-app="ebenen">
+<html lang="en" data-app="plane-groups">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-de="Symmetrie in der Ebene – die 17 Ebenengruppen interaktiv">Symmetry in the Plane – the 17 plane groups, interactive</title>
 <meta name="description" content="Symmetry of periodic patterns in the plane: the 17 plane groups with symmetry elements, Wyckoff positions and asymmetric unit." data-de-content="Symmetrie periodischer Muster in der Ebene: die 17 Ebenengruppen mit Symmetrieelementen, Wyckoff-Lagen und asymmetrischer Einheit.">
-<!-- Auffindbarkeit (Leitfaden Abschn. 9): Titel und Beschreibung stehen gleich in Open Graph und JSON-LD (Test). -->
+<!-- Discoverability (shared guide §9): title and description are the same in Open Graph and JSON-LD (test). -->
 <link rel="canonical" href="https://manganite.github.io/plane-groups/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB" data-de-content="de_CH">
@@ -13,7 +13,7 @@
 <meta property="og:title" content="Symmetry in the Plane – the 17 plane groups, interactive" data-de-content="Symmetrie in der Ebene – die 17 Ebenengruppen interaktiv">
 <meta property="og:description" content="Symmetry of periodic patterns in the plane: the 17 plane groups with symmetry elements, Wyckoff positions and asymmetric unit." data-de-content="Symmetrie periodischer Muster in der Ebene: die 17 Ebenengruppen mit Symmetrieelementen, Wyckoff-Lagen und asymmetrischer Einheit.">
 <meta property="og:url" content="https://manganite.github.io/plane-groups/">
-<meta property="og:image" content="https://manganite.github.io/plane-groups/icons/vorschau.png">
+<meta property="og:image" content="https://manganite.github.io/plane-groups/icons/preview.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -50,96 +50,96 @@
 <link rel="stylesheet" href="css/index.css">
 </head>
 <body data-fig="a">
-<header class="kopf">
+<header class="header">
   <img src="icons/favicon.svg" alt="" width="32" height="32">
   <h1 data-de="Symmetrie in der Ebene">Symmetry in the Plane</h1>
-  <button type="button" class="knopf" id="menue-knopf" aria-expanded="false" data-de="☰ Menü">☰ Menu</button>
+  <button type="button" class="button" id="menu-button" aria-expanded="false" data-de="☰ Menü">☰ Menu</button>
   <div class="headtools">
-    <a class="linkcopy" href="skript.html" data-de="Skript">Notes</a>
+    <a class="linkcopy" href="notes.html" data-de="Skript">Notes</a>
     <a class="linkcopy" href="quiz.html">Quiz</a>
-    <details class="ausklapp" id="m-einheiten">
+    <details class="expand" id="m-units">
       <summary data-de="Einheiten">Units</summary>
-      <div class="menue card" id="e-liste"></div>
+      <div class="menu card" id="e-list"></div>
     </details>
-    <details class="ausklapp bleibt" id="m-ueben">
+    <details class="expand stays" id="m-practise">
       <summary data-de="Üben">Practise</summary>
-      <div class="menue card">
-        <div class="blatt-zu"><button type="button" class="knopf" data-schliessen="m-ueben" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
+      <div class="menu card">
+        <div class="sheet-to"><button type="button" class="button" data-close="m-practise" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
         <section class="card intro" id="intro" aria-labelledby="intro-title" hidden>
           <div class="intro-head"><h2 id="intro-title" data-de="Erste Schritte">First steps</h2><button class="intro-x" id="intro-close" type="button" aria-label="Close first steps" data-de-aria-label="Erste Schritte schliessen">×</button></div>
-          <div id="ablauf"></div>
+          <div id="walkthrough"></div>
           <p class="intro-foot"><span class="only-fine" data-de="Tooltips und das ⓘ neben den Überschriften erklären die Bedienelemente.">Tooltips and the ⓘ next to the headings explain the controls.</span><span class="only-coarse" data-de="Das ⓘ neben den Überschriften erklärt die Bedienelemente.">The ⓘ next to the headings explains the controls.</span></p>
         </section>
-        <details class="sect" id="sec-experimente" open>
+        <details class="sect" id="sec-experiments" open>
           <summary><span data-de="Experimente">Experiments</span><span class="sumhint" data-de="Erst vermuten, dann ausprobieren">Guess first, then try</span></summary>
-          <div id="experimente"></div>
+          <div id="experiments"></div>
         </details>
       </div>
     </details>
-    <details class="ausklapp" id="m-teilen">
+    <details class="expand" id="m-share">
       <summary data-de="Teilen">Share</summary>
-      <div class="menue card frei stack">
-        <button class="knopf" id="copy-link" type="button" data-de="Link kopieren">Copy link</button>
-        <div class="tools export"><button type="button" class="exportknopf knopf" id="export-a" data-de="Zeichnung als Bild">Drawing as image</button></div>
-        <div class="tools export"><button type="button" class="exportknopf knopf" id="export-b" data-de="Muster als Bild">Pattern as image</button></div>
+      <div class="menu card free stack">
+        <button class="button" id="copy-link" type="button" data-de="Link kopieren">Copy link</button>
+        <div class="tools export"><button type="button" class="export-button button" id="export-a" data-de="Zeichnung als Bild">Drawing as image</button></div>
+        <div class="tools export"><button type="button" class="export-button button" id="export-b" data-de="Muster als Bild">Pattern as image</button></div>
       </div>
     </details>
-    <button type="button" class="linkcopy sprache" data-lang-switch lang="de" data-de-lang="en" data-de="English" data-tip="Die App auf Deutsch anzeigen." data-de-data-tip="Show the app in English.">Deutsch</button>
-    <a class="helpbtn" id="help-open" href="hilfe.html" aria-label="Help" data-de-aria-label="Hilfe" title="Help: what you can do with the app, and how" data-de-title="Hilfe: was man mit der App machen kann und wie">?</a>
+    <button type="button" class="linkcopy language" data-lang-switch lang="de" data-de-lang="en" data-de="English" data-tip="Die App auf Deutsch anzeigen." data-de-data-tip="Show the app in English.">Deutsch</button>
+    <a class="helpbtn" id="help-open" href="help.html" aria-label="Help" data-de-aria-label="Hilfe" title="Help: what you can do with the app, and how" data-de-title="Hilfe: was man mit der App machen kann und wie">?</a>
   </div>
 </header>
 
 <main>
-<div class="werk" id="inhalt" role="tabpanel">
-  <div class="leisten card">
-  <div class="zeile modi">
+<div class="work" id="content" role="tabpanel">
+  <div class="bars card">
+  <div class="line modes">
     <div class="tabs" role="tablist" aria-label="Mode" data-de-aria-label="Modus">
-      <button id="tab-eg" role="tab" aria-selected="true" data-de="Ebenengruppen">Plane groups</button>
-      <button id="tab-struktur" role="tab" aria-selected="false" data-de="Gitter und Basis">Lattice and basis</button>
-      <button id="tab-entwurf" role="tab" aria-selected="false" data-de="Muster entwerfen">Design a pattern</button>
+      <button id="tab-group" role="tab" aria-selected="true" data-de="Ebenengruppen">Plane groups</button>
+      <button id="tab-structure" role="tab" aria-selected="false" data-de="Gitter und Basis">Lattice and basis</button>
+      <button id="tab-design" role="tab" aria-selected="false" data-de="Muster entwerfen">Design a pattern</button>
     </div>
-    <div class="e-kopf">
-      <button type="button" class="knopf" id="e-zurueck" aria-label="Previous unit" data-de-aria-label="Vorige Einheit">‹</button>
-      <button type="button" class="knopf" id="e-vor" aria-label="Next unit" data-de-aria-label="Nächste Einheit">›</button>
-      <div class="e-name"><h2 id="e-titel"></h2><span id="e-meta"></span></div>
-      <button type="button" class="knopf" id="e-frei" data-de="Freie App">Full app</button>
+    <div class="e-header">
+      <button type="button" class="button" id="e-back" aria-label="Previous unit" data-de-aria-label="Vorige Einheit">‹</button>
+      <button type="button" class="button" id="e-forward" aria-label="Next unit" data-de-aria-label="Nächste Einheit">›</button>
+      <div class="e-name"><h2 id="e-title"></h2><span id="e-meta"></span></div>
+      <button type="button" class="button" id="e-free" data-de="Freie App">Full app</button>
     </div>
-    <div class="rechts">
-      <div class="chips nur-eg">
-        <label class="chip check"><input type="checkbox" id="opt-elemente"><span data-de="Elemente">Elements</span></label>
-        <label class="chip check"><input type="checkbox" id="opt-objekt"><span data-de="Objekt">Object</span></label>
-        <label class="chip check"><input type="checkbox" id="opt-ae"><span data-de="Asym. Einheit">Asym. unit</span></label>
+    <div class="right">
+      <div class="chips only-group">
+        <label class="chip check"><input type="checkbox" id="opt-elements"><span data-de="Elemente">Elements</span></label>
+        <label class="chip check"><input type="checkbox" id="opt-object"><span data-de="Objekt">Object</span></label>
+        <label class="chip check"><input type="checkbox" id="opt-au"><span data-de="Asym. Einheit">Asym. unit</span></label>
       </div>
-      <div class="chips nur-struktur">
-        <label class="chip check"><input type="checkbox" id="s-elemente"><span data-de="Elemente">Elements</span></label>
-        <label class="chip check"><input type="checkbox" id="s-zelle"><span data-de="Zelle">Cell</span></label>
-        <label class="chip check"><input type="checkbox" id="s-ae"><span data-de="Asym. Einheit">Asym. unit</span></label>
-        <label class="chip check"><input type="checkbox" id="s-bindungen"><span data-de="Bindungen">Bonds</span></label>
+      <div class="chips only-structure">
+        <label class="chip check"><input type="checkbox" id="s-elements"><span data-de="Elemente">Elements</span></label>
+        <label class="chip check"><input type="checkbox" id="s-cell"><span data-de="Zelle">Cell</span></label>
+        <label class="chip check"><input type="checkbox" id="s-au"><span data-de="Asym. Einheit">Asym. unit</span></label>
+        <label class="chip check"><input type="checkbox" id="s-bonds"><span data-de="Bindungen">Bonds</span></label>
       </div>
-      <div class="chips nur-entwurf">
-        <label class="chip check"><input type="checkbox" id="e-elemente"><span data-de="Elemente">Elements</span></label>
-        <label class="chip check"><input type="checkbox" id="e-ae"><span data-de="Asym. Einheit">Asym. unit</span></label>
-        <label class="chip check"><input type="checkbox" id="e-bindungen"><span data-de="Bindungen">Bonds</span></label>
+      <div class="chips only-design">
+        <label class="chip check"><input type="checkbox" id="e-elements"><span data-de="Elemente">Elements</span></label>
+        <label class="chip check"><input type="checkbox" id="e-au"><span data-de="Asym. Einheit">Asym. unit</span></label>
+        <label class="chip check"><input type="checkbox" id="e-bonds"><span data-de="Bindungen">Bonds</span></label>
       </div>
-      <details class="ausklapp" id="m-darstellung">
+      <details class="expand" id="m-display">
         <summary data-de="Darstellung">Display</summary>
-        <div class="menue card">
+        <div class="menu card">
           <details class="sect" id="sec-view" open>
             <summary><span data-de="Darstellung">Display</span><span class="sumhint" data-de="Farben, Muster, Füllen">Colours, pattern, filling</span></summary>
             <div class="stack">
-              <label class="check"><input type="checkbox" id="v-farben"><span data-de="Nach Blickrichtung färben">Colour by viewing direction</span></label>
-              <label class="check"><input type="checkbox" id="v-muster-el"><span data-de="Symmetrieelemente im Muster">Symmetry elements in the pattern</span></label>
-              <label class="check"><input type="checkbox" id="v-tapete"><span data-de="Muster als Tapete">Pattern as wallpaper</span></label>
-              <label class="check" id="row-fuell"><input type="checkbox" id="opt-fuell"><span><span data-de="Asymmetrische Einheit füllen">Fill the asymmetric unit</span><span class="why"></span></span></label>
-              <label class="check nur-eg"><input type="checkbox" id="opt-zellen"><span data-de="2 × 2 Zellen">2 × 2 cells</span></label>
-              <div class="seg seg-text nur-eg" id="seg-form" role="group" aria-label="Shape of the object" data-de-aria-label="Form des Objekts">
-                <button type="button" data-form="fahne" aria-pressed="true" data-de="Fähnchen">Flag</button>
-                <button type="button" data-form="komma" aria-pressed="false" data-de="Kreis mit Komma">Circle with comma</button>
+              <label class="check"><input type="checkbox" id="v-colors"><span data-de="Nach Blickrichtung färben">Colour by viewing direction</span></label>
+              <label class="check"><input type="checkbox" id="v-pattern-el"><span data-de="Symmetrieelemente im Muster">Symmetry elements in the pattern</span></label>
+              <label class="check"><input type="checkbox" id="v-wallpaper"><span data-de="Muster als Tapete">Pattern as wallpaper</span></label>
+              <label class="check" id="row-fill"><input type="checkbox" id="opt-fill"><span><span data-de="Asymmetrische Einheit füllen">Fill the asymmetric unit</span><span class="why"></span></span></label>
+              <label class="check only-group"><input type="checkbox" id="opt-cells"><span data-de="2 × 2 Zellen">2 × 2 cells</span></label>
+              <div class="seg seg-text only-group" id="seg-form" role="group" aria-label="Shape of the object" data-de-aria-label="Form des Objekts">
+                <button type="button" data-form="flag" aria-pressed="true" data-de="Fähnchen">Flag</button>
+                <button type="button" data-form="comma" aria-pressed="false" data-de="Kreis mit Komma">Circle with comma</button>
               </div>
-              <label class="check nur-eg" id="row-orbit"><input type="checkbox" id="opt-orbit"><span><span data-de="Bilder rund um die Zelle">Images around the cell</span><span class="why"></span></span></label>
+              <label class="check only-group" id="row-orbit"><input type="checkbox" id="opt-orbit"><span><span data-de="Bilder rund um die Zelle">Images around the cell</span><span class="why"></span></span></label>
             </div>
           </details>
-          <details class="sect nur-eg" id="sec-objekt">
+          <details class="sect only-group" id="sec-object">
             <summary><span data-de="Objekt">Object</span><span class="sumhint" data-de="Lage x, y, Grösse">Position x, y, size</span></summary>
             <div class="stack">
               <div class="range">
@@ -151,20 +151,20 @@
                 <input type="range" id="obj-y" min="0" max="1" step="0.001">
               </div>
               <div class="range">
-                <label for="obj-groesse" data-de="Grösse">Size</label><output id="obj-groesse-out"></output>
-                <input type="range" id="obj-groesse" min="0.5" max="3" step="0.05">
+                <label for="obj-size" data-de="Grösse">Size</label><output id="obj-size-out"></output>
+                <input type="range" id="obj-size" min="0.5" max="3" step="0.05">
               </div>
               <p class="hintline" id="obj-why"></p>
-              <button class="resetbtn" id="reset-objekt" type="button" data-de="Objekt zurücksetzen">Reset object</button>
+              <button class="resetbtn" id="reset-object" type="button" data-de="Objekt zurücksetzen">Reset object</button>
             </div>
           </details>
-          <button class="resetbtn" id="reset-alles" type="button" data-de="Alle Einstellungen zurücksetzen">Reset all settings</button>
+          <button class="resetbtn" id="reset-all" type="button" data-de="Alle Einstellungen zurücksetzen">Reset all settings</button>
         </div>
       </details>
-      <details class="ausklapp nur-eg" id="m-gitter">
+      <details class="expand only-group" id="m-lattice">
         <summary data-de="Gitter">Lattice</summary>
-        <div class="menue card">
-          <details class="sect" id="sec-gitter" open>
+        <div class="menu card">
+          <details class="sect" id="sec-lattice" open>
             <summary><span data-de="Gitter">Lattice</span><span class="sumhint" data-de="Achsenverhältnis, Winkel">Axis ratio, angle</span></summary>
             <div class="stack">
               <div class="range">
@@ -176,119 +176,119 @@
                 <input type="range" id="lat-gamma" min="60" max="150" step="0.5">
               </div>
               <p class="hintline" id="lat-why"></p>
-              <button class="resetbtn" id="reset-gitter" type="button" data-de="Gitter zurücksetzen">Reset lattice</button>
+              <button class="resetbtn" id="reset-lattice" type="button" data-de="Gitter zurücksetzen">Reset lattice</button>
             </div>
           </details>
         </div>
       </details>
-      <button type="button" class="knopf" id="vollbild-an" aria-label="Full screen: drawings only" data-de-aria-label="Vollbild: nur die Zeichnungen" data-de="Vollbild">Full screen</button>
+      <button type="button" class="button" id="fullscreen-on" aria-label="Full screen: drawings only" data-de-aria-label="Vollbild: nur die Zeichnungen" data-de="Vollbild">Full screen</button>
     </div>
   </div>
 
-  <button type="button" class="knopf zurueck" id="vollbild-zu" data-de="‹ Zurück">‹ Back</button>
-  <div class="zeile wahl nur-eg" id="ctl-gruppe">
+  <button type="button" class="button back" id="fullscreen-off" data-de="‹ Zurück">‹ Back</button>
+  <div class="line choice only-group" id="ctl-group">
     <h2 data-de="Gruppe">Group</h2>
     <div id="picker" role="group" aria-label="Choose plane group" data-de-aria-label="Ebenengruppe wählen"></div>
   </div>
-  <div class="zeile wahl nur-entwurf" id="ctl-entwurf">
+  <div class="line choice only-design" id="ctl-design">
     <h2 data-de="Gruppe">Group</h2>
     <div id="e-picker" role="group" aria-label="Choose the plane group of the design" data-de-aria-label="Ebenengruppe des Entwurfs wählen"></div>
   </div>
-  <div class="zeile wahl nur-struktur" id="ctl-struktur">
+  <div class="line choice only-structure" id="ctl-structure">
     <h2 data-de="Vorgabe">Preset</h2>
-    <select id="s-vorgabe" aria-label="Preset" data-de-aria-label="Vorgabe"></select>
-    <button class="knopf" id="s-zuruecksetzen" type="button" data-de="Vorgabe wiederherstellen">Restore preset</button>
+    <select id="s-preset" aria-label="Preset" data-de-aria-label="Vorgabe"></select>
+    <button class="button" id="s-reset" type="button" data-de="Vorgabe wiederherstellen">Restore preset</button>
   </div>
   </div>
 
-  <div class="feld">
+  <div class="workspace">
     <div class="links">
       <div class="figs">
-        <div class="figswitch" role="group" aria-label="View" data-de-aria-label="Ansicht"><button type="button" data-fig="a" aria-pressed="true"><span class="nur-eg" data-de="Symmetriegerüst">Symmetry diagram</span><span class="nur-struktur" data-de="Struktur">Structure</span><span class="nur-entwurf" data-de="Entwurf">Design</span></button><button type="button" data-fig="b" aria-pressed="false" data-de="Muster">Pattern</button></div>
+        <div class="figswitch" role="group" aria-label="View" data-de-aria-label="Ansicht"><button type="button" data-fig="a" aria-pressed="true"><span class="only-group" data-de="Symmetriegerüst">Symmetry diagram</span><span class="only-structure" data-de="Struktur">Structure</span><span class="only-design" data-de="Entwurf">Design</span></button><button type="button" data-fig="b" aria-pressed="false" data-de="Muster">Pattern</button></div>
         <figure class="panel card p-a" style="padding:0">
           <div class="panel-head">
-            <span class="t"><span class="nur-eg" data-de="Symmetriegerüst">Symmetry diagram</span><span class="nur-struktur" data-de="Struktur">Structure</span><span class="nur-entwurf" data-de="Entwurf">Design</span><small id="sub-a"></small></span>
-            <div class="kopfknoepfe">
-              <details class="ausklapp nur-eg" id="m-erklaerung">
+            <span class="t"><span class="only-group" data-de="Symmetriegerüst">Symmetry diagram</span><span class="only-structure" data-de="Struktur">Structure</span><span class="only-design" data-de="Entwurf">Design</span><small id="sub-a"></small></span>
+            <div class="headerButtons">
+              <details class="expand only-group" id="m-explanation">
                 <summary data-de="Erklärung">Explanation</summary>
-                <div class="menue card frei erklwahl" role="group" aria-label="Explanation" data-de-aria-label="Erklärung">
-                  <div class="seg seg-text"><button type="button" id="erkl-schritt" aria-pressed="false" data-de="Schritt für Schritt">Step by step</button><button type="button" id="erkl-aufbau" aria-pressed="false" data-de="Aufbau aus Erzeugenden">Build from generators</button><button type="button" id="erkl-herkunft" aria-pressed="false" data-de="Herkunft der Elemente">Origin of the elements</button></div>
+                <div class="menu card free explainChoice" role="group" aria-label="Explanation" data-de-aria-label="Erklärung">
+                  <div class="seg seg-text"><button type="button" id="explain-step" aria-pressed="false" data-de="Schritt für Schritt">Step by step</button><button type="button" id="explain-buildUp" aria-pressed="false" data-de="Aufbau aus Erzeugenden">Build from generators</button><button type="button" id="explain-derivation" aria-pressed="false" data-de="Herkunft der Elemente">Origin of the elements</button></div>
                 </div>
               </details>
-              <button type="button" class="knopf sym" id="werkzeug-einrasten" aria-pressed="true" aria-label="Snap" data-de-aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg></button>
-              <button type="button" class="knopf sym gross" data-gross="a" aria-pressed="false" aria-label="Show the left drawing only" data-de-aria-label="Linke Zeichnung allein zeigen" data-tip="Show this drawing only; again for both." data-de-data-tip="Nur diese Zeichnung zeigen; nochmals für beide.">⤢</button>
+              <button type="button" class="button sym" id="tool-snap" aria-pressed="true" aria-label="Snap" data-de-aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg></button>
+              <button type="button" class="button sym large" data-large="a" aria-pressed="false" aria-label="Show the left drawing only" data-de-aria-label="Linke Zeichnung allein zeigen" data-tip="Show this drawing only; again for both." data-de-data-tip="Nur diese Zeichnung zeigen; nochmals für beide.">⤢</button>
             </div>
           </div>
-          <svg class="bild" id="bild-a" viewBox="0 0 520 520" role="group" tabindex="0" aria-label="Symmetry diagram of the unit cell; when zoomed, the arrow keys move the view, + and − zoom" data-de-aria-label="Symmetriegerüst der Elementarzelle; mit Zoom verschieben die Pfeiltasten den Ausschnitt, + und − zoomen"></svg>
-          <div class="erklleiste nur-eg" id="erkl-leiste" hidden>
-            <button type="button" id="erkl-zurueck" aria-label="Step back" data-de-aria-label="Schritt zurück">◀</button>
-            <span class="erkl-stand" id="erkl-stand" aria-live="polite"></span>
-            <button type="button" id="erkl-vor" aria-label="Step forward" data-de-aria-label="Schritt weiter">▶</button>
-            <button type="button" id="erkl-abspielen" data-de="Abspielen">Play</button>
-            <button type="button" class="erkl-x" id="erkl-schliessen" aria-label="Close the explanation" data-de-aria-label="Erklärung schliessen">×</button>
+          <svg class="image" id="image-a" viewBox="0 0 520 520" role="group" tabindex="0" aria-label="Symmetry diagram of the unit cell; when zoomed, the arrow keys move the view, + and − zoom" data-de-aria-label="Symmetriegerüst der Elementarzelle; mit Zoom verschieben die Pfeiltasten den Ausschnitt, + und − zoomen"></svg>
+          <div class="explainBar only-group" id="explain-bar" hidden>
+            <button type="button" id="explain-back" aria-label="Step back" data-de-aria-label="Schritt zurück">◀</button>
+            <span class="explain-snapshot" id="explain-snapshot" aria-live="polite"></span>
+            <button type="button" id="explain-forward" aria-label="Step forward" data-de-aria-label="Schritt weiter">▶</button>
+            <button type="button" id="explain-play" data-de="Abspielen">Play</button>
+            <button type="button" class="explain-x" id="explain-close" aria-label="Close the explanation" data-de-aria-label="Erklärung schliessen">×</button>
           </div>
-          <div class="tools zoomtools" role="group" aria-label="Zoom of the drawing" data-de-aria-label="Zoom der Zeichnung"><button type="button" class="sym" id="zoom-a-aus" aria-label="Zoom out" data-de-aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomwert" id="zoom-a-wert">100 %</output><button type="button" class="sym" id="zoom-a-ein" aria-label="Zoom in" data-de-aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-a-passen" aria-label="Show the whole drawing" data-de-aria-label="Ganze Zeichnung zeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+          <div class="tools zoomtools" role="group" aria-label="Zoom of the drawing" data-de-aria-label="Zoom der Zeichnung"><button type="button" class="sym" id="zoom-a-out" aria-label="Zoom out" data-de-aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomValue" id="zoom-a-value">100 %</output><button type="button" class="sym" id="zoom-a-in" aria-label="Zoom in" data-de-aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-a-fit" aria-label="Show the whole drawing" data-de-aria-label="Ganze Zeichnung zeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
         </figure>
         <figure class="panel card p-b" style="padding:0">
           <div class="panel-head">
             <span class="t"><span data-de="Muster">Pattern</span><small data-de="Ausschnitt">Detail</small></span>
-            <div class="kopfknoepfe"><button type="button" class="knopf sym gross" data-gross="b" aria-pressed="false" aria-label="Show the pattern only" data-de-aria-label="Muster allein zeigen" data-tip="Show the pattern only; again for both." data-de-data-tip="Nur das Muster zeigen; nochmals für beide.">⤢</button></div>
+            <div class="headerButtons"><button type="button" class="button sym large" data-large="b" aria-pressed="false" aria-label="Show the pattern only" data-de-aria-label="Muster allein zeigen" data-tip="Show the pattern only; again for both." data-de-data-tip="Nur das Muster zeigen; nochmals für beide.">⤢</button></div>
           </div>
-          <svg class="bild" id="bild-b" viewBox="0 0 520 520" role="img" aria-label="Pattern of the plane group" data-de-aria-label="Muster der Ebenengruppe"></svg>
-          <div class="tools zoomtools" role="group" aria-label="Zoom of the pattern" data-de-aria-label="Zoom des Musters"><button type="button" class="sym" id="zoom-b-aus" aria-label="Zoom out" data-de-aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomwert" id="zoom-b-wert">100 %</output><button type="button" class="sym" id="zoom-b-ein" aria-label="Zoom in" data-de-aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-b-passen" aria-label="Initial size" data-de-aria-label="Startgrösse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+          <svg class="image" id="image-b" viewBox="0 0 520 520" role="img" aria-label="Pattern of the plane group" data-de-aria-label="Muster der Ebenengruppe"></svg>
+          <div class="tools zoomtools" role="group" aria-label="Zoom of the pattern" data-de-aria-label="Zoom des Musters"><button type="button" class="sym" id="zoom-b-out" aria-label="Zoom out" data-de-aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomValue" id="zoom-b-value">100 %</output><button type="button" class="sym" id="zoom-b-in" aria-label="Zoom in" data-de-aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-b-fit" aria-label="Initial size" data-de-aria-label="Startgrösse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
         </figure>
         <div class="legend" id="legend"></div>
       </div>
 
-      <div class="card e-daten" id="e-daten">
-        <div class="e-reiter" id="e-daten-reiter" role="group" aria-label="Details of the drawing" data-de-aria-label="Angaben zur Zeichnung">
-          <button type="button" data-daten="kenndaten" data-de="Kenndaten">Key data</button><button type="button" data-daten="operationen" data-de="Operationen">Operations</button><button type="button" data-daten="lagen" data-de="Lagen">Positions</button><button type="button" data-daten="basis" data-de="Basis und Gitter">Basis and lattice</button>
+      <div class="card e-data" id="e-data">
+        <div class="e-tabList" id="e-data-tabList" role="group" aria-label="Details of the drawing" data-de-aria-label="Angaben zur Zeichnung">
+          <button type="button" data-data="keyData" data-de="Kenndaten">Key data</button><button type="button" data-data="operations" data-de="Operationen">Operations</button><button type="button" data-data="positions" data-de="Lagen">Positions</button><button type="button" data-data="basis" data-de="Basis und Gitter">Basis and lattice</button>
         </div>
-        <div id="e-daten-inhalt"></div>
+        <div id="e-data-content"></div>
       </div>
 
-      <div class="karten nur-eg">
-        <section class="card" id="karte-ops" aria-label="Symmetry operations" data-de-aria-label="Symmetrieoperationen"></section>
-        <section class="card" id="karte-lagen" aria-label="Wyckoff positions" data-de-aria-label="Wyckoff-Lagen"></section>
+      <div class="cards only-group">
+        <section class="card" id="card-ops" aria-label="Symmetry operations" data-de-aria-label="Symmetrieoperationen"></section>
+        <section class="card" id="card-positions" aria-label="Wyckoff positions" data-de-aria-label="Wyckoff-Lagen"></section>
       </div>
 
-      <div class="werkzeuge nur-bau" role="group" aria-label="Tools" data-de-aria-label="Werkzeuge">
-        <button type="button" class="wz" id="s-werkzeug-verschieben" aria-pressed="true" aria-label="Select and drag" data-de-aria-label="Wählen und ziehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 7.5-5.4 1.3L9.8 18z"/></svg><span data-de="Wählen">Select</span></button>
-        <button type="button" class="wz" id="s-werkzeug-hinzufuegen" aria-pressed="false" aria-label="Add" data-de-aria-label="Hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-de="Hinzufügen">Add</span></button>
-        <button type="button" class="wz nur-entwurf" id="s-werkzeug-zeichnen" aria-pressed="false" aria-label="Draw" data-de-aria-label="Zeichnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg><span data-de="Zeichnen">Draw</span></button>
-        <button type="button" class="wz nur-entwurf" id="s-werkzeug-radieren" aria-pressed="false" aria-label="Erase" data-de-aria-label="Radieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 20H20"/><path d="M4.6 15.4l9.8-9.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 19H8z"/><path d="M9.5 10.5l4.5 4.5"/></svg><span data-de="Radieren">Erase</span></button>
-        <i class="trenner" aria-hidden="true"></i>
-        <button type="button" class="wz" id="rueckgaengig" aria-label="Undo" data-de-aria-label="Rückgängig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span data-de="Rückgängig">Undo</span></button>
-        <button type="button" class="wz" id="s-entfernen" aria-label="Remove the selected motif" data-de-aria-label="Gewähltes Motiv entfernen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span data-de="Entfernen">Remove</span></button>
-        <button type="button" class="wz" id="motive-loeschen" aria-label="Delete all motifs" data-de-aria-label="Alle Motive löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M12 11l-2.2 5h4.4z"/></svg><span data-de="Alle Motive">All motifs</span></button>
-        <button type="button" class="wz nur-entwurf" id="striche-loeschen" aria-label="Delete all strokes" data-de-aria-label="Alle Striche löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M9.3 14c1-2 1.8 2 2.7 0s1.8-2 2.7 0"/></svg><span data-de="Alle Striche">All strokes</span></button>
+      <div class="toolbar only-construction" role="group" aria-label="Tools" data-de-aria-label="Werkzeuge">
+        <button type="button" class="wz" id="s-tool-shift" aria-pressed="true" aria-label="Select and drag" data-de-aria-label="Wählen und ziehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 7.5-5.4 1.3L9.8 18z"/></svg><span data-de="Wählen">Select</span></button>
+        <button type="button" class="wz" id="s-tool-add" aria-pressed="false" aria-label="Add" data-de-aria-label="Hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-de="Hinzufügen">Add</span></button>
+        <button type="button" class="wz only-design" id="s-tool-draw" aria-pressed="false" aria-label="Draw" data-de-aria-label="Zeichnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg><span data-de="Zeichnen">Draw</span></button>
+        <button type="button" class="wz only-design" id="s-tool-erase" aria-pressed="false" aria-label="Erase" data-de-aria-label="Radieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 20H20"/><path d="M4.6 15.4l9.8-9.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 19H8z"/><path d="M9.5 10.5l4.5 4.5"/></svg><span data-de="Radieren">Erase</span></button>
+        <i class="divider" aria-hidden="true"></i>
+        <button type="button" class="wz" id="undo" aria-label="Undo" data-de-aria-label="Rückgängig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span data-de="Rückgängig">Undo</span></button>
+        <button type="button" class="wz" id="s-remove" aria-label="Remove the selected motif" data-de-aria-label="Gewähltes Motiv entfernen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span data-de="Entfernen">Remove</span></button>
+        <button type="button" class="wz" id="motifs-remove" aria-label="Delete all motifs" data-de-aria-label="Alle Motive löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M12 11l-2.2 5h4.4z"/></svg><span data-de="Alle Motive">All motifs</span></button>
+        <button type="button" class="wz only-design" id="strokes-remove" aria-label="Delete all strokes" data-de-aria-label="Alle Striche löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M9.3 14c1-2 1.8 2 2.7 0s1.8-2 2.7 0"/></svg><span data-de="Alle Striche">All strokes</span></button>
       </div>
 
-      <div class="bau nur-bau">
+      <div class="construction only-construction">
         <div class="card">
           <details class="sect" id="sec-basis" open>
             <summary>Basis</summary>
             <div class="stack">
-              <p class="group-title" id="s-basis-titel" data-de="Neues Motiv">New motif</p>
-              <div id="s-motiv" class="picker motivwahl" role="group" aria-label="Motif" data-de-aria-label="Motiv"></div>
-              <div class="zusatz">
-                <div class="seg farbwahl" id="s-farbe" role="group" aria-label="Atom type (colour)" data-de-aria-label="Atomsorte (Farbe)"></div>
-                <label class="check" id="row-spiegel"><input type="checkbox" id="s-spiegel"><span data-de="Gespiegelt">Mirrored</span></label>
-                <label class="check" id="row-fuge"><input type="checkbox" id="s-fuge"><span data-de="Mit Fuge">With joint</span></label>
+              <p class="group-title" id="s-basis-title" data-de="Neues Motiv">New motif</p>
+              <div id="s-motif" class="picker motifChoice" role="group" aria-label="Motif" data-de-aria-label="Motiv"></div>
+              <div class="suffix">
+                <div class="seg colorPicker" id="s-color" role="group" aria-label="Atom type (colour)" data-de-aria-label="Atomsorte (Farbe)"></div>
+                <label class="check" id="row-mirror"><input type="checkbox" id="s-mirror"><span data-de="Gespiegelt">Mirrored</span></label>
+                <label class="check" id="row-joint"><input type="checkbox" id="s-joint"><span data-de="Mit Fuge">With joint</span></label>
               </div>
               <div class="range">
-                <label for="s-winkel" data-de="Drehung">Rotation</label><output id="s-winkel-out"></output>
-                <input type="range" id="s-winkel" min="0" max="359" step="1">
+                <label for="s-angle" data-de="Drehung">Rotation</label><output id="s-angle-out"></output>
+                <input type="range" id="s-angle" min="0" max="359" step="1">
               </div>
               <div class="range">
-                <label for="s-groesse" data-de="Grösse">Size</label><output id="s-groesse-out"></output>
-                <input type="range" id="s-groesse" min="0" max="250" step="1">
+                <label for="s-size" data-de="Grösse">Size</label><output id="s-size-out"></output>
+                <input type="range" id="s-size" min="0" max="250" step="1">
               </div>
             </div>
           </details>
         </div>
         <div class="card">
-          <details class="sect" id="sec-sgitter" open>
+          <details class="sect" id="sec-sLattice" open>
             <summary data-de="Gitter">Lattice</summary>
             <div class="stack">
               <div class="range">
@@ -299,12 +299,12 @@
                 <label for="s-gamma">γ</label><output id="s-gamma-out"></output>
                 <input type="range" id="s-gamma" min="60" max="150" step="0.5">
               </div>
-              <div class="seg seg-text nur-struktur" id="s-metrik" role="group" aria-label="Set the metric" data-de-aria-label="Metrik setzen">
-                <button type="button" data-metrik="1,90"><i>b</i> = <i>a</i>, γ = 90°</button>
-                <button type="button" data-metrik="1,120"><i>b</i> = <i>a</i>, γ = 120°</button>
+              <div class="seg seg-text only-structure" id="s-metric" role="group" aria-label="Set the metric" data-de-aria-label="Metrik setzen">
+                <button type="button" data-metric="1,90"><i>b</i> = <i>a</i>, γ = 90°</button>
+                <button type="button" data-metric="1,120"><i>b</i> = <i>a</i>, γ = 120°</button>
               </div>
-              <p class="hintline" id="s-gitter-hint"></p>
-              <p class="hintline nur-entwurf" id="e-picker-hint"></p>
+              <p class="hintline" id="s-lattice-hint"></p>
+              <p class="hintline only-design" id="e-picker-hint"></p>
             </div>
           </details>
         </div>
@@ -314,14 +314,14 @@
     <section class="info card" id="info" aria-live="polite"></section>
 
     <section class="card e-panel" aria-label="Read, try, test" data-de-aria-label="Lesen, ausprobieren, prüfen">
-      <div class="e-reiter" id="e-reiter" role="group" aria-label="Read, try, test" data-de-aria-label="Lesen, ausprobieren, prüfen">
-        <button type="button" data-r="lesen" data-de="Lesen">Read</button><button type="button" data-r="probieren" data-de="Ausprobieren">Try</button><button type="button" data-r="pruefen" data-de="Prüfen">Test</button>
+      <div class="e-tabList" id="e-tabList" role="group" aria-label="Read, try, test" data-de-aria-label="Lesen, ausprobieren, prüfen">
+        <button type="button" data-r="read" data-de="Lesen">Read</button><button type="button" data-r="tryOut" data-de="Ausprobieren">Try</button><button type="button" data-r="check" data-de="Prüfen">Test</button>
       </div>
-      <div class="e-skript" id="e-skript">
-        <div class="e-abschnitte" id="e-abschnitte"></div>
-        <button type="button" class="knopf" id="e-weiter"></button>
+      <div class="e-notes" id="e-notes">
+        <div class="e-sections" id="e-sections"></div>
+        <button type="button" class="button" id="e-next"></button>
       </div>
-      <div class="e-inhalt" id="e-inhalt" hidden></div>
+      <div class="e-content" id="e-content" hidden></div>
     </section>
   </div>
 </div>

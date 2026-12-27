@@ -1,0 +1,118 @@
+// Point groups with named operations (notes section 4.4) and the generated questions on subgroups.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { OPERATIONS, composeWith, groupTable, isGroup, subgroups } from '../src/point-operations.ts';
+import { SUBGROUP } from '../src/quiz-gen.ts';
+import { startState } from '../src/state.ts';
+import { metric, cart } from '../src/drawing.ts';
+import { group, elements } from '../src/symmetry.ts';
+import { there } from './helpers.ts';
+
+import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { PG, PointOperation } from '../src/point-operations.ts';
+import type { System } from '../src/plane-groups.ts';
+import type { Generator } from 'crystallography-shared/js/quiz-core.ts';
+
+const mod180 = (x: number) => ((x % 180) + 180) % 180;
+
+const notes = readFileSync(new URL('../notes.de.html', import.meta.url), 'utf8');
+const name = (h: string) => h.replace(/<sub>(?:<i>)?(\w)(?:<\/i>)?<\/sub>/g, '$1').replace(/<[^>]+>/g, '')
+  .replace(/[₀-₉]/g, (c) => String(c.charCodeAt(0) - 0x2080)).trim();
+const index = (pg: PG, n: string) => { const i = OPERATIONS[pg].findIndex((o) => o.name === n); assert.ok(i >= 0, `${pg}: ${n}`); return i; };
+
+test('group table 3m as in the notes', () => {
+  const tab = notes.slice(notes.indexOf('<table class="tab panel">'), notes.indexOf('</table>', notes.indexOf('<table class="tab panel">')));
+  const rows = [...tab.matchAll(/<tr><th>(.*?)<\/th>(.*?)<\/tr>/g)].filter((m) => !m[1].includes('∘'))
+    .map((m) => [name(m[1]), ...[...m[2].matchAll(/<td>(.*?)<\/td>/g)].map((x) => name(x[1]))]);
+  assert.equal(rows.length, 6);
+  const t = groupTable('3m');
+  for (const [a, ...rest] of rows) assert.deepEqual(t[index('3m', a)], rest, a);
+  // columns in the same order as the operations
+  const header_ = [...tab.matchAll(/<th>(.*?)<\/th>/g)].slice(1, 7).map((m) => name(m[1]));
+  assert.deepEqual(header_, OPERATIONS['3m'].map((o) => o.name));
+});
+
+test('point groups: order, group axioms, examples in the notes', () => {
+  const orders: Record<string, number> = { 4: 4, '2mm': 4, '3m': 6, '4mm': 8, 6: 6, '6mm': 12 };
+  for (const [pg, ops] of (Object.entries(OPERATIONS) as [PG, PointOperation[]][])) {
+    assert.equal(ops.length, orders[pg], pg);
+    assert.equal(new Set(ops.map((o) => o.name)).size, ops.length, pg);
+    const n = ops.length; const I = [...Array(n).keys()];
+    for (const a of I) {
+      assert.equal(composeWith(pg, 0, a), a); assert.equal(composeWith(pg, a, 0), a);
+      assert.ok(I.some((b) => composeWith(pg, a, b) === 0), `${pg}: inverse of ${ops[a].name}`);
+      for (const b of I) for (const c of I) assert.equal(composeWith(pg, composeWith(pg, a, b), c), composeWith(pg, a, composeWith(pg, b, c)));
+    }
+  }
+  // notes: m2 ∘ m1 = −3 in 3m (Fig. 4.4); in 4mm ma+b ∘ ma = +4, {1, 2, ma, mb} subgroup, {1, 2, ma, ma+b} not
+  assert.equal(OPERATIONS['3m'][composeWith('3m', index('3m', 'm2'), index('3m', 'm1'))].name, '−3');
+  assert.equal(OPERATIONS['4mm'][composeWith('4mm', index('4mm', 'ma+b'), index('4mm', 'ma'))].name, '+4');
+  assert.equal(OPERATIONS['4mm'][composeWith('4mm', index('4mm', 'ma'), index('4mm', 'ma+b'))].name, '−4');
+  assert.ok(isGroup('4mm', ['1', '2', 'ma', 'mb'].map((x) => index('4mm', x))));
+  assert.ok(!isGroup('4mm', ['1', '2', 'ma', 'ma+b'].map((x) => index('4mm', x))));
+  assert.ok(notes.includes('<i>m</i><sub><i>a</i>+<i>b</i></sub> ∘ <i>m</i><sub><i>a</i></sub> = +4'));
+  assert.ok(notes.includes('spiegelt <i>m</i><sub><i>a</i></sub> an der Linie senkrecht zu <i>a</i>'));
+  // subgroups of 6mm: 2, 3, 6, six m, three 2mm, two 3m
+  assert.equal(subgroups('6mm').length, 14);
+});
+
+test('generated questions on subgroups: answers and hints recalculated', () => {
+  const ps = (SUBGROUP as Generator).params(1);
+  assert.ok(ps.length >= 8);
+  for (const p of ps) {
+    const q = SUBGROUP.make(p);
+    const pg = q.checkRun.pg;
+    const set_ = (h: string) => name(h).replace(/[{}]/g, '').split(', ').map((x) => index(pg, x));
+    const sets = q.answers.map(set_);
+    sets.forEach((s, i) => assert.equal(isGroup(pg, s), q.correct.includes(i), `${p}: ${q.answers[i]}`));
+    assert.deepEqual(sets[0], q.checkRun.set_, p);
+    // every statement “A ∘ B = C” is correct; in hints C is not in the set
+    const check_ = (t: string, s: number[] | null) => {
+      const m = there(name(t).match(/(\S+) ∘ (\S+) = ([^\s.,]+)/));
+      assert.ok(m, `${p}: ${t}`);
+      const c = composeWith(pg, index(pg, m[1]), index(pg, m[2]));
+      assert.equal(OPERATIONS[pg][c].name, m[3], `${p}: ${t}`);
+      if (s) assert.ok(s.includes(index(pg, m[1])) && s.includes(index(pg, m[2])) && !s.includes(c), `${p}: ${t}`);
+    };
+    q.answerNotes.forEach((h, i) => { if (h) check_(h, sets[i]); });
+    check_(q.explanation, null);
+    // no outward property gives away the correct answer
+    const memo = (s: number[]) => [s.length, s.filter((i) => OPERATIONS[pg][i].kind === 'm').length, s.includes(0)];
+    const mr = memo(sets[0]);
+    mr.forEach((v, k) => assert.ok(sets.slice(1).some((s) => memo(s)[k] === v), `${p}: feature ${k}`));
+  }
+});
+
+test('reflections: index = direction perpendicular to the line, with the axes of the app; in 6mm ⊥ or ∥ to the axis', () => {
+  const st = startState();
+  const direction = (sys: System, v: Vec2) => { const c = cart(metric(st.lattice[sys]), v); return [c[0], -c[1]]; }; // y in the image upwards
+  const axes: Record<string, Record<string, Vec2>> = {
+    rectangular: { a: [1, 0], b: [0, 1] },
+    square: { a: [1, 0], b: [0, 1], 'a+b': [1, 1], 'a−b': [1, -1] },
+    hexagonal: { a1: [1, 0], a2: [0, 1], a3: [-1, -1] },
+  };
+  const sys: Record<string, System> = { '2mm': 'rectangular', '4mm': 'square', '6mm': 'hexagonal' };
+  for (const pg of (['2mm', '4mm', '6mm'] as PG[])) {
+    const ms = OPERATIONS[pg].filter((o) => o.kind === 'm');
+    for (const o of ms) {
+      const n = direction(sys[pg], axes[sys[pg]][(o.index as string)]);
+      const l = [Math.cos((o.w * Math.PI) / 180), Math.sin((o.w * Math.PI) / 180)];
+      const dot = (n[0] * l[0] + n[1] * l[1]) / Math.hypot(...n);
+      // without sign or with ⊥: line perpendicular to the direction in the index; with ∥: line along this direction
+      if (o.char === '∥') assert.ok(Math.abs(Math.abs(dot) - 1) < 1e-9, `${pg} ${o.name}`);
+      else assert.ok(Math.abs(dot) < 1e-9, `${pg} ${o.name}`);
+    }
+    // every reflection with ∥ is perpendicular to that with ⊥ for the same axis
+    for (const o of ms.filter((x) => x.char === '∥')) {
+      const p = there(ms.find((x) => x.char === '⊥' && x.index === o.index));
+      assert.equal(mod180(o.w - p.w), 90, `${pg} ${o.name}`);
+    }
+  }
+  // p3m1 has the reflections m_ai⊥, p31m the reflections m_ai∥ (notes section 4.4)
+  const angle = (g: string) => elements(group(g)).lines.filter((l) => l.kind === 'mirror')
+    .map((l) => { const d = direction('hexagonal', l.direction); return Math.round(mod180((Math.atan2(d[1], d[0]) * 180) / Math.PI)); });
+  const expected_ = (z: string) => OPERATIONS['6mm'].filter((o) => o.kind === 'm' && o.char === z).map((o) => o.w).sort((x, y) => x - y);
+  assert.deepEqual([...new Set(angle('p3m1'))].sort((x, y) => x - y), expected_('⊥'));
+  assert.deepEqual([...new Set(angle('p31m'))].sort((x, y) => x - y), expected_('∥'));
+});

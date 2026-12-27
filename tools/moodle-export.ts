@@ -1,41 +1,42 @@
-// Export der Quizfragen als Moodle-XML; die Arbeit macht pakete/gemeinsam/tools/moodle.ts.
+// Export of the quiz questions as Moodle XML; the work is done by packages/shared/tools/moodle.ts.
 //
-//   node tools/moodle-export.ts [Ausgabedatei] [--lang de] [--entwurf]
+//   node tools/moodle-export.ts [output file] [--lang de] [--draft]
 
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
-const AUFRUF = !!process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+const CALL = !!process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 const li = args.indexOf('--lang');
-// Sprache der Fragen (Vorgabe Englisch); vor jedem Import von Texten, denn diese stehen mit dem Laden fest
-if (AUFRUF && li >= 0 && args[li + 1] === 'de') (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = 'de';
+// language of the questions (default English); before every import of texts, since these are fixed on loading
+if (CALL && li >= 0 && args[li + 1] === 'de') (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = 'de';
 
-const { t } = await import('kristallographie-gemeinsam/js/language.ts');
+const { t } = await import('crystallography-shared/js/language.ts');
 const { BANK } = await import('../src/quiz-bank.ts');
-const { KAPITEL } = await import('../src/quiz-kapitel.ts');
-const { GENERATOREN } = await import('../src/quiz-gen.ts');
-const { bildInhalt, farbenAus } = await import('../src/quiz-bild.ts');
-const { helleFarben, mitSchrift, moodleXML: moodleXMLCommon } = await import('kristallographie-gemeinsam/tools/moodle.ts');
+const { CHAPTERS } = await import('../src/quiz-chapters.ts');
+const { GENERATORS } = await import('../src/quiz-gen.ts');
+const { imageContent, colorsOff } = await import('../src/quiz-image.ts');
+const { lightPalette, withFont, moodleXML: moodleXMLCommon } = await import('crystallography-shared/tools/moodle.ts');
 
-const FONTS = fileURLToPath(new URL('../pakete/gemeinsam/fonts/', import.meta.url));
-const col = farbenAus(helleFarben(fileURLToPath(new URL('../pakete/gemeinsam/css/base.css', import.meta.url))));
+const FONTS = fileURLToPath(new URL('../packages/shared/fonts/', import.meta.url));
+const col = colorsOff(lightPalette(fileURLToPath(new URL('../packages/shared/css/base.css', import.meta.url))));
 
 /**
- * Eigenständige SVG-Datei zu einer Bildangabe (ohne Browser, Farben des hellen Modus); opt.klein für Antwortbilder.
+ * Self-contained SVG file for an image specification (without browser, colours of the light mode); opt.small for
+ * answer images.
  */
-function bildSVG(angabe: string, opt: import('kristallographie-gemeinsam/js/quiz-core.ts').BildOptionen = {}) {
-  return mitSchrift(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520">${bildInhalt(angabe, col, opt) ?? ''}</svg>`, FONTS);
+function imageSVG(spec: string, opt: import('crystallography-shared/js/quiz-core.ts').ImageOptions = {}) {
+  return withFont(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520">${imageContent(spec, col, opt) ?? ''}</svg>`, FONTS);
 }
 
-export function moodleXML({ entwurf = false }: { entwurf?: boolean } = {}) {
-  return moodleXMLCommon({ bank: BANK, generatoren: GENERATOREN, kapitel: KAPITEL, kurs: t('Symmetrie in der Ebene', 'Symmetry in the Plane'), bildSVG, entwurf });
+export function moodleXML({ drafts = false }: { drafts?: boolean } = {}) {
+  return moodleXMLCommon({ bank: BANK, generatorList: GENERATORS, chapter: CHAPTERS, course: t('Symmetrie in der Ebene', 'Symmetry in the Plane'), imageSVG, drafts });
 }
 
-if (AUFRUF) {
-  const entwurf = args.includes('--entwurf');
-  const ziel = args.find((a, i) => !a.startsWith('--') && !(li >= 0 && i === li + 1)) || 'quiz-moodle.xml';
-  const { xml, anzahl } = moodleXML({ entwurf });
-  writeFileSync(ziel, xml);
-  console.log(`${anzahl} Fragen nach ${ziel} geschrieben${entwurf ? ' (mit Entwürfen)' : ''}.`);
+if (CALL) {
+  const drafts = args.includes('--draft');
+  const target_ = args.find((a, i) => !a.startsWith('--') && !(li >= 0 && i === li + 1)) || 'quiz-moodle.xml';
+  const { xml, count: count } = moodleXML({ drafts });
+  writeFileSync(target_, xml);
+  console.log(`${count} questions written to ${target_}${drafts ? ' (with drafts)' : ''}.`);
 }

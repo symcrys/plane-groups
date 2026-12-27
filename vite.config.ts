@@ -1,26 +1,26 @@
-// Build der App (Vite): fünf Seiten, dazu der Service Worker mit der Liste aller gebauten Dateien.
+// Build of the app (Vite): five pages, plus the service worker with the list of all built files.
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  base: './', // die App läuft unter jeder Adresse, auch in einem Unterordner
+  base: './', // the app runs under any address, also in a subfolder
   build: {
-    rolldownOptions: { input: ['index.html', 'skript.html', 'skript.de.html', 'quiz.html', 'hilfe.html'] },
+    rolldownOptions: { input: ['index.html', 'notes.html', 'notes.de.html', 'quiz.html', 'help.html'] },
     chunkSizeWarningLimit: 700,
   },
-  // symcrys findet sein WebAssembly neben den eigenen Dateien; der Entwicklungsserver darf es nicht bündeln
+  // symcrys finds its WebAssembly beside its own files; the development server must not bundle it
   optimizeDeps: { exclude: ['symcrys'] },
   plugins: [
     VitePWA({
-      strategies: 'injectManifest', // eigener Service Worker (sw.js), der Build setzt nur die Dateiliste ein
+      strategies: 'injectManifest', // own service worker (sw.js), the build only inserts the file list
       srcDir: '.',
       filename: 'sw.ts',
-      injectRegister: false, // angemeldet wird er von der App selbst
+      injectRegister: false, // it is registered by the app itself
       manifest: false, // public/manifest.webmanifest
       injectManifest: {
         rollupFormat: 'iife',
         globPatterns: ['**/*.{js,css,html,png,ico,svg,webmanifest,woff2,wasm}'],
-        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // das WebAssembly von symcrys hat rund 3,6 MB
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // the WebAssembly of symcrys is about 3.6 MB
       },
     }),
   ],

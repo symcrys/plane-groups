@@ -1,0 +1,381 @@
+// View of a unit: on the left the app as otherwise (calculates along), below it key data, operations, positions or
+// basis as tabs; on the right Read (the notes, restricted to the sections of the unit), Try (the experiments for it)
+// and Check (the questions for it, with the same learning progress as in the quiz).
+
+import { t } from 'crystallography-shared/js/language.ts';
+import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
+import { candidates, pose, check, progressFrom, record, shuffle, priority } from 'crystallography-shared/js/quiz-core.ts';
+import { $, element } from 'crystallography-shared/js/page.ts';
+import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit } from './units.ts';
+import { EXPERIMENTS } from './help-data.ts';
+import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
+
+import type { AppState } from './state.ts';
+
+const QUIZ_PROGRESS = `${STORAGE}-v1`;
+const BU = ['A', 'B', 'C', 'D', 'E', 'F'];
+const COLOR_NAMES = ['paper', 'ink', 'muted', 'line', 'accent', 'accent2', 'upper', 'crystal', 'dir1', 'dir2', 'dir3', 'fc0', 'fc1', 'fc2', 'fc3', 'fc4', 'fc5'];
+
+/** Style of the embedded notes: only the text, without header, table of contents and footer. */
+const EMBEDDING = `
+  body > :not(.page), .toc, article > :not(section) { display: none !important; }
+  [hidden] { display: none !important; }
+  body { background: transparent; margin: 0; padding: 0; }
+  .page { display: block; max-width: none; margin: 0; padding: 0; }
+  main, article { max-width: none; margin: 0; padding: 0; background: transparent; border: 0; box-shadow: none; }
+  article { padding: 2px 14px 14px; }
+  article section { margin: 0 !important; padding-inline: 0 !important; padding-block: 0 !important; border-top: 0 !important; }
+  article h2, article h3 { margin-top: 10px !important; }
+  .fig-row3, .fig-grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .to-app { display: inline-block; }
+`;
+
+export type Context = {
+  z: AppState;
+  /** State from a link address, the unit stays */
+  applyTo: (hash: string) => void;
+  urlState: () => string;
+  acts: Record<string, () => void>;
+  update: () => void;
+};
+
+export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
+  let tabList: 'read' | 'tryOut' | 'check' = 'read';
+  let dataTabs: 'keyData' | 'operations' | 'positions' | 'basis' = 'keyData';
+  let shown = 0; // unit that is being built up
+  let part = 0; // section shown in Read
+
+  const body_ = document.body;
+  const content = $('e-content');
+  const notesField = $('e-notes');
+  let frame: HTMLIFrameElement | null = null;
+  let notesReady = false;
+
+  // ------------------------------------------------------------------ list of the units
+  const list = $('e-list');
+  list.innerHTML = CHAPTERS.map((k) => {
+    const owned = UNITS.map((e, i) => ({ e, n: i + 1 })).filter(({ e }) => e.chapter === k.no);
+    return `<div class="e-ch"><b>${k.no} ${k.short}</b>${owned.map(({ e, n }) => `<button type="button" data-unit="${n}" data-tip="${t('Zeichnung und Lesetext dieser Einheit öffnen.', 'Open the drawing and the text of this unit.')}">${n}. ${e.title}</button>`).join('')}</div>`;
+  }).join('') + t('<button type="button" class="button e-free" data-unit="0" data-tip="Alle Modi und Werkzeuge ohne Einheit.">Freie App (ohne Einheit)</button>', '<button type="button" class="button e-free" data-unit="0" data-tip="All modes and tools without a unit.">Full app (without a unit)</button>');
+
+  /** Open a unit (0: free app). Shows the first figure of the unit as soon as the notes are loaded. */
+  function open_(n: number) {
+    z.unit = n;
+    part = 0; tabList = 'read'; dataTabs = 'keyData';
+    const menu = element('#m-units', HTMLDetailsElement);
+    const vanishes = menu.contains(document.activeElement) || document.activeElement === $('e-free');
+    menu.open = false;
+    startImage = n > 0;
+    update();
+    // the button has disappeared with the menu or the unit; on the phone “Units” is behind “Menu”
+    if (vanishes) [menu.querySelector('summary'), $('menu-button')].find((x) => x && x.getClientRects().length > 0)?.focus();
+  }
+  let startImage = false;
+
+  $('m-units').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button[data-unit]');
+    if (b instanceof HTMLElement) open_(Number(b.dataset.unit));
+  });
+  $('e-back').addEventListener('click', () => open_(Math.max(1, z.unit - 1)));
+  $('e-forward').addEventListener('click', () => open_(Math.min(UNITS.length, z.unit + 1)));
+  $('e-free').addEventListener('click', () => open_(0));
+
+  // ------------------------------------------------------------------ key data and basis as tabs
+  // The cards of the free app move into the field of the unit and back on leaving (the same elements, the same
+  // operation).
+  const MOVE = ([['keyData', '#info'], ['operations', '#card-ops'], ['positions', '#card-positions'], ['basis', '.construction']] as const);
+  const moved_: { el: Element, room: Comment }[] = [];
+  function indent() {
+    for (const [name, sel] of MOVE) {
+      const el = (document.querySelector(sel) as HTMLElement);
+      const room = document.createComment(sel);
+      el.before(room);
+      el.dataset.tabList = name;
+      $('e-data-content').append(el);
+      moved_.push({ el, room });
+    }
+  }
+  function pullOut() {
+    for (const { el, room } of moved_.splice(0)) { el.removeAttribute('data-tab-list'); room.replaceWith(el); }
+  }
+  $('e-data-tabList').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button[data-data]');
+    if (b instanceof HTMLElement) { dataTabs = (b.dataset.data as typeof dataTabs); showData(); }
+  });
+  function showData() {
+    const names = z.mode === 'group' ? ['keyData', 'operations', 'positions'] : ['keyData', 'basis'];
+    if (!names.includes(dataTabs)) dataTabs = 'keyData';
+    for (const b of $('e-data-tabList').querySelectorAll('button')) {
+      b.hidden = !names.includes(b.dataset.data ?? '');
+      b.setAttribute('aria-selected', String(b.dataset.data === dataTabs));
+    }
+    $('e-data-content').dataset.shows = dataTabs;
+  }
+
+  // ------------------------------------------------------------------ Read: the notes
+  function loadNotes() {
+    if (frame) return;
+    frame = document.createElement('iframe');
+    frame.title = t('Skript', 'Notes');
+    frame.src = t('notes.de.html', 'notes.html');
+    frame.addEventListener('load', () => {
+      const d = frame?.contentDocument;
+      if (!d) return;
+      const style_ = d.createElement('style');
+      style_.textContent = EMBEDDING;
+      d.head.append(style_);
+      for (const a of d.querySelectorAll('.to-app')) a.textContent = t('In der Zeichnung zeigen', 'Show in the drawing');
+      d.addEventListener('click', notesClick);
+      notesReady = true;
+      showSection();
+      firstFigure();
+    });
+    notesField.append(frame);
+  }
+
+  /** Links in the embedded notes stay in the unit. */
+  function notesClick(e: MouseEvent) {
+    const a = (e.target as Element).closest?.('a[href]');
+    if (!a) return;
+    const href = a.getAttribute('href') ?? '';
+    if (href.startsWith('index.html#')) { // figure: show in the drawing
+      e.preventDefault();
+      applyTo(href.slice('index.html'.length));
+      if (window.matchMedia('(max-width: 999px)').matches) $('image-a').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } else if (href.startsWith('quiz.html')) {
+      e.preventDefault();
+      tabList = 'check'; right_();
+    } else if (href.startsWith('#')) {
+      const anchor = href.slice(1);
+      const d = (frame?.contentDocument as Document);
+      const target_ = d.getElementById(anchor);
+      if (target_?.offsetParent) return; // visible: the browser jumps
+      e.preventDefault();
+      const n = unitOfSection(anchor);
+      if (n) {
+        if (n !== z.unit) open_(n);
+        part = parts().findIndex((t) => t.id === anchor);
+        startImage = false;
+        tabList = 'read'; update(); right_();
+      } else window.open(t(`notes.de.html#${anchor}`, `notes.html#${anchor}`), '_blank', 'noopener');
+    }
+  }
+
+  /** Parts of the unit in the notes: where applicable the introduction of the chapter, the sections, the review. */
+  function parts() {
+    const e = UNITS[z.unit - 1];
+    const equalOnes = UNITS.filter((x) => x.chapter === e.chapter);
+    const d = frame?.contentDocument;
+    const from_: { id: string, name: string }[] = e.sections.map((id) => ({ id, name: d?.querySelector(`#${id} > h3`)?.textContent?.replace(/^\s*[\d.]+\s*/, '').trim() || id }));
+    if (equalOnes[0] === e) from_.unshift({ id: 'firstSteps', name: t('Einstieg', 'Introduction') });
+    const ch = d?.getElementById(CHAPTERS[e.chapter - 1].anchor);
+    const lastItem = [...(ch?.querySelectorAll(':scope > section') ?? [])].at(-1);
+    if (equalOnes.at(-1) === e && lastItem?.nextElementSibling) from_.push({ id: 'recap', name: t('Rückblick', 'Review') });
+    return from_;
+  }
+
+  function showSection() {
+    const d = frame?.contentDocument;
+    if (!d || !notesReady || !z.unit) return;
+    const e = UNITS[z.unit - 1];
+    const list2 = parts();
+    part = Math.min(Math.max(0, part), list2.length - 1);
+    const now = list2[part].id;
+    const anchor = CHAPTERS[e.chapter - 1].anchor;
+    for (const ch of d.querySelectorAll('article > section')) {
+      (ch as HTMLElement).hidden = ch.id !== anchor;
+      if (ch.id !== anchor) continue;
+      let seen = false;
+      for (const child of ([...ch.children] as HTMLElement[])) {
+        const section = child.tagName === 'SECTION' && !!child.id;
+        if (section) seen = true;
+        child.hidden = section ? child.id !== now : now !== (seen ? 'recap' : 'firstSteps');
+      }
+    }
+    d.documentElement.scrollTop = 0;
+    const choice = $('e-sections');
+    // the names come from the headings of the notes: set as text, never parsed as HTML
+    choice.replaceChildren(...list2.map((entry, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.part = String(i);
+      button.setAttribute('aria-pressed', String(i === part));
+      button.textContent = entry.name;
+      return button;
+    }));
+    $('e-next').textContent = part < list2.length - 1 ? t(`Weiter: ${list2[part + 1].name}`, `Next: ${list2[part + 1].name}`) : t(`Weiter: ${withExperiment() ? 'Ausprobieren' : 'Prüfen'}`, `Next: ${withExperiment() ? 'Try' : 'Test'}`);
+  }
+
+  /** When a unit is opened, fetch the first figure of its sections into the drawing. */
+  function firstFigure() {
+    const d = frame?.contentDocument;
+    if (!startImage || !d || !notesReady || !z.unit) return;
+    startImage = false;
+    for (const id of UNITS[z.unit - 1].sections) {
+      const hash = d.querySelector(`#${id} figure[data-app]`)?.getAttribute('data-app');
+      if (hash) { applyTo(hash); return; }
+    }
+  }
+
+  $('e-sections').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button[data-part]');
+    if (b instanceof HTMLElement) { part = Number(b.dataset.part); showSection(); }
+  });
+  $('e-next').addEventListener('click', () => {
+    if (part < parts().length - 1) { part += 1; showSection(); return; }
+    tabList = withExperiment() ? 'tryOut' : 'check'; right_();
+    element(`#e-tabList [data-r="${tabList}"]`).focus(); // “Next” has disappeared with the reading text
+  });
+
+  // ------------------------------------------------------------------ try out: experiments
+  const withExperiment = () => EXPERIMENTS.some((x) => unitOfExperiment(x) === z.unit);
+  const cards: Map<number, HTMLElement> = new Map();
+  function tryOut() {
+    const owned = EXPERIMENTS.filter((x) => unitOfExperiment(x) === z.unit);
+    let card = cards.get(z.unit);
+    if (!card) {
+      card = document.createElement('div');
+      cards.set(z.unit, card);
+      // without mode: all experiments of the unit are there; their first step sets the mode itself
+      walkthroughCard(card, owned.map((x) => ({ ...x, mode: undefined })), { applyTo, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS }).mode(z.mode);
+    }
+    content.replaceChildren(card);
+  }
+
+  // ------------------------------------------------------------------ Check: questions
+  let quiz: Promise<{ questions: ReturnType<typeof questionsPerUnit>, image: (spec: string, alt: string | undefined, opt: import('crystallography-shared/js/quiz-core.ts').ImageOptions) => string }> | null = null;
+  function loadQuiz() {
+    quiz ??= Promise.all([import('./quiz-bank.ts'), import('./quiz-gen.ts'), import('./quiz-image.ts')]).then(([bank, gen, image]) => ({
+      questions: questionsPerUnit(candidates(bank.BANK, gen.GENERATORS)),
+      image: (spec, alt, opt) => {
+        const st = getComputedStyle(document.documentElement);
+        const colors = image.colorsOff(Object.fromEntries(COLOR_NAMES.map((n) => [n, st.getPropertyValue(`--${n}`).trim()])));
+        return `<svg viewBox="0 0 520 520" role="img" aria-label="${alt || t('Abbildung', 'Figure')}">${image.imageContent(spec, colors, opt) ?? ''}</svg>`;
+      },
+    }));
+    return quiz;
+  }
+  const readSnapshot = () => { try { return progressFrom(localStorage.getItem(QUIZ_PROGRESS)); } catch { return progressFrom(null); } };
+  /** Order per unit: never answered, last wrong, then the rest. */
+  const roundIt: Map<number, { i: number, sequence: import('crystallography-shared/js/quiz-core.ts').Candidate[] }> = new Map();
+
+  async function question() {
+    const n = z.unit;
+    content.innerHTML = t('<p class="e-empty">Fragen werden geladen …</p>', '<p class="e-empty">Loading questions …</p>');
+    const { questions: questions, image: image } = await loadQuiz();
+    if (z.unit !== n || tabList !== 'check') return;
+    const all = questions.get(n) ?? [];
+    if (!all.length) { content.innerHTML = t('<p class="e-empty">Zu dieser Einheit gibt es keine Frage.</p>', '<p class="e-empty">There is no question for this unit.</p>'); return; }
+    let roundNo = roundIt.get(n);
+    if (!roundNo) {
+      const snapshot = readSnapshot();
+      roundNo = { i: 0, sequence: shuffle(all, Math.random).sort((a, b) => priority(snapshot, a.key) - priority(snapshot, b.key)) };
+      roundIt.set(n, roundNo);
+    }
+    const r = roundNo;
+    const cand = r.sequence[r.i];
+    const q = pose(cand);
+    const mehr = q.type === 'multiple' || q.correct.length > 1;
+    const images = q.type === 'text-image' || q.type === 'image-image';
+    const box = document.createElement('div');
+    box.className = 'e-question';
+    box.innerHTML = t(`<p class="e-counter">Frage ${r.i + 1} von ${r.sequence.length} · Stufe ${q.level}${mehr ? ' · mehrere Antworten möglich' : ''}</p>
+      <div class="e-text">${q.question}</div>
+      ${q.image ? `<div class="e-image">${image(q.image, q.imageAlt, q.imageOpt ?? {})}</div>` : ''}
+      <div class="e-answers${images ? ' images' : ''}">${q.answers.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : image(a.app, a.alt, { ...q.imageOpt, small: true })}</button>`).join('')}</div>
+      <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Prüfen</button><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Nächste Frage' : 'Von vorn'}</button></div>
+      <div class="e-back" role="status" hidden></div>`, `<p class="e-counter">Question ${r.i + 1} of ${r.sequence.length} · level ${q.level}${mehr ? ' · several answers possible' : ''}</p>
+      <div class="e-text">${q.question}</div>
+      ${q.image ? `<div class="e-image">${image(q.image, q.imageAlt, q.imageOpt ?? {})}</div>` : ''}
+      <div class="e-answers${images ? ' images' : ''}">${q.answers.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : image(a.app, a.alt, { ...q.imageOpt, small: true })}</button>`).join('')}</div>
+      <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Check</button><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Next question' : 'Start over'}</button></div>
+      <div class="e-back" role="status" hidden></div>`);
+    const choice: Set<number> = new Set();
+    let done = false;
+    const buttons = ([...box.querySelectorAll('.e-answers button')] as HTMLButtonElement[]);
+    const evaluate = () => {
+      done = true;
+      const ok = check(q, [...choice]);
+      try { localStorage.setItem(QUIZ_PROGRESS, JSON.stringify(record(readSnapshot(), cand.key, ok))); } catch { /* go on without storage */ }
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (q.correct.includes(i)) b.classList.add('correct');
+        else if (choice.has(i)) b.classList.add('wrong');
+      });
+      const why = [...choice].sort().filter((i) => !q.correct.includes(i) && q.answerNotes?.[i]).map((i) => `<p><b>${BU[i]}:</b> ${q.answerNotes?.[i]}</p>`).join('');
+      const correct = ok ? '' : t(`<p>Richtig ${q.correct.length === 1 ? 'ist' : 'sind'} ${q.correct.map((i) => BU[i]).join(' und ')}.</p>`, `<p>${q.correct.length === 1 ? 'The correct answer is' : 'The correct answers are'} ${q.correct.map((i) => BU[i]).join(' and ')}.</p>`);
+      const back_ = (box.querySelector('.e-back') as HTMLElement);
+      back_.innerHTML = `<p><b>${ok ? t('Richtig.', 'Correct.') : t('Nicht richtig.', 'Not correct.')}</b></p>${why}${correct}<p>${q.explanation}</p>
+        <p class="e-links">${q.notes && unitOfSection(q.notes) ? t(`<button type="button" data-read="${q.notes}">Im Skript nachlesen</button>`, `<button type="button" data-read="${q.notes}">Read it up in the notes</button>`) : ''}${q.app ? t(`<button type="button" data-app="${q.app.replace(/&/g, '&amp;')}">In der Zeichnung zeigen</button>`, `<button type="button" data-app="${q.app.replace(/&/g, '&amp;')}">Show in the drawing</button>`) : ''}</p>
+        ${q.source ? t(`<p class="e-source">Quelle: ${q.source}</p>`, `<p class="e-source">Source: ${q.source}</p>`) : ''}`;
+      back_.hidden = false;
+      (box.querySelector('[data-do="check"]') as HTMLElement).hidden = true;
+    };
+    box.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest('button');
+      if (!b) return;
+      if (b.dataset.i !== undefined && !done) {
+        const i = Number(b.dataset.i);
+        if (!mehr) { choice.add(i); b.setAttribute('aria-pressed', 'true'); evaluate(); return; }
+        if (choice.has(i)) choice.delete(i); else choice.add(i);
+        b.setAttribute('aria-pressed', String(choice.has(i)));
+        (box.querySelector('[data-do="check"]') as HTMLButtonElement).disabled = !choice.size;
+      } else if (b.dataset.do === 'check') evaluate();
+      else if (b.dataset.do === 'next') { r.i = (r.i + 1) % r.sequence.length; question(); }
+      else if (b.dataset.app) applyTo(b.dataset.app);
+      else if (b.dataset.read) {
+        const target_ = unitOfSection(b.dataset.read);
+        if (target_ !== z.unit) open_(target_);
+        startImage = false; tabList = 'read';
+        part = parts().findIndex((t) => t.id === b.dataset.read);
+        update(); right_();
+      }
+    });
+    content.replaceChildren(box);
+    content.scrollTop = 0;
+  }
+
+  // ------------------------------------------------------------------ right side
+  $('e-tabList').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button[data-r]');
+    if (b instanceof HTMLElement) { tabList = (b.dataset.r as typeof tabList); right_(); }
+  });
+  function right_() {
+    if (tabList === 'tryOut' && !withExperiment()) tabList = 'read';
+    for (const b of $('e-tabList').querySelectorAll('button')) {
+      b.setAttribute('aria-selected', String(b.dataset.r === tabList));
+      b.hidden = b.dataset.r === 'tryOut' && !withExperiment();
+    }
+    notesField.hidden = tabList !== 'read';
+    content.hidden = tabList === 'read';
+    if (tabList === 'tryOut') tryOut();
+    else if (tabList === 'check') question();
+    else showSection();
+  }
+
+  return {
+    /** Align the view with the state (at every update). */
+    reconcile() {
+      const n = z.unit;
+      body_.classList.toggle('in-unit', n > 0);
+      if (!n) {
+        if (shown) { pullOut(); shown = 0; }
+        return;
+      }
+      if (!shown) indent();
+      showData();
+      if (shown !== n) {
+        shown = n;
+        const e = UNITS[n - 1];
+        $('e-title').textContent = e.title;
+        $('e-meta').textContent = t(`Einheit ${n} von ${UNITS.length} · Kapitel ${e.chapter}`, `Unit ${n} of ${UNITS.length} · chapter ${e.chapter}`);
+        ($('e-back') as HTMLButtonElement).disabled = n === 1;
+        ($('e-forward') as HTMLButtonElement).disabled = n === UNITS.length;
+        for (const b of list.querySelectorAll('button[data-unit]')) b.setAttribute('aria-current', String(Number((b as HTMLElement).dataset.unit) === n));
+        loadNotes();
+        right_();
+        firstFigure();
+      }
+    },
+  };
+}

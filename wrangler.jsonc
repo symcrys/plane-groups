@@ -1,16 +1,16 @@
-// Cloudflare: liefert nur die statischen Dateien aus dist/ aus, ohne eigenen Code (Anleitung: docs/cloudflare.md).
-// Hochgeladen wird von GitHub (Job „testseite“ in .github/workflows/ci.yml).
+// Cloudflare: serves only the static files from dist/, without code of its own (instructions: docs/cloudflare.md).
+// Uploaded from GitHub (job “test-site” in .github/workflows/ci.yml).
 {
   "name": "ebenengruppen",
   "compatibility_date": "2026-12-26",
-  // Testadresse; die workers.dev-Adresse bleibt aus
+  // test address; the workers.dev address stays off
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "test.symcrys.org", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
-    // Adressen bleiben wie im Repository (skript.html bleibt skript.html). Die Vorgabe würde auf /skript umleiten,
-    // und umgeleitete Antworten kann der Service Worker offline nicht für einen Seitenaufruf verwenden.
+    // Addresses stay as in the repository (notes.html stays notes.html). The default would redirect to /notes, and the
+    // service worker cannot use redirected responses offline for a page request.
     "html_handling": "none"
   }
 }

@@ -17,12 +17,15 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Geändert
 
-- **Hauptsprache Englisch:** `skript.html` und `skript.pdf` sind jetzt englisch; das deutsche Skript liegt unter
-  `skript.de.html` und `skript.de.pdf` (Anker unverändert). Das Web-Manifest ist englisch, die installierte App heisst
-  „Plane groups“.
+- **Hauptsprache Englisch:** Das Skript (`notes.html`, `notes.pdf`) ist englisch; das deutsche liegt unter
+  `notes.de.html` und `notes.de.pdf`. Das Web-Manifest ist englisch, die installierte App heisst „Plane groups“.
+- **Adressen und Speicher auf Englisch:** Seiten (`skript.html` heisst `notes.html`, `hilfe.html` heisst `help.html`),
+  Anker im Skript und auf der Hilfeseite, Parameter und Werte der Link-Adressen (z. B. `#m=eg` wird `#m=group`) und die
+  Namen der Einträge im Browser-Speicher. Alte Links ergeben den Startzustand, gespeicherte Stände, Fortschritt und die
+  Sprachwahl beginnen neu.
 - **Technik:** Die App ist jetzt in TypeScript geschrieben und wird mit Vite gebaut; symcrys und der gemeinsame Code
-  der App-Familie sind Pakete (crystallography-common#174). Ansichten, Links, gespeicherte Stände und der
-  Offline-Betrieb bleiben gleich.
+  der App-Familie sind Pakete (crystallography-common#174). Ansichten und der Offline-Betrieb
+  bleiben gleich.
 - **Skript, Quiz und Hilfe** haben Grund, Karten, Links und gewählte Bedienelemente in den Farben der App.
 - **Neues Layout** der freien App: eine Ansicht je Schirm, Menüs „Darstellung“ und „Teilen“, Vollbild.
 - **Telefon:** Kopf in einer Zeile mit „Menü“, die Gruppen als Band zum Wischen, Menüs als Blätter, die die Zeichnung

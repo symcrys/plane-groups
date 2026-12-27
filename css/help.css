@@ -1,0 +1,9 @@
+/* Styles of help.html: first the shared ones, then its own (they override). */
+@import 'crystallography-shared/fonts/fonts.css';
+@import 'crystallography-shared/css/base.css';
+@import 'crystallography-shared/css/notes.css';
+@import 'crystallography-shared/css/help.css';
+@import './family.css';
+/* Cards, selected controls and buttons in the colours of the family */
+.toc .card, .fig-card, a.linkcopy, button.linkcopy { background: var(--card); }
+.tabs button[aria-selected="true"] { background: var(--ctl); color: var(--ctl-ink); }

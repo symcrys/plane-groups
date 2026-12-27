@@ -1,0 +1,14 @@
+// Help page: content from src/help-data.ts, structure from packages/shared/js/help-page.ts, table of contents and
+// overbars as in the notes (packages/shared/js/notes-core.ts).
+
+import { initLanguage } from 'crystallography-shared/js/language.ts';
+import { helpPage } from 'crystallography-shared/js/help-page.ts';
+import { toc } from 'crystallography-shared/js/notes-core.ts';
+import { insertVersion, $ } from 'crystallography-shared/js/page.ts';
+import { HELP } from './help-data.ts';
+import { VERSION } from './version.ts';
+
+initLanguage();
+insertVersion(VERSION);
+helpPage($('help'), HELP, $('help-content'));
+toc();

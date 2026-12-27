@@ -11,8 +11,8 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
 
 - Set up: `npm ci`; view locally: `npm run dev`
 - Tests: `npm test`
-- Types and lint: `npm run typen`, `npm run lint`
-- Build and offline list: `npm run build`, `node tools/bau-pruefen.ts`
+- Types and lint: `npm run typecheck`, `npm run lint`
+- Build and offline list: `npm run build`, `node tools/check-build.ts`
 - Everything before a pull request: [`docs/verification.md`](docs/verification.md)
 
 ## Rules that always hold
@@ -25,16 +25,16 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
   photos, no figures from books or slides. The lecture notes serve for comparison only and are never
   cited; the app is understandable without the lecture.
 - The maintainer approves the subject matter of script and quiz. A new or changed quiz question goes
-  back to `status: 'entwurf'`, and in the shared question list to `urteil: 'offen'` with a note, until
+  back to `status: 'draft'`, and in the shared question list to `urteil: 'offen'` with a note, until
   the maintainer approves it
   ([how](https://github.com/manganite/crystallography-common/blob/main/docs/quiz-vorschau.md)).
 - Static app: no data to third parties, no external fonts or scripts.
-- `symcrys` (npm package, pinned version) is used only through `src/kern.ts`. What it can calculate is
+- `symcrys` (npm package, pinned version) is used only through `src/core.ts`. What it can calculate is
   not calculated in the app; what it lacks becomes an issue there.
-- What the app family shares belongs in `pakete/gemeinsam/`, not in `src/`.
-- Link addresses are an interface. Every entry in browser storage is named `ebenen-…`.
-- Every new field of the state goes into `zustandPruefen` (`src/zustand.ts`) and
-  `tests/rundlauf.test.ts`.
+- What the app family shares belongs in `packages/shared/`, not in `src/`.
+- Link addresses are an interface. Every entry in browser storage is named `plane-groups-…`.
+- Every new field of the state goes into `checkState` (`src/state.ts`) and
+  `tests/roundtrip.test.ts`.
 - No LaTeX in app, script and quiz.
 - A new runtime dependency only with the maintainer's consent.
 - Public repository: nothing private. On the maintainer's computer commit and tag with the GitHub
@@ -82,6 +82,6 @@ request; a follow-up starts at the last reviewed commit. No Claude review in Git
 | Tier | What | Check |
 |---|---|---|
 | Normal | everything not listed under thorough | review of the diff (`/code-review medium`) |
-| Thorough | calculations and their use of symcrys (`src/kern.ts`, `src/symmetrie.ts`, `src/bestimmung.ts`, `src/bahnen.ts`, `src/asymmetrie.ts`, `src/herkunft.ts`), the data of the groups (`src/ebenengruppen.ts`), link, storage and quiz or experiment progress (`src/zustand.ts` and any other code that reads or writes them), interfaces of `pakete/gemeinsam/`, statements about the subject in script, quiz and help, rule files, `sw.ts`, `vite.config.ts`, `public/_headers`, `wrangler.jsonc`, `tools/wrangler/`, workflows, releases, deleting or moving content | as normal, plus claims against their sources and the whole of `docs/verification.md` (`/code-review high`) |
+| Thorough | calculations and their use of symcrys (`src/core.ts`, `src/symmetry.ts`, `src/determination.ts`, `src/orbits.ts`, `src/asymmetric-unit.ts`, `src/derivation.ts`), the data of the groups (`src/plane-groups.ts`), link, storage and quiz or experiment progress (`src/state.ts` and any other code that reads or writes them), interfaces of `packages/shared/`, statements about the subject in script, quiz and help, rule files, `sw.ts`, `vite.config.ts`, `public/_headers`, `wrangler.jsonc`, `tools/wrangler/`, workflows, releases, deleting or moving content | as normal, plus claims against their sources and the whole of `docs/verification.md` (`/code-review high`) |
 
 When in doubt, thorough.

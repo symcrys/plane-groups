@@ -1,0 +1,60 @@
+// Section numbers and references in the notes (sections, js/notes-core.ts; #85): numbers in headings and table of
+// contents, references as links with title, citations of other works and links stay text. Runs in CI in the job
+// “browser”; locally: node --test tests/browser/*.test.ts (with CHROMIUM_PATH=<path> an existing Chrome).
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { server } from '../../tools/server.ts';
+
+import type { Browser } from 'playwright';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+let srv: import('node:http').Server;
+let browser: Browser;
+let url = '';
+
+before(async () => {
+  srv = await server(ROOT);
+  url = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/tests/browser/notes.html`;
+  const chrome = process.env.CHROMIUM_PATH;
+  browser = await chromium.launch(chrome ? { executablePath: chrome } : { channel: 'chromium' });
+});
+after(async () => { await browser?.close(); srv?.close(); });
+
+test('sections: numbers and links', async () => {
+  const p = await browser.newPage();
+  const error: string[] = [];
+  p.on('pageerror', (e) => error.push(String(e)));
+  await p.goto(url);
+  await p.waitForSelector('body[data-ready]');
+  const r = await p.evaluate(() => ({
+    count: (window as any).count,
+    h3: [...document.querySelectorAll('article h3')].map((h) => h.textContent),
+    toc: [...document.querySelectorAll('.toc ol ol a')].map((a) => a.textContent),
+    links: [...document.querySelectorAll('a.section-link')].map((a) => `${a.textContent?.replace(/\u00a0/g, ' ')}|${a.getAttribute('href')}|${a.getAttribute('title')}`),
+    p1: document.getElementById('p1')?.textContent,
+    p2: document.getElementById('p2')?.textContent,
+    source: document.querySelector('#q a'),
+  }));
+  assert.equal(r.count, 3);
+  assert.deepEqual(r.h3, ['1.1 Erster', '1.2 Zweiter', '2.1 Dritter'], 'numbers once, also after a second call');
+  assert.deepEqual(r.toc, ['1.1 Erster', '1.2 Zweiter', '2.1 Dritter']);
+  assert.deepEqual(r.links, [
+    'Abschnitt 1.2 „Zweiter“|#b|null',
+    'Abschnitte 1.1|#a|1.1 Erster',
+    '2.1|#c|2.1 Dritter',
+    'Abschn. 1.2 „Zweiter“|#b|null',
+    'Abschnitts 2.1 „Dritter“|#c|null',
+  ]);
+  assert.equal(await p.locator('svg a, #p3 b a').count(), 0, 'no link in SVG and across an element boundary');
+  assert.equal(r.p1?.replace(/\u00a0/g, ' '), 'Siehe Abschnitt 1.2 „Zweiter“ und Skript, Abschnitt 1.1; Abschnitte 1.1–2.1, auch Werk, Abschn. 1.1.', 'title only with a single reference, otherwise text unchanged');
+  assert.match(r.p2 ?? '', /\(Abschnitt 9\.9\)/);
+  assert.equal(r.source, null, 'sources stay text');
+  // a link leads to the section
+  await p.click('#p1 a.section-link');
+  assert.equal(await p.evaluate(() => location.hash), '#b');
+  assert.deepEqual(error, []);
+  await p.close();
+});

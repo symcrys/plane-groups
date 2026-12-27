@@ -1,7 +1,7 @@
 # Testadresse über Cloudflare
 
 Jeder Stand auf `main` geht nach bestandener Prüfung samt Skript-PDF auf `https://test.symcrys.org`: GitHub baut die
-App und lädt `dist/` mit Wrangler in den Cloudflare-Worker `ebenengruppen` (Job `testseite` in
+App und lädt `dist/` mit Wrangler in den Cloudflare-Worker `ebenengruppen` (Job `test-site` in
 `.github/workflows/ci.yml`, Einstellungen in `wrangler.jsonc`). Cloudflare baut nicht selbst, weil seine Bauumgebung das
 PDF nicht erzeugt; das Repository wird dort **nicht** verbunden (Workers Builds bleibt aus).
 
