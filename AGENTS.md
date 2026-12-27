@@ -67,7 +67,8 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
   of `main` as administrator unless the maintainer says so.
 - A change a user notices gets an entry in `CHANGELOG.md` under `[Unreleased]`.
 - Merging, releases, tags and publishing only on the maintainer's OK. The public site changes only
-  with a release tag.
+  with a release tag; every merge to `main` goes to the test address once CI has passed
+  ([`docs/cloudflare.md`](docs/cloudflare.md)).
 - The description of a pull request says what changes and why, what was verified and what not, and,
   under "Review", tier, last reviewed commit, findings and what was done about each.
 
@@ -81,6 +82,6 @@ request; a follow-up starts at the last reviewed commit. No Claude review in Git
 | Tier | What | Check |
 |---|---|---|
 | Normal | everything not listed under thorough | review of the diff (`/code-review medium`) |
-| Thorough | calculations and their use of symcrys (`src/kern.ts`, `src/symmetrie.ts`, `src/bestimmung.ts`, `src/bahnen.ts`, `src/asymmetrie.ts`, `src/herkunft.ts`), the data of the groups (`src/ebenengruppen.ts`), link, storage and quiz or experiment progress (`src/zustand.ts` and any other code that reads or writes them), interfaces of `pakete/gemeinsam/`, statements about the subject in script, quiz and help, rule files, `sw.ts`, `vite.config.ts`, `public/_headers`, `wrangler.jsonc`, workflows, releases, deleting or moving content | as normal, plus claims against their sources and the whole of `docs/verification.md` (`/code-review high`) |
+| Thorough | calculations and their use of symcrys (`src/kern.ts`, `src/symmetrie.ts`, `src/bestimmung.ts`, `src/bahnen.ts`, `src/asymmetrie.ts`, `src/herkunft.ts`), the data of the groups (`src/ebenengruppen.ts`), link, storage and quiz or experiment progress (`src/zustand.ts` and any other code that reads or writes them), interfaces of `pakete/gemeinsam/`, statements about the subject in script, quiz and help, rule files, `sw.ts`, `vite.config.ts`, `public/_headers`, `wrangler.jsonc`, `tools/wrangler/`, workflows, releases, deleting or moving content | as normal, plus claims against their sources and the whole of `docs/verification.md` (`/code-review high`) |
 
 When in doubt, thorough.

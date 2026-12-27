@@ -5,8 +5,8 @@ The design language of the family is in
 here. This file holds only what is specific to this app.
 
 - Icon: `public/icons/favicon.svg`, the pattern without end.
-- Surfaces, control and link colour of the family: `css/index.css`, for the app page. Script, quiz
-  and help use the colours of `pakete/gemeinsam/css/base.css`.
+- Ground, surfaces, control and link colour of the family: `css/familie.css`, imported by the style
+  sheets of app, script, quiz and help.
 - Subject colours (viewing directions, handedness, rotation axes) and type:
   `pakete/gemeinsam/css/base.css`. Images of the object are blue for the same handedness and orange
   for the mirror image.
