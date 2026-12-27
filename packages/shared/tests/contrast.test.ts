@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { contrast, above, pagesOf, THRESHOLD } from '../tools/contrast.ts';
+import { fileURLToPath } from 'node:url';
+import { contrast, above, pagesOf, DIST, THRESHOLD } from '../tools/contrast.ts';
 
 const css = readFileSync(new URL('../css/base.css', import.meta.url), 'utf8');
 const colors = (block: string) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
@@ -80,7 +81,8 @@ test('contrast: values according to WCAG', () => {
   assert.equal(contrast(rgb('#767676'), rgb('#ffffff')).toFixed(2), '4.54');
 });
 
-test('contrast tool: without arguments every HTML page of the folder is measured', () => {
+test('contrast tool: without arguments every HTML page of the built app is measured', () => {
+  assert.equal(DIST, fileURLToPath(new URL('../../../dist', import.meta.url)));
   const dir = mkdtempSync(join(tmpdir(), 'contrast-'));
   try {
     for (const f of ['quiz.html', 'index.html', 'sw.js']) writeFileSync(join(dir, f), '');

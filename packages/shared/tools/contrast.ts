@@ -228,7 +228,7 @@ export async function contrasts({ root, pages, chrome = process.env.CHROMIUM_PAT
         const error: string[] = [];
         page.on('pageerror', (e: Error) => error.push(String(e)));
         const answer = await page.goto(`http://127.0.0.1:${port}/${htmlFile}`, { waitUntil: 'networkidle' }).catch(() => null);
-        if (!answer || !answer.ok()) throw new Error(`contrasts: page ${htmlFile} not found (working folder ${root})`);
+        if (!answer || !answer.ok()) throw new Error(`contrasts: page ${htmlFile} not found in ${root} (build the app first: npm run build)`);
         await page.evaluate(() => document.fonts.ready);
         // open collapsed sections so that their content is measured too
         await page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true; });
@@ -270,6 +270,9 @@ function grouped(list: any[], extra: (x: any) => string = () => '') {
   return [...g].sort((a, b) => a[1].k - b[1].k).map(([s, e]) => `  ${e.k.toFixed(2)} : 1  ${s}  (${e.n}×)  ${e.example.join(' | ')}`);
 }
 
+/** The built app: measured when no folder is given. */
+export const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'dist');
+
 /** The HTML pages of a folder, none if the folder is missing. */
 export function pagesOf(root: string) {
   return existsSync(root) ? readdirSync(root).filter((f) => f.endsWith('.html')).sort() : [];
@@ -278,8 +281,7 @@ export function pagesOf(root: string) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   // folder: absolute path or path starting with “.”; pages are relative to it
-  const dist = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'dist');
-  const root = resolve(args[0] && (isAbsolute(args[0]) || args[0].startsWith('.')) ? args.shift() ?? '' : dist);
+  const root = resolve(args[0] && (isAbsolute(args[0]) || args[0].startsWith('.')) ? args.shift() ?? '' : DIST);
   const pages = args.length ? args : pagesOf(root);
   if (!pages.length) {
     console.error(`contrasts: no pages found in ${root} (build the app first: npm run build)`);
