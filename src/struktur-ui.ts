@@ -120,7 +120,7 @@ export function strukturUI({ z, farben, aktualisieren, svgPunkt, coarse, feldB }
     // je Motiv ein Knopf mit kleinem Bild; Name und Symmetrie im Tooltip und im Namen für Hilfstechnik
     // ein Raster je Zeile, der Name der Zeile als kleine Überschrift darüber (#130)
     $('s-motiv').innerHTML = MOTIVZEILEN.map((zeile, i) => `<p class="motivzeile" id="s-motiv-z${i}">${zeile.name}</p><div class="btns" role="group" aria-labelledby="s-motiv-z${i}">${
-      zeile.motive.map((k) => `<button class="pgb motivb" type="button" data-motiv="${k}" aria-pressed="false" aria-label="${MOTIVE[k].name}, Eigensymmetrie ${MOTIVE[k].symmetrie}" data-tip="${MOTIVE[k].name} (${MOTIVE[k].symmetrie})">${motivSymbol(k, 'var(--mf)', 'var(--paper)')}</button>`).join('')
+      zeile.motive.map((k) => `<button class="pgb motivb" type="button" data-motiv="${k}" aria-pressed="false" aria-label="${MOTIVE[k].name}, ${t('Eigensymmetrie', 'symmetry')} ${MOTIVE[k].symmetrie}" data-tip="${MOTIVE[k].name} (${MOTIVE[k].symmetrie})">${motivSymbol(k, 'var(--mf)', 'var(--paper)')}</button>`).join('')
     }</div>`).join('');
     // Gruppenwahl im Entwurf: Knöpfe je Kristallsystem wie in „Ebenengruppen“
     $('e-picker').innerHTML = [...new Set(EBENENGRUPPEN.map((d) => d.system))].map((sys) => `<div class="sysrow"><span class="sys">${SYSTEME[sys].name}</span><div class="btns">${

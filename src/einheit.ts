@@ -55,7 +55,7 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
   const liste = $('e-liste');
   liste.innerHTML = KAPITEL.map((k) => {
     const eigene = EINHEITEN.map((e, i) => ({ e, n: i + 1 })).filter(({ e }) => e.kapitel === k.nr);
-    return `<div class="e-kap"><b>${k.nr} ${k.kurz}</b>${eigene.map(({ e, n }) => `<button type="button" data-einheit="${n}" data-tip="Zeichnung und Lesetext dieser Einheit öffnen.">${n}. ${e.titel}</button>`).join('')}</div>`;
+    return `<div class="e-kap"><b>${k.nr} ${k.kurz}</b>${eigene.map(({ e, n }) => `<button type="button" data-einheit="${n}" data-tip="${t('Zeichnung und Lesetext dieser Einheit öffnen.', 'Open the drawing and the text of this unit.')}">${n}. ${e.titel}</button>`).join('')}</div>`;
   }).join('') + t('<button type="button" class="knopf e-frei" data-einheit="0" data-tip="Alle Modi und Werkzeuge ohne Einheit.">Freie App (ohne Einheit)</button>', '<button type="button" class="knopf e-frei" data-einheit="0" data-tip="All modes and tools without a unit.">Full app (without a unit)</button>');
 
   /** Einheit öffnen (0: freie App). Zeigt die erste Abbildung der Einheit, sobald das Skript geladen ist. */

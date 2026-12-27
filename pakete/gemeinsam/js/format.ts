@@ -1,6 +1,7 @@
 // Formatierung von Hermann-Mauguin-Symbolen und Millerschen Indizes.
 // Negative Zahlen bzw. Drehinversionen werden mit Querstrich dargestellt.
 
+import { t } from './language.ts';
 import type { Vec3 } from './typen.ts';
 
 /** Ein Zeichen und ob es einen Querstrich trägt. */
@@ -36,8 +37,8 @@ export function hmLabel(sym: string) {
   let bindend = true; // nach Anfang oder „über“: ohne Komma anschliessen
   for (const p of hmParts(sym)) {
     if (p.t === ' ') continue;
-    if (p.t === '/' && !p.bar) { out += ' über '; bindend = true; continue; }
-    const wort = p.t === '.' ? 'Punkt' : p.bar ? `${p.t} quer` : p.t;
+    if (p.t === '/' && !p.bar) { out += t(' über ', ' over '); bindend = true; continue; }
+    const wort = p.t === '.' ? t('Punkt', 'point') : p.bar ? t(`${p.t} quer`, `${p.t} bar`) : p.t;
     out += (bindend ? '' : ', ') + wort;
     bindend = false;
   }

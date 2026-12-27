@@ -7,6 +7,8 @@
 // so beim ersten Zugriff auf und nicht erst später an anderer Stelle. Gleiche Aufgabe, gleicher Name in allen Apps.
 // Die Helfer suchen in der ganzen Seite; Suchen innerhalb eines Elements (z. B. einer Abbildung) bleiben in der Datei.
 
+import { t } from './language.ts';
+
 /**
  * Fehler für ein Element der falschen Art. Gleicher Name, aber andere Art: das Element stammt aus einem anderen
  * Fenster oder Dokument (z. B. einem iframe), dort gelten eigene Arten.
@@ -232,8 +234,8 @@ export function exportMenue(knopf: HTMLButtonElement, eintraege: ExportEintrag[]
     knopf.focus();
     const { tun, erfolg } = eintraege[i];
     let ergebnis: void | Promise<unknown>;
-    try { ergebnis = tun(); } catch { melden('Nicht möglich'); return; }
-    Promise.resolve(ergebnis).then(() => { if (erfolg) melden(erfolg); }, () => melden('Nicht möglich'));
+    try { ergebnis = tun(); } catch { melden(t('Nicht möglich', 'Not possible')); return; }
+    Promise.resolve(ergebnis).then(() => { if (erfolg) melden(erfolg); }, () => melden(t('Nicht möglich', 'Not possible')));
   }));
   return { menue, schliessen };
 }

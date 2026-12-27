@@ -16,6 +16,8 @@
 // Die Typen dazu (Frage, Generator, Kapitel usw.) stehen unten; eine App bindet sie ein mit
 //   import type { Frage, Generator, Kapitel } from 'kristallographie-gemeinsam/js/quiz-core.ts';
 
+import { t } from './language.ts';
+
 export type Stufe = 1 | 2 | 3;
 export type Status = 'entwurf' | 'geprüft';
 export type Fragetyp = 'einfach' | 'mehrfach' | 'bild-text' | 'text-bild' | 'bild-bild';
@@ -73,9 +75,9 @@ export type Fortschritt = { v: 1, fragen: Record<string, Antwortstand> };
 
 /** Die drei Stufen (Konzept „Quiz“, Abschnitt 2). */
 export const STUFEN: Record<Stufe, { name: string, text: string }> = {
-  1: { name: 'Grundlagen', text: 'Hauptthemen des Grundstoffs: ein Begriff, ein Schritt, ein Bild.' },
-  2: { name: 'Anwendung', text: 'Nur Grundstoff, aber mehrschrittig; auch Randthemen.' },
-  3: { name: 'Vertiefung', text: 'Zusätzlich die Vertiefungen des Skripts.' },
+  1: { name: t('Grundlagen', 'Basics'), text: t('Hauptthemen des Grundstoffs: ein Begriff, ein Schritt, ein Bild.', 'Main topics of the core material: one term, one step, one picture.') },
+  2: { name: t('Anwendung', 'Application'), text: t('Nur Grundstoff, aber mehrschrittig; auch Randthemen.', 'Core material only, but with several steps; side topics too.') },
+  3: { name: t('Vertiefung', 'In depth'), text: t('Zusätzlich die Vertiefungen des Skripts.', 'Also the in-depth parts of the notes.') },
 };
 
 /** Anteile der Stufen in einem Quiz der gewählten Stufe (höchste Stufe zuerst). */

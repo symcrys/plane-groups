@@ -2,6 +2,7 @@
 // Links „In der App öffnen“, Nachladen aufwendiger Abbildungen beim Hineinscrollen, Querstriche in SVG-Text.
 // Die Abbildungen selbst zeichnet jede App mit ihrem eigenen Code. Stile in css/skript.css.
 
+import { t } from './language.ts';
 import { elemente } from './seite.ts';
 
 /**
@@ -13,7 +14,7 @@ export function appLink(fig: HTMLElement, seite: string = 'index.html') {
   const a = document.createElement('a');
   a.className = 'to-app';
   a.href = seite + fig.dataset.app;
-  a.textContent = fig.closest('.fig-grid5') ? 'App' : 'In der App öffnen';
+  a.textContent = fig.closest('.fig-grid5') ? t('App', 'App') : t('In der App öffnen', 'Open in the app');
   cap.append(' ', a);
 }
 
@@ -22,7 +23,7 @@ export function appLink(fig: HTMLElement, seite: string = 'index.html') {
 // Safari auf iPhone/iPad etwa 8). Nur Abbildungen in der Nähe des sichtbaren Bereichs leben: beim Hineinscrollen
 // zeigen(fig), beim Verlassen freigeben(fig). Rückgabe: lebt(fig), z. B. um nach einem asynchronen Laden zu prüfen,
 // ob die Abbildung inzwischen wieder aus dem Bild gescrollt ist.
-export function nachladen(figs: Element[], { zeigen, freigeben, fehlertext = 'Die Abbildung konnte nicht geladen werden.', rand = '300px 0px' }: { zeigen: (fig: Element) => unknown, freigeben: (fig: Element) => void, fehlertext?: string, rand?: string }): { lebt: (fig: Element) => boolean } {
+export function nachladen(figs: Element[], { zeigen, freigeben, fehlertext = t('Die Abbildung konnte nicht geladen werden.', 'The figure could not be loaded.'), rand = '300px 0px' }: { zeigen: (fig: Element) => unknown, freigeben: (fig: Element) => void, fehlertext?: string, rand?: string }): { lebt: (fig: Element) => boolean } {
   const live: Set<Element> = new Set();
   const lebt = (fig: Element) => live.has(fig);
   if (!figs.length) return { lebt };
@@ -91,7 +92,7 @@ export function inhaltsverzeichnis() {
     if (s.parentElement?.tagName === 'ARTICLE') { byId.get(s.id)?.parentElement?.classList.add('vertiefung'); continue; }
     const tag = document.createElement('span');
     tag.className = 'etikett';
-    tag.textContent = 'Vertiefung';
+    tag.textContent = t('Vertiefung', 'In depth');
     byId.get(s.id)?.append(tag);
   }
   const io = new IntersectionObserver(() => {
