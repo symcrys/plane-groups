@@ -179,7 +179,7 @@ function setUpPhonePlacement() {
     menu.open = false;
     placeReset();
     // next to the drawing there is no room for it on the phone
-    if (phone.matches) $('sec-elements').append(cells);
+    if (phone.matches) element('#sec-elements .stack', HTMLElement).append(cells);
     else cellsHome.insertBefore(cells, cellsNext);
     cells.classList.toggle('chip', !phone.matches);
     cells.classList.toggle('headChip', !phone.matches);

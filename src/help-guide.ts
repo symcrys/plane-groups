@@ -361,7 +361,7 @@ export const QUESTIONS: HelpQuestion[] = [
   },
   {
     id: 'back', question: t('Wie komme ich zur Ausgangsansicht zurück?', 'How do I get back to the initial view?'),
-    answer: t('<p>„Ganze Zeichnung zeigen“ bzw. „Startgrösse“ unten rechts in einer Zeichnung setzt den Zoom zurück. „Objekt zurücksetzen“, „Gitter zurücksetzen“ und „Vorgabe wiederherstellen“ wirken auf ihren Abschnitt, „Zurücksetzen“ in der Werkzeugzeile (auf dem Handy im ☰-Menü) auf die ganze App.</p>', '<p>“Fit” or “Initial size” at the bottom right of a drawing resets the zoom. “Reset object”, “Reset lattice” and “Restore preset” act on their section, “Reset” in the toolbar (on the phone in the ☰ menu) on the whole app.</p>'),
+    answer: t('<p>„Ganze Zeichnung zeigen“ bzw. „Startgrösse“ unten rechts in einer Zeichnung setzt den Zoom zurück. „Objekt zurücksetzen“, „Gitter zurücksetzen“ und „Vorgabe wiederherstellen“ wirken auf ihren Abschnitt, „Zurücksetzen“ in der Werkzeugzeile (auf dem Handy und in einer Einheit in der Kopfzeile bzw. im ☰-Menü) auf die ganze App.</p>', '<p>“Fit” or “Initial size” at the bottom right of a drawing resets the zoom. “Reset object”, “Reset lattice” and “Restore preset” act on their section, “Reset” in the toolbar (on the phone and in a unit in the header or the ☰ menu) on the whole app.</p>'),
   },
 ];
 

@@ -299,7 +299,7 @@ body:not(.mode-structure):not(.mode-design) .only-construction { display: none !
   .figs > .legend { height: 50px; }
 }
 @media (min-width: 720px) and (max-width: 999px) {
-  body:not(.mode-structure):not(.mode-design):not(.in-unit):not(.fullscreen) .figs > .panel > .image { aspect-ratio: auto; height: calc((100vw - 36px) / 2 + 52px); }
+  body:not(.mode-structure):not(.mode-design):not(.in-unit):not(.fullscreen) .figs > .panel > .image { aspect-ratio: auto; height: calc((100vw - 36px) / 2 + 50px); }
 }
 
 /* iPad landscape and laptop: everything on one screen; only the cards and the data panel scroll inside themselves */
@@ -540,6 +540,9 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   .figs > .figswitch button { padding-inline: 6px; font-size: 12px; }
   #m-explanation > summary { padding-inline: 5px; font-size: 12px; }
 }
+@media (max-width: 339px) {
+  .figs > .figswitch button { padding-inline: 4px; }
+}
 @media (max-width: 719px) and (orientation: portrait) {
   body:has(#m-practise[open], #m-elements[open], #m-object[open], #m-au[open]) .image { width: min(100%, 36svh); }
 }
@@ -550,4 +553,6 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
     border-radius: 0; border-width: 0 0 0 1px; }
   .figs { position: static; }
   .image { width: 100%; max-height: calc(100dvh - 20px); }
+  /* the lists of the group scroll with the page instead of inside their card */
+  body:not(.in-unit) .cards, body:not(.in-unit) .cards > .card { height: auto; }
 }
