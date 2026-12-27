@@ -12,7 +12,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
   derselben Adresse; `?lang=de` wählt die Sprache mit dem Link. Oberfläche, Einheiten, Hilfe, Quiz, Skript und
   Hilfebilder gibt es in beiden Sprachen.
 - **18 Einheiten:** der Stoff in Portionen, je mit Zeichnung, Angaben dazu, den Abschnitten des Skripts, den Experimenten und den Quizfragen.
-- **Testadresse über Cloudflare** vorbereitet (`docs/cloudflare.md`).
+- **Testadresse über Cloudflare:** Jeder geprüfte Stand auf `main` geht samt Skript-PDF auf die Testadresse
+  (`docs/cloudflare.md`).
 
 ### Geändert
 
@@ -22,6 +23,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - **Technik:** Die App ist jetzt in TypeScript geschrieben und wird mit Vite gebaut; symcrys und der gemeinsame Code
   der App-Familie sind Pakete (crystallography-common#174). Ansichten, Links, gespeicherte Stände und der
   Offline-Betrieb bleiben gleich.
+- **Skript, Quiz und Hilfe** haben Grund, Karten, Links und gewählte Bedienelemente in den Farben der App.
 - **Neues Layout** der freien App: eine Ansicht je Schirm, Menüs „Darstellung“ und „Teilen“, Vollbild.
 - **Telefon:** Kopf in einer Zeile mit „Menü“, die Gruppen als Band zum Wischen, Menüs als Blätter, die die Zeichnung
   sichtbar lassen; quer füllt die Zeichnung die Höhe.

@@ -7,7 +7,7 @@ import { SPEICHER } from '../src/quiz-kapitel.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('jede Seite bindet genau ihr Stylesheet ein; das beginnt mit Schriften, base.css und dem Stylesheet des Seitentyps', () => {
+test('jede Seite bindet genau ihr Stylesheet ein; das beginnt mit Schriften, base.css, dem Seitentyp und familie.css', () => {
   // die Hilfeseite sieht aus wie das Skript und lädt hilfe.css danach
   for (const [seite, ...typen] of [['index', 'app'], ['skript', 'skript'], ['quiz', 'quiz'], ['hilfe', 'skript', 'hilfe']]) {
     const html = read(`${seite}.html`);
@@ -16,7 +16,7 @@ test('jede Seite bindet genau ihr Stylesheet ein; das beginnt mit Schriften, bas
     assert.ok(!html.includes('<style>'), `${seite}: eigene Stile gehören nach css/ (ein <style> in der Seite stünde im Build vor den gemeinsamen)`);
     const importe = [...read(`css/${seite}.css`).matchAll(/^@import '([^']+)';$/gm)].map((m) => m[1]);
     const soll = ['fonts/fonts', 'css/base', ...typen.map((t) => `css/${t}`)].map((d) => `kristallographie-gemeinsam/${d}.css`);
-    assert.deepEqual(importe, soll, seite);
+    assert.deepEqual(importe, [...soll, './familie.css'], seite);
   }
 });
 
