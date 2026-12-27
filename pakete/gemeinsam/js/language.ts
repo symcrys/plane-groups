@@ -85,8 +85,9 @@ export function initLanguage() {
   const other = html.dataset.other;
   if (other && html.lang !== LANG) { location.replace(address(other)); return; }
   if (!other) translate(document);
-  // Leaving a page with its own language for the app keeps that language, unless one was chosen already
-  else document.addEventListener('click', (e) => {
+  // Leaving the German page for the app keeps German. English is the default anyway, so nothing is stored for it: a
+  // shared link to the German page would otherwise forward to English from then on.
+  else if (LANG === 'de') document.addEventListener('click', (e) => {
     const href = (e.target as Element).closest?.('a[href]')?.getAttribute('href') ?? '';
     if (/^(index|quiz|hilfe)\.html/.test(href)) store(LANG);
   }, true);
