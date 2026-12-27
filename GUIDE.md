@@ -1,11 +1,14 @@
 # Regeln der App „Symmetrie in der Ebene“
 
-Verbindlich, zusätzlich zum Leitfaden der Familie (`../crystallography-common/LEITFADEN.md`). Nennt, was gilt;
+Verbindlich, zusätzlich zum [Leitfaden der Familie](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md). Nennt, was gilt;
 Gründe stehen in Issues und Pull Requests (bis 24.12.2026: `docs/entscheidungen-bis-2026-12.md`).
+
+Überholt ist, was hier darüber steht, wo und wie Bedienelemente erscheinen (Seitenleiste, Köpfe der Tafeln,
+Zoom-Knöpfe, Subgrid): Dafür gilt die App ([#4](https://github.com/symcrys/plane-groups/issues/4)).
 
 ## Quiz
 
-- Prüfung und Rückmeldungen in der gemeinsamen Fragenliste (`../crystallography-common/docs/quiz-vorschau.md`);
+- Prüfung und Rückmeldungen in der gemeinsamen Fragenliste ([Ablauf](https://github.com/manganite/crystallography-common/blob/main/docs/quiz-vorschau.md));
   diese App liefert ihre Fragen über `tools/quiz-quelle.ts`.
 - **Vorschau der App** (nicht öffentlich): Artifact https://claude.ai/artifact/KTA1WqaG68wj964pRJXP2i.
 - Die richtige Antwort ist nicht an Länge oder Ausführlichkeit erkennbar (Test).
