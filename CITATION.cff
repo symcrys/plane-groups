@@ -9,7 +9,7 @@ authors:
 version: 1.8.2
 date-released: 2026-12-24
 license: MIT
-repository-code: "https://github.com/manganite/plane-groups"
+repository-code: "https://github.com/symcrys/plane-groups"
 url: "https://manganite.github.io/plane-groups/"
 abstract: >-
   Interaktive Lern-App für eine Einführung in die Kristallographie: Symmetrie

@@ -201,7 +201,7 @@ function fuenfSkizze(fig: HTMLElement, f: SkriptFarben) {
     const d = [q[0] - m[0], q[1] - m[1]]; const l = Math.hypot(...d);
     svg.push(text([q[0] + (26 * d[0]) / l, q[1] + (26 * d[1]) / l + 6], namen[k], `font-family="Source Serif 4, serif" font-size="20" fill="${f.ink}" text-anchor="middle"`));
   });
-  svg.push(text([m[0], (p[1][1] + p[4][1]) / 2 - 12], '1,618', `${SANS} font-size="17" fill="${f.accent}" text-anchor="middle"`));
+  svg.push(text([m[0], (p[1][1] + p[4][1]) / 2 - 12], t('1,618', '1.618'), `${SANS} font-size="17" fill="${f.accent}" text-anchor="middle"`));
   svg.push(text([m[0], p[2][1] - 12], '1', `${SANS} font-size="17" fill="${f.fc[1]}" text-anchor="middle"`));
   return svg.join('');
 }

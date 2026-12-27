@@ -45,6 +45,6 @@ export const HILFE: HilfeDaten = {
   fragen: FRAGEN,
   ergaenzungen: ERGAENZUNGEN,
   bilder: t('hilfe/de/', 'hilfe/'),
-  repo: 'manganite/plane-groups',
+  repo: 'symcrys/plane-groups',
   kapitel: KAPITEL,
 };

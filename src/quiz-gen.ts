@@ -676,7 +676,7 @@ export const LEITFRAGEN_GEN = {
     return {
       typ: 'einfach',
       lernziel: t('die Ebenengruppe eines periodischen Musters mit den Leitfragen des Flussdiagramms bestimmen', 'to determine the plane group of a periodic pattern with the guiding questions of the flow chart'),
-      frage: t(`Beim Bestimmen eines periodischen Musters mit dem Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8) ergibt sich: ${weg.map((f) => beobachtung(f, a[f])).join(' ')} Welche Ebenengruppe hat das Muster?`, `Determining a periodic pattern with the flow chart for determining the plane group (Notes, ch. 8) gives: ${weg.map((f) => beobachtung(f, a[f])).join(' ')} Which plane group does the pattern have?`),
+      frage: t(`Beim Bestimmen eines periodischen Musters mit dem Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8) ergibt sich: ${weg.map((f) => beobachtung(f, a[f])).join(' ')} Welche Ebenengruppe hat das Muster?`, `Determining the plane group of a periodic pattern with the flow chart for determining the plane group (Notes, ch. 8) gives: ${weg.map((f) => beobachtung(f, a[f])).join(' ')} Which plane group does the pattern have?`),
       antworten: [g, ...ab].map(S),
       richtig: [0],
       hinweise: [null, ...ab.map((x) => { const f = abweichend(x)[0]; return t(`In ${S(x)} gilt dagegen: ${beobachtung(f, leitAntworten(x)[f])}`, `In ${S(x)}, by contrast: ${beobachtung(f, leitAntworten(x)[f])}`); })],

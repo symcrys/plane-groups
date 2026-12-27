@@ -8,11 +8,17 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Neu
 
+- **Englisch und Deutsch:** Die App startet englisch, der Knopf in der Kopfzeile stellt auf Deutsch um, unter
+  derselben Adresse; `?lang=de` wählt die Sprache mit dem Link. Oberfläche, Einheiten, Hilfe, Quiz, Skript und
+  Hilfebilder gibt es in beiden Sprachen.
 - **18 Einheiten:** der Stoff in Portionen, je mit Zeichnung, Angaben dazu, den Abschnitten des Skripts, den Experimenten und den Quizfragen.
 - **Testadresse über Cloudflare** vorbereitet (`docs/cloudflare.md`).
 
 ### Geändert
 
+- **Hauptsprache Englisch:** `skript.html` und `skript.pdf` sind jetzt englisch; das deutsche Skript liegt unter
+  `skript.de.html` und `skript.de.pdf` (Anker unverändert). Das Web-Manifest ist englisch, die installierte App heisst
+  „Plane groups“.
 - **Technik:** Die App ist jetzt in TypeScript geschrieben und wird mit Vite gebaut; symcrys und der gemeinsame Code
   der App-Familie sind Pakete (crystallography-common#174). Ansichten, Links, gespeicherte Stände und der
   Offline-Betrieb bleiben gleich.

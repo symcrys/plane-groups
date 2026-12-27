@@ -1,4 +1,4 @@
-// Build der App (Vite): vier Seiten, dazu der Service Worker mit der Liste aller gebauten Dateien.
+// Build der App (Vite): fünf Seiten, dazu der Service Worker mit der Liste aller gebauten Dateien.
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 

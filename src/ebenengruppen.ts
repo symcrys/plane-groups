@@ -47,7 +47,7 @@ export const SYMMETRIERICHTUNGEN: Record<System, Vec2[][]> = {
 export const BRAVAIS: Record<string, string> = { mp: t('schiefwinklig primitiv', 'oblique primitive'), op: t('rechteckig primitiv', 'rectangular primitive'), oc: t('rechteckig zentriert', 'rectangular centred'), tp: t('quadratisch primitiv', 'square primitive'), hp: t('hexagonal primitiv', 'hexagonal primitive') };
 
 /** Lage des Ursprungs, soweit sie nicht eine Wyckoff-Lage ist (Feld ursprung; main.ts setzt die Symbole m und g kursiv). */
-export const URSPRUNG: Record<string, string> = { beliebig: 'beliebig', '21g': t('auf 2 1 g', 'on 2 1 g'), '41g': t('auf 4 1 g', 'on 4 1 g') };
+export const URSPRUNG: Record<string, string> = { beliebig: t('beliebig', 'arbitrary'), '21g': t('auf 2 1 g', 'on 2 1 g'), '41g': t('auf 4 1 g', 'on 4 1 g') };
 
 export const EBENENGRUPPEN: Ebenengruppe[] = [
   {

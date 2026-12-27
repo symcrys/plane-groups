@@ -1,7 +1,7 @@
 // Steuerung der App: Zustand, Bedienelemente, Zeichnen der Tafeln, Kenndaten.
 
 // Schriften für den Bildexport: Der Build setzt die Adresse der gebauten Datei ein
-import { initLanguage, t } from 'kristallographie-gemeinsam/js/language.ts';
+import { initLanguage, searchWithoutLanguage, t } from 'kristallographie-gemeinsam/js/language.ts';
 import sans400 from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400kursiv from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import sans600 from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
@@ -39,7 +39,7 @@ initLanguage(); // vor allem, was Texte der Seite liest oder setzt
 
 // Elemente der Seite (index.html) über die geprüften Helfer aus pakete/gemeinsam/js/seite.ts
 // ($, eingabe, knopf, element, elemente, grafik)
-const REPO = 'https://github.com/manganite/plane-groups';
+const REPO = 'https://github.com/symcrys/plane-groups';
 // Touch nach dem zuletzt benutzten Gerät (`data-zeiger` aus help.ts, Leitfaden 5.2), vor der ersten Eingabe nach der Media Query
 const coarseMq = window.matchMedia('(pointer: coarse)');
 const coarse = { get matches() { const g = document.documentElement.dataset.zeiger; return g ? g === 'touch' : coarseMq.matches; } };
@@ -200,7 +200,7 @@ function erklaerungAbgleichen() {
   const istSchritt = z.schritt > 0;
   const istHerkunft = z.herkunft;
   const grund = istHerkunft ? herkunftGrund : istSchritt ? schrittGrund : aufbauGrund;
-  const name = istHerkunft ? t('Herkunft der Elemente', 'Origin of the elements') : istSchritt ? t('Schritt für Schritt', 'Step by step') : t('Aufbau aus Erzeugenden', 'Build-up from generators');
+  const name = istHerkunft ? t('Herkunft der Elemente', 'Origin of the elements') : istSchritt ? t('Schritt für Schritt', 'Step by step') : t('Aufbau aus Erzeugenden', 'Build from generators');
   // „Herkunft der Elemente“: Hinweis bzw. das gewählte Element, Abspielen wiederholt seinen Ablauf (Wahl Thomas)
   knopf('erkl-zurueck').hidden = istHerkunft;
   knopf('erkl-vor').hidden = istHerkunft;
@@ -246,7 +246,7 @@ function bedienungAbgleichen() {
   zoom?.abgleichen();
   // Füllen: wirkt, wo es eine Gruppe gibt; in „Gitter und Basis“ die bestimmte, ohne Basis also keine, im Entwurf die gewählte
   const bestimmt = z.modus !== 'eg' ? sUI.bestimmt() : null;
-  const fuellGrund = z.modus !== 'eg' ? (bestimmt ? '' : t('nur mit bestimmter Ebenengruppe (die Basis ist leer)', 'only with a determined plane group (the basis is empty)')) : ruhig ? `ruht, ${SOLANGE_ERKLAERT}` : '';
+  const fuellGrund = z.modus !== 'eg' ? (bestimmt ? '' : t('nur mit bestimmter Ebenengruppe (die Basis ist leer)', 'only with a determined plane group (the basis is empty)')) : ruhig ? t(`ruht, ${SOLANGE_ERKLAERT}`, `paused ${SOLANGE_ERKLAERT}`) : '';
   eingabe('opt-fuell').checked = z.aeFuell;
   eingabe('opt-fuell').disabled = fuellGrund !== '';
   element('#row-fuell .why').textContent = fuellGrund;
@@ -348,7 +348,7 @@ function legende(f: Farben) {
     if (g.alle.some((o) => o.R[0][0] * o.R[1][1] - o.R[0][1] * o.R[1][0] < 0)) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2}"></i>Spiegelbild</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2}"></i>mirror image</span>`));
   }
   if (z.objekt) {
-    items.push(t(`<span class="lg"><svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="none" stroke="${f.accent}" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></svg>Ausgangsobjekt</span>`, `<span class="lg"><svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="none" stroke="${f.accent}" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></svg>starting object</span>`));
+    items.push(t(`<span class="lg"><svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="none" stroke="${f.accent}" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></svg>Ausgangsobjekt</span>`, `<span class="lg"><svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="none" stroke="${f.accent}" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></svg>original object</span>`));
   }
   if (z.ae) items.push(t(`<span class="lg"><i class="sw" style="background:${f.crystal}"></i>asymmetrische Einheit</span>`, `<span class="lg"><i class="sw" style="background:${f.crystal}"></i>asymmetric unit</span>`));
   if (!z.objekt && z.aeFuell) {
@@ -359,7 +359,7 @@ function legende(f: Farben) {
   if (z.aeTeile?.length) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.45"></i>gewählte Bedingungen erfüllt</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.45"></i>selected conditions fulfilled</span>`));
   if (z.elemente && z.aufbau > 0) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.5"></i>neu in Schritt ${z.aufbau}</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.5"></i>new in step ${z.aufbau}</span>`));
   if (erklaerung?.art === 'kopie') {
-    items.push(t(`<span class="lg"><i class="sw" style="background:${f.fc3}"></i>V, Vorbild</span>`, `<span class="lg"><i class="sw" style="background:${f.fc3}"></i>V, original</span>`));
+    items.push(t(`<span class="lg"><i class="sw" style="background:${f.fc3}"></i>V, Vorbild</span>`, `<span class="lg"><i class="sw" style="background:${f.fc3}"></i>V, model</span>`));
     items.push(t(`<span class="lg"><i class="sw" style="background:${f.fc4}"></i>t, Gittertranslation</span>`, `<span class="lg"><i class="sw" style="background:${f.fc4}"></i>t, lattice translation</span>`));
     items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>Element von C</span>`, `<span class="lg"><i class="sw" style="background:${f.accent}"></i>element of C</span>`));
   } else if (erklaerung) {
@@ -371,10 +371,10 @@ function legende(f: Farben) {
   if (!z.objekt) items.push(t(`<span class="lg hint">Einrasten${z.schritt > 0 ? '' : ' und „Schritt für Schritt“'} nur mit „Objekt in allgemeiner Lage“</span>`, `<span class="lg hint">Snapping${z.schritt > 0 ? '' : ' and “Step by step”'} only with “Object in general position”</span>`));
   // Grund gesperrter Erklärungen, die nicht gewählt sind (gewählte nennen ihn in der Leiste; Leitfaden Abschn. 5.2)
   if (!z.elemente) {
-    const gesperrt = [z.aufbau > 0 ? '' : t('„Aufbau aus Erzeugenden“', '“Build-up from generators”'), z.herkunft ? '' : t('„Herkunft der Elemente“', '“Origin of the elements”')].filter(Boolean);
+    const gesperrt = [z.aufbau > 0 ? '' : t('„Aufbau aus Erzeugenden“', '“Build from generators”'), z.herkunft ? '' : t('„Herkunft der Elemente“', '“Origin of the elements”')].filter(Boolean);
     if (gesperrt.length) items.push(t(`<span class="lg hint">${gesperrt.join(' und ')} nur mit „Symmetrieelemente“</span>`, `<span class="lg hint">${gesperrt.join(' and ')} only with “Symmetry elements”</span>`));
   }
-  else if (herkunft(gruppeVon(z.gruppe)).maxTiefe === 0 && z.aufbau === 0) items.push(t('<span class="lg hint">„Aufbau aus Erzeugenden“: p1 hat ausser den Translationen keine Symmetrieelemente</span>', '<span class="lg hint">“Build-up from generators”: p1 has no symmetry elements other than the translations</span>'));
+  else if (herkunft(gruppeVon(z.gruppe)).maxTiefe === 0 && z.aufbau === 0) items.push(t('<span class="lg hint">„Aufbau aus Erzeugenden“: p1 hat ausser den Translationen keine Symmetrieelemente</span>', '<span class="lg hint">“Build from generators”: p1 has no symmetry elements other than the translations</span>'));
   // bei „Herkunft der Elemente“ sagt die Leiste unter der Zeichnung, was ein Klick tut
   if (!herkunftAktiv() && z.objekt) items.push(t(`<span class="lg hint"><span class="only-fine">Objekt ziehen oder Stelle anklicken</span><span class="only-coarse">Objekt ziehen oder Stelle antippen</span></span>`, `<span class="lg hint"><span class="only-fine">Drag the object or click a position</span><span class="only-coarse">Drag the object or tap a position</span></span>`));
   $('legend').innerHTML = items.join('');
@@ -443,7 +443,7 @@ function kenndaten() {
   const maxAufbau = herkunft(g).maxTiefe;
   const aufbaubox = z.aufbau > 0 && z.elemente && maxAufbau > 0 ? t(`<div class="erklaerbox" id="aufbaubox"><h3>Aufbau aus Erzeugenden, Schritt ${z.aufbau} von ${maxAufbau}</h3><p>${z.aufbau === 1
     ? `Die Erzeugenden nach den International Tables (${g.erzeugendeNr.map((i) => `(${i})`).join(', ')}) mit ihren Kopien durch das Gitter.`
-    : 'Neu hinzugekommen sind die hervorgehobenen Elemente. Sie folgen aus Verknüpfungen mit den Elementen der früheren Schritte; „Herkunft der Elemente“ zeigt, aus welchen.'}</p></div>`, `<div class="erklaerbox" id="aufbaubox"><h3>Build-up from generators, step ${z.aufbau} of ${maxAufbau}</h3><p>${z.aufbau === 1
+    : 'Neu hinzugekommen sind die hervorgehobenen Elemente. Sie folgen aus Verknüpfungen mit den Elementen der früheren Schritte; „Herkunft der Elemente“ zeigt, aus welchen.'}</p></div>`, `<div class="erklaerbox" id="aufbaubox"><h3>Build from generators, step ${z.aufbau} of ${maxAufbau}</h3><p>${z.aufbau === 1
     ? `The generators as in the International Tables (${g.erzeugendeNr.map((i) => `(${i})`).join(', ')}) with their copies by the lattice.`
     : 'The highlighted elements are new. They follow from combinations with the elements of the earlier steps; “Origin of the elements” shows from which ones.'}</p></div>`) : '';
   const koordinaten = g.wyckoff[0].koord; // allgemeine Lage: die Operationen in Koordinatenschreibweise
@@ -908,7 +908,7 @@ function init() {
     oeffnen: aktionen.experimente,
   });
   $('copy-link').addEventListener('click', () => {
-    const url = location.origin + location.pathname + location.search + hashVon(z);
+    const url = location.origin + location.pathname + searchWithoutLanguage(location.search) + hashVon(z);
     navigator.clipboard?.writeText(url);
   });
   rahmenEinrichten(aktualisieren);

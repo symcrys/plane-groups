@@ -1,4 +1,5 @@
 // Quiz: Aufbau der Fragen, Bezug zum Skript, Bilder aus der App, erzeugte Fragen, Ablauf, Moodle-Export.
+import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -421,6 +422,21 @@ test('Fragen: Die richtige Antwort verrät sich nicht durch ihre Länge', () => 
     if (r >= 30 && r > 1.3 * mittel) fehler.push(`${q.id}: ${r} Zeichen, falsche im Mittel ${Math.round(mittel)}`);
   }
   assert.deepEqual(fehler, []);
+});
+
+test('Fragen: auch auf Englisch verrät die Länge die richtige Antwort nicht', () => {
+  // eigener Prozess ohne die Vorgabe aus tests/german.ts: die Texte stehen mit dem Laden fest
+  const code = `const { BANK } = await import('./src/quiz-bank.ts');
+    const text = (h) => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+    const fehler = BANK.filter((q) => q.richtig.length === 1 && !['text-bild', 'bild-bild'].includes(q.typ)).flatMap((q) => {
+      const L = q.antworten.map((a) => text(a).length), r = L[q.richtig[0]], f = L.filter((_, i) => i !== q.richtig[0]);
+      const mittel = f.reduce((s, x) => s + x, 0) / f.length;
+      return r >= 30 && r > 1.3 * mittel ? [q.id] : [];
+    });
+    console.log(JSON.stringify({ erste: BANK[0].frage, fehler }));`;
+  const aus = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }));
+  assert.match(aus.erste, /^How /, 'englische Texte geladen');
+  assert.deepEqual(aus.fehler, []);
 });
 
 test('Fragentexte: keine Block-Elemente (sie dürfen nicht in einem Absatz stehen, Prüfliste und Moodle setzen <p>)', () => {
