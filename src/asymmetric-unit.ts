@@ -1,17 +1,17 @@
-// Asymmetrische Einheit aus ihren Bedingungen (z. B. „0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1/2; x ≤ y“, aus symcrys): der Bereich in der
-// Zelle, in dem eine Bedingung oder mehrere zusammen erfüllt sind. Ohne DOM, damit es sich testen lässt.
+// Asymmetric unit from its conditions (e.g. “0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1/2; x ≤ y”, from symcrys): the region in the cell in
+// which one condition or several together are fulfilled. Without DOM, so that it can be tested.
 
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
-/** Halbebene [cx, cy, c0]: cx·x + cy·y + c0 (≥ 0). */
+/** Half-plane [cx, cy, c0]: cx·x + cy·y + c0 (≥ 0). */
 export type Linear = [number, number, number];
 
 /**
- * Bedingung der asymmetrischen Einheit (kernBedingungen in src/core.ts): ihr Text und die Halbebenen, die zusammen gelten
- * („0 ≤ x ≤ 1/2“ und „y ≤ min(1 - x, 2x)“ haben je zwei).
+ * Condition of the asymmetric unit (coreConditions in src/core.ts): its text and the half-planes that apply together
+ * (“0 ≤ x ≤ 1/2” and “y ≤ min(1 - x, 2x)” have two each).
  */
 export type Condition = { text: string, halfPlanes: Linear[] };
 
-/** Polygon (Bruchkoordinaten) auf die Halbebene h beschneiden (Sutherland-Hodgman). */
+/** Clip a polygon (fractional coordinates) to the half-plane h (Sutherland-Hodgman). */
 function crop(poly: readonly Vec2[], h: Linear) {
   const value_ = (p: Vec2) => h[0] * p[0] + h[1] * p[1] + h[2];
   const from_: Vec2[] = [];
@@ -28,8 +28,8 @@ function crop(poly: readonly Vec2[], h: Linear) {
 }
 
 /**
- * Bereich, in dem alle Halbebenen erfüllt sind, innerhalb des Rechtecks [x0, x1] × [y0, y1].
- * @param rechteck x0, y0, x1, y1
+ * Region in which all half-planes are fulfilled, inside the rectangle [x0, x1] × [y0, y1].
+ * @param rectangle x0, y0, x1, y1
  */
 export function range(halfPlanes: readonly Linear[], [x0, y0, x1, y1]: [number, number, number, number] = [0, 0, 1, 1]) {
   let poly: Vec2[] = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
@@ -37,7 +37,7 @@ export function range(halfPlanes: readonly Linear[], [x0, y0, x1, y1]: [number, 
   return poly;
 }
 
-/** Fläche eines Polygons in Bruchkoordinaten (Anteil an der Zellfläche). */
+/** Area of a polygon in fractional coordinates (share of the cell area). */
 export function area(poly: readonly Vec2[]) {
   let s = 0;
   for (let i = 0; i < poly.length; i++) {

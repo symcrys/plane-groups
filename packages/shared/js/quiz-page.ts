@@ -1,63 +1,62 @@
-// Quiz-Seite: Auswahl, Fragen mit sofortiger Rückmeldung, Auswertung, Fortschritt im Browser.
-// Die Logik steht in quiz-core.ts; Fragen, Generatoren, Kapitel und Bilder liefert die App (initQuiz).
-// Stile in css/quiz.css; den Aufbau der Seite (IDs) zeigt vorlagen/quiz.html.
+// Quiz page: selection, questions with immediate feedback, evaluation, progress in the browser. The logic is in
+// quiz-core.ts; the app provides questions, generators, chapters and images (initQuiz). Styles in css/quiz.css; the
+// structure of the page (IDs) is that of quiz.html.
 
 import { LANG, t } from './language.ts';
 import {
-  LEVELS, candidates, count_, drag, spots, check,
-  progressFrom, emptyProgress, noteDown, snapshot,
+  LEVELS, candidates, count_, draw, pose, check,
+  progressFrom, emptyProgress, record, tally,
 } from './quiz-core.ts';
 import { $, input_, button, limitEnterKey } from './page.ts';
 
 import type { Question, Generator, Chapter, Level, PosedQuestion, ImageOptions, ImageAnswer, Progress } from './quiz-core.ts';
 /**
- * Laufendes Quiz: gestellte Fragen, aktuelle Nummer i, gegebene Antworten.
+ * Running quiz: questions asked, current number i, answers given.
  */
 export type Round = { questions: PosedQuestion[], i: number, answers: { key: string, ok: boolean, question: PosedQuestion }[] };
 
 const ALL_LEVELS: Level[] = [1, 2, 3];
 
 /**
- * Quiz einrichten.
- * bank: handgeschriebene Fragen; generatoren: erzeugte Fragen; kapitel: [{ nr, titel, kurz, anker }].
- * speicher: Präfix der Einträge im Browser (<Präfix>-v1 Fortschritt, -entwurf, -lauf); nur nach Leitfaden Abschn. 7 und 8 ändern (Umbenennen verwirft den Lernstand).
- * bild(angabe, alt, opt): SVG (HTML) zu einer Bildangabe; opt.klein für Antwortbilder.
- * app, skript: Seiten der App und des Skripts (Links in der Rückmeldung).
+ * Set up the quiz. bank: questions written by hand; generators: generated questions; chapter: [{ no, title, short,
+ * anchor }]. storage: prefix of the entries in the browser (<prefix>-v1 progress, -draft, -run; change only according
+ * to shared guide §7 and §8, renaming discards the learning progress). image(spec, alt, opt): SVG (HTML) for an image
+ * spec; opt.small for answer images. app, notes: pages of the app and of the notes (links in the feedback).
  */
 export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: storage, image: image, app = 'index.html', notes: notes = 'notes.html' }: { bank: readonly Question[]; generatorList?: readonly Generator[]; chapter: readonly Chapter[]; storage: string; image: (spec: string, alt: string | undefined, opt: ImageOptions) => string; app?: string; notes?: string }) {
   const CHAPTERS = chapter;
   const PROGRESS = `${storage}-v1`;
-  // Elemente der Seite (Aufbau wie in vorlagen/app/quiz.html): $, eingabe, knopf aus page.ts, geprüft
+  // Elements of the page (structure as in quiz.html): $, input_, button from page.ts, checked
   const inputs = (id: string, sel: string) => ($(id).querySelectorAll(sel) as NodeListOf<HTMLInputElement>);
   const answerButtons = () => ($('answers').querySelectorAll('.answer') as NodeListOf<HTMLButtonElement>);
-  /** Zeichenfläche einer Abbildung. */
-  const art = (fig: Element) => (fig.querySelector('.fig-art') as HTMLElement);
-  /** Kapitel einer Frage (jede Frage gehört zu einem Kapitel der App). */
+  /** Drawing area of a figure. */
+  const kind = (fig: Element) => (fig.querySelector('.fig-art') as HTMLElement);
+  /** Chapter of a question (every question belongs to a chapter of the app). */
   const chapterOf = (no_: number) => (CHAPTERS.find((k) => k.no === no_) as Chapter);
   const START = new URLSearchParams(location.search);
-  // Ungeprüfte Fragen (Entwürfe): Schalter auf der Startseite, im Browser gemerkt; quiz.html?entwurf schaltet ihn ein
-  const DRAFTS_KEY = `${storage}-design`;
+  // Unreviewed questions (drafts): switch on the start page, remembered in the browser; quiz.html?draft turns it on
+  const DRAFTS_KEY = `${storage}-draft`;
   let showDrafts = START.has('draft');
-  try { showDrafts = showDrafts || localStorage.getItem(DRAFTS_KEY) === '1'; } catch { /* ohne Speicher weiter */ }
-  // Links aus dem Skript („Lernziele prüfen“): quiz.html?kap=4&stufe=1 wählt Kapitel und Stufe vor
-  const startKap = (START.get('ch') || '').split(',').map(Number).filter((n) => CHAPTERS.some((k) => k.no === n));
+  try { showDrafts = showDrafts || localStorage.getItem(DRAFTS_KEY) === '1'; } catch { /* go on without storage */ }
+  // Links from the notes (“Check the learning goals”): quiz.html?ch=4&level=1 preselects chapter and level
+  const startChapter = (START.get('ch') || '').split(',').map(Number).filter((n) => CHAPTERS.some((k) => k.no === n));
   const startLevel = Number(START.get('level'));
   const REVIEWED = candidates(bank, generatorList, {});
-  const ALL = candidates(bank, generatorList, { design: true });
+  const ALL = candidates(bank, generatorList, { drafts: true });
   let CANDIDATES = showDrafts ? ALL : REVIEWED;
   let COUNT = count_(CANDIDATES);
   const BU = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-  // ------------------------------------------------------------------ Fortschritt (localStorage, abgesichert)
+  // ------------------------------------------------------------------ progress (localStorage, safeguarded)
   function load() {
     try { return progressFrom(localStorage.getItem(PROGRESS)); } catch { return emptyProgress(); }
   }
   function save(p: Progress) {
-    try { localStorage.setItem(PROGRESS, JSON.stringify(p)); } catch { /* ohne Speicher weiter */ }
+    try { localStorage.setItem(PROGRESS, JSON.stringify(p)); } catch { /* go on without storage */ }
   }
   let progress = load();
 
-  // ------------------------------------------------------------------ Auswahl
+  // ------------------------------------------------------------------ selection
   const choice = { level: ALL_LEVELS.find((s) => s === startLevel) ?? 1, n: 10 };
 
   function count(level: Level, ch: number[] | null) {
@@ -84,12 +83,12 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     inputs('levels', `input[value="${choice.level}"]`)[0].checked = true;
   }
 
-  /** Schalter „Auch ungeprüfte Fragen zeigen“: Kandidaten, Zählungen und Auswahl neu. */
+  /** Switch “Also show unreviewed questions”: candidates, counts and selection anew. */
   function showDesign() {
     const n = ALL.length - REVIEWED.length;
     $('preview').hidden = n === 0;
-    input_('design-switch').checked = showDrafts;
-    $('design-note').textContent = t(`${n} ${n === 1 ? 'Frage ist' : 'Fragen sind'} noch nicht fachlich durchgesehen; im Quiz tragen sie die Markierung „Entwurf“.`, `${n} ${n === 1 ? 'question has' : 'questions have'} not yet been reviewed for content; in the quiz they are marked “Draft”.`);
+    input_('draft-switch').checked = showDrafts;
+    $('draft-note').textContent = t(`${n} ${n === 1 ? 'Frage ist' : 'Fragen sind'} noch nicht fachlich durchgesehen; im Quiz tragen sie die Markierung „Entwurf“.`, `${n} ${n === 1 ? 'question has' : 'questions have'} not yet been reviewed for content; in the quiz they are marked “Draft”.`);
     CANDIDATES = showDrafts ? ALL : REVIEWED;
     COUNT = count_(CANDIDATES);
     $('empty').hidden = CANDIDATES.length > 0;
@@ -101,7 +100,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
   function showChapters() {
     const box = $('chapter');
     const previous = new Set([...inputs('chapter', 'input:checked')].map((i) => Number(i.value)));
-    if (!box.children.length) startKap.forEach((n) => previous.add(n));
+    if (!box.children.length) startChapter.forEach((n) => previous.add(n));
     box.innerHTML = '';
     for (const k of CHAPTERS) {
       const n = count(choice.level, [k.no]);
@@ -112,7 +111,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
       lab.innerHTML = `<input type="checkbox" value="${k.no}"${n ? '' : ' disabled'}${an ? ' checked' : ''}> ${k.no} ${k.short} <small>${n ? n : t('folgt', 'to come')}</small>`;
       box.append(lab);
     }
-    // Vorgewähltes Kapitel ohne Fragen in dieser Stufe: alle Kapitel mit Fragen wählen
+    // Preselected chapter without questions at this level: select all chapters with questions
     if (!box.querySelector('input:checked')) inputs('chapter', 'input:not(:disabled)').forEach((i) => { i.checked = true; });
     updateStart();
   }
@@ -126,11 +125,11 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     button('go').disabled = !ch.length || !count(choice.level, ch);
   }
 
-  /** Stand je Kapitel für die gewählte Stufe (mit den niedrigeren), gezählt wie in der Auswahl darüber. */
+  /** Status per chapter for the chosen level (with the lower ones), counted as in the selection above. */
   function showSnapshot() {
-    const st = snapshot(CANDIDATES.filter((k) => k.level <= choice.level), progress);
-    $('snapshot-level').textContent = choice.level === 1 ? t('Stufe 1', 'Level 1') : t(`Stufen 1–${choice.level}`, `Levels 1–${choice.level}`);
-    const ul = $('snapshot');
+    const st = tally(CANDIDATES.filter((k) => k.level <= choice.level), progress);
+    $('tally-level').textContent = choice.level === 1 ? t('Stufe 1', 'Level 1') : t(`Stufen 1–${choice.level}`, `Levels 1–${choice.level}`);
+    const ul = $('tally');
     ul.innerHTML = '';
     for (const k of CHAPTERS) {
       const s = st[k.no];
@@ -139,37 +138,37 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
       li.innerHTML = t(`<span>${k.no} ${k.title}</span><span class="bar"><i style="width:${(100 * s.correct) / s.total}%"></i></span><span class="z">${s.correct} von ${s.total}</span>`, `<span>${k.no} ${k.title}</span><span class="bar"><i style="width:${(100 * s.correct) / s.total}%"></i></span><span class="z">${s.correct} of ${s.total}</span>`);
       ul.append(li);
     }
-    $('snapshot-card').hidden = !ul.children.length;
+    $('tally-card').hidden = !ul.children.length;
   }
 
-  // ------------------------------------------------------------------ Laufendes Quiz (nur dieser Tab)
-  // Das laufende Quiz übersteht so ein Neuladen, den Zurück-Knopf und einen Abstecher in App oder Skript im selben
-  // Tab (z. B. über die Links im Kopf). Es gilt nur für diesen Tab und endet mit der Auswertung.
+  // ------------------------------------------------------------------ Running quiz (this tab only)
+  // This way the running quiz survives a reload, the back button and a detour to the app or the notes in the same tab
+  // (e.g. via the links in the header). It applies to this tab only and ends with the evaluation.
   const RUN = `${storage}-run`;
   function saveRun() {
-    try { sessionStorage.setItem(RUN, JSON.stringify({ v: 1, lang: LANG, roundNo, selected: [...selected], answered })); } catch { /* ohne Speicher weiter */ }
+    try { sessionStorage.setItem(RUN, JSON.stringify({ v: 1, lang: LANG, roundNo, selected: [...selected], answered })); } catch { /* go on without storage */ }
   }
   function deleteRun() {
-    try { sessionStorage.removeItem(RUN); } catch { /* ohne Speicher weiter */ }
+    try { sessionStorage.removeItem(RUN); } catch { /* go on without storage */ }
   }
   function loadRun() {
     try {
-      const l: { v: 1, lang: string, roundNo: Round, selected: number[], answered: boolean } | null = JSON.parse((sessionStorage.getItem(RUN) as string)); // nichts gespeichert: null
+      const l: { v: 1, lang: string, roundNo: Round, selected: number[], answered: boolean } | null = JSON.parse((sessionStorage.getItem(RUN) as string)); // nothing stored: null
       const r = l?.roundNo;
-      // die Fragen sind mit ihren Texten gespeichert: nach einem Sprachwechsel beginnt das Quiz neu
+      // the questions are stored with their texts: after a change of language the quiz starts anew
       if (l?.v !== 1 || l.lang !== LANG || !Array.isArray(r?.questions) || !Array.isArray(r.answers) || !(r.i >= 0 && r.i < r.questions.length)) return null;
       return l;
     } catch { return null; }
   }
 
-  // ------------------------------------------------------------------ Ablauf
+  // ------------------------------------------------------------------ procedure
   let roundNo: Round | null = null;
 
   function startRun(only: string[] | null = null) {
     const ch = only ? null : selectedChapters();
-    const selection = drag(CANDIDATES, { level: only ? 3 : choice.level, chapter: ch, n: only ? only.length : choice.n, progress, only: only });
+    const selection = draw(CANDIDATES, { level: only ? 3 : choice.level, chapter: ch, n: only ? only.length : choice.n, progress, only: only });
     if (!selection.length) return;
-    roundNo = { questions: selection.map((k) => spots(k)), i: 0, answers: [] };
+    roundNo = { questions: selection.map((k) => pose(k)), i: 0, answers: [] };
     view('question-view');
     showQuestion();
     saveRun();
@@ -181,9 +180,9 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
   }
 
   /**
-   * Ein Knopf, der mit seiner Handlung verschwindet, gibt den Fokus weiter (Leitfaden Abschn. 5.4): auf den Anfang
-   * dessen, was jetzt da ist, eine Überschrift oder die Frage. Nicht auf einen Knopf, sonst würde ein zweites Drücken der
-   * Eingabetaste gleich antworten oder ein neues Quiz starten.
+   * A button that disappears with its action passes the focus on (shared guide §5.4): to the start of what is there
+   * now, a heading or the question. Not to a button, otherwise a second press of the Enter key would answer at once or
+   * start a new quiz.
    */
   function focusAfter(id: string, action: () => void) {
     const a = document.activeElement;
@@ -195,11 +194,11 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
   }
 
   /**
-   * Abbildung einer Bildangabe (SVG als HTML), gezeichnet von der App.
+   * Figure of an image spec (SVG as HTML), drawn by the app.
  */
   const imageSVG = (spec: string, alt: string | undefined, opt: ImageOptions = {}) => image(spec, alt, opt);
 
-  /** Antworten sind Bilder (Fragetypen „text-bild“ und „bild-bild“). */
+  /** Answers are images (question types “text-image” and “image-image”). */
   const imageAnswers = (q: Question) => q.type === 'text-image' || q.type === 'image-image';
 
   let selected: Set<number> = new Set();
@@ -215,17 +214,17 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     $('counter').textContent = t(`Frage ${roundNo.i + 1} von ${roundNo.questions.length}`, `Question ${roundNo.i + 1} of ${roundNo.questions.length}`);
     $('tag-ch').textContent = t(`Kap. ${ch.no} · ${ch.title}`, `Ch. ${ch.no} · ${ch.title}`);
     $('tag-level').textContent = t(`Stufe ${q.level}`, `Level ${q.level}`);
-    $('tag-design').hidden = q.status === 'reviewed';
+    $('tag-draft').hidden = q.status === 'reviewed';
     $('question').innerHTML = q.question;
-    const mehr = q.type === 'multiple' || q.correct.length > 1;
-    $('multiple').hidden = !mehr;
-    $('check').hidden = !mehr;
+    const multi = q.type === 'multiple' || q.correct.length > 1;
+    $('multiple').hidden = !multi;
+    $('check').hidden = !multi;
     button('check').disabled = true;
     const fig = $('image');
     fig.hidden = !q.image;
-    if (q.image) art(fig).innerHTML = imageSVG(q.image, q.imageAlt, q.imageOpt);
+    if (q.image) kind(fig).innerHTML = imageSVG(q.image, q.imageAlt, q.imageOpt);
     const ul = $('answers');
-    ul.className = `answers${mehr ? ' multiple' : ''}${imageAnswers(q) ? ' images' : ''}`;
+    ul.className = `answers${multi ? ' multiple' : ''}${imageAnswers(q) ? ' images' : ''}`;
     ul.innerHTML = '';
     q.answers.forEach((a, i) => {
       const li = document.createElement('li');
@@ -262,7 +261,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     answered = true;
     const ok = check(q, [...selected]);
     roundNo.answers.push({ key: q.key, ok, question: q });
-    noteDown(progress, q.key, ok);
+    record(progress, q.key, ok);
     save(progress);
     showFeedback(q, ok);
     saveRun();
@@ -271,7 +270,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
   }
 
   /**
-   * Markierung der Antworten und Rückmeldung (auch beim Wiederherstellen eines laufenden Quiz).
+   * Marking of the answers and feedback (also when restoring a running quiz).
  */
   function showFeedback(q: PosedQuestion, ok: boolean) {
     if (!roundNo) return;
@@ -288,7 +287,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     const part = !ok && q.correct.some((i) => selected.has(i));
     $('verdict').textContent = ok ? t('Richtig.', 'Right.') : part ? t('Teilweise richtig.', 'Partly right.') : t('Nicht richtig.', 'Not right.');
     $('feedback').classList.toggle('wrong', !ok);
-    // Hinweise zu den gewählten falschen Antworten und zu verpassten richtigen
+    // Notes on the chosen wrong answers and on missed correct ones
     const why = [];
     for (const i of [...selected].sort()) {
       if (!q.correct.includes(i) && q.notes_?.[i]) why.push(`<p><b>${BU[i]}:</b> ${q.notes_[i]}</p>`);
@@ -298,7 +297,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     $('reasons').innerHTML = why.join('');
     $('explanation').innerHTML = q.explanation;
     const ch = chapterOf(q.chapter);
-    // Lernziel der Frage (wörtlich aus dem Skript), damit sich die Frage einordnen lässt
+    // Learning goal of the question (verbatim from the notes), so that the question can be placed
     $('learningGoal').hidden = !q.learningGoal;
     $('learningGoal').innerHTML = q.learningGoal ? t(`<b>Lernziel (Kap. ${ch.no}):</b> ${q.learningGoal}`, `<b>Learning goal (ch. ${ch.no}):</b> ${q.learningGoal}`) : '';
     const links = [t(`<a href="${notes}#${q.notes || ch.anchor}" target="_blank" rel="noopener" title="Öffnet in einem neuen Tab; das Quiz bleibt hier offen">Im Skript nachlesen</a>`, `<a href="${notes}#${q.notes || ch.anchor}" target="_blank" rel="noopener" title="Opens in a new tab; the quiz stays open here">Read about it in the notes</a>`)];
@@ -346,7 +345,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     showSnapshot();
   }
 
-  /** Ein laufendes Quiz dieses Tabs fortsetzen, an derselben Frage und mit der gegebenen Antwort. */
+  /** Continue a running quiz of this tab, at the same question and with the answer given. */
   function restore() {
     const l = loadRun();
     if (!l) return;
@@ -366,12 +365,12 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     }
   }
 
-  // ------------------------------------------------------------------ Start
-  limitEnterKey(); // sonst überspringt eine gehaltene Taste die Rückmeldung: Nach der Antwort steht der Fokus auf „Weiter“
+  // ------------------------------------------------------------------ start
+  limitEnterKey(); // otherwise a held key skips the feedback: after the answer the focus is on “Next”
   showDesign();
-  $('design-switch').addEventListener('change', (e) => {
+  $('draft-switch').addEventListener('change', (e) => {
     showDrafts = (e.target as HTMLInputElement).checked;
-    try { localStorage.setItem(DRAFTS_KEY, showDrafts ? '1' : '0'); } catch { /* ohne Speicher weiter */ }
+    try { localStorage.setItem(DRAFTS_KEY, showDrafts ? '1' : '0'); } catch { /* go on without storage */ }
     showDesign();
   });
   $('levels').addEventListener('change', (e) => { choice.level = (Number((e.target as HTMLInputElement).value) as Level); showChapters(); showSnapshot(); });
@@ -394,7 +393,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     save(progress);
     showSnapshot();
   });
-  // Tastatur: 1–6 bzw. A–F wählt, Enter prüft oder geht weiter
+  // Keyboard: 1–6 or A–F selects, Enter checks or moves on
   document.addEventListener('keydown', (e) => {
     if ($('question-view').hidden || !roundNo || e.ctrlKey || e.metaKey || e.altKey) return;
     const target_ = (e.target as Element);
@@ -408,11 +407,11 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
       else if (selected.size && !$('check').hidden) { e.preventDefault(); evaluate(); }
     }
   });
-  // Farbschema gewechselt: Bilder der aktuellen Frage mit den neuen Farben neu zeichnen
+  // Colour scheme changed: redraw the images of the current question with the new colours
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if ($('question-view').hidden || !roundNo) return;
     const q = roundNo.questions[roundNo.i];
-    if (q.image) art($('image')).innerHTML = imageSVG(q.image, q.imageAlt, q.imageOpt);
+    if (q.image) kind($('image')).innerHTML = imageSVG(q.image, q.imageAlt, q.imageOpt);
     if (imageAnswers(q)) {
       const images = (q.answers as ImageAnswer[]);
       $('answers').querySelectorAll('.answer .fig-art').forEach((el, i) => { el.innerHTML = imageSVG(images[i].app, images[i].alt, { ...q.imageOpt, small: true }); });

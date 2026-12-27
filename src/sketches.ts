@@ -1,5 +1,5 @@
-// Skizzen, die es in der App nicht gibt und die Skript und Quiz gemeinsam brauchen (ohne DOM, auch
-// für den Moodle-Export). Farben in der Form der Tafeln (farbenAus in quiz-image.ts).
+// Sketches that do not exist in the app and that notes and quiz need together (without DOM, also for the Moodle
+// export). Colours in the form of the panels (colorsFrom in quiz-image.ts).
 
 import { f2, pt, rotSymbol } from './drawing.ts';
 import { t } from 'crystallography-shared/js/language.ts';
@@ -16,14 +16,13 @@ export const SERIF = 'font-family="Source Serif 4, serif" font-style="italic"';
 export const SANS = 'font-family="IBM Plex Sans, sans-serif"';
 
 /**
- * Punktgruppe 3m des gleichseitigen Dreiecks für die Gruppentafel (Kap. 4): Stellen 1 (links unten),
- * 2 (rechts unten), 3 (oben); Spiegellinien m1, m2, m3 durch die Stellen, fest im Raum; +3 dreht
- * um 120° gegen den Uhrzeigersinn.
+ * Point group 3m of the equilateral triangle for the group table (ch. 4): places 1 (bottom left), 2 (bottom right), 3
+ * (top); mirror lines m1, m2, m3 through the places, fixed in space; +3 rotates by 120° anticlockwise.
  */
 export function triangle3m(f: Colors) {
   const c: Vec2 = [260, 215]; const R = 115;
   const pol = (w: number, r: number): Vec2 => [c[0] + r * Math.cos((w * Math.PI) / 180), c[1] - r * Math.sin((w * Math.PI) / 180)];
-  const angle = [210, 330, 90]; // Stellen 1, 2, 3
+  const angle = [210, 330, 90]; // places 1, 2, 3
   const corners = angle.map((w) => pol(w, R));
   const svg = [`<rect width="520" height="400" fill="${f.paper}"/>`, `<defs>${arrowHead('dr-pf', f.accent2)}</defs>`];
   svg.push(`<path d="M${corners.map((q) => `${f2(q[0])} ${f2(q[1])}`).join(' L')} Z" fill="${f.crystal}" fill-opacity="0.35" stroke="${f.ink}" stroke-width="1.6"/>`);
@@ -31,12 +30,12 @@ export function triangle3m(f: Colors) {
     svg.push(line(pol(w, 170), pol(w + 180, 95), `stroke="${f.accent}" stroke-width="3"`));
     const t = pol(w, 190);
     svg.push(`<text x="${f2(t[0])}" y="${f2(t[1] + 9)}" ${SERIF} font-size="30" fill="${f.accent}" text-anchor="middle">m<tspan font-size="20" dy="6" font-style="normal">${i + 1}</tspan></text>`);
-    const z = pol(w - 14, R - 42); // neben der Spiegellinie
+    const z = pol(w - 14, R - 42); // beside the mirror line
     svg.push(text([z[0], z[1] + 9], String(i + 1), `${SANS} font-size="26" font-weight="600" fill="${f.ink}" text-anchor="middle"`));
   });
-  // 3-zähliger Drehpunkt in der Mitte
+  // 3-fold rotation point in the middle
   svg.push(rotSymbol(3, c, f.ink, f.paper, 2, 1.5));
-  // +3: Bogen gegen den Uhrzeigersinn
+  // +3: arc anticlockwise
   const a = pol(-30, 66); const b = pol(50, 66);
   svg.push(`<path d="M${f2(a[0])} ${f2(a[1])} A66 66 0 0 0 ${f2(b[0])} ${f2(b[1])}" fill="none" stroke="${f.accent2}" stroke-width="3" marker-end="url(#dr-pf)"/>`);
   const t = pol(10, 98);
@@ -45,16 +44,16 @@ export function triangle3m(f: Colors) {
 }
 
 /**
- * Punktgruppen 2mm, 4mm und 6mm mit den Bezeichnungen der Operationen (Abb. 4.5, point-operations.ts):
- * Rechteck, Quadrat oder Sechseck mit den Spiegellinien und ihren Namen, den Achsen wie in der App
- * (a nach unten, b nach rechts; hexagonal a1, a2, a3), Drehpunkt in der Mitte und Pfeil +n.
+ * Point groups 2mm, 4mm and 6mm with the names of the operations (Fig. 4.5, point-operations.ts): rectangle, square or
+ * hexagon with the mirror lines and their names, the axes as in the app (a downwards, b to the right; hexagonal a1,
+ * a2, a3), rotation point in the middle and arrow +n.
  */
 export function pointGroup(pg: '2mm' | '4mm' | '6mm', f: Colors) {
   const c: Vec2 = [260, 200];
   const pol = (w: number, r: number, m: Vec2 = c): Vec2 => [m[0] + r * Math.cos((w * Math.PI) / 180), m[1] - r * Math.sin((w * Math.PI) / 180)];
   const n = Number(pg[0]);
   const svg = [`<rect width="520" height="400" fill="${f.paper}"/>`, `<defs>${arrowHead(`pg-pf-${pg}`, f.accent2)}${arrowHead(`pg-ax-${pg}`, f.ink)}</defs>`];
-  // Index: Buchstaben kursiv, Ziffern und Zeichen aufrecht; ⊥ hochgestellt am m
+  // index: letters italic, digits and signs upright; ⊥ superscript at the m
   const part = (t: string) => t.split(/([a-z])/).filter(Boolean)
     .map((x) => (/^[a-z]$/.test(x) ? `<tspan font-style="italic">${x}</tspan>` : `<tspan font-style="normal">${x}</tspan>`)).join('');
   const mark = (q: Vec2, o: PointOperation) => `<text x="${f2(q[0])}" y="${f2(q[1] + 7)}" ${SERIF} font-size="30" fill="${f.accent}" text-anchor="middle">m`
@@ -62,13 +61,13 @@ export function pointGroup(pg: '2mm' | '4mm' | '6mm', f: Colors) {
   const corners = pg === '2mm' ? ([[-125, -80], [125, -80], [125, 80], [-125, 80]] as Vec2[]).map(([x, y]) => ([c[0] + x, c[1] + y] as Vec2))
     : Array.from({ length: n }, (_, i) => pol(n === 4 ? 45 + 90 * i : 60 * i, n === 4 ? 92 * Math.SQRT2 : 118));
   svg.push(`<path d="M${corners.map((q) => `${f2(q[0])} ${f2(q[1])}`).join(' L')} Z" fill="${f.crystal}" fill-opacity="0.35" stroke="${f.ink}" stroke-width="1.6"/>`);
-  // Spiegellinien und ihre Namen aus point-operations.ts, damit Bild und Fragen übereinstimmen
-  for (const o of OPERATIONS[pg].filter((x) => x.art === 'm')) {
+  // mirror lines and their names from point-operations.ts, so that image and questions agree
+  for (const o of OPERATIONS[pg].filter((x) => x.kind === 'm')) {
     svg.push(line(pol(o.w, 148), pol(o.w + 180, 148), `stroke="${f.accent}" stroke-width="3"`));
     svg.push(mark(pol(o.w, 170), o));
   }
-  // Achsen wie in der App (Winkel im Bild): rechteckig und quadratisch a 270°, b 0°; hexagonal
-  // a1 240°, a2 0°, a3 120°. Name neben der Mitte des Pfeils (seite: Winkel des Versatzes) bzw. an der Spitze.
+  // Axes as in the app (angle in the image): rectangular and square a 270°, b 0°; hexagonal a1 240°, a2 0°, a3 120°.
+  // Name beside the middle of the arrow (side: angle of the offset) or at the tip.
   const name = (t: string) => t.replace(/([a-z])(\d?)/, (m: string, x: string, d: string) => `<tspan font-style="italic">${x}</tspan>${d ? `<tspan font-size="18" dy="6" font-style="normal">${d}</tspan>` : ''}`);
   const arrow = (o: Vec2, w: number, l: number, t: string, page: number | null = null) => {
     const e = pol(w, l, o);
@@ -84,7 +83,7 @@ export function pointGroup(pg: '2mm' | '4mm' | '6mm', f: Colors) {
     arrow(o, 270, 62, 'a', 180); arrow(o, 0, 62, 'b', 90);
   }
   if (pg !== '2mm') {
-    // +n: Bogen gegen den Uhrzeigersinn wie in Abb. 4.4
+    // +n: arc anticlockwise as in Fig. 4.4
     const a = pol(-30, 66); const b = pol(50, 66);
     svg.push(`<path d="M${f2(a[0])} ${f2(a[1])} A66 66 0 0 0 ${f2(b[0])} ${f2(b[1])}" fill="none" stroke="${f.accent2}" stroke-width="3" marker-end="url(#pg-pf-${pg})"/>`);
     const t = pol(n === 4 ? 22 : 15, 104);
@@ -95,38 +94,37 @@ export function pointGroup(pg: '2mm' | '4mm' | '6mm', f: Colors) {
 }
 
 /**
- * Kacheln im Stil von Escher (Kap. 7): Man verformt die Kanten eines Quadrats so, dass die
- * Kacheln lückenlos bleiben. data-variante „p1-bau“: eine Kachel, gegenüberliegende Kanten
- * gleich verformt (Translation); „p1“: das Muster daraus; „p2“: jede Kante für sich
- * punktsymmetrisch zu ihrer Mitte, Nachbarn um 180° um die Kantenmitten gedreht.
- * Koordinaten in Kachel-Einheiten, x nach rechts, y nach unten (wie das Bild). Ohne Symbole (Quiz) fehlen
- * die Drehpunkte, die sonst die Antwort zeigten. viewBox 520 × 520.
+ * Tiles in the style of Escher (ch. 7): the edges of a square are deformed so that the tiles stay without gaps.
+ * data-variant “p1-bau”: one tile, opposite edges deformed alike (translation); “p1”: the pattern from it; “p2”: every
+ * edge by itself point-symmetric about its middle, neighbours rotated by 180° about the edge midpoints. Coordinates in
+ * tile units, x to the right, y downwards (as the image). Without symbols (quiz) the rotation points are missing,
+ * which would otherwise show the answer. viewBox 520 × 520.
  */
 export function tile(v: string, f: Colors, symbols: boolean = true) {
   const N = 48;
   const t = Array.from({ length: N + 1 }, (_, i) => i / N);
   const sin = (k: number, x: number) => Math.sin(2 * Math.PI * k * x);
-  // Kante von S nach E mit seitlicher Auslenkung h(t) (positiv: links der Laufrichtung im Bild)
+  // edge from S to E with sideways deflection h(t) (positive: left of the direction of travel in the image)
   const edge_ = (S: Vec2, E: Vec2, h: (u: number) => number): Vec2[] => t.map((u) => {
     const d = [E[0] - S[0], E[1] - S[1]]; const n = [d[1], -d[0]];
     return ([S[0] + u * d[0] + h(u) * n[0], S[1] + u * d[1] + h(u) * n[1]] as Vec2);
   });
-  let top_: Vec2[]; let links: Vec2[]; let right_: Vec2[]; let below_: Vec2[];
+  let topEdge: Vec2[]; let leftEdge: Vec2[]; let rightEdge: Vec2[]; let bottomEdge: Vec2[];
   if (v === 'p2') {
-    // jede Kante punktsymmetrisch zu ihrer Mitte: nur Anteile sin(2πkt)
-    top_ = edge_([0, 0], [1, 0], (u) => 0.13 * sin(1, u) + 0.05 * sin(2, u));
-    right_ = edge_([1, 0], [1, 1], (u) => -0.11 * sin(1, u) + 0.06 * sin(2, u));
-    below_ = edge_([1, 1], [0, 1], (u) => 0.1 * sin(1, u) - 0.05 * sin(2, u));
-    links = edge_([0, 1], [0, 0], (u) => 0.12 * sin(1, u) + 0.04 * sin(2, u));
+    // every edge point-symmetric about its middle: only parts sin(2πkt)
+    topEdge = edge_([0, 0], [1, 0], (u) => 0.13 * sin(1, u) + 0.05 * sin(2, u));
+    rightEdge = edge_([1, 0], [1, 1], (u) => -0.11 * sin(1, u) + 0.06 * sin(2, u));
+    bottomEdge = edge_([1, 1], [0, 1], (u) => 0.1 * sin(1, u) - 0.05 * sin(2, u));
+    leftEdge = edge_([0, 1], [0, 0], (u) => 0.12 * sin(1, u) + 0.04 * sin(2, u));
   } else {
-    top_ = edge_([0, 0], [1, 0], (u) => 0.2 * Math.sin(Math.PI * u) * Math.cos(Math.PI * u * 1.6));
-    links = edge_([0, 1], [0, 0], (u) => 0.16 * sin(1, u) + 0.07 * Math.sin(Math.PI * u));
-    right_ = links.map(([x, y]) => ([x + 1, y] as Vec2)).reverse();
-    below_ = top_.map(([x, y]) => ([x, y + 1] as Vec2)).reverse();
+    topEdge = edge_([0, 0], [1, 0], (u) => 0.2 * Math.sin(Math.PI * u) * Math.cos(Math.PI * u * 1.6));
+    leftEdge = edge_([0, 1], [0, 0], (u) => 0.16 * sin(1, u) + 0.07 * Math.sin(Math.PI * u));
+    rightEdge = leftEdge.map(([x, y]) => ([x + 1, y] as Vec2)).reverse();
+    bottomEdge = topEdge.map(([x, y]) => ([x, y + 1] as Vec2)).reverse();
   }
-  const outline_ = [...top_, ...right_.slice(1), ...below_.slice(1), ...links.slice(1, -1)];
+  const outline_ = [...topEdge, ...rightEdge.slice(1), ...bottomEdge.slice(1), ...leftEdge.slice(1, -1)];
   const eye: Vec2 = [0.36, 0.4];
-  // Kopien: [Abbildung, dunkel?]
+  // copies: [mapping, dark?]
   const copies: [(q: Vec2) => Vec2, boolean, Vec2][] = [];
   if (v === 'p2') {
     for (let i = -2; i <= 3; i++) for (let j = -2; j <= 3; j++) {
@@ -142,9 +140,9 @@ export function tile(v: string, f: Colors, symbols: boolean = true) {
   if (construction) {
     svg.push(`<rect x="${o[0]}" y="${o[1]}" width="${s}" height="${s}" fill="none" stroke="${f.muted}" stroke-width="1.4" stroke-dasharray="6 5"/>`);
     svg.push(`<polygon points="${path_(outline_)}" fill="${f.upper}" fill-opacity="0.16" stroke="none"/>`);
-    const pairs: [Vec2[], Vec2[], string][] = [[top_, below_, f.ink], [links, right_, f.accent]]; // nicht orange (Spiegelbild) oder grün (Blickrichtung)
+    const pairs: [Vec2[], Vec2[], string][] = [[topEdge, bottomEdge, f.ink], [leftEdge, rightEdge, f.accent]]; // not orange (mirror image) or green (viewing direction)
     for (const [k1, k2, c] of pairs) for (const k of [k1, k2]) svg.push(`<polyline points="${path_(k)}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`);
-    // Translationen: links → rechts um b, oben → unten um a
+    // translations: left → right by b, top → bottom by a
     const pf = (p: Vec2, q: Vec2, label: string, lp: Vec2) => line(B(p), B(q), `stroke="${f.ink}" stroke-width="1.8" marker-end="url(#ka-pf)"`) + text(B(lp), label, `${SERIF} font-weight="600" font-size="22" fill="${f.ink}" text-anchor="middle"`);
     svg.push(pf([0.12, 0.62], [0.9, 0.62], 'b', [0.5, 0.58]));
     svg.push(pf([0.62, 0.12], [0.62, 0.9], 'a', [0.69, 0.53]));
@@ -160,7 +158,7 @@ export function tile(v: string, f: Colors, symbols: boolean = true) {
     g.push(`<circle cx="${f2(a[0])}" cy="${f2(a[1])}" r="6" fill="${f.ink}"/>`);
   }
   if (v === 'p2' && symbols) {
-    // 2-zählige Drehpunkte auf allen Kantenmitten (die Ecken sind keine)
+    // 2-fold rotation points on all edge midpoints (the corners are none)
     for (let i = -2; i <= 3; i++) for (let j = -2; j <= 3; j++) for (const q of ([[i + 0.5, j], [i, j + 0.5]] as Vec2[])) g.push(rotSymbol(2, B(q), f.ink, f.paper, 1.6, 1.5));
   }
   g.push('</g>');
@@ -168,24 +166,24 @@ export function tile(v: string, f: Colors, symbols: boolean = true) {
   return svg.join('');
 }
 
-/** Symbol einer Ebenengruppe in SVG: Buchstaben kursiv, Ziffern gerade. */
+/** Symbol of a plane group in SVG: letters italic, digits upright. */
 const symbolTspans = (s: string) => s.replace(/[a-z]+/g, (b) => `<tspan font-style="italic">${b}</tspan>`);
 
 /**
- * Flussdiagramm zur Bestimmung der Ebenengruppe (Skript Kap. 8, Daten in determine.ts), von links nach
- * rechts: Fragen als Kästen, Antworten an den Kanten, rechts die 17 Gruppen untereinander. Gibt den
- * Inhalt und die Grösse der Zeichnung zurück.
+ * Flowchart for determining the plane group (notes ch. 8, data in determine.ts), from left to right: questions as
+ * boxes, answers on the edges, on the right the 17 groups one below another. Returns the content and the size of the
+ * drawing.
  */
 export function flowchart(root_: import('./determine.ts').Node, questions: Record<string, { short: string }>, f: Colors): { svg: string, width: number, height: number } {
   const SP = 186; const ROW = 34; const KB = 132; const KH = 44; const BB = 72; const MARGIN = 12;
   const boxList: { x: number, y: number, node: import('./determine.ts').Node }[] = [];
   const edges: string[] = [];
   let sheet = 0;
-  // Tiefe des tiefsten Kastens: Blätter stehen in der Spalte dahinter
+  // depth of the deepest box: leaves are in the column behind it
   const depth = (k: import('./determine.ts').Node): number => (typeof k === 'string' ? 0 : 1 + Math.max(...children(k).map(([, c]) => depth(c))));
   function children(k: Exclude<import('./determine.ts').Node, string>): [string, import('./determine.ts').Node][] { return 'branches' in k ? ['6', '4', '3', '2', '1'].map((z) => [z, k.branches[(z as '6')]]) : [[t('ja', 'yes'), k.yes], [t('nein', 'no'), k.no]]; }
   const sheetColumn = depth(root_);
-  /** @returns y der Mitte */
+  /** @returns y of the middle */
   function setIt(k: import('./determine.ts').Node, d: number): number {
     if (typeof k === 'string') {
       const y = MARGIN + ROW * sheet++ + ROW / 2;
@@ -195,7 +193,7 @@ export function flowchart(root_: import('./determine.ts').Node, questions: Recor
     const ys = children(k).map(([, c]) => setIt(c, d + 1));
     const y = (Math.min(...ys) + Math.max(...ys)) / 2;
     boxList.push({ x: MARGIN + d * SP, y, node: k });
-    // Kanten vom rechten Rand dieses Kastens zu den Kindern: waagrecht, senkrecht, waagrecht
+    // edges from the right side of this box to the children: horizontal, vertical, horizontal
     const x0 = MARGIN + d * SP + KB; const xm = x0 + 14;
     children(k).forEach(([mark, c], i) => {
       const yc = ys[i]; const x1 = typeof c === 'string' ? MARGIN + sheetColumn * SP : MARGIN + (d + 1) * SP;

@@ -1,9 +1,9 @@
-// Texte der Hilfen: Tooltips (Laptop) und ⓘ-Erklärungen je Abschnitt (alle Geräte).
-// Die Mechanik steht in packages/shared/js/help.ts. Begriffe wie im Skript.
+// Texts of the help: tooltips (laptop) and ⓘ explanations per section (all devices). The mechanics are in
+// packages/shared/js/help.ts. Terms as in the notes.
 
 /**
- * Tooltip-Texte je Element-ID. Bei Eingabefeldern erscheint der Tooltip an der ganzen Zeile. Kurz: Sie nennen die Funktion
- * oder eine nötige Angabe, sonst nur, was nicht ohnehin zu sehen ist (Leitfaden Abschn. 5.3; Thomas, 12.11.2026).
+ * Tooltip texts per element ID. For input fields the tooltip appears on the whole row. Short: they name the function
+ * or a necessary detail, otherwise only what cannot be seen anyway (shared guide §5.3; Thomas, 12.11.2026).
  */
 export const TIPS = {
   'tab-group': t('Eine Ebenengruppe wählen und ihre Elemente, Lagen und Operationen erkunden.', 'Choose a plane group and explore its elements, positions and operations.'),
@@ -79,8 +79,8 @@ export const TIPS = {
 };
 
 /**
- * Grund unter gesperrten Gitterreglern (Ebenengruppen, Muster entwerfen), je Kristallsystem ein Halbsatz; die Erklärung
- * steht im ⓘ (Leitfaden Abschn. 5.2, #162). HTML.
+ * Reason below locked lattice sliders (plane groups, design a pattern), per crystal system a half sentence; the
+ * explanation is in the ⓘ (shared guide §5.2, #162). HTML.
  */
 export const LATTICE_FIXED: Record<string, string> = {
   oblique: '',
@@ -89,7 +89,7 @@ export const LATTICE_FIXED: Record<string, string> = {
   hexagonal: t('<i>b</i>/<i>a</i> und γ im hexagonalen System festgelegt.', '<i>b</i>/<i>a</i> and γ are fixed in the hexagonal system.'),
 };
 
-/** ⓘ-Erklärungen: je Abschnitt ein Einleitungssatz und die Elemente, deren Texte gezeigt werden. */
+/** ⓘ explanations: per section an introductory sentence and the elements whose texts are shown. */
 export const SECTIONS = [
   { heading: '#ctl-structure > h2', help: '{mode}-structure', intro: t('Eine Struktur ist Gitter plus Basis. Die App bestimmt aus beiden die Ebenengruppe und zeigt sie mit konventioneller Zelle und Symmetrieelementen. In den Kenndaten lässt sich die Struktur mit ihrer Gruppe in „Muster entwerfen“ weiterbearbeiten; dort bleiben Gruppe und Zelle fest, einen Weg zurück gibt es nicht.', 'A structure is lattice plus basis. From both the app determines the plane group and shows it with the conventional cell and the symmetry elements. In the key data the structure can be taken over, with its group, to “Design a pattern”; group and cell stay fixed there, and there is no way back.'), ids: ['s-preset', 's-reset', 's-elements', 's-cell', 's-au', 's-bonds'] },
   { heading: '#sec-basis > summary', help: '{mode}-basis', intro: t('Die Basis: Motive mit eigener Symmetrie an Lagen in der Zelle. Die Einstellungen gelten für das gewählte Motiv (im Entwurf für seine ganze Bahn), ohne Wahl für das nächste neue. Was man auf der Zeichnung tut, steht unter den Zeichnungen: Werkzeuge, dann Rückgängig, Entfernen und Löschen; Einrasten steht über der linken Zeichnung. Mit Zoom verschiebt Ziehen ins Leere (Pfeil), Leertaste + Ziehen oder zwei Finger den Ausschnitt. Im Entwurf zeichnet man mit dem Stift Striche: Die Gruppe macht daraus ein Muster, in der Farbe der gewählten Atomsorte; Spiegelbilder haben dieselbe Farbe.', 'The basis: motifs with their own symmetry at positions in the cell. The settings apply to the selected motif (in the design to its whole orbit), without a selection to the next new one. What you do on the drawing is below the drawings: tools, then Undo, Remove and Delete; snapping is above the left drawing. When zoomed, dragging an empty spot (arrow), space + drag or two fingers move the view. In the design you draw strokes with the pen: the group turns them into a pattern, in the colour of the chosen atom type; mirror images have the same colour.'), ids: ['s-tool-shift', 's-tool-add', 's-tool-draw', 's-tool-erase', 'undo', 's-remove', 'motifs-remove', 'strokes-remove', 'tool-snap', 'zoom-a-in', 'zoom-a-out', 'zoom-a-fit', 's-motif', 's-color', 's-angle', 's-mirror', 's-joint', 's-size'] },
@@ -101,10 +101,10 @@ export const SECTIONS = [
   { heading: '#sec-view > summary', help: '{mode}-display', intro: t('Den Zoom des Musters stellen Mausrad oder zwei Finger ein. „Asymmetrische Einheit füllen“ zeigt sie kräftig: Ihre Bilder füllen die Zelle ohne Lücken und Überlappungen, was in ihr gezeichnet ist, ergibt also das ganze Muster. In „Gitter und Basis“ ist es die asymmetrische Einheit der bestimmten, im Entwurf die der gewählten Gruppe.', 'Mouse wheel or two fingers set the zoom of the pattern. “Fill the asymmetric unit” shows it boldly: its images fill the cell without gaps or overlaps, so whatever is drawn in it yields the whole pattern. In “Lattice and basis” it is the asymmetric unit of the determined group, in the design that of the chosen one.'), ids: ['v-colors', 'v-pattern-el', 'v-wallpaper', 'opt-fill', 'zoom-b-in', 'zoom-b-out', 'zoom-b-fit'] },
 ];
 
-/** Tooltips der Umschalter der Tafeln (Telefon), nach `data-fig`; sie haben keine id (crystallography-common#114). */
+/** Tooltips of the switches of the panels (phone), by `data-fig`; they have no id (crystallography-common#114). */
 export const FIG_TIPS = { a: t('Zelle zeigen: Symmetriegerüst, Struktur bzw. Entwurf.', 'Show the cell: symmetry diagram, structure or design.'), b: t('Muster zeigen.', 'Show the pattern.') };
 
-/** Beschriftung in der ⓘ-Erklärung, wo der Text des Elements nicht passt. */
+/** Label in the ⓘ explanation where the text of the element does not fit. */
 export const LABELS = {
   'zoom-a-in': t('Vergrössern (+)', 'Zoom in (+)'),
   'zoom-a-out': t('Verkleinern (−)', 'Zoom out (−)'),
@@ -139,10 +139,10 @@ export const LABELS = {
 import { t } from 'crystallography-shared/js/language.ts';
 import type { Walkthrough } from 'crystallography-shared/js/walkthrough.ts';
 /**
- * Erste Schritte (packages/shared/js/walkthrough.ts mit liste: false, Leitfaden Abschn. 5.3): je Modus wenige kurze
- * Schritte zur Bedienung, ohne Vermutung; der letzte öffnet die Experimente. Tafeln mit Namen, nicht „links/rechts“
- * (auf dem Telefon sind sie umschaltbar). Zugleich die Anleitungen der Hilfeseite (src/help-data.ts): zeige =
- * Bedienelement, das ihr Bild markiert (packages/shared/tools/help-images.ts).
+ * First steps (packages/shared/js/walkthrough.ts with list: false, shared guide §5.3): per mode a few short steps on
+ * the operation, without a guess; the last one opens the experiments. Panels by name, not “left/right” (on the phone
+ * they can be switched). At the same time the guides of the help page (src/help-data.ts): showIt = control that their
+ * image marks (packages/shared/tools/help-images.ts).
  */
 export const FIRST_STEPS: Walkthrough[] = [
   {
@@ -183,15 +183,15 @@ export const FIRST_STEPS: Walkthrough[] = [
 ];
 
 /**
- * Lernexperimente im Abschnitt „Experimente“ (packages/shared/js/walkthrough.ts, Leitfaden Abschn. 5.3): erst vermuten,
- * dann die Handlung (Link-Adresse), dann Beobachtung und Erklärung. Je Modus 8 bis 12 Einträge zusammen mit den
- * erzeugten (src/experiments.ts), in „Muster entwerfen“ etwa 6; jedes spricht eine Fehlvorstellung an, die im
- * Kursmaterial auftaucht (#109, #108). kapitel: Kapitel des Skripts, in dem das Experiment vor allem übt; je Modus
- * stehen die Einträge in der Reihenfolge der Kapitel (Leitfaden Abschn. 5.3). tests/walkthrough.test.ts prüft Adressen, Anker und den Inhalt (Zähligkeit,
- * Gruppe, Lage der Elemente) gegen die App.
+ * Learning experiments in the section “Experiments” (packages/shared/js/walkthrough.ts, shared guide §5.3): first
+ * guess, then the action (link address), then observation and explanation. Per mode 8 to 12 entries together with the
+ * generated ones (src/experiments.ts), in “Design a pattern” about 6; each addresses a misconception that appears in
+ * the course material (#109, #108). chapter: chapter of the notes in which the experiment mainly gives practice; per
+ * mode the entries are in the order of the chapters (shared guide §5.3). tests/walkthrough.test.ts checks addresses,
+ * anchors and the content (order of rotation, group, position of the elements) against the app.
  */
 export const WALKTHROUGHS: Walkthrough[] = [
-  // ------------------------------------------------------------------ Modus „Ebenengruppen“
+  // ------------------------------------------------------------------ mode “Plane groups”
   {
     id: 'proportional', mode: 'group', chapter: 1, title: t('Anteilig zählen', 'Counting fractions'),
     steps: [
@@ -364,7 +364,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       },
     ],
   },
-  // ------------------------------------------------------------------ Modus „Gitter und Basis“
+  // ------------------------------------------------------------------ mode “Lattice and basis”
   {
     id: 'latticePoints', mode: 'structure', chapter: 1, title: t('Gitterpunkte in der Zelle zählen', 'Counting the lattice points in the cell'),
     steps: [
@@ -421,7 +421,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
         action: { text: t('Muster laden', 'Load the pattern'), hash: '#m=structure&p=square&ba=1&gamma=90&basis=flag,0,3/10,1/5,0;flag,0,4/5,3/10,270;flag,0,7/10,4/5,180;flag,0,1/5,7/10,90&sau=1' },
         observation: t('<i>p</i>4: 4-zählige Drehpunkte in der Zellmitte und auf den Ecken, 2-zählige auf den Kantenmitten, keine Spiegellinien. Die asymmetrische Einheit ist ein Viertel der Zelle.', '<i>p</i>4: 4-fold rotation points at the cell centre and at the corners, 2-fold ones at the edge midpoints, no mirror lines. The asymmetric unit is a quarter of the cell.'),
         explanation: t('Fähnchen haben keine eigene Symmetrie; Spiegellinien gibt es deshalb nur, wenn auch Spiegelbilder vorkommen. Hier sind alle Fähnchen nur gedreht.', 'Flags have no symmetry of their own; so there are mirror lines only if mirror images also occur. Here all flags are only rotated.'),
-        notes: 'lattice-und-motif',
+        notes: 'lattice-and-motif',
       },
       {
         question: t('Nun entfernt man die beiden Fähnchen, deren Stange waagrecht liegt. Was bleibt von der Symmetrie?', 'Now the two flags whose pole is horizontal are removed. What remains of the symmetry?'),
@@ -429,7 +429,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
         action: { text: t('Zwei Fähnchen entfernen', 'Remove two flags'), hash: '#m=structure&p=square&ba=1&gamma=90&basis=flag,0,3/10,1/5,0;flag,0,7/10,4/5,180&sau=1' },
         observation: t('<i>p</i>2: Die 4-zähligen Drehpunkte sind nur noch 2-zählig. Die Zelle bleibt gleich gross, die asymmetrische Einheit wird doppelt so gross, die halbe Zelle.', '<i>p</i>2: the 4-fold rotation points are now only 2-fold. The cell stays the same size, the asymmetric unit becomes twice as large, half the cell.'),
         explanation: t('Die beiden verbleibenden Fähnchen gehen durch eine Drehung um 180° um die Zellmitte auseinander hervor; diese Drehung bleibt eine Symmetrieoperation, die um 90° nicht. Weniger Motive heisst also nicht keine Symmetrie: Es bleibt eine Untergruppe.', 'The two remaining flags are related by a rotation by 180° about the cell centre; this rotation stays a symmetry operation, the one by 90° does not. So fewer motifs do not mean no symmetry: a subgroup remains.'),
-        notes: 'lattice-und-motif',
+        notes: 'lattice-and-motif',
       },
     ],
   },
@@ -442,7 +442,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
         action: { text: t('Läuferverband mit Elementen zeigen', 'Show the running bond with elements'), hash: '#m=structure&p=runners' },
         observation: t('<i>c</i>2<i>mm</i>: nur 2-zählige Drehpunkte. Auch die konventionelle Zelle ist quadratisch, weil die Steine samt Fuge doppelt so lang wie breit sind.', '<i>c</i>2<i>mm</i>: only 2-fold rotation points. The conventional cell is square too, because the bricks including the joint are twice as long as they are wide.'),
         explanation: t('Das Kristallsystem folgt aus der Symmetrie, nicht aus der Metrik. Ein Ziegel ist zu einer Drehung um 90° nicht symmetrisch; die Metrik allein erzeugt keine 4-zähligen Drehpunkte.', 'The crystal system follows from the symmetry, not from the metric. A brick is not symmetric under a rotation by 90°; the metric alone does not create 4-fold rotation points.'),
-        notes: 'lattice-und-motif',
+        notes: 'lattice-and-motif',
       },
     ],
   },
@@ -501,7 +501,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       },
     ],
   },
-  // ------------------------------------------------------------------ Modus „Muster entwerfen“
+  // ------------------------------------------------------------------ mode “Design a pattern”
   {
     id: 'design-lattice', mode: 'design', chapter: 3, title: t('Ein Atom in <i>p</i>1', 'One atom in <i>p</i>1'),
     steps: [
@@ -509,7 +509,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
         question: t('Gewählt ist <i>p</i>1, die Gruppe nur aus Translationen. In der Mitte der Zelle, bei (½, ½), sitzt ein Atom.', 'Chosen is <i>p</i>1, the group of translations only. In the middle of the cell, at (½, ½), sits one atom.'),
         action: { text: t('Atom in <i>p</i>1 setzen', 'Place an atom in <i>p</i>1'), hash: '#m=design&g=p1&basis=atom,0,1/2,1/2,0' },
         observation: t('Ein Atom je Zelle, keine Symmetrieelemente: Die App zeigt die gewählte Gruppe <i>p</i>1.', 'One atom per cell, no symmetry elements: the app shows the chosen group <i>p</i>1.'),
-        notes: 'lattice-und-motif',
+        notes: 'lattice-and-motif',
       },
       {
         question: t('Hat dieses Muster ausser den Translationen weitere Symmetrie? Zum Prüfen wählt man <i>p</i>2 und lässt das Atom, wo es ist.', 'Does this pattern have further symmetry besides the translations? To check, choose <i>p</i>2 and leave the atom where it is.'),
@@ -517,7 +517,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
         action: { text: t('<i>p</i>2 wählen', 'Choose <i>p</i>2'), hash: '#m=design&g=p2&basis=atom,0,1/2,1/2,0' },
         observation: t('Das Muster bleibt gleich: ein Atom je Zelle. Die App zeigt jetzt 2-zählige Drehpunkte, auf dem Atom, auf den Ecken und auf den Kantenmitten. Die Kenndaten nennen die Lage 1<i>d</i>.', 'The pattern stays the same: one atom per cell. The app now shows 2-fold rotation points, on the atom, at the corners and at the edge midpoints. The key data name the position 1<i>d</i>.'),
         explanation: t('Jedes Gitter hat 2-zählige Drehpunkte auf den Gitterpunkten, den Kantenmitten und den Zellmitten. Ein rundes Atom hat selbst jede Symmetrie und nimmt dem Gitter keine davon. Das Muster hatte also schon in <i>p</i>1 die Symmetrie <i>p</i>2; die App zeigt im Entwurf nur die gewählte Gruppe, sie bestimmt die Symmetrie nicht.', 'Every lattice has 2-fold rotation points at the lattice points, the edge midpoints and the cell centres. A round atom has every symmetry itself and takes none of them away from the lattice. So the pattern already had the symmetry <i>p</i>2 in <i>p</i>1; in the design the app shows only the chosen group, it does not determine the symmetry.'),
-        notes: 'lattice-und-motif',
+        notes: 'lattice-and-motif',
       },
     ],
   },

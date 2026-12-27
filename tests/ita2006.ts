@@ -1,17 +1,17 @@
-// Abschrift der International Tables, Vol. A (2006), Part 6 (Ebenengruppe Nr. n auf S. 91 + n, Nr. 17 auf
-// S. 108–109), bis crystallography-common#171 Teil der Tabelle der App (src/plane-groups.ts). Sie ist die unabhängige
-// Gegenprobe zu symcrys (dort eigene Transkription der ITA 2016, Kap. 2.2) in tests/core.test.ts; die App selbst nutzt
-// sie nicht.
+// Transcription of the International Tables, Vol. A (2006), Part 6 (plane group No. n on p. 91 + n, No. 17 on p.
+// 108–109), until crystallography-common#171 part of the table of the app (src/plane-groups.ts). It is the independent
+// cross-check for symcrys (there an own transcription of ITA 2016, ch. 2.2) in tests/core.test.ts; the app itself does
+// not use it.
 //
-// Koordinaten in Bruchteilen der Gittervektoren, a nach unten, b nach rechts (ITA Abschn. 2.2.6.1).
-// Schreibweise wie in ITA, mit „-x“ statt Querstrich:
-//   ops         Koordinaten der allgemeinen Lage, Reihenfolge und Nummern (1), (2) … wie in ITA
-//   opsText     ITA „Symmetry operations“ zu ops, in derselben Reihenfolge
-//   aeText      ITA „Asymmetric unit“: die Ungleichungen
-//   zentrText   bei c-Gruppen: ITA „Symmetry operations“ für den (1/2,1/2)+ Satz
-//   erzeugende  ITA „Generators selected“ ohne (1) und die Gittertranslationen (Nummern in ops)
-//   ecken       Ecken des Polygons der asymmetrischen Einheit, im Gegenuhrzeigersinn ab der untersten
-//   wyckoff     Buchstabe, Zähligkeit, orientierte Lagesymmetrie, Koordinaten (nur der (0,0)+ Satz)
+// Coordinates in fractions of the lattice vectors, a downwards, b to the right (ITA section 2.2.6.1). Notation as in
+// ITA, with “-x” instead of the overbar:
+//   ops         coordinates of the general position, order and numbers (1), (2) … as in ITA
+//   opsText     ITA “Symmetry operations” for ops, in the same order
+//   aeText      ITA “Asymmetric unit”: the inequalities
+//   centrText   for c groups: ITA “Symmetry operations” for the (1/2,1/2)+ set
+//   generators  ITA “Generators selected” without (1) and the lattice translations (numbers in ops)
+//   corners     corners of the polygon of the asymmetric unit, anticlockwise from the lowest
+//   wyckoff     letter, multiplicity, oriented site symmetry, coordinates (only the (0,0)+ set)
 
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
 import type { Wyckoff } from '../src/plane-groups.ts';
@@ -278,9 +278,9 @@ export const ITA2006: Transcript[] = [
   },
 ];
 
-/** Abschrift nach Symbol. */
+/** Transcription by symbol. */
 export function ita2006(symbol: string) {
   const g = ITA2006.find((e) => e.symbol === symbol);
-  if (!g) throw new Error(`keine Abschrift: ${symbol}`);
+  if (!g) throw new Error(`no transcription: ${symbol}`);
   return g;
 }

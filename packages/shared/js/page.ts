@@ -1,74 +1,75 @@
-// Kleine Helfer für alle Seiten einer App (App, Skript, Quiz): Elemente der Seite, Versionsnummer eintragen,
-// gehaltene Eingabetaste, „Alle Einstellungen zurücksetzen“, Offline-Betrieb, Bildexport (Knopf mit Menü), Moduswahl als Tabs.
+// Small helpers for all pages of an app (app, notes, quiz): elements of the page, entering the version number, held
+// Enter key, “Reset all settings”, offline operation, image export (button with menu), mode selection as tabs.
 
-// ------------------------------------------------------------------ Elemente der Seite
-// Die Typprüfung kennt das HTML nicht. Die Helfer prüfen deshalb zur Laufzeit, ob das Element da ist und die
-// erwartete Art hat, und werfen sonst einen Fehler, der die ID bzw. den Selektor nennt: Ein Fehler im HTML fällt
-// so beim ersten Zugriff auf und nicht erst später an anderer Stelle. Gleiche Aufgabe, gleicher Name in allen Apps.
-// Die Helfer suchen in der ganzen Seite; Suchen innerhalb eines Elements (z. B. einer Abbildung) bleiben in der Datei.
+// ------------------------------------------------------------------ Elements of the page
+// The type check does not know the HTML. The helpers therefore check at run time whether the element is there and of
+// the expected kind, and otherwise throw an error that names the ID or the selector: a mistake in the HTML shows up at
+// the first access and not later somewhere else. Same task, same name in all apps. The helpers search the whole page;
+// searches inside an element (e.g. a figure) stay in the file.
 
 import { t } from './language.ts';
 
 /**
- * Fehler für ein Element der falschen Art. Gleicher Name, aber andere Art: das Element stammt aus einem anderen
- * Fenster oder Dokument (z. B. einem iframe), dort gelten eigene Arten.
+ * Error for an element of the wrong kind. Same name but different kind: the element comes from another window or
+ * document (e.g. an iframe), which has its own kinds.
  */
-const wrongKind = (where_: string, el: Element, art: { name: string }) => new Error(`${where_} ist ${el.constructor.name}, erwartet ${art.name}`
-  + (el.constructor.name === art.name ? ' (aus einem anderen Fenster oder Dokument)' : ''));
+const wrongKind = (where_: string, el: Element, kind: { name: string }) => new Error(`${where_} is ${el.constructor.name}, expected ${kind.name}`
+  + (el.constructor.name === kind.name ? ' (from another window or document)' : ''));
 
 /**
- * Element der Seite nach ID, geprüft auf die erwartete Art.
- * @param art erwartete Art, z. B. HTMLInputElement
+ * Element of the page by ID, checked for the expected kind.
+ * @param l expected kind, e.g. HTMLInputElement
  */
-export function byId_<T extends Element = HTMLElement>(id: string, art: { new (): T }): T {
+export function byId_<T extends Element = HTMLElement>(id: string, kind: { new (): T }): T {
   const el = document.getElementById(id);
-  if (!el) throw new Error(`Element #${id} fehlt`);
-  if (!(el instanceof art)) throw wrongKind(`Element #${id}`, el, art);
+  if (!el) throw new Error(`Element #${id} is missing`);
+  if (!(el instanceof kind)) throw wrongKind(`Element #${id}`, el, kind);
   return el;
 }
-/** HTML-Element nach ID. */
+/** HTML element by ID. */
 export const $ = (id: string) => byId_(id, HTMLElement);
-/** Eingabefeld (input) nach ID. */
+/** Input field (input) by ID. */
 export const input_ = (id: string) => byId_(id, HTMLInputElement);
-/** Auswahlfeld (select) nach ID. */
+/** Selection field (select) by ID. */
 export const selection = (id: string) => byId_(id, HTMLSelectElement);
-/** Knopf (button) nach ID. */
+/** Button by ID. */
 export const button = (id: string) => byId_(id, HTMLButtonElement);
-/** Aufklappbarer Abschnitt (details) nach ID. */
+/** Collapsible section (details) by ID. */
 export const section = (id: string) => byId_(id, HTMLDetailsElement);
-/** SVG-Grafik (svg) nach ID. */
+/** SVG graphic (svg) by ID. */
 export const graphic = (id: string) => byId_(id, SVGSVGElement);
 
 /**
- * Erstes Element der Seite zum Selektor, geprüft auf die erwartete Art (ohne Angabe: HTML-Element).
+ * First element of the page matching the selector, checked for the expected kind (without it: HTML element).
  */
-export function element<T extends Element = HTMLElement>(sel: string, art: { new (): T } = ((HTMLElement as unknown) as { new (): T })): T {
+export function element<T extends Element = HTMLElement>(sel: string, kind: { new (): T } = ((HTMLElement as unknown) as { new (): T })): T {
   const el = document.querySelector(sel);
-  if (!el) throw new Error(`Kein Element zu ${sel}`);
-  if (!(el instanceof art)) throw wrongKind(`Element zu ${sel}`, el, art);
+  if (!el) throw new Error(`No element for ${sel}`);
+  if (!(el instanceof kind)) throw wrongKind(`Element for ${sel}`, el, kind);
   return el;
 }
 /**
- * Alle Elemente der Seite zum Selektor (auch keins), jedes geprüft auf die erwartete Art (ohne Angabe: HTML-Element).
+ * All elements of the page matching the selector (also none), each checked for the expected kind (without it: HTML
+ * element).
  */
-export function elements<T extends Element = HTMLElement>(sel: string, art: { new (): T } = ((HTMLElement as unknown) as { new (): T })): T[] {
+export function elements<T extends Element = HTMLElement>(sel: string, kind: { new (): T } = ((HTMLElement as unknown) as { new (): T })): T[] {
   const list = [...document.querySelectorAll(sel)];
-  for (const el of list) if (!(el instanceof art)) throw wrongKind(`Element zu ${sel}`, el, art);
+  for (const el of list) if (!(el instanceof kind)) throw wrongKind(`Element for ${sel}`, el, kind);
   return (list as T[]);
 }
 
-/** Versionsnummer in alle Elemente mit data-version schreiben. */
+/** Write the version number into all elements with data-version. */
 export function insertVersion(version: string) {
   document.querySelectorAll('[data-version]').forEach((el) => { el.textContent = version; });
 }
 
-// ------------------------------------------------------------------ Tastatur
+// ------------------------------------------------------------------ keyboard
 
 /**
- * Eine gehaltene Eingabetaste wirkt nur auf das Element, auf dem sie gedrückt wurde (Leitfaden Abschn. 5.4): Geht der
- * Fokus dabei weiter, etwa von einer Antwort auf „Weiter“ oder von einem Knopf, der sich sperrt, löst die Wiederholung
- * der Taste das neue Element nicht aus. Einmal je Seite aufrufen; im Quiz tut es initQuiz. Verhindert wird, was der
- * Browser auslöst; ein eigener keydown-Handler für die Eingabetaste muss `defaultPrevented` selbst beachten.
+ * A held Enter key only acts on the element on which it was pressed (shared guide §5.4): if the focus moves on
+ * meanwhile, for instance from an answer to “Next” or from a button that disables itself, the key repeat does not
+ * trigger the new element. Call once per page; in the quiz initQuiz does it. What is prevented is what the browser
+ * triggers; a keydown handler of your own for the Enter key has to observe `defaultPrevented` itself.
  */
 export function limitEnterKey() {
   let pressed: EventTarget | null = null;
@@ -79,43 +80,41 @@ export function limitEnterKey() {
   }, true);
 }
 
-// ------------------------------------------------------------------ Alle Einstellungen zurücksetzen
+// ------------------------------------------------------------------ Reset all settings
 
 /**
- * „Alle Einstellungen zurücksetzen“ (Leitfaden Abschn. 5.2): löscht im Speicher des Browsers alle Einträge, die mit
- * „<praefix>-“ beginnen, ausser dem Lernstand (Quiz „<praefix>-quiz…“, Experimente „<praefix>-experimente“) und der
- * gewählten Sprache („<praefix>-language“),
- * und lädt die Seite ohne Hash neu. So ist der
- * Startzustand sicher erreicht, auch für Zustand und Einträge, die die App später dazubekommt, und die
- * Erste-Schritte-Karte erscheint wieder. Andere Apps derselben Adresse (manganite.github.io) haben eigene Präfixe.
- * Was die App beim Verlassen der Seite bis pagehide noch speichert, löscht pagehide wieder; danach (visibilitychange,
- * unload) darf sie nicht speichern.
- * @param prefix Präfix der App, z. B. 'stereo' (Leitfaden Abschn. 5.2)
+ * “Reset all settings” (shared guide §5.2): deletes all entries in the browser storage that start with “<prefix>-”,
+ * except the learning progress (quiz “<prefix>-quiz…”, experiments “<prefix>-experiments”) and the chosen language
+ * (“<prefix>-language”), and reloads the page without a hash. This reliably reaches the start state, also for state
+ * and entries that the app gets later, and the first-steps card appears again. Other apps at the same address have
+ * prefixes of their own. Whatever the app still stores until pagehide when leaving the page is deleted again by
+ * pagehide; after that (visibilitychange, unload) it must not store anything.
+ * @param prefix prefix of the app, e.g. 'stereo' (shared guide §5.2)
  */
 export function resetAllSettings(prefix: string) {
-  const owned = prefix + '-', quiz = prefix + '-quiz', experiments = prefix + '-experiments'; // Lernstand bleibt
+  const owned = prefix + '-', quiz = prefix + '-quiz', experiments = prefix + '-experiments'; // learning progress stays
   const remove_ = () => {
     try {
       const way = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        // die gewählte Sprache ist keine Einstellung der Ansicht und bleibt
+        // the chosen language is not a setting of the view and stays
         if (k !== null && k.startsWith(owned) && !k.startsWith(quiz) && k !== experiments && k !== owned + 'language') way.push(k);
       }
       for (const k of way) localStorage.removeItem(k);
-    } catch { /* ohne Speicher weiter */ }
+    } catch { /* go on without storage */ }
   };
   remove_();
   window.addEventListener('pagehide', remove_);
   location.replace(location.pathname + location.search);
 }
 
-// ------------------------------------------------------------------ Offline-Betrieb
+// ------------------------------------------------------------------ offline operation
 
 /**
- * Service Worker anmelden (Offline-Betrieb, z. B. im Hörsaal ohne WLAN). Nur über HTTPS (GitHub Pages);
- * mit lokal: true auch lokal, wenn die Adresse ?sw enthält (zum Testen).
- * neuLaden: Übernimmt eine neue Version die Seite, lädt sie einmal neu (die App selbst; Skript und Quiz nicht).
+ * Register the service worker (offline operation, e.g. in a lecture hall without Wi-Fi). Only over HTTPS; with local:
+ * true also locally if the address contains ?sw (for testing). reload_: if a new version takes over the page, it
+ * reloads once (the app itself; notes and quiz do not).
  */
 export function offline({ file = 'sw.js', local = false, reloadPage = false }: { file?: string, local?: boolean, reloadPage?: boolean } = {}) {
   if (!('serviceWorker' in navigator)) return;
@@ -127,34 +126,34 @@ export function offline({ file = 'sw.js', local = false, reloadPage = false }: {
       if (hadController && !reloaded) { reloaded = true; location.reload(); }
     });
   }
-  navigator.serviceWorker.register(file).catch(() => { /* ohne Offline-Betrieb weiter */ });
+  navigator.serviceWorker.register(file).catch(() => { /* go on without offline operation */ });
 }
 
-// ------------------------------------------------------------------ Bildexport: ein Knopf mit Menü
+// ------------------------------------------------------------------ Image export: one button with a menu
 
 /**
- * Ein Eintrag des Export-Menüs. tun läuft noch in der Klick-Behandlung (Safari verlangt das für die Zwischenablage);
- * scheitert es (Fehler oder abgelehntes Promise), zeigt der Knopf kurz „Nicht möglich“, sonst erfolg, falls angegeben.
+ * An entry of the export menu. run still runs inside the click handling (Safari requires that for the clipboard); if
+ * it fails (error or rejected promise), the button shortly shows “Not possible”, otherwise success, if given.
  */
 export type ExportEntry = { text: string, run: () => (void | Promise<unknown>), success?: string };
 
 /**
- * Export als ein Knopf mit Menü (Leitfaden Abschn. 4 und 5.1; Muster „Menu Button“ der WAI-ARIA Authoring
- * Practices): Der Knopf (in einem Element .tools.export) öffnet ein Menü mit den Einträgen, z. B. Kopieren, SVG, PNG.
- * Tastatur: Enter, Leertaste oder Pfeil ab öffnen auf dem ersten Eintrag, Pfeil auf auf dem letzten; im Menü Pfeile
- * (mit Umlauf), Pos1 und Ende; Esc schliesst und gibt den Fokus dem Knopf zurück, Tab schliesst. Ein Klick ausserhalb
- * schliesst ebenso. Rückmeldung („Kopiert“, „Nicht möglich“) kurz im Text des Knopfs, weil das Menü dann zu ist, und
- * für Screenreader in einer Statusmeldung; der Name des Knopfs (aria-label) bleibt dabei die Beschriftung.
- * Einmal je Knopf aufrufen (das Menü lebt so lange wie die Seite). Das Menü hängt unter dem Knopf in der Tafel, die mit
- * overflow: hidden abschneidet: für wenige Einträge gedacht, wie die drei des Bildexports.
- * @param button Knopf mit id und nur Text als Inhalt (die Rückmeldung ersetzt ihn kurz); das Menü
- *   entsteht als nächstes Geschwister (id: <knopf-id>-menue)
- * @param entryList mindestens einer
+ * Export as one button with a menu (shared guide §4 and §5.1; “Menu Button” pattern of the WAI-ARIA Authoring
+ * Practices): the button (in an element .tools.export) opens a menu with the entries, e.g. copy, SVG, PNG. Keyboard:
+ * Enter, space or arrow down open on the first entry, arrow up on the last; in the menu arrows (wrapping), Home and
+ * End; Esc closes and returns the focus to the button, Tab closes. A click outside closes too. Feedback (“Copied”,
+ * “Not possible”) shortly in the text of the button, because the menu is closed then, and for screen readers in a
+ * status message; the name of the button (aria-label) stays the caption. Call once per button (the menu lives as long
+ * as the page). The menu hangs below the button inside the panel, which clips with overflow: hidden: meant for few
+ * entries, such as the three of the image export.
+ * @param button button with id and only text as content (the feedback replaces it briefly); the menu is created as the
+ * next sibling (id: <button-id>-menu)
+ * @param entryList at least one
  */
 export function exportMenu(button: HTMLButtonElement, entryList: ExportEntry[]): { menu: HTMLElement, close_: () => void } {
-  if (!button.id) throw new Error('exportMenue: der Knopf braucht eine id');
-  if (button.hasAttribute('aria-controls')) throw new Error(`exportMenue: #${button.id} hat schon ein Menü`);
-  if (!entryList.length) throw new Error('exportMenue: keine Einträge');
+  if (!button.id) throw new Error('exportMenu: the button needs an id');
+  if (button.hasAttribute('aria-controls')) throw new Error(`exportMenu: #${button.id} already has a menu`);
+  if (!entryList.length) throw new Error('exportMenu: no entries');
   const menu = document.createElement('div');
   menu.className = 'export-menu';
   menu.id = `${button.id}-menu`;
@@ -181,7 +180,7 @@ export function exportMenu(button: HTMLButtonElement, entryList: ExportEntry[]):
   const labelling = button.textContent ?? '';
   button.setAttribute('aria-label', labelling);
   let timer: ReturnType<typeof setTimeout> | undefined;
-  /** Rückmeldung im Text des Knopfs und als Statusmeldung, nach 1,6 s wieder die Beschriftung. */
+  /** Feedback in the text of the button and as a status message, after 1.6 s the caption again. */
   const report = (text: string) => {
     clearTimeout(timer);
     button.textContent = text;
@@ -190,12 +189,12 @@ export function exportMenu(button: HTMLButtonElement, entryList: ExportEntry[]):
   };
   const opened = () => !menu.hidden;
   const focusEl = (i: number) => points[(i + points.length) % points.length]?.focus();
-  /** @param i Eintrag, der den Fokus bekommt */
+  /** @param i entry that gets the focus */
   const open_ = (i: number = 0) => {
     menu.hidden = false;
     button.setAttribute('aria-expanded', 'true');
-    // rechtsbündig unter dem Knopf; reicht der Platz links nicht (Knopf am Anfang einer Zeile), linksbündig, damit die
-    // Tafel (overflow: hidden) nichts abschneidet
+    // right-aligned below the button; if there is not enough room on the left (button at the start of a row),
+    // left-aligned, so that the panel (overflow: hidden) clips nothing
     menu.classList.remove('links');
     const frame = (button.closest('.panel') ?? document.documentElement).getBoundingClientRect();
     if (menu.getBoundingClientRect().left < frame.left) menu.classList.add('links');
@@ -221,7 +220,7 @@ export function exportMenu(button: HTMLButtonElement, entryList: ExportEntry[]):
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close_(); button.focus(); }
     else if (e.key === 'Tab') close_();
   });
-  // Fokus verlässt Knopf und Menü (z. B. Klick oder Tippen anderswo): schliessen
+  // focus leaves button and menu (e.g. click or tap elsewhere): close
   menu.addEventListener('focusout', (e) => {
     const after_ = (e.relatedTarget as Node | null);
     if (after_ && (menu.contains(after_) || after_ === button)) return;
@@ -242,7 +241,7 @@ export function exportMenu(button: HTMLButtonElement, entryList: ExportEntry[]):
   return { menu, close_ };
 }
 
-/** Datei herunterladen (Bildexport). */
+/** Download a file (image export). */
 export function download(blob: Blob, name: string) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -252,37 +251,35 @@ export function download(blob: Blob, name: string) {
 }
 
 /**
- * PNG in die Zwischenablage (Bildexport; fügt sich in Folien als Bild ein). Aufruf noch in der Klick-Behandlung: Safari
- * verlangt das, und das PNG geht deshalb als Promise an ClipboardItem. png erzeugt es erst, wenn die Zwischenablage da
- * ist (sonst bliebe ein Fehler beim Erzeugen unbehandelt).
+ * PNG to the clipboard (image export; pastes into slides as an image). Call still inside the click handling: Safari
+ * requires that, and the PNG therefore goes to ClipboardItem as a promise. png only creates it once the clipboard is
+ * there (otherwise an error while creating it would go unhandled).
  */
 export function toClipboard(png: () => Promise<Blob>) {
-  if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') return Promise.reject(new Error('keine Zwischenablage für Bilder'));
+  if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') return Promise.reject(new Error('no clipboard for images'));
   return navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]);
 }
 
-// ------------------------------------------------------------------ Moduswahl als Tabs
+// ------------------------------------------------------------------ choice of mode as tabs
 
 /**
- * Moduswahl als vollständiges Tab-Muster (WAI-ARIA Authoring Practices, Tabs mit automatischer Aktivierung;
- * Leitfaden Abschn. 5.4): Knöpfe mit role="tab" in einem Element mit role="tablist", ein gemeinsames
- * Element mit role="tabpanel" für den Inhalt. Pfeiltasten links/rechts (mit Umlauf), Pos1 und Ende wählen
- * den nächsten nicht gesperrten Tab und lösen seinen click aus; die App reagiert wie bisher im click.
- * Nur der gewählte Tab ist im Fokus-Ablauf (tabindex); ist er gesperrt, der erste freie. Die App ruft
- * markieren(id) überall dort auf, wo ein Moduswechsel durchläuft (auch beim Laden aus Link oder Speicher),
- * statt aria-selected selbst zu setzen, und ruft modusTabs vor dem ersten Moduswechsel auf.
- * @param list Element mit role="tablist"
- * @param content Element mit role="tabpanel" (braucht eine id; nicht das <main>, sonst fehlt die
- *   Hauptlandmarke)
+ * Mode selection as a complete tab pattern (WAI-ARIA Authoring Practices, tabs with automatic activation; shared guide
+ * §5.4): buttons with role="tab" in an element with role="tablist", one shared element with role="tabpanel" for the
+ * content. Arrow keys left/right (wrapping), Home and End select the next tab that is not disabled and fire its click;
+ * the app reacts in the click as before. Only the selected tab is in the focus order (tabindex); if it is disabled,
+ * the first free one. The app calls markIt(id) wherever a change of mode passes through (also when loading from a link
+ * or from storage) instead of setting aria-selected itself, and calls modeTabs before the first change of mode.
+ * @param list element with role="tablist"
+ * @param content element with role="tabpanel" (needs an id; not the <main>, otherwise the main landmark is missing)
  */
 export function modeTabs(list: HTMLElement, content: HTMLElement): { markIt: (id: string) => void } {
   const tabs = ([...list.querySelectorAll('[role="tab"]')] as HTMLButtonElement[]);
-  if (!content.id) throw new Error('modusTabs: das Element mit role="tabpanel" braucht eine id');
+  if (!content.id) throw new Error('modeTabs: the element with role="tabpanel" needs an id');
   for (const t of tabs) t.setAttribute('aria-controls', content.id);
   const markIt = (id: string) => {
     const selected = tabs.find((t) => t.id === id);
-    if (!selected) throw new Error(`modusTabs: kein Tab mit der id „${id}“`);
-    // im Fokus-Ablauf: der gewählte Tab, wenn er gesperrt ist der erste freie
+    if (!selected) throw new Error(`modeTabs: no tab with the id “${id}”`);
+    // in the focus order: the selected tab, or the first free one if it is disabled
     const focusEl = selected.disabled ? (tabs.find((t) => !t.disabled) ?? selected) : selected;
     for (const t of tabs) {
       t.setAttribute('aria-selected', String(t === selected));
@@ -292,7 +289,7 @@ export function modeTabs(list: HTMLElement, content: HTMLElement): { markIt: (id
   };
   list.addEventListener('keydown', (ev) => {
     const e = (ev as KeyboardEvent);
-    if (e.altKey || e.ctrlKey || e.metaKey) return; // z. B. Alt+Pfeil links: zurück im Browser
+    if (e.altKey || e.ctrlKey || e.metaKey) return; // e.g. Alt+arrow left: back in the browser
     const free = tabs.filter((t) => !t.disabled);
     const i = free.findIndex((t) => t === document.activeElement);
     if (i < 0 || !free.length) return;

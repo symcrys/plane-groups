@@ -1,10 +1,9 @@
-// Quelle der Quizfragen dieser App für die gemeinsame Fragenliste der App-Familie
-// (crystallography-common, fragenliste/extract.mjs): Fragen, Generatoren, Kapitel und die Bilder,
-// gezeichnet mit demselben Code wie im Quiz und im Moodle-Export.
+// Source of the quiz questions of this app for the common question list of the app family (crystallography-common,
+// fragenliste/extract.mjs): questions, generators, chapters and the images, drawn with the same code as in the quiz and
+// in the Moodle export.
 import { fileURLToPath } from 'node:url';
 
-// Die fachliche Freigabe der Fragen geschieht auf Deutsch; vor jedem Import von Texten, denn diese stehen mit dem
-// Laden fest
+// The questions are approved for content in German; before every import of texts, since these are fixed on loading
 (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = 'de';
 const { BANK } = await import('../src/quiz-bank.ts');
 const { GENERATORS } = await import('../src/quiz-gen.ts');

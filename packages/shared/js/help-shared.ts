@@ -1,13 +1,14 @@
-// Gemeinsame Texte der Hilfeseite (Leitfaden Abschn. 5.3, #114): was für alle Apps der Familie gleich ist. Datendatei
-// (Leitfaden Abschn. 9): nur Literale, HTML erlaubt. Die App ergänzt einen Text mit `HilfeDaten.ergaenzungen[id]`
-// oder lässt ihn mit `HilfeDaten.ohne` weg; die Mechanik steht in js/help-page.ts.
+// Shared texts of the help page (shared guide §5.3, #114): what is the same for all apps of the family. Data file
+// (shared guide §9): literals only, HTML allowed. The app extends a text with `HelpData.addenda[id]` or leaves it out
+// with `HelpData.without`; the mechanics are in js/help-page.ts.
 //
-// Die Hilfeseite erklärt die Bedienung, nicht die Fachinhalte; für diese verweist sie ins Skript.
+// The help page explains how to operate the app, not the subject; for that it refers to the notes.
 
 import { t } from './language.ts';
 import type { HelpText } from './help-page.ts';
 
-/** Überblick: Teile der App und die Familie (eine neue App ergänzt sich dort, Leitfaden Abschn. 10), nach dem Zweck der App. */
+/** Overview: parts of the app and the family (a new app adds itself there, shared guide §10), after the purpose of the
+ * app. */
 export const OVERVIEW: readonly HelpText[] = [
   {
     id: 'parts',
@@ -35,7 +36,7 @@ export const OVERVIEW: readonly HelpText[] = [
   },
 ];
 
-/** Bedienkonzepte, die in allen Apps gelten (vor denen der App). */
+/** Operating concepts that apply in all apps (before those of the app). */
 export const CONCEPTS: readonly HelpText[] = [
   {
     id: 'sidebar-panel',
@@ -116,7 +117,7 @@ export const CONCEPTS: readonly HelpText[] = [
   },
 ];
 
-/** Link, Speicher, offline, Export, Geräte und Tastatur (am Ende der Seite). */
+/** Link, storage, offline, export, devices and keyboard (at the end of the page). */
 export const TECHNOLOGY: readonly HelpText[] = [
   {
     id: 'link',

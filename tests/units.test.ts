@@ -1,4 +1,4 @@
-// Die Einheiten decken das Skript, die Experimente und die geprüften Fragen vollständig und ohne Überschneidung ab.
+// The units cover the notes, the experiments and the reviewed questions completely and without overlap.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { candidates } from 'crystallography-shared/js/quiz-core.ts';
 
 const notes = readFileSync(new URL('../notes.de.html', import.meta.url), 'utf8');
 
-/** Abschnitte je Kapitel, wie sie im Skript stehen. */
+/** Sections per chapter, as they stand in the notes. */
 function sections() {
   const from_ = new Map();
   let depth = 0; let chapter = '';
@@ -24,7 +24,7 @@ function sections() {
   return from_;
 }
 
-test('Einheiten: jeder Abschnitt des Skripts in genau einer Einheit, im richtigen Kapitel und in der Reihenfolge', () => {
+test('units: every section of the notes in exactly one unit, in the right chapter and in order', () => {
   const expected_ = sections();
   for (const k of CHAPTERS) {
     const ist = UNITS.filter((e) => e.chapter === k.no).flatMap((e) => e.sections);
@@ -33,7 +33,7 @@ test('Einheiten: jeder Abschnitt des Skripts in genau einer Einheit, im richtige
   assert.equal(UNITS.length, 18);
 });
 
-test('Einheiten: jedes Experiment hat eine Einheit', () => {
+test('units: every experiment has a unit', () => {
   for (const x of EXPERIMENTS) {
     const n = unitOfExperiment(x);
     assert.ok(n >= 1 && n <= UNITS.length, x.id);
@@ -41,14 +41,14 @@ test('Einheiten: jedes Experiment hat eine Einheit', () => {
   }
 });
 
-test('Einheiten: jede geprüfte Frage steht in genau einer Einheit ihres Kapitels', () => {
+test('units: every reviewed question stands in exactly one unit of its chapter', () => {
   const all = candidates(BANK, GENERATORS);
   const per = questionsPerUnit(all);
   assert.equal([...per.values()].reduce((n, l) => n + l.length, 0), all.length);
-  for (const [n, list] of per) for (const k of list) assert.equal(UNITS[n - 1].chapter, k.chapter, `${k.key} in Einheit ${n}`);
+  for (const [n, list] of per) for (const k of list) assert.equal(UNITS[n - 1].chapter, k.chapter, `${k.key} in unit ${n}`);
 });
 
-test('Einheiten: Anker', () => {
+test('units: anchors', () => {
   assert.equal(unitOfSection('rotationPoints'), 3);
   assert.equal(unitOfSection('gibt-es-not'), 0);
   assert.equal(unitOfSection(undefined), 0);

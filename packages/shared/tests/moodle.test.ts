@@ -1,14 +1,14 @@
-// Moodle-Export (tools/moodle.ts): Maskierung in Text und Attributen.
+// Moodle export (tools/moodle.ts): escaping in text and attributes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { questionXML, xmlEsc, attrEsc } from '../tools/moodle.ts';
 
-test('Maskierung: Text ohne, Attribute mit doppelten Anführungszeichen', () => {
+test('escaping: text without, attributes with double quotes', () => {
   assert.equal(xmlEsc('a < b & "c"'), 'a &lt; b &amp; "c"');
   assert.equal(attrEsc('a < b & "c"'), 'a &lt; b &amp; &quot;c&quot;');
 });
 
-test('Alternativtexte von Bildern bleiben gültige Attribute, auch mit Anführungszeichen', () => {
+test('alternative texts of images stay valid attributes, also with quotes', () => {
   const chapter = [{ no: 1, title: 'Kapitel' }];
   const imageSVG = () => '<svg xmlns="http://www.w3.org/2000/svg"/>';
   const q: Parameters<typeof questionXML>[0] = {

@@ -1,11 +1,11 @@
-// PDF-Fassungen des Skripts (A4), englisch aus notes.html und deutsch aus notes.de.html; die Arbeit macht
+// PDF versions of the notes (A4), English from notes.html and German from notes.de.html; the work is done by
 // packages/shared/tools/notes-pdf.ts.
 //
-//   node tools/notes-pdf.ts [Ausgabedatei] [--base https://…/]     (nach npm run build: liest die gebaute Seite)
+//   node tools/notes-pdf.ts [output file] [--base https://…/]     (after npm run build: reads the built page)
 //
-// Ausgabe ohne Angabe dist/notes.pdf; die deutsche Fassung daneben mit der Endung .de.pdf.
-// Braucht Playwright mit Chromium (npm install --no-save playwright && npx playwright install chromium); mit
-// CHROMIUM_PATH=<Pfad> ein vorhandener Chromium.
+// Output without argument dist/notes.pdf; the German version beside it with the ending .de.pdf. Needs Playwright with
+// Chromium (npm install --no-save playwright && npx playwright install chromium); with CHROMIUM_PATH=<path> an existing
+// Chromium.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,7 +20,7 @@ const OUT = args[0] || join(ROOT, 'dist/notes.pdf');
 const VERSION = (readFileSync(join(ROOT, 'src/version.ts'), 'utf8').match(/VERSION = '([^']+)'/) as RegExpMatchArray)[1];
 
 const EDITIONS = [
-  // ?lang= legt die Sprache fest; sonst leitet die Seite auf die Fassung der gespeicherten Sprache um
+  // ?lang= fixes the language; otherwise the page redirects to the version of the stored language
   { page: 'notes.html?lang=en', out: OUT, title: 'Symmetry in the Plane' },
   { page: 'notes.de.html?lang=de', out: OUT.replace(/(\.pdf)?$/, '.de.pdf'), title: 'Symmetrie in der Ebene' },
 ];
@@ -28,12 +28,12 @@ const EDITIONS = [
 for (const { page, out, title: title } of EDITIONS) {
   const { count: count, error: error } = await notesPDF({
     root: join(ROOT, 'dist'), out, base: BASE, title: title, page, version: VERSION,
-    // vorbereiten: async (page) => { … interaktive Abbildungen in einen festen Zustand bringen … },
+    // prepare: async (page) => { … bring interactive figures into a fixed state … },
     interactive: [],
   }).catch((e) => { console.error(e); process.exit(1); });
-  console.log(`${out}: Skript ${VERSION}, ${count} Abbildungen als Bild`);
+  console.log(`${out}: notes ${VERSION}, ${count} figures as image`);
   if (error.length) {
-    console.error('Fehler auf der Seite:\n' + error.join('\n'));
+    console.error('errors on the page:\n' + error.join('\n'));
     process.exit(1);
   }
 }

@@ -1,16 +1,16 @@
-// Die 17 Ebenengruppen nach International Tables for Crystallography, Vol. A (2006), Part 6
-// (Ebenengruppe Nr. n auf S. 91 + n, Nr. 17 auf S. 108–109): Nummer, Namen, Kristallsystem, Gitter, Seite und Ursprung.
-// Operationen, Erzeugende, Wyckoff-Lagen und die asymmetrische Einheit kommen aus symcrys (gruppe() in
-// src/symmetry.ts); die Abschrift der App dazu liegt als unabhängige Gegenprobe in tests/ita2006.ts. Die „Reflection
-// conditions“ der ITA fehlen: Sie gehören zur Beugung (crystallography-common#73).
+// The 17 plane groups according to International Tables for Crystallography, Vol. A (2006), Part 6 (plane group No. n
+// on p. 91 + n, No. 17 on p. 108–109): number, names, crystal system, lattice, page and origin. Operations, generators,
+// Wyckoff positions and the asymmetric unit come from symcrys (group() in src/symmetry.ts); the transcription of the
+// app for them is in tests/ita2006.ts as an independent cross-check. The “Reflection conditions” of ITA are missing:
+// they belong to diffraction (crystallography-common#73).
 
 import { t } from 'crystallography-shared/js/language.ts';
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
 export type System = 'oblique' | 'rectangular' | 'square' | 'hexagonal';
-/** Wyckoff-Lage (aus symcrys): Buchstabe, Zähligkeit, orientierte Lagesymmetrie, Koordinaten. */
+/** Wyckoff position (from symcrys): letter, multiplicity, oriented site symmetry, coordinates. */
 export type Wyckoff = { b: string, n: number, sym: string, coord: string[] };
 /**
- * Angaben zu einer Ebenengruppe aus ITA.
+ * Data on a plane group from ITA.
  */
 export type PlaneGroup = {
   no: number;
@@ -23,7 +23,7 @@ export type PlaneGroup = {
   origin: string;
 };
 
-/** Kristallsysteme der Ebene (ITA Tab. 2.2.4.1, Ebene). */
+/** Crystal systems of the plane (ITA Tab. 2.2.4.1, plane). */
 export const SYSTEMS: Record<System, { name: string, ita: string }> = {
   oblique: { name: t('schiefwinklig', 'oblique'), ita: 'oblique' },
   rectangular: { name: t('rechteckig', 'rectangular'), ita: 'rectangular' },
@@ -32,9 +32,8 @@ export const SYSTEMS: Record<System, { name: string, ita: string }> = {
 };
 
 /**
- * Symmetrierichtungen der Gitter (ITA Tab. 2.2.4.1): je Position im Symbol die Menge
- * gleichwertiger Richtungen. Position 1 ist der Drehpunkt; Spiegellinien gehören zur Position,
- * in deren Menge ihre Normale liegt.
+ * Symmetry directions of the lattices (ITA Tab. 2.2.4.1): per position in the symbol the set of equivalent directions.
+ * Position 1 is the rotation point; mirror lines belong to the position in whose set their normal lies.
  */
 export const SYMMETRY_DIRECTIONS: Record<System, Vec2[][]> = {
   oblique: [],
@@ -43,10 +42,11 @@ export const SYMMETRY_DIRECTIONS: Record<System, Vec2[][]> = {
   hexagonal: [[[1, 0], [0, 1], [-1, -1]], [[1, -1], [1, 2], [-2, -1]]],
 };
 
-/** Bravais-Gitter der Ebene: Symbol wie im Feld bravais (mp, op, …) → Name. */
+/** Bravais lattices of the plane: symbol as in the field bravais (mp, op, …) → name. */
 export const BRAVAIS: Record<string, string> = { mp: t('schiefwinklig primitiv', 'oblique primitive'), op: t('rechteckig primitiv', 'rectangular primitive'), oc: t('rechteckig zentriert', 'rectangular centred'), tp: t('quadratisch primitiv', 'square primitive'), hp: t('hexagonal primitiv', 'hexagonal primitive') };
 
-/** Lage des Ursprungs, soweit sie nicht eine Wyckoff-Lage ist (Feld ursprung; main.ts setzt die Symbole m und g kursiv). */
+/** Position of the origin as far as it is not a Wyckoff position (field origin; main.ts sets the symbols m and g in
+ * italics). */
 export const ORIGIN: Record<string, string> = { arbitrary: t('beliebig', 'arbitrary'), '21g': t('auf 2 1 g', 'on 2 1 g'), '41g': t('auf 4 1 g', 'on 4 1 g') };
 
 export const PLANE_GROUPS: PlaneGroup[] = [
@@ -120,7 +120,7 @@ export const PLANE_GROUPS: PlaneGroup[] = [
   },
 ];
 
-/** Ebenengruppe nach Symbol (z. B. 'p2mg') oder Nummer. */
+/** Plane group by symbol (e.g. 'p2mg') or number. */
 export function planeGroup(id: string | number) {
   const g = PLANE_GROUPS.find((e) => e.symbol === id || e.no === id);
   if (!g) throw new Error(t(`unbekannte Ebenengruppe: ${id}`, `unknown plane group: ${id}`));

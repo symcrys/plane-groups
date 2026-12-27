@@ -1,4 +1,4 @@
-// Moduswahl als Tab-Muster (modusTabs in js/page.ts, #68), mit einer kleinen Nachbildung des DOM.
+// Mode selection as a tab pattern (modeTabs in js/page.ts, #68), with a small imitation of the DOM.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -36,14 +36,14 @@ function buildUp() {
   return { tabs, content: content, m, press };
 }
 
-test('Tabs: aria-controls, gewählter Tab im Fokus-Ablauf, Panel beschriftet', () => {
+test('tabs: aria-controls, selected tab in the focus order, panel labelled', () => {
   const { tabs, content: content } = buildUp();
   for (const t of tabs) assert.equal(t.attr['aria-controls'], 'content');
   assert.deepEqual(tabs.map((t) => t.tabIndex), [0, -1, -1]);
   assert.equal(content.attr['aria-labelledby'], 'tab-a');
 });
 
-test('Tabs: Pfeiltasten mit Umlauf, Pos1 und Ende; gesperrte Tabs übersprungen; click löst den Modus aus', () => {
+test('tabs: arrow keys with wrap around, Home and End; disabled tabs skipped; click triggers the mode', () => {
   const { tabs, press, m } = buildUp();
   tabs[0].focus();
   assert.ok(press('ArrowRight'));
@@ -52,37 +52,37 @@ test('Tabs: Pfeiltasten mit Umlauf, Pos1 und Ende; gesperrte Tabs übersprungen;
   assert.deepEqual(tabs.map((t) => t.attr['aria-selected']), ['false', 'true', 'false']);
   assert.deepEqual(tabs.map((t) => t.tabIndex), [-1, 0, -1]);
   press('End'); assert.equal(g.document.activeElement, tabs[2]);
-  press('ArrowRight'); assert.equal(g.document.activeElement, tabs[0]); // Umlauf
+  press('ArrowRight'); assert.equal(g.document.activeElement, tabs[0]); // wrap around
   press('ArrowLeft'); assert.equal(g.document.activeElement, tabs[2]);
   press('Home'); assert.equal(g.document.activeElement, tabs[0]);
   tabs[1].disabled = true;
-  press('ArrowRight'); assert.equal(g.document.activeElement, tabs[2], 'gesperrter Tab übersprungen');
-  assert.ok(!press('Enter'), 'andere Tasten bleiben unberührt');
+  press('ArrowRight'); assert.equal(g.document.activeElement, tabs[2], 'disabled tab skipped');
+  assert.ok(!press('Enter'), 'other keys stay untouched');
 });
 
-test('Tabs: der schon gewählte Tab wird nicht noch einmal ausgelöst', () => {
+test('tabs: the tab already selected is not triggered again', () => {
   const { tabs, press } = buildUp();
   tabs[1].focus();
   press('ArrowLeft');
   assert.equal(tabs[0].clicks, 0);
 });
 
-test('Tabs: Grenzfälle (#81)', () => {
+test('tabs: edge cases (#81)', () => {
   const { tabs, content: content, press, m } = buildUp();
-  assert.throws(() => m.markIt('tab-x'), /kein Tab/);
+  assert.throws(() => m.markIt('tab-x'), /no tab/);
   m.markIt('tab-c');
   assert.equal(content.attr['aria-labelledby'], 'tab-c');
-  // gewählter Tab gesperrt: der erste freie bleibt im Fokus-Ablauf
+  // selected tab disabled: the first free one stays in the focus order
   tabs[2].disabled = true; m.markIt('tab-c');
   assert.deepEqual(tabs.map((t) => t.tabIndex), [0, -1, -1]);
   assert.equal(tabs[2].attr['aria-selected'], 'true');
-  // Pos1 und Ende überspringen gesperrte Tabs
+  // Home and End skip disabled tabs
   tabs[0].focus(); assert.ok(press('End')); assert.equal(g.document.activeElement, tabs[1]);
   tabs[0].disabled = true; press('Home'); assert.equal(g.document.activeElement, tabs[1]);
-  // Tasten mit Alt, Strg oder Cmd bleiben dem Browser
+  // keys with Alt, Ctrl or Cmd are left to the browser
   assert.ok(!press('ArrowLeft', { altKey: true }));
   assert.ok(!press('ArrowRight', { metaKey: true }));
-  // Fokus nicht auf einem Tab, oder alle gesperrt: nichts geschieht
+  // focus not on a tab, or all disabled: nothing happens
   g.document.activeElement = null; assert.ok(!press('ArrowRight'));
   tabs[1].focus(); tabs[1].disabled = true; assert.ok(!press('ArrowRight'));
 });

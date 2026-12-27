@@ -1,4 +1,4 @@
-// Statischer Server: liefert Dateien aus dem Ordner, aber nichts ausserhalb (auch keinen Nachbarordner).
+// Static server: serves files from the folder, but nothing outside (no neighbouring folder either)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { server } from '../tools/server.ts';
 
-// Rohe Anfrage (fetch würde ../ in der Adresse selbst auflösen)
+// raw request (fetch would resolve ../ in the address itself)
 const fetch_ = (port: number, path_: string, withHeader: boolean = false): Promise<{ status?: number, body: string, location?: string }> => new Promise((ok, error) => {
   const req = request({ host: '127.0.0.1', port, path: path_ }, (res) => {
     let body = '';
@@ -18,7 +18,7 @@ const fetch_ = (port: number, path_: string, withHeader: boolean = false): Promi
   req.end();
 });
 
-test('Server: Dateien im Ordner ja, ausserhalb und im Nachbarordner nein', async () => {
+test('server: files in the folder yes, outside and in the neighbouring folder no', async () => {
   const basis = mkdtempSync(join(tmpdir(), 'srv-'));
   const app = join(basis, 'app'), private_ = join(basis, 'app-privat');
   mkdirSync(app); mkdirSync(private_);
@@ -40,7 +40,7 @@ test('Server: Dateien im Ordner ja, ausserhalb und im Nachbarordner nein', async
   }
 });
 
-test('Server: Ordner liefern index.html, ohne Schrägstrich Umleitung', async () => {
+test('server: folders deliver index.html, without slash a redirect', async () => {
   const basis = mkdtempSync(join(tmpdir(), 'srv-'));
   mkdirSync(join(basis, 'app'));
   writeFileSync(join(basis, 'index.html'), 'roof');
@@ -61,7 +61,7 @@ test('Server: Ordner liefern index.html, ohne Schrägstrich Umleitung', async ()
   }
 });
 
-test('Server: ungültig kodierte Adresse ergibt 400, der Server läuft weiter (#62)', async () => {
+test('server: a badly encoded address gives 400, the server keeps running (#62)', async () => {
   const basis = mkdtempSync(join(tmpdir(), 'srv-'));
   writeFileSync(join(basis, 'index.html'), 'start');
   const srv = await server(basis);

@@ -1,27 +1,26 @@
-// Verweise in andere Apps der Familie: die Punktgruppe einer Ebenengruppe in der Stereo-App
-// („Stereographische Projektion“, manganite/stereography, ab v1.12.0; Link-Schema in js/scene.js).
+// References to other apps of the family: the point group of a plane group in the stereo app (“Stereographic
+// Projection”, manganite/stereography, from v1.12.0; link scheme in js/scene.js).
 //
-// Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen (Ebene senkrecht zur
-// polaren Richtung: n-zählige Achse → Drehpunkt, Spiegelebene durch die Achse → Spiegellinie).
-// Verlinkt wird das Pedion, die einzige Form, die es genau in den polaren Gruppen gibt, mit
-// Flächenmuster und Blick senkrecht auf die Fläche (blick=1, 2 oder 3): Das Muster hat dann genau
-// die Punktgruppe der Ebene. Bei 1 und m steht keine Blickrichtung senkrecht auf dem Pedion; dort
-// der Modus „Punktgruppen“ mit Blick entlang c. p3m1 gehört zu 3m1 (Spiegelebenen ⊥ ⟨100⟩), p31m
-// zu 31m (⊥ ⟨210⟩), wie bei den Ebenengruppen in ITA; die Achsen liegen in beiden Apps gleich
-// (a nach links unten, b nach rechts). Abweichung bei m: Die Stereo-App hat nur die Spiegelebene
-// ⊥ b (bzw. ⊥ c), die Ebenengruppen pm, pg, cm nach ITA haben Spiegellinien ⊥ a (Tooltip).
+// The 10 point groups of the plane correspond to the 10 polar point groups (plane perpendicular to the polar direction:
+// n-fold axis → rotation point, mirror plane through the axis → mirror line). Linked is the pedion, the only form that
+// exists exactly in the polar groups, with face pattern and view perpendicular to the face (blick=1, 2 or 3): the
+// pattern then has exactly the point group of the plane. For 1 and m no viewing direction is perpendicular to the
+// pedion; there the mode “point groups” with view along c. p3m1 belongs to 3m1 (mirror planes ⊥ ⟨100⟩), p31m to 31m (⊥
+// ⟨210⟩), as for the plane groups in ITA; the axes lie the same in both apps (a to the lower left, b to the right).
+// Deviation for m: the stereo app only has the mirror plane ⊥ b (or ⊥ c), the plane groups pm, pg, cm according to ITA
+// have mirror lines ⊥ a (tooltip).
 
 import { t } from 'crystallography-shared/js/language.ts';
 import type { PlaneGroup } from './plane-groups.ts';
 
 export const STEREO = 'https://manganite.github.io/stereography/index.html';
 
-/** Aufgeräumte Ansicht: ohne Umkugel, Pole, Äquatorebene, Strahlen; mit Kristallachsen. */
+/** Tidied view: without circumsphere, poles, equatorial plane, rays; with crystal axes. */
 const WITHOUT = 'kugel=0&ns=0&ebene=0&strahlen=0';
-/** Für das Pedion: Muster an (sonst zeigt die App eine andere Form), ohne Normalen und Pole. */
+/** For the pedion: pattern on (otherwise the app shows another form), without normals and poles. */
 const PEDION_SUFFIX = `muster=1&${WITHOUT}&normalen=0&pole=0&achsen=1`;
 
-/** Punktgruppe der Ebene → Hash in der Stereo-App (ohne die festen Zusätze). */
+/** Point group of the plane → hash in the stereo app (without the fixed additions). */
 export const STEREO_HASH: Record<string, string> = {
   1: 'm=pg&g=1&blick=3',
   2: 'm=form&sys=monoklin&f=2b:a1&blick=2',
@@ -36,20 +35,20 @@ export const STEREO_HASH: Record<string, string> = {
   '6mm': 'm=form&sys=hexagonal&f=6mm:a1&blick=1',
 };
 
-/** Schlüssel in STEREO_HASH: die Punktgruppe, bei 3m nach der Aufstellung der Ebenengruppe. */
+/** Key in STEREO_HASH: the point group, for 3m by the setting of the plane group. */
 function key_(data: PlaneGroup) {
   if (data.pointGroup === '3m') return data.symbol === 'p31m' ? '31m' : '3m1';
   return String(data.pointGroup);
 }
 
-/** Link in die Stereo-App für die Punktgruppe einer Ebenengruppe. */
+/** Link into the stereo app for the point group of a plane group. */
 export function stereoLink(data: PlaneGroup) {
   const h = STEREO_HASH[key_(data)];
   const suffix = h.startsWith('m=form') ? PEDION_SUFFIX : `${WITHOUT}&achsen=1`;
   return `${STEREO}#${h}&${suffix}`;
 }
 
-/** Hinweis zum Link (Tooltip). */
+/** Note on the link (tooltip). */
 export function stereoNote(data: PlaneGroup) {
   const app = t('in der App „Stereographische Projektion“ öffnen', 'open in the app “Stereographic Projection”');
   const k = key_(data);

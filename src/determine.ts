@@ -1,20 +1,20 @@
-// Bestimmung der Ebenengruppe eines Musters mit Leitfragen: Flussdiagramm nach Brian Sanderson, wie bei
-// Hoffmann, Faszination Kristalle und Symmetrie (2016), Abschn. 4.2, Abb. 4.14 und S. 139 (fünf Leitfragen).
-// Datendatei nach Leitfaden Abschn. 9: nur Literale. Gezeichnet in src/sketches.ts (flussdiagramm), genutzt im
-// Skript (Kap. 8) und später in der geführten Bestimmung (#38). tests/determine.test.ts prüft das Diagramm
-// gegen die Symmetrieelemente, die src/symmetry.ts für alle 17 Gruppen berechnet.
+// Determination of the plane group of a pattern with key questions: flowchart after Brian Sanderson, as in Hoffmann,
+// Faszination Kristalle und Symmetrie (2016), section 4.2, Fig. 4.14 and p. 139 (five key questions). Data file
+// according to shared guide §9: only literals. Drawn in src/sketches.ts (flowchart), used in the notes (ch. 8) and
+// later in the guided determination (#38). tests/determine.test.ts checks the diagram against the symmetry elements
+// that src/symmetry.ts calculates for all 17 groups.
 
 import { t } from 'crystallography-shared/js/language.ts';
 
-/** Schlüssel einer Leitfrage. */
+/** Key of a key question. */
 export type KeyQuestion = 'n' | 'm' | 'g' | 'notOn' | 'on';
 /**
- * Knoten des Flussdiagramms: eine Frage mit Ja/Nein-Zweigen, die Frage nach der höchsten Zähligkeit mit
- * Zweigen je Zähligkeit, oder ein Blatt (Symbol der Ebenengruppe).
+ * Node of the flowchart: a question with yes/no branches, the question for the highest order with branches per order,
+ * or a leaf (symbol of the plane group).
  */
 export type Node = string | { question: 'n', branches: Record<'6' | '4' | '3' | '2' | '1', Node> } | { question: Exclude<KeyQuestion, 'n'>, yes: Node, no: Node };
 
-/** Die Leitfragen: lang für den Text, kurz für das Diagramm (Zeilen getrennt durch \n). */
+/** The key questions: long for the text, short for the diagram (lines separated by \n). */
 export const KEY_QUESTIONS: Record<KeyQuestion, { lang: string, short: string }> = {
   n: { lang: t('Welche Zähligkeit hat der Drehpunkt höchster Zähligkeit (1, wenn es keinen gibt)?', 'What is the order of the rotation point of highest order (1 if there is none)?'), short: t('höchste\nZähligkeit?', 'highest\norder?') },
   m: { lang: t('Gibt es eine Spiegellinie?', 'Is there a mirror line?'), short: t('Spiegellinie?', 'Mirror line?') },
@@ -23,7 +23,7 @@ export const KEY_QUESTIONS: Record<KeyQuestion, { lang: string, short: string }>
   on: { lang: t('Gibt es einen Drehpunkt, der auf einer Spiegellinie liegt?', 'Is there a rotation point that lies on a mirror line?'), short: t('Drehpunkt\nauf m?', 'Rotation point\non m?') },
 };
 
-/** Das Flussdiagramm: zuerst die höchste Zähligkeit, dann je Zweig die übrigen Fragen. */
+/** The flowchart: first the highest order, then in each branch the remaining questions. */
 export const FLOWCHART: Node = {
   question: 'n',
   branches: {

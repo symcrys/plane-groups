@@ -1,8 +1,7 @@
-// Bilder des Quiz aus dem Code der App: eine Bildangabe ist eine Link-Adresse der App („#m=eg&g=p4mm“,
-// Tafel A) oder dieselbe mit „B“ davor („B#m=eg&g=p4mm“, Tafel B, das Muster). „@1.8“ am Ende setzt
-// die Grösse der Symbole fest („#m=eg&g=p4mm&obj=0@1.8“). Skizzen aus dem Skript, die es in der App
-// nicht gibt, heissen „skizze:…“ (SKIZZEN). Die Seite (quiz.ts) und der Moodle-Export
-// (tools/moodle-export.ts) zeichnen damit dieselben Bilder.
+// Images of the quiz from the code of the app: an image spec is a link address of the app (“#m=group&g=p4mm”, panel A) or
+// the same with “B” in front (“B#m=group&g=p4mm”, panel B, the pattern). “@1.8” at the end fixes the size of the symbols
+// (“#m=group&g=p4mm&obj=0@1.8”). Sketches from the notes that do not exist in the app are called “sketch:…” (SKETCHES).
+// The page (quiz.ts) and the Moodle export (tools/moodle-export.ts) draw the same images with it.
 
 import { startState, applyHash } from './state.ts';
 import { panelA, panelB } from './drawing.ts';
@@ -13,7 +12,8 @@ import { triangle3m, pointGroup, tile } from './sketches.ts';
 import type { Colors } from './drawing.ts';
 import type { ImageOptions } from 'crystallography-shared/js/quiz-core.ts';
 
-/** Skizzen aus dem Skript (viewBox 520 × 400, Kachel 520 × 520): Zeichnung, Höhe ihrer Mitte und Vergrösserung (Standard K_SKIZZE); im Quizbild mittig. */
+/** Sketches from the notes (viewBox 520 × 400, tile 520 × 520): drawing, height of its centre and magnification
+ * (default K_SKETCH); centred in the quiz image. */
 const SKETCHES: Record<string, [(f: Colors) => string, number, number?]> = {
   '3m': [triangle3m, 190],
   '2mm': [(f) => pointGroup('2mm', f), 200],
@@ -22,38 +22,39 @@ const SKETCHES: Record<string, [(f: Colors) => string, number, number?]> = {
   'tile-p2': [(f) => tile('p2', f, false), 260, 1],
 };
 
-/** Farben aus CSS-Variablen ({ paper: '#fff', …, dir1, dir2, dir3, fc0 … fc5 }) in der Form der Tafeln. */
+/** Colours from CSS variables ({ paper: '#fff', …, dir1, dir2, dir3, fc0 … fc5 }) in the form of the panels. */
 export const colorsOff = (v: Record<string, string>): Colors & { fc: string[] } => ({
   paper: v.paper, ink: v.ink, muted: v.muted, line: v.line, accent: v.accent, accent2: v.accent2,
   upper: v.upper, crystal: v.crystal, dir: [v.dir1, v.dir2, v.dir3], fc3: v.fc3, fc4: v.fc4,
   fc: [0, 1, 2, 3, 4, 5].map((i) => v[`fc${i}`]),
 });
 
-/** Grösse der Symbole: Fragebild Tafel A, Antwortbild Tafel A, Muster (Tafel B, auch Fähnchen), Skizzen. In Tafel A folgt das Fähnchen dem Gitter (objektMassstab in drawing.ts). */
+/** Size of the symbols: question image panel A, answer image panel A, pattern (panel B, also flags), sketches. In panel
+ * A the flag follows the lattice (objectScale in drawing.ts). */
 export const K_QUESTION = 1.8;
 export const K_ANSWER = 2;
 export const K_PATTERN = 1.15;
 const K_SKETCH = 1.25;
 
 /**
- * Bildangabe → { tafel: 'a' | 'b', hash, k } oder { skizze } (k: Grösse der Symbole oder null).
+ * Image spec → { panel: 'a' | 'b', hash, k } or { sketch } (k: size of the symbols or null).
  */
 export function decompose(spec: string): { sketch: string, hash: string, panel?: undefined, k?: undefined } | { panel: 'a' | 'b', hash: string, k: number | null, sketch?: undefined } {
-  if (spec.startsWith('skizze:')) return { sketch: spec.slice(7), hash: '' };
+  if (spec.startsWith('sketch:')) return { sketch: spec.slice(7), hash: '' };
   const [rest, large] = spec.split('@');
   const b = rest.startsWith('B#');
   return { panel: b ? 'b' : 'a', hash: b ? rest.slice(1) : rest, k: large ? Number(large) : null };
 }
 
-/** Gibt es die Skizze? */
+/** Does the sketch exist? */
 export const isSketch = (name: string) => Object.hasOwn(SKETCHES, name);
 
-/** Link-Adresse der App zu einer Bildangabe (für „In der App öffnen“; leer bei Skizzen). */
+/** Link address of the app for an image spec (for “Open in the app”; empty for sketches). */
 export const appUrl = (spec: string) => decompose(spec).hash;
 
 /**
- * Inhalt eines SVG (viewBox 0 0 520 520) zu einer Bildangabe. opt.klein: Antwortbild, Symbole grösser.
- * Gibt null zurück, wenn die Link-Adresse keinen Modus enthält.
+ * Content of an SVG (viewBox 0 0 520 520) for an image spec. opt.small: answer image, larger symbols. Returns null if
+ * the link address contains no mode.
  */
 export function imageContent(spec: string, f: Colors, opt: ImageOptions = {}): string | null {
   const { panel: panel, hash, k: large, sketch } = decompose(spec);
@@ -70,14 +71,14 @@ export function imageContent(spec: string, f: Colors, opt: ImageOptions = {}): s
     return panel === 'b' ? structurePanelB(st, f, a.result, z.zoomB).svg : a.svg;
   }
   if (z.mode === 'design') {
-    const st = { ...writtenOut(z.design), bonds: false }; // die Bahnen der Vertreter ausgeschrieben, wie in der App
+    const st = { ...writtenOut(z.design), bonds: false }; // the orbits of the representatives written out, as in the app
     const r = fixedDetermination(z.design);
     const a = structurePanelA(st, { elements: z.design.elements, cell: true, au: z.design.au, bonds: false, colors: false, k: large ?? K_QUESTION }, f, null, null, r);
     return panel === 'b' ? structurePanelB(st, f, r, z.zoomB, { cell: !z.wallpaper, monochrome: z.wallpaper, directionColors: z.colors, fill: z.aeFill }).svg : a.svg;
   }
-  // Tafel A: Symbole in allen Fragebildern gleich gross (K_FRAGE), in Antwortbildern grösser; das Fähnchen
-  // im selben Verhältnis zur Zelle wie in der App. Tafel B (Muster): eigene, kleinere Grösse für Symbole
-  // und Fähnchen, damit sich die Fähnchen nicht überdecken
+  // Panel A: symbols equally large in all question images (K_QUESTION), larger in answer images; the flag in the same
+  // ratio to the cell as in the app. Panel B (pattern): own, smaller size for symbols and flags, so that the flags do
+  // not cover each other
   if (panel === 'b') return panelB(z.group, z, f, { k: large ?? K_PATTERN }).svg;
   return panelA(z.group, z, f, { k: large ?? (opt.small ? K_ANSWER : K_QUESTION) }).svg;
 }

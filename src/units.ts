@@ -1,5 +1,5 @@
-// Die 18 Einheiten: ein bis sechs Abschnitte des Skripts mit den Experimenten und Fragen dazu. Nur Daten und
-// Zuordnung (ohne DOM); die Ansicht steht in unit.ts, die Prüfung in tests/units.test.ts.
+// The 18 units: one to six sections of the notes with the experiments and questions for them. Only data and assignment
+// (without DOM); the view is in unit.ts, the check in tests/units.test.ts.
 
 import { t } from 'crystallography-shared/js/language.ts';
 
@@ -11,11 +11,11 @@ export const UNITS: readonly Unit[] = [
   { chapter: 2, title: t('Drehpunkte und Zähligkeit', 'Rotation points and order'), sections: ['rotationPoints', 'multiplicity'] },
   { chapter: 2, title: t('Kristallsysteme und Zellen', 'Crystal systems and cells'), sections: ['crystalSystems', 'centred', 'conventional'] },
   { chapter: 3, title: t('Punktgruppen in der Ebene', 'Point groups in the plane'), sections: ['pointGroups-plane'] },
-  { chapter: 3, title: t('Gitter und Motiv', 'Lattice and motif'), sections: ['lattice-und-motif', 'orientation', 'cellChange'] },
+  { chapter: 3, title: t('Gitter und Motiv', 'Lattice and motif'), sections: ['lattice-and-motif', 'orientation', 'cellChange'] },
   { chapter: 4, title: t('Gleitspiegelung und Operationen', 'Glide reflection and operations'), sections: ['glide', 'operations', 'ita-list'] },
   { chapter: 4, title: t('Operationen verknüpfen', 'Composing operations'), sections: ['composition', 'more-elements'] },
   { chapter: 5, title: t('Die 17 Ebenengruppen', 'The 17 plane groups'), sections: ['seventeen'] },
-  { chapter: 5, title: t('Symbol, Diagramme, Punktgruppe', 'Symbol, diagrams, point group'), sections: ['symbol', 'diagramme', 'pointGroup-system'] },
+  { chapter: 5, title: t('Symbol, Diagramme, Punktgruppe', 'Symbol, diagrams, point group'), sections: ['symbol', 'diagrams', 'pointGroup-system'] },
   { chapter: 6, title: t('Allgemeine und spezielle Lagen', 'General and special positions'), sections: ['general-special', 'wyckoff'] },
   { chapter: 6, title: t('Asymmetrische Einheit und ITA-Seite', 'Asymmetric unit and ITA page'), sections: ['asymmetric-unit', 'ita-page'] },
   { chapter: 6, title: t('Eine Struktur beschreiben', 'Describing a structure'), sections: ['structure-describe'] },
@@ -26,14 +26,14 @@ export const UNITS: readonly Unit[] = [
   { chapter: 9, title: t('Signatur nach Conway', 'Conway signature'), sections: ['features', 'price', 'seventeen-signatures'] },
 ];
 
-/** Nummer (ab 1) der Einheit mit dem Abschnitt, sonst 0. */
+/** Number (from 1) of the unit with the section, otherwise 0. */
 export const unitOfSection = (anchor: string | undefined) => (anchor ? UNITS.findIndex((e) => e.sections.includes(anchor)) + 1 : 0);
 
-/** Erste Einheit eines Kapitels (für Anker, die keine Einheit nennen). */
+/** First unit of a chapter (for anchors that name no unit). */
 const firstOfChapter = (chapter: number) => UNITS.findIndex((e) => e.chapter === chapter) + 1;
 
 /**
- * Einheit eines Experiments: nach dem ersten Abschnitt, auf den seine Schritte verweisen, sonst nach dem Kapitel.
+ * Unit of an experiment: by the first section that its steps refer to, otherwise by the chapter.
  */
 export function unitOfExperiment(x: import('crystallography-shared/js/walkthrough.ts').Experiment) {
   const steps = 'steps' in x ? x.steps : x.make(x.params()[0]);
@@ -45,8 +45,8 @@ export function unitOfExperiment(x: import('crystallography-shared/js/walkthroug
 }
 
 /**
- * Fragen je Einheit (Schlüssel wie im Quiz): handgeschriebene nach ihrem Abschnitt, erzeugte nach dem Abschnitt
- * des Generators.
+ * Questions per unit (keys as in the quiz): handwritten ones by their section, generated ones by the section of the
+ * generator.
  */
 export function questionsPerUnit(candidates: readonly import('crystallography-shared/js/quiz-core.ts').Candidate[]): Map<number, import('crystallography-shared/js/quiz-core.ts').Candidate[]> {
   const from_: Map<number, import('crystallography-shared/js/quiz-core.ts').Candidate[]> = new Map(UNITS.map((_, i) => [i + 1, []]));

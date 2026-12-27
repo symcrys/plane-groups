@@ -1,14 +1,13 @@
-// Zeichnungen der Ebenengruppen als SVG: Symmetriegerüst (Tafel A) und Muster (Tafel B).
-// Ohne DOM, damit sich alles in Node testen lässt; die Farben kommen als Objekt herein.
+// Drawings of the plane groups as SVG: symmetry framework (panel A) and pattern (panel B). Without DOM, so that
+// everything can be tested in Node; the colours come in as an object.
 //
-// Achsen wie in ITA Vol. A (2006), Abschn. 2.2.6.1 und Part 6: b nach rechts, a im Winkel γ
-// dazu nach unten (bei γ = 90° senkrecht nach unten), Ursprung oben links. Bildschirm-
-// koordinaten: x nach rechts, y nach unten. Symbole der Symmetrieelemente wie in ITA:
-// Drehpunkte als Linse (2), Dreieck (3), Raute (4), Sechseck (6); Spiegellinien durchgezogen,
-// Gleitspiegellinien gestrichelt.
+// Axes as in ITA Vol. A (2006), section 2.2.6.1 and Part 6: b to the right, a at the angle γ to it downwards (at γ =
+// 90° vertically downwards), origin top left. Screen coordinates: x to the right, y downwards. Symbols of the symmetry
+// elements as in ITA: rotation points as lens (2), triangle (3), square (4), hexagon (6); mirror lines solid, glide
+// lines dashed.
 
 import { t } from 'crystallography-shared/js/language.ts';
-import { group as groupOf, elements, applyTo, mod1, clipLine, compose, invers, translation } from './symmetry.ts';
+import { group as groupOf, elements, applyTo, mod1, clipLine, compose, inverse, translation } from './symmetry.ts';
 import { SYMMETRY_DIRECTIONS } from './plane-groups.ts';
 import { derivation, reasoning, classKeys, stepOf, elementOfOp, model_ } from './derivation.ts';
 import { range } from './asymmetric-unit.ts';
@@ -18,69 +17,69 @@ import type { Group, Op, RotationPoint, Line } from './symmetry.ts';
 import type { System } from './plane-groups.ts';
 import type { Element as OpElement } from './derivation.ts';
 import type { AppState } from './state.ts';
-/** Gitter: b/a und Winkel γ zwischen a und b. */
+/** Lattice: b/a and angle γ between a and b. */
 export type LatticeParams = { ba: number, gamma: Degrees };
-/** Winkel in Grad (Kennzeichnung für die Typprüfung, gibt w unverändert zurück). */
+/** Angle in degrees (mark for the type check, returns w unchanged). */
 export const degrees = (w: number) => (w as Degrees);
-/** Gitter mit γ in Grad. */
+/** Lattice with γ in degrees. */
 export const lattice = (ba: number, gamma: number): LatticeParams => ({ ba, gamma: degrees(gamma) });
 /**
- * Farben aus base.css (Werte der Variablen; dir: die drei Blickrichtungen).
- * fc: die Formfarben --fc0 … --fc5 (nur wo gebraucht, z. B. im Skript).
+ * Colours from base.css (values of the variables; dir: the three viewing directions). fc: the form colours --fc0 …
+ * --fc5 (only where needed, e.g. in the notes).
  */
 export type Colors = { paper: string, ink: string, muted: string, line: string, accent: string, accent2: string, upper: string, crystal: string, dir: string[], fc3: string, fc4: string, fc?: string[] };
-/** Rechteck x0, y0, x1, y1. */
+/** Rectangle x0, y0, x1, y1. */
 export type Box = [number, number, number, number];
-/** Drehpunkt in Tafel A, im Aufbau mit den sichtbaren Zähligkeiten und neu (gerade hinzugekommen). */
+/** Rotation point in panel A, during the build-up with the visible orders and new (just added). */
 export type VisibleRotationPoint = RotationPoint & { orders?: number[], fresh?: boolean };
-/** Linie in Tafel A, im Aufbau mit neu (gerade hinzugekommen). */
+/** Line in panel A, during the build-up with new (just added). */
 export type VisibleLine = Line & { fresh?: boolean };
-/** Gezeigte Symmetrieelemente. */
+/** Shown symmetry elements. */
 export type ElementSelection = { rotationPoints: VisibleRotationPoint[], lines: VisibleLine[] };
-/** Bild des Objekts: Stelle, Matrix, eigentlich (Drehung/Translation), Index der Operation in g.alle. */
-export type Figure = { point: Vec2, R: Mat2, actually: boolean, index: number };
-/** Weg des Fähnchens unter einer Operation (weg()). */
+/** Image of the object: place, matrix, proper (rotation/translation), index of the operation in g.all. */
+export type Figure = { point: Vec2, R: Mat2, proper: boolean, index: number };
+/** Path of the flag under an operation (path()). */
 export type Path = { parts: Vec2[][], between: { p: Vec2, op: Op } | null };
-/** Operation der ITA-Liste: nr (Nummer in der Liste), zentr (Zentrierungsvektor oder null). */
+/** Operation of the ITA list: no (number in the list), centr (centring vector or null). */
 export type ItaOperation = { op: Op, no: number, centr: Vec2 | null };
-/** Bild im Schritt für Schritt (schrittDaten()). */
+/** Image in the step by step view (stepData()). */
 export type StepImage = ItaOperation & { point: Vec2, index: number, equal: number | null, lattice: boolean };
 /**
- * Erklärung eines Elements als C = A ∘ B (erklaerungsDaten()).
+ * Explanation of an element as C = A ∘ B (explanationData()).
  */
-export type ExplanationAB = { art?: undefined, key_: string, element: OpElement, depth: number, C: Op, A: Op, B: Op, chain: { c: Op, a: Op, b: Op, aTranslation: boolean }[], start: Vec2, paths: Record<string, Path>, generators: boolean };
+export type ExplanationAB = { kind?: undefined, key_: string, element: OpElement, depth: number, C: Op, A: Op, B: Op, chain: { c: Op, a: Op, b: Op, aTranslation: boolean }[], start: Vec2, paths: Record<string, Path>, generators: boolean };
 /**
- * Erklärung einer Gitterkopie C = t ∘ V ∘ t⁻¹ (kopieDaten()).
+ * Explanation of a lattice copy C = t ∘ V ∘ t⁻¹ (copyData()).
  */
-export type ExplanationCopy = { art: 'copy', key_: string, element: OpElement, depth: number, C: Op, V: Op, t: Vec2, T: Op, model_: { key_: string, element: OpElement }, chain: never[], start: Vec2, paths: Record<string, Path>, generators: false };
+export type ExplanationCopy = { kind: 'copy', key_: string, element: OpElement, depth: number, C: Op, V: Op, t: Vec2, T: Op, model_: { key_: string, element: OpElement }, chain: never[], start: Vec2, paths: Record<string, Path>, generators: false };
 export type Explanation = ExplanationAB | ExplanationCopy;
-/** Gittervektoren in Bildschirmrichtungen (a = 1). */
+/** Lattice vectors in screen directions (a = 1). */
 export type Metric = { a: Cartesian<Vec2>, b: Cartesian<Vec2> };
 /**
- * Ansicht: Massstab s, Bildgrösse; zuBild: Bruchkoordinaten → Bildpunkt, vonBild umgekehrt.
+ * View: scale s, image size; toImage: fractional coordinates → image point, fromImage the reverse.
  */
 export type View = { s: number, size: number, toImage: (p: Vec2) => Vec2, fromImage: (q: Vec2) => Vec2, above?: Vec2 };
 
 // ---------------------------------------------------------------------------------------------
-// Metrik und Ansicht
+// Metric and view
 // ---------------------------------------------------------------------------------------------
 
-/** Gittervektoren in Bildschirmrichtungen (a = 1): a = (cos γ, sin γ), b = (b/a, 0). */
+/** Lattice vectors in screen directions (a = 1): a = (cos γ, sin γ), b = (b/a, 0). */
 export function metric({ ba, gamma }: LatticeParams): Metric {
   const g = (gamma * Math.PI) / 180;
   return { a: ([Math.cos(g), Math.sin(g)] as Cartesian<Vec2>), b: ([ba, 0] as Cartesian<Vec2>) };
 }
 
-/** Bruchkoordinaten → kartesisch (Bildschirmrichtungen, ohne Massstab). */
+/** Fractional coordinates → Cartesian (screen directions, without scale). */
 export const cart: (M: Metric, p: Vec2) => Cartesian<Vec2> = (M, p) => ([p[0] * M.a[0] + p[1] * M.b[0], p[0] * M.a[1] + p[1] * M.b[1]] as Cartesian<Vec2>);
 
-/** Kartesisch → Bruchkoordinaten. */
+/** Cartesian → fractional coordinates. */
 export function fractionOf(M: Metric, c: Cartesian<Vec2>): Vec2 {
   const d = M.a[0] * M.b[1] - M.b[0] * M.a[1];
   return [(c[0] * M.b[1] - M.b[0] * c[1]) / d, (M.a[0] * c[1] - c[0] * M.a[1]) / d];
 }
 
-/** Matrix R (Bruchkoordinaten) als kartesische Matrix C·R·C⁻¹. */
+/** Matrix R (fractional coordinates) as Cartesian matrix C·R·C⁻¹. */
 export function cartMatrix(M: Metric, R: Mat2): Mat2 {
   const C: Mat2 = [[M.a[0], M.b[0]], [M.a[1], M.b[1]]];
   const d = C[0][0] * C[1][1] - C[0][1] * C[1][0];
@@ -91,13 +90,12 @@ export function cartMatrix(M: Metric, R: Mat2): Mat2 {
 }
 
 /**
- * Ansicht: bildet das kartesische Rechteck [x0, y0, x1, y1] zentriert in ein quadratisches
- * Bild der Grösse groesse ab (Rand rand). zuBild(p) und vonBild(s) rechnen zwischen
- * Bruchkoordinaten und Bildpunkten.
+ * View: maps the Cartesian rectangle [x0, y0, x1, y1] centred into a square image of size `size` (margin `margin`).
+ * toImage(p) and fromImage(s) convert between fractional coordinates and image points.
  */
-export function view(M: Metric, box: [number, number, number, number], size: number = 520, edge: number = 46): View {
+export function view(M: Metric, box: [number, number, number, number], size: number = 520, margin: number = 46): View {
   const [x0, y0, x1, y1] = box;
-  const s = (size - 2 * edge) / Math.max(x1 - x0, y1 - y0);
+  const s = (size - 2 * margin) / Math.max(x1 - x0, y1 - y0);
   const ox = (size - s * (x1 - x0)) / 2 - s * x0;
   const oy = (size - s * (y1 - y0)) / 2 - s * y0;
   return {
@@ -108,10 +106,10 @@ export function view(M: Metric, box: [number, number, number, number], size: num
 }
 
 /**
- * Tafel B in einem nicht quadratischen Feld (Vollbild, vergrösserte Zeichnung): Die Ansicht bleibt wie im Quadrat,
- * das Bild steht auf zwei Seiten um `ueber` Bildpunkte über, und das Muster läuft dort weiter.
- * @param field Breite / Höhe des Felds
- * @returns rahmen: x, y, width, height des Ausschnitts (Attribute)
+ * Panel B in a non-square field (full screen, enlarged drawing): the view stays as in the square, the image protrudes
+ * on two sides by `above` image points, and the pattern continues there.
+ * @param field width / height of the field
+ * @returns frame: x, y, width, height of the section (attributes)
  */
 export function fieldFrame(field: number): { above: Vec2, viewBox: string, frame: string } {
   const f = Math.min(2.5, Math.max(0.4, field));
@@ -124,7 +122,7 @@ export function fieldFrame(field: number): { above: Vec2, viewBox: string, frame
   };
 }
 
-/** Kartesisches Rechteck um die Zellen [0, n]². */
+/** Cartesian rectangle around the cells [0, n]². */
 function cellBox(M: Metric, n: number, r: number = 0): Box {
   const corners = ([[-r, -r], [n + r, -r], [-r, n + r], [n + r, n + r]] as Vec2[]).map((p) => cart(M, p));
   const xs = corners.map((c) => c[0]); const ys = corners.map((c) => c[1]);
@@ -132,15 +130,15 @@ function cellBox(M: Metric, n: number, r: number = 0): Box {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Symmetrieelemente
+// symmetry elements
 // ---------------------------------------------------------------------------------------------
 
 export const f2 = (v: number) => (Math.round(v * 100) / 100).toString();
 export const pt = (q: Vec2) => `${f2(q[0])},${f2(q[1])}`;
 
 /**
- * Position im Hermann-Mauguin-Symbol (1: Drehpunkt, 2: zweite, 3: dritte Stelle) einer
- * (Gleit-)Spiegellinie mit der Normale n (ITA Tab. 2.2.4.1).
+ * Position in the Hermann-Mauguin symbol (1: rotation point, 2: second, 3: third place) of a mirror or glide line with
+ * the normal n (ITA Tab. 2.2.4.1).
  */
 export function viewDirection(system: System, normal_: Vec2) {
   const classes = SYMMETRY_DIRECTIONS[system] ?? [];
@@ -149,7 +147,7 @@ export function viewDirection(system: System, normal_: Vec2) {
   return k + 2;
 }
 
-/** Symmetrieelemente der Zellen [0, n]², Doppelte an gemeinsamen Kanten entfernt. */
+/** Symmetry elements of the cells [0, n]², duplicates on common edges removed. */
 export function elementsInRange(g: Group, n: number): { rotationPoints: RotationPoint[], lines: Line[] } {
   const e = elements(g);
   const rot: RotationPoint[] = [];
@@ -171,11 +169,12 @@ export function elementsInRange(g: Group, n: number): { rotationPoints: Rotation
 }
 
 /**
- * SVG eines Drehpunkt-Symbols (ITA) der Zähligkeit n an der Bildstelle q, Grösse k (1 = normal), Randstärke s (1 = normal).
+ * SVG of a rotation point symbol (ITA) of order n at the image point q, size k (1 = normal), edge width s (1 =
+ * normal).
  */
-export function rotSymbol(n: number, q: Vec2, color: string, edge: string, k: number = 1, s: number = 1) {
+export function rotSymbol(n: number, q: Vec2, color: string, outline: string, k: number = 1, s: number = 1) {
   const [x, y] = q;
-  const style_ = `fill="${color}" stroke="${edge}" stroke-width="${f2(1.2 * s)}"`;
+  const style_ = `fill="${color}" stroke="${outline}" stroke-width="${f2(1.2 * s)}"`;
   if (n === 2) return `<ellipse cx="${f2(x)}" cy="${f2(y)}" rx="${f2(4.6 * k)}" ry="${f2(8.2 * k)}" ${style_}/>`;
   const poly = (r: number, m: number, phase: number) => Array.from({ length: m }, (_, i) => {
     const w = phase + (2 * Math.PI * i) / m;
@@ -187,9 +186,9 @@ export function rotSymbol(n: number, q: Vec2, color: string, edge: string, k: nu
 }
 
 /**
- * Die in Tafel A sichtbaren Elemente der Zellen [0, n]²: ohne Aufbau alle, sonst die bis zum
- * Schritt aufbau; ein Drehpunkt trägt dann die grösste sichtbare Zähligkeit (Auswahl und
- * Erklärung gelten dieser, z. B. in p6 Schritt 1 der 3-zählige Punkt am Ursprung).
+ * The elements of the cells [0, n]² that are visible in panel A: without build-up all, otherwise those up to the step
+ * `step`; a rotation point then carries the highest visible order (selection and explanation apply to this one, e.g.
+ * in p6 step 1 the 3-fold point at the origin).
  */
 export function visible(g: Group, n: number, buildUp: number): ElementSelection {
   if (!(buildUp > 0)) return elementsInRange(g, n);
@@ -198,20 +197,20 @@ export function visible(g: Group, n: number, buildUp: number): ElementSelection 
 }
 
 /**
- * SVG einer Linie (Spiegel- oder Gleitspiegellinie) zwischen zwei Bildpunkten; k vergrössert Strich und Strichelung.
+ * SVG of a line (mirror or glide line) between two image points; k enlarges stroke and dashes.
  */
-function lineSVG(p: Vec2, q: Vec2, art: string, color: string, width: number | null = null, k: number = 1) {
-  const b = f2((width ?? (art === 'mirror' ? 2.8 : 2)) * k);
-  return art === 'mirror'
+function lineSVG(p: Vec2, q: Vec2, kind: string, color: string, width: number | null = null, k: number = 1) {
+  const b = f2((width ?? (kind === 'mirror' ? 2.8 : 2)) * k);
+  return kind === 'mirror'
     ? `<line x1="${f2(p[0])}" y1="${f2(p[1])}" x2="${f2(q[0])}" y2="${f2(q[1])}" stroke="${color}" stroke-width="${b}" stroke-linecap="round"/>`
     : `<line x1="${f2(p[0])}" y1="${f2(p[1])}" x2="${f2(q[0])}" y2="${f2(q[1])}" stroke="${color}" stroke-width="${b}" stroke-dasharray="${f2(8 * k)} ${f2(5 * k)}"/>`;
 }
 
 /**
- * SVG der Symmetrieelemente (Linien zuerst, Drehpunkte darüber). Ein Element kann markiert
- * sein: neu: true (im Aufbau gerade hinzugekommen); Drehpunkte mit ordnungen: [3, 2] zeigen
- * mehrere Symbole an derselben Stelle. gedimmt: alles blasser (bei einer Erklärung). k: Grösse
- * der Symbole und Linien (1 in der App; das Skript vergrössert sie in kleinen Abbildungen).
+ * SVG of the symmetry elements (lines first, rotation points above). An element can be marked: fresh: true (just added
+ * in the build-up); rotation points with orders: [3, 2] show several symbols at the same place. dimmed: everything
+ * paler (during an explanation). k: size of the symbols and lines (1 in the app; the notes enlarge them in small
+ * figures).
  */
 export function elementsSVG(g: Group, el: ElementSelection, A: View, colors: Colors, withColors: boolean | undefined, { dimmed = false, k = 1 }: { dimmed?: boolean, k?: number } = {}): string {
   const sys = g.data.system;
@@ -219,14 +218,14 @@ export function elementsSVG(g: Group, el: ElementSelection, A: View, colors: Col
   const lines = el.lines.map((l) => {
     const [p, q] = l.segment.map(A.toImage);
     const c = colorOf(viewDirection(sys, l.normal));
-    if (!l.fresh) return lineSVG(p, q, l.art, c, null, k);
-    return `<g class="fresh">${lineSVG(p, q, 'mirror', colors.accent2, 9, k).replace('<line', '<line stroke-opacity="0.28"')}${lineSVG(p, q, l.art, c, null, k)}</g>`;
+    if (!l.fresh) return lineSVG(p, q, l.kind, c, null, k);
+    return `<g class="fresh">${lineSVG(p, q, 'mirror', colors.accent2, 9, k).replace('<line', '<line stroke-opacity="0.28"')}${lineSVG(p, q, l.kind, c, null, k)}</g>`;
   });
   const rot = el.rotationPoints.map((d) => {
     const q = A.toImage(d.point);
     const order = [...(d.orders ?? [d.n])].sort((u, v) => v - u);
     const halo = d.fresh ? `<circle class="fresh" cx="${f2(q[0])}" cy="${f2(q[1])}" r="${f2(13 * k)}" fill="${colors.accent2}" fill-opacity="0.3"/>` : '';
-    // mehrere Zähligkeiten am selben Punkt (Aufbau): die grösste vergrössert, die übrigen hell darin
+    // several orders at the same point (build-up): the largest enlarged, the others light inside it
     if (order.length === 1) return halo + rotSymbol(order[0], q, colorOf(1), colors.paper, k, k);
     return halo + rotSymbol(order[0], q, colorOf(1), colors.paper, 1.45 * k, k)
       + order.slice(1).map((n) => rotSymbol(n, [q[0], q[1] + (order[0] === 3 ? 1.5 * k : 0)], colors.paper, colorOf(1), 0.6 * k, k)).join('');
@@ -234,20 +233,20 @@ export function elementsSVG(g: Group, el: ElementSelection, A: View, colors: Col
   return `<g class="elements"${dimmed ? ' opacity="0.35"' : ''}>${lines.join('')}${rot.join('')}</g>`;
 }
 
-/** Echte Teiler > 1 und die Zahl selbst (Zähligkeiten an einem Drehpunkt): 6 → [6, 3, 2]. */
+/** Proper divisors > 1 and the number itself (orders at a rotation point): 6 → [6, 3, 2]. */
 const divisor = (n: number) => [6, 4, 3, 2].filter((k) => k <= n && n % k === 0);
 
 /**
- * Elemente der Zellen [0, n]² im Aufbau aus Erzeugenden bis zum Schritt schritt (derivation.ts).
- * An einem Drehpunkt erscheinen die Zähligkeiten, die bis dahin entstanden sind; eine, die
- * eine andere teilt, entfällt (2 und 3 → beide, 2 und 6 → 6). neu: genau in diesem Schritt.
+ * Elements of the cells [0, n]² during the build-up from generators up to step `step` (derivation.ts). At a rotation
+ * point the orders appear that have arisen up to then; one that divides another is dropped (2 and 3 → both, 2 and 6 →
+ * 6). fresh: exactly in this step.
  */
 export function buildUpElements(g: Group, n: number, step: number): { rotationPoints: (RotationPoint & { orders: number[], fresh: boolean })[], lines: VisibleLine[] } {
   const e = elementsInRange(g, n);
   const h = derivation(g);
   const rotationPoints = [];
   for (const d of e.rotationPoints) {
-    // jede Zähligkeit eines gezeichneten Drehpunkts hat eine Klasse in herkunft()
+    // every order of a drawn rotation point has a class in derivation()
     const st = new Map(divisor(d.n).map((k) => [k, (h.classes.get(classKeys(g, { n: k, point: d.point })) as number)]));
     const there = [...st.keys()].filter((k) => (st.get(k) as number) <= step);
     const show = there.filter((k) => !there.some((m) => m !== k && m % k === 0));
@@ -255,91 +254,92 @@ export function buildUpElements(g: Group, n: number, step: number): { rotationPo
   }
   const lines = [];
   for (const l of e.lines) {
-    const s = (stepOf(g, l) as number); // jede gezeichnete Linie hat einen Schritt
+    const s = (stepOf(g, l) as number); // every drawn line has a step
     if (s <= step) lines.push({ ...l, fresh: s === step });
   }
   return { rotationPoints: rotationPoints, lines };
 }
 
 // ---------------------------------------------------------------------------------------------
-// Objekt und seine Bilder
+// Object and its images
 // ---------------------------------------------------------------------------------------------
 
-/** Fähnchen in Bildpunkten, Fuss im Ursprung: Stange nach oben, Fahne nach rechts. */
+/** Flag in image points, foot in the origin: pole upwards, pennant to the right. */
 const FLAG: { rod: Vec2[], flag: Vec2[] } = { rod: [[0, 0], [0, -22]], flag: [[0, -22], [11, -17], [0, -12]] };
-/** Grösste Ausdehnung eines Objekts vom Fusspunkt, in Bildpunkten bei Massstab 1 (aus der Zeit der Ornamente als Form, bleibt, damit sich die Ansicht nicht ändert). */
+/** Largest extent of an object from the foot point, in image points at scale 1 (from the time when the ornaments were a
+ * form; stays so that the view does not change). */
 const REACH = 30;
-/** Umriss aller Formen des Objekts ungedreht, Fuss im Ursprung, in Bildpunkten bei Massstab 1: [x0, y0, x1, y1] (Treffer beim Ziehen). */
+/** Outline of all forms of the object unrotated, foot in the origin, in image points at scale 1: [x0, y0, x1, y1] (hit
+ * when dragging). */
 export const OBJECT_OUTLINE = ([-10, -27, 20, 4] as const);
-/** Breite des Ausschnitts in Tafel B (Muster) bei Vergrösserung 1, in Einheiten der längeren Zellkante. */
+/** Width of the section in panel B (pattern) at magnification 1, in units of the longer cell edge. */
 const PATTERN_WIDTH = 4.4;
 /**
- * Grösse des Objekts im Gitter: Länge (in Einheiten der längeren Zellkante) je Bildpunkt der
- * Zeichnung des Objekts bei Massstab 1. Das Objekt ist damit wie eine Zeichnung und die Motive der
- * Basis im Gitter festgelegt und steht in beiden Tafeln, bei 2 × 2 Zellen und mit Zoom im selben
- * Verhältnis zur Zelle. Wert: im Muster sind es bei Vergrösserung 1, Grösse 1 und k = 1 genau 0,8 Bildpunkte
- * je Bildpunkt der Zeichnung (500 Bildpunkte für MUSTER_BREITE).
+ * Size of the object in the lattice: length (in units of the longer cell edge) per image point of the drawing of the
+ * object at scale 1. The object is thus fixed in the lattice like a drawing and the motifs of the basis, and stands in
+ * both panels, with 2 × 2 cells and with zoom in the same ratio to the cell. Value: in the pattern at magnification 1,
+ * size 1 and k = 1 it is exactly 0.8 image points per image point of the drawing (500 image points for PATTERN_WIDTH).
  */
 const OBJECT_LENGTH = (0.8 * PATTERN_WIDTH) / 500;
 
 /**
- * Eine Erklärung im Symmetriegerüst ist aktiv: „Schritt für Schritt“, „Aufbau aus Erzeugenden“ oder
- * „Herkunft der Elemente“. Dann zeigt Tafel A das Objekt in fester Grösse (wie die Fähnchen der
- * Erklärungen), die eigene Zeichnung nicht, und der Zoom ruht.
+ * An explanation in the symmetry framework is active: “step by step”, “build-up from generators” or “origin of the
+ * elements”. Then panel A shows the object in a fixed size (like the flags of the explanations), not the own drawing,
+ * and the zoom rests.
  */
 export const explaining = (z: Pick<AppState, 'step' | 'object' | 'buildUp' | 'elements' | 'derivation'>) => (z.step > 0 && z.object) || (z.buildUp > 0 && z.elements) || (z.derivation && z.elements);
 
 /**
- * „Schritt für Schritt“ wirkt: gewählt und mit Objekt (die drei Erklärungen schliessen sich aus, state.ts).
+ * “Step by step” is in effect: chosen and with object (the three explanations exclude each other, state.ts).
  */
 export const stepActs = (z: Pick<AppState, 'step' | 'object'>) => z.step > 0 && z.object;
 
 /**
- * Massstab des Objekts (für objektSVG) in der Ansicht A: Grösse groesse (Regler, Link `og`) im Gitter
- * mit der Metrik M, mal k. In der App ist k = 1. In Tafel A gilt k nur für die Symbole (das Objekt
- * gehört zum Muster); Tafel B übergibt k (Quiz: K_MUSTER), dort wachsen Objekt und Symbole gemeinsam.
+ * Scale of the object (for objectSVG) in view A: size `size` (slider, link `os`) in the lattice with the metric M,
+ * times k. In the app k = 1. In panel A k applies only to the symbols (the object belongs to the pattern); panel B
+ * passes k (quiz: K_PATTERN), there object and symbols grow together.
  */
 export function objectScale(M: Metric, A: View, size: number = 1, k: number = 1) {
   return k * size * OBJECT_LENGTH * Math.max(Math.hypot(...M.a), Math.hypot(...M.b)) * A.s;
 }
 
-/** Alle Bilder des Punktes p in den Zellen [lo, hi]² mit Rand, je { punkt, R, eigentlich }. */
+/** All images of the point p in the cells [lo, hi]² with margin, each { point, R, proper }. */
 /**
- * Rand um die Zellen für „Bilder rund um die Zelle“, in Bruchteilen der Zelle. Mit ⅓
- * sind die Gruppen um die Elemente auf dem Zellrand vollständig, solange das Objekt höchstens ⅓
- * von ihnen entfernt liegt (Startpunkt 0,12; 0,31). ITA nennt keine Regel; die Diagramme der
- * allgemeinen Lage zeigen die Gruppen um die Ecken vollständig, mit einem Punkt nahe am Ursprung.
+ * Margin around the cells for “images around the cell”, in fractions of the cell. With ⅓ the groups around the
+ * elements on the cell boundary are complete as long as the object is at most ⅓ away from them (start point 0.12;
+ * 0.31). ITA gives no rule; the diagrams of the general position show the groups around the corners completely, with a
+ * point close to the origin.
  */
 export const NEIGHBOUR_MARGIN = 1 / 3;
 
 /**
- * Alle Bilder des Punktes p in den Zellen [lo, hi]² mit Rand.
+ * All images of the point p in the cells [lo, hi]² with margin.
  */
-export function images(g: Group, p: Vec2, lo: number, hi: number, edge: number = 0.08): Figure[] {
+export function images(g: Group, p: Vec2, lo: number, hi: number, margin: number = 0.08): Figure[] {
   const out: Figure[] = [];
   for (const [index, op] of g.all.entries()) {
     const q0 = applyTo(op, p).map(mod1);
     const d = op.R[0][0] * op.R[1][1] - op.R[0][1] * op.R[1][0];
     for (let i = Math.floor(lo - 1); i <= Math.ceil(hi); i++) for (let j = Math.floor(lo - 1); j <= Math.ceil(hi); j++) {
       const q: Vec2 = [q0[0] + i, q0[1] + j];
-      if (q[0] < lo - edge || q[0] > hi + edge || q[1] < lo - edge || q[1] > hi + edge) continue;
-      out.push({ point: q, R: op.R, actually: d > 0, index });
+      if (q[0] < lo - margin || q[0] > hi + margin || q[1] < lo - margin || q[1] > hi + margin) continue;
+      out.push({ point: q, R: op.R, proper: d > 0, index });
     }
   }
   return out;
 }
 
 /**
- * Pfade der Ornamentmotive (motifs.ts; Konzept §3.6): selbst gezeichnet, ohne eigene Symmetrie (chiral),
- * damit Spiegelbilder sichtbar bleiben. Pfade in Bildpunkten wie das Fähnchen, Fuss im Ursprung (als Motiv liegt die Mitte auf der Lage, ornamentMitte);
- * je Teil [Befehle, Art]: 'fill' gefüllt, 'stroke' Linie, 'loch' gefüllt in der Papierfarbe.
- * Befehle: [Buchstabe, ...Punkte] mit M, L, Q, C, Z.
+ * Paths of the ornament motifs (motifs.ts; concept §3.6): drawn ourselves, without own symmetry (chiral), so that
+ * mirror images remain visible. Paths in image points like the flag, foot in the origin (as a motif the centre lies on
+ * the position, ornamentCentre); per part [commands, kind]: 'fill' filled, 'stroke' and 'vein' lines, 'hole' filled in
+ * the paper colour. Commands: [letter, ...points] with M, L, Q, C, Z.
  */
-export const ORNAMENTS: Record<string, [[string, ...Vec2[]][], 'stroke' | 'fill' | 'ader' | 'hole'][]> = {
+export const ORNAMENTS: Record<string, [[string, ...Vec2[]][], 'stroke' | 'fill' | 'vein' | 'hole'][]> = {
   leaf: [
     [[['M', [0, 0]], ['Q', [1, -6], [4, -9]]], 'stroke'],
     [[['M', [4, -9]], ['C', [-1, -15], [3, -23], [13, -26]], ['C', [14, -17], [11, -11], [4, -9]], ['Z']], 'fill'],
-    [[['M', [4, -9]], ['Q', [8, -16], [13, -26]]], 'ader'],
+    [[['M', [4, -9]], ['Q', [8, -16], [13, -26]]], 'vein'],
   ],
   drop: [
     [[['M', [0, -1]], ['C', [-9, -4], [-9, -17], [0, -20]], ['C', [8, -22], [12, -13], [7, -7]], ['C', [5, -4], [5, -1], [9, 2]], ['C', [4, 3], [1, 1], [0, -1]], ['Z']], 'fill'],
@@ -350,12 +350,13 @@ export const ORNAMENTS: Record<string, [[string, ...Vec2[]][], 'stroke' | 'fill'
     [[['M', [3, -10]], ['C', [-4, -11], [-6, -17], [-3, -21]], ['C', [1, -18], [3, -14], [3, -10]], ['Z']], 'fill'],
   ],
 };
-/** Länge einer Einheit der lokalen Koordinaten eines Ornaments als Motiv (motifs.ts) in Bildpunkten der Pfade. */
+/** Length of one unit of the local coordinates of an ornament as a motif (motifs.ts) in image points of the paths. */
 export const ORNAMENT_UNIT = 13;
 
 /**
- * Mitte eines Ornaments (Mitte des Rechtecks um alle Punkte seiner Pfade, in Bildpunkten der Pfade): Als Motiv
- * liegt sie auf der Lage, um sie dreht sich das Motiv (der Fuss im Ursprung wäre für die Drehung ungünstig).
+ * Centre of an ornament (centre of the rectangle around all points of its paths, in image points of the paths): as a
+ * motif it lies on the position, the motif turns around it (the foot in the origin would be unfavourable for the
+ * rotation).
  */
 export function ornamentCentre(form: string): Vec2 {
   const ps = ORNAMENTS[form].flatMap(([commands]) => commands.flatMap(([, ...v]) => v));
@@ -364,30 +365,30 @@ export function ornamentCentre(form: string): Vec2 {
 }
 
 /**
- * Ornament als SVG; T bildet einen Punkt der Pfade auf das Bild ab, massstab: Bildpunkte je Bildpunkt des Pfades
- * (für die Linienstärken).
+ * Ornament as SVG; T maps a point of the paths onto the image, scaleBar: image points per image point of the path (for
+ * the line widths).
  */
 export function ornamentSVG(form: string, T: (v: Vec2) => Vec2, color: string, paper: string, scaleBar: number) {
-  return ORNAMENTS[form].map(([commands, art]) => {
+  return ORNAMENTS[form].map(([commands, kind]) => {
     const d = commands.map(([c, ...ps]) => c + ps.map((v) => pt(T(v))).join(' ')).join('');
-    if (art === 'stroke') return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${f2(2.2 * scaleBar)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    if (art === 'ader') return `<path d="${d}" fill="none" stroke="${paper}" stroke-width="${f2(0.9 * scaleBar)}" stroke-linecap="round" stroke-opacity="0.8"/>`;
-    return `<path d="${d}" fill="${art === 'hole' ? paper : color}" fill-opacity="${art === 'hole' ? 1 : 0.9}" stroke="${art === 'hole' ? paper : color}" stroke-width="${f2(0.8 * scaleBar)}" stroke-linejoin="round"/>`;
+    if (kind === 'stroke') return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${f2(2.2 * scaleBar)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (kind === 'vein') return `<path d="${d}" fill="none" stroke="${paper}" stroke-width="${f2(0.9 * scaleBar)}" stroke-linecap="round" stroke-opacity="0.8"/>`;
+    return `<path d="${d}" fill="${kind === 'hole' ? paper : color}" fill-opacity="${kind === 'hole' ? 1 : 0.9}" stroke="${kind === 'hole' ? paper : color}" stroke-width="${f2(0.8 * scaleBar)}" stroke-linejoin="round"/>`;
   }).join('');
 }
 
-/** Formen des Objekts: Fähnchen und Kreis mit Komma (ITA). Die Ornamente gibt es nur als Motive (motifs.ts). */
+/** Forms of the object: flag and circle with comma (ITA). The ornaments exist only as motifs (motifs.ts). */
 export const SHAPES = ['flag', 'comma'];
 
 /**
- * SVG eines Objekts (Fähnchen oder Kreis mit Komma) am Bildpunkt q, gedreht/gespiegelt mit Mc.
+ * SVG of an object (flag or circle with comma) at the image point q, rotated/reflected with Mc.
  */
-export function objectSVG(form: string, q: Vec2, Mc: Mat2, actually: boolean, color: string, paper: string, scaleBar: number = 1) {
+export function objectSVG(form: string, q: Vec2, Mc: Mat2, proper: boolean, color: string, paper: string, scaleBar: number = 1) {
   const T = (v: Vec2): Vec2 => [q[0] + scaleBar * (Mc[0][0] * v[0] + Mc[0][1] * v[1]), q[1] + scaleBar * (Mc[1][0] * v[0] + Mc[1][1] * v[1])];
   if (form === 'comma') {
     const r = 7 * scaleBar;
-    const comma = actually ? '' : (() => {
-      // Komma im Kreis: Punkt mit Schwanz (ITA: Spiegelbild)
+    const comma = proper ? '' : (() => {
+      // comma in the circle: dot with tail (ITA: mirror image)
       const p0 = [q[0], q[1] - 0.5 * scaleBar]; const p1 = [q[0] - 1.6 * scaleBar, q[1] + 3.6 * scaleBar];
       return `<circle cx="${f2(p0[0])}" cy="${f2(p0[1])}" r="${f2(1.9 * scaleBar)}" fill="${color}"/><line x1="${f2(p0[0] + 1.2 * scaleBar)}" y1="${f2(p0[1])}" x2="${f2(p1[0])}" y2="${f2(p1[1])}" stroke="${color}" stroke-width="${f2(1.4 * scaleBar)}" stroke-linecap="round"/>`;
     })();
@@ -400,42 +401,41 @@ export function objectSVG(form: string, q: Vec2, Mc: Mat2, actually: boolean, co
 }
 
 /**
- * Bilder des Objekts als SVG. farbeVon(bild): eigene Farbe je Bild (z. B. einfarbig bei der Tapete), sonst nach
- * Händigkeit.
+ * Images of the object as SVG. colorOf(image): own colour per image (e.g. single colour for the wallpaper), otherwise
+ * by handedness.
  */
-function objectsSVG(g: Group, M: Metric, A: View, p: Vec2, lo: number, hi: number, form: string, colors: Colors, scaleBar: number, edge: number | undefined = undefined, colorOf: ((b: Figure) => string) | null = null, visibleOnly: boolean = false) {
+function objectsSVG(g: Group, M: Metric, A: View, p: Vec2, lo: number, hi: number, form: string, colors: Colors, scaleBar: number, margin: number | undefined = undefined, colorOf: ((b: Figure) => string) | null = null, visibleOnly: boolean = false) {
   const out = [];
-  // nurSichtbar: Bilder ausserhalb des Bildes (mit Rand für die Grösse des Objekts) weglassen
+  // visibleOnly: omit images outside the image (with a margin for the size of the object)
   const pad = REACH * scaleBar;
-  for (const b of images(g, p, lo, hi, edge)) {
+  for (const b of images(g, p, lo, hi, margin)) {
     const q = A.toImage(b.point);
     const [dx, dy] = A.above ?? [0, 0];
     if (visibleOnly && (q[0] < -pad - dx || q[0] > A.size + pad + dx || q[1] < -pad - dy || q[1] > A.size + pad + dy)) continue;
     const Mc = cartMatrix(M, b.R);
-    const color = colorOf ? colorOf(b) : b.actually ? colors.upper : colors.accent2;
-    out.push(objectSVG(form, q, Mc, b.actually, color, colors.paper, scaleBar));
+    const color = colorOf ? colorOf(b) : b.proper ? colors.upper : colors.accent2;
+    out.push(objectSVG(form, q, Mc, b.proper, color, colors.paper, scaleBar));
   }
   return out.join('');
 }
 
 // ---------------------------------------------------------------------------------------------
-// Tafeln
+// panels
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Stelle des Ausgangsobjekts in den Zellen [0, n]²: der Punkt selbst, wenn er dort liegt
- * (auch in einer anderen als der ersten Zelle), sonst sein Bild in der ersten Zelle.
- * Ring in Tafel A und Trefferprüfung beim Ziehen verwenden dieselbe Stelle.
+ * Place of the initial object in the cells [0, n]²: the point itself if it lies there (also in a cell other than the
+ * first), otherwise its image in the first cell. Ring in panel A and hit test when dragging use the same place.
  */
 export const startPlace = (p: Vec2, n: number): Vec2 => ((p.every((v) => v >= 0 && v <= n) ? [...p] : p.map(mod1)) as Vec2);
 
-/** Zellumriss [i, i+1] × [j, j+1] als Polygon. */
+/** Cell outline [i, i+1] × [j, j+1] as a polygon. */
 const cellPoly = (A: View, i: number, j: number, n: number = 1) => ([[i, j], [i, j + n], [i + n, j + n], [i + n, j]] as Vec2[]).map((p) => pt(A.toImage(p))).join(' ');
 
 /**
- * Gewählte Bedingungen der asymmetrischen Einheit (Nummern in g.aeBedingungen): der Bereich in
- * den Zellen, in dem alle erfüllt sind, schattiert (teil 'flaeche', unter den Elementen); die
- * Grenzlinien jeder Bedingung als Band (teil 'grenzen', über den Elementen).
+ * Chosen conditions of the asymmetric unit (numbers in g.aeConditions): the region in the cells in which all are
+ * fulfilled, shaded (part 'area', below the elements); the boundary lines of each condition as a band (part 'bounds',
+ * above the elements).
  */
 export function aePartsSVG(g: Group, selection: number[], A: View, n: number, colors: Colors, part: 'area' | 'bounds' = 'area') {
   const selected = selection.map((i) => g.aeConditions[i]).filter(Boolean);
@@ -446,10 +446,10 @@ export function aePartsSVG(g: Group, selection: number[], A: View, n: number, co
   if (part === 'area' && areaSVG.length > 2) {
     parts.push(`<polygon points="${areaSVG.map((p) => pt(A.toImage(p))).join(' ')}" fill="${colors.accent2}" fill-opacity="0.22"/>`);
   }
-  // Grenzlinien als Band über den Symmetrieelementen: sie liegen oft genau auf ihnen
+  // Boundary lines as a band above the symmetry elements: they often lie exactly on them
   if (part === 'bounds') for (const b of selected) {
     for (const [cx, cy, c0] of b.halfPlanes) {
-      // Grenzlinie cx·x + cy·y + c0 = 0: Punkt und Richtung
+      // Boundary line cx·x + cy·y + c0 = 0: point and direction
       const l = cx * cx + cy * cy;
       const s = clipLine([(-c0 * cx) / l, (-c0 * cy) / l], [-cy, cx], box);
       if (!s) continue;
@@ -462,15 +462,15 @@ export function aePartsSVG(g: Group, selection: number[], A: View, n: number, co
 }
 
 // ---------------------------------------------------------------------------------------------
-// Zeichnung im Entwurf: Striche (strichSVG in structure.ts) und die asymmetrische Einheit, vervielfältigt mit allen Operationen
+// Drawing in the design: strokes (strokeSVG in structure.ts) and the asymmetric unit, multiplied with all operations
 // ---------------------------------------------------------------------------------------------
 
-/** Grenzen für gezeichnete Striche (Bruchkoordinaten): Punkte je Zeichnung und Mindestabstand. */
+/** Limits for drawn strokes (fractional coordinates): points per drawing and minimum distance. */
 export const STROKE_LIMIT = 1200;
 
 /**
- * Strich vereinfachen (Ramer-Douglas-Peucker, Toleranz in Bruchteilen der Zelle) und auf drei
- * Stellen runden, damit das Muster auch mit vielen Kopien schnell bleibt.
+ * Simplify a stroke (Ramer-Douglas-Peucker, tolerance in fractions of the cell) and round to three places, so that the
+ * pattern stays fast even with many copies.
  */
 export function simplify(points: Vec2[], tol: number = 0.003): Vec2[] {
   const roundIt = (p: Vec2): Vec2 => [Math.round(p[0] * 1000) / 1000, Math.round(p[1] * 1000) / 1000];
@@ -493,22 +493,22 @@ export function simplify(points: Vec2[], tol: number = 0.003): Vec2[] {
 }
 
 /**
- * Kopien einer Punktfolge unter allen Operationen der Gruppe und den Gittertranslationen, soweit
- * sie den Bereich [lo − rand, hi + rand]² berühren. Je Kopie: punkte, eigentlich (Drehung oder
- * Translation, sonst Spiegelbild), urbild (die Identität ohne Verschiebung).
+ * Copies of a sequence of points under all operations of the group and the lattice translations, as far as they touch
+ * the region [lo − margin, hi + margin]². Per copy: points, proper (rotation or translation, otherwise mirror image),
+ * preimage (the identity without shift).
  */
-export function copies(g: Group, points: readonly Vec2[], lo: number, hi: number, edge: number = 0.1): { points: Vec2[], actually: boolean, preimage: boolean }[] {
-  const out: { points: Vec2[], actually: boolean, preimage: boolean }[] = [];
+export function copies(g: Group, points: readonly Vec2[], lo: number, hi: number, margin: number = 0.1): { points: Vec2[], proper: boolean, preimage: boolean }[] {
+  const out: { points: Vec2[], proper: boolean, preimage: boolean }[] = [];
   if (!points.length) return out;
   for (const op of g.all) {
     const image = points.map((p) => applyTo(op, p));
     const xs = image.map((p) => p[0]); const ys = image.map((p) => p[1]);
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    const actually = op.R[0][0] * op.R[1][1] - op.R[0][1] * op.R[1][0] > 0;
-    const id = actually && op.R[0][0] === 1 && op.R[1][1] === 1 && !op.t[0] && !op.t[1];
-    for (let i = Math.ceil(lo - edge - x1); i <= Math.floor(hi + edge - x0); i++) {
-      for (let j = Math.ceil(lo - edge - y1); j <= Math.floor(hi + edge - y0); j++) {
-        out.push({ points: image.map((p) => ([p[0] + i, p[1] + j] as Vec2)), actually, preimage: id && !i && !j });
+    const proper = op.R[0][0] * op.R[1][1] - op.R[0][1] * op.R[1][0] > 0;
+    const id = proper && op.R[0][0] === 1 && op.R[1][1] === 1 && !op.t[0] && !op.t[1];
+    for (let i = Math.ceil(lo - margin - x1); i <= Math.floor(hi + margin - x0); i++) {
+      for (let j = Math.ceil(lo - margin - y1); j <= Math.floor(hi + margin - y0); j++) {
+        out.push({ points: image.map((p) => ([p[0] + i, p[1] + j] as Vec2)), proper, preimage: id && !i && !j });
       }
     }
   }
@@ -516,26 +516,26 @@ export function copies(g: Group, points: readonly Vec2[], lo: number, hi: number
 }
 
 /**
- * Radieren an der Stelle p (Bruchkoordinaten) mit dem Radius r (kartesisch, Metrik M). Weil jede
- * sichtbare Kopie ein Bild des Originals ist, wird an allen Urbildern von p unter den Operationen
- * der Gruppe (und Gittertranslationen) radiert. Ein Strich verliert genau die Stücke im Kreis und
- * zerfällt dabei, wo nötig, in mehrere Striche. Ergebnis: neue Liste der Striche.
+ * Erase at the place p (fractional coordinates) with the radius r (Cartesian, metric M). Because every visible copy is
+ * an image of the original, erasing happens at all preimages of p under the operations of the group (and lattice
+ * translations). A stroke loses exactly the pieces inside the circle and thereby breaks into several strokes where
+ * necessary. Result: new list of strokes.
  */
 export function erase(strokes: Vec2[][], g: Group, M: Metric, p: Vec2, r: number): Vec2[][] {
   const C = (q: Vec2) => cart(M, q);
-  // Urbilder von p: op⁻¹(p), um Gittervektoren verschoben, nahe bei den Strichen
+  // Preimages of p: op⁻¹(p), shifted by lattice vectors, close to the strokes
   const preimages: Vec2[] = [];
   const all = strokes.flat();
   if (!all.length) return strokes;
   const xs = all.map((q) => q[0]); const ys = all.map((q) => q[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs) - 1, Math.max(...xs) + 1, Math.min(...ys) - 1, Math.max(...ys) + 1];
   for (const op of g.all) {
-    const u = applyTo(invers(op), p);
+    const u = applyTo(inverse(op), p);
     for (let i = Math.floor(x0 - u[0]); i <= Math.ceil(x1 - u[0]); i++) {
       for (let j = Math.floor(y0 - u[1]); j <= Math.ceil(y1 - u[1]); j++) preimages.push(C([u[0] + i, u[1] + j]));
     }
   }
-  /** Teile der Strecke a–b (kartesisch) ausserhalb aller Kreise, als Parameterintervalle in [0, 1]. */
+  /** Parts of the segment a–b (Cartesian) outside all circles, as parameter intervals in [0, 1]. */
   const outside = (a: Vec2, b: Vec2) => {
     let free: [number, number][] = [[0, 1]];
     const d = [b[0] - a[0], b[1] - a[1]]; const dd = d[0] * d[0] + d[1] * d[1];
@@ -576,7 +576,7 @@ export function erase(strokes: Vec2[][], g: Group, M: Metric, p: Vec2, r: number
 }
 
 /**
- * Liegt eine Punktfolge (Bruchkoordinaten) zumindest teilweise im Bild der Ansicht A? Mit etwas Rand.
+ * Does a sequence of points (fractional coordinates) lie at least partly in the image of the view A? With some margin.
  */
 function inImage(A: View, pts: Vec2[]) {
   let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
@@ -586,24 +586,25 @@ function inImage(A: View, pts: Vec2[]) {
 }
 
 /**
- * Die asymmetrische Einheit der Gruppe und ihre Bilder im Bereich [lo, hi]², als SVG-Elemente: Sie pflastern die
- * Ebene ohne Lücken und Überlappungen. Das Urbild ist kräftiger. Gleiche Händigkeit in `farben.upper`, Spiegelbilder
- * in `farben.accent2`, oder alle in einer Farbe (einfarbig, z. B. für die Tapete). Gemeinsam für „Ebenengruppen“
- * (zeichnungSVG) und „Gitter und Basis“ (structure.ts, dort mit der Ansicht der konventionellen Zelle). @param visibleOnly Kopien ganz ausserhalb des Bildes weglassen
+ * The asymmetric unit of the group and its images in the region [lo, hi]², as SVG elements: they tile the plane
+ * without gaps and overlaps. The original is stronger. Same handedness in `colors.upper`, mirror images in
+ * `colors.accent2`, or all in one colour (single colour, e.g. for the wallpaper). Shared by “plane groups”
+ * (drawingSVG) and “lattice and basis” (structure.ts, there with the view of the conventional cell). @param
+ * visibleOnly omit copies completely outside the image
  */
 export function aeFilling(g: Group, A: View, lo: number, hi: number, colors: Colors, monochrome: string | null = null, visibleOnly: boolean = false): string[] {
   const parts: string[] = [];
   const path_ = (pts: Vec2[]) => pts.map((p, i) => `${i ? 'L' : 'M'}${pt(A.toImage(p))}`).join('');
   for (const k of copies(g, g.au, lo, hi, 0)) {
     if (visibleOnly && !inImage(A, k.points)) continue;
-    const color = monochrome ?? (k.actually ? colors.upper : colors.accent2);
+    const color = monochrome ?? (k.proper ? colors.upper : colors.accent2);
     parts.push(`<path d="${path_(k.points)}Z" fill="${color}" fill-opacity="${k.preimage ? 0.45 : 0.16}" stroke="${color}" stroke-width="${k.preimage ? 2 : 0.8}" stroke-linejoin="round"/>`);
   }
   return parts;
 }
 
 /**
- * SVG der gefüllten asymmetrischen Einheit im Bereich [lo, hi]² (leer, wenn „Füllen“ aus ist).
+ * SVG of the filled asymmetric unit in the region [lo, hi]² (empty if “fill” is off).
  */
 function drawingSVG(g: Group, A: View, z: AppState, lo: number, hi: number, colors: Colors, monochrome: string | null = null, visibleOnly: boolean = false) {
   if (!z.aeFill) return '';
@@ -611,12 +612,12 @@ function drawingSVG(g: Group, A: View, z: AppState, lo: number, hi: number, colo
 }
 
 // ---------------------------------------------------------------------------------------------
-// Schritt für Schritt: das Objekt mit jeder Operation der ITA-Liste, dann die Gittertranslationen
+// Step by step: the object with every operation of the ITA list, then the lattice translations
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Operationen in der Reihenfolge der ITA-Seite, ohne Reduktion modulo Gitter: zuerst die Liste
- * für (0, 0)+, bei zentrierten Gruppen dann dieselbe Liste für (½, ½)+. nr: Nummer in der Liste.
+ * Operations in the order of the ITA page, without reduction modulo lattice: first the list for (0, 0)+, for centred
+ * groups then the same list for (½, ½)+. no: number in the list.
  */
 export function itaOperations(g: Group): ItaOperation[] {
   const out: ItaOperation[] = [];
@@ -625,11 +626,10 @@ export function itaOperations(g: Group): ItaOperation[] {
 }
 
 /**
- * Schritt k (1 … N) wendet die Operationen 1 … k der ITA-Liste auf das Objekt p an; die Bilder
- * liegen dort, wo die Koordinaten der Liste hinzeigen (ohne Gittertranslation, also auch
- * ausserhalb der Zelle). Schritt N + 1: die Gittertranslationen. Je Bild: gleich = Index eines
- * früheren Bildes an derselben Stelle (exakt) oder, mit gitter: true, an einer um einen
- * Gittervektor verschobenen Stelle. verschieden: Zahl der Stellen bis auf Gittertranslationen.
+ * Step k (1 … N) applies the operations 1 … k of the ITA list to the object p; the images lie where the coordinates of
+ * the list point to (without lattice translation, thus also outside the cell). Step N + 1: the lattice translations.
+ * Per image: equal = index of an earlier image at the same place (exactly) or, with lattice: true, at a place shifted
+ * by a lattice vector. different: number of places up to lattice translations.
  */
 export function stepData(g: Group, p: Vec2, k: number) {
   const list = itaOperations(g);
@@ -649,11 +649,11 @@ export function stepData(g: Group, p: Vec2, k: number) {
   return { list: list, images, N, k: Math.min(Math.max(k, 0), N + 1), different: images.filter((b) => b.equal === null).length, translations: k > N };
 }
 
-/** Kurzname einer Operation der Liste: „3“ bzw. „3′“ für dieselbe Operation mit (½, ½)+. */
+/** Short name of an operation of the list: “3” or “3′” for the same operation with (½, ½)+. */
 export const opNumber = (e: { no: number, centr: Vec2 | null }) => `${e.no}${e.centr ? '′' : ''}`;
 
 /**
- * Überlagerung „Schritt für Schritt“ in Tafel A (statt der Bilder des Objekts).
+ * Overlay “step by step” in panel A (instead of the images of the object).
  */
 function stepSVG(g: Group, M: Metric, A: View, s: Vec2, k: number, n: number, form: string, colors: Colors) {
   const d = stepData(g, s, k);
@@ -664,7 +664,7 @@ function stepSVG(g: Group, M: Metric, A: View, s: Vec2, k: number, n: number, fo
     return `<text x="${f2(q[0] + 13)}" y="${f2(q[1] + 15)}" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" fill="${color}" stroke="${colors.paper}" stroke-width="3" paint-order="stroke">${text}</text>`;
   };
   if (d.translations) {
-    // Gittertranslationen: jedes Bild in die Zelle (Pfeil), dann alle Bilder in den Zellen
+    // Lattice translations: every image into the cell (arrow), then all images in the cells
     for (const b of d.images) {
       const z = (b.point.map(mod1) as Vec2);
       if (Math.hypot(z[0] - b.point[0], z[1] - b.point[1]) > 1e-6) {
@@ -676,7 +676,7 @@ function stepSVG(g: Group, M: Metric, A: View, s: Vec2, k: number, n: number, fo
   } else {
     d.images.forEach((b, i) => {
       const now = i === d.images.length - 1;
-      const actually = b.op.R[0][0] * b.op.R[1][1] - b.op.R[0][1] * b.op.R[1][0] > 0;
+      const proper = b.op.R[0][0] * b.op.R[1][1] - b.op.R[0][1] * b.op.R[1][0] > 0;
       if (now && i > 0) {
         parts.push(opElementSVG(g, b.op, A, colors.accent, colors.paper, n, true));
         const w = way(b.op, s, M);
@@ -684,7 +684,7 @@ function stepSVG(g: Group, M: Metric, A: View, s: Vec2, k: number, n: number, fo
         if (w.between) parts.push(`<g opacity="0.45">${flag(w.between.p, w.between.op.R, colors.accent)}</g>`);
         parts.push(image.map((t) => pathSVG(t, colors.accent)).join(''));
       }
-      parts.push(`<g${now ? '' : ' opacity="0.8"'}>${flag(b.point, b.op.R, actually ? colors.upper : colors.accent2)}</g>`);
+      parts.push(`<g${now ? '' : ' opacity="0.8"'}>${flag(b.point, b.op.R, proper ? colors.upper : colors.accent2)}</g>`);
       parts.push(mark(b.point, `(${opNumber(b)})`, now ? colors.accent : colors.muted));
       if (now) {
         const q = A.toImage(b.point);
@@ -697,53 +697,52 @@ function stepSVG(g: Group, M: Metric, A: View, s: Vec2, k: number, n: number, fo
 }
 
 /**
- * Tafel A: Symmetriegerüst. Elementarzelle (oder 2 × 2 Zellen) mit den Symmetrieelementen,
- * dazu das Objekt mit allen Bildern und wahlweise die asymmetrische Einheit.
- * Ergebnis: { svg (Inhalt des <svg>), ansicht }.
+ * Panel A: symmetry framework. Unit cell (or 2 × 2 cells) with the symmetry elements, plus the object with all images
+ * and optionally the asymmetric unit. Result: { svg (content of the <svg>), view }.
  */
-/** Zoom von Tafel A (#162): 1 zeigt die ganze Ansicht, höchstens 8-fach. */
+/** Zoom of panel A (#162): 1 shows the whole view, at most 8-fold. */
 export const ZOOM_A_RANGE = ([1, 8] as [number, number]);
 
 /**
- * Ausschnitt von Tafel A mit Zoom (#162; vorher die Lupe mit fest 2): die ganze Ansicht (box samt Rand in Bildpunkten)
- * zoom-mal kleiner um die Mitte (Bruchkoordinaten), ohne Rand. Die Mitte wird so verschoben, dass der Ausschnitt in der
- * ganzen Ansicht bleibt (ist er grösser, liegt er in deren Mitte). Bei zoom 1 die ganze Ansicht unverändert.
- * Gemeinsam für Tafel A aller Modi. @param edge Rand der ganzen Ansicht in Bildpunkten
+ * Section of panel A with zoom (#162; before it the magnifier with a fixed 2): the whole view (box including the
+ * margin in image points) smaller by the factor zoom around the centre (fractional coordinates), without margin. The
+ * centre is moved so that the section stays within the whole view (if it is larger, it lies in its middle). At zoom 1
+ * the whole view unchanged. Shared by panel A of all modes. @param margin margin of the whole view in image points
  */
-export function zoomViewport(M: Metric, box: Box, edge: number, zoom: number, centre: Vec2): { box: Box, edge: number } {
-  if (!(zoom > 1 + 1e-9)) return { box, edge };
-  const e = (edge * Math.max(box[2] - box[0], box[3] - box[1])) / (520 - 2 * edge);
+export function zoomViewport(M: Metric, box: Box, margin: number, zoom: number, centre: Vec2): { box: Box, margin: number } {
+  if (!(zoom > 1 + 1e-9)) return { box, margin };
+  const e = (margin * Math.max(box[2] - box[0], box[3] - box[1])) / (520 - 2 * margin);
   const large = ([box[0] - e, box[1] - e, box[2] + e, box[3] + e] as Box);
   const c = cart(M, centre);
   const s0 = Math.max(large[2] - large[0], large[3] - large[1]) / zoom;
   const pos = (m: number, lo: number, hi: number) => (s0 >= hi - lo ? (lo + hi) / 2 : Math.min(Math.max(m, lo + s0 / 2), hi - s0 / 2));
   const mx = pos(c[0], large[0], large[2]); const my = pos(c[1], large[1], large[3]);
-  return { box: [mx - s0 / 2, my - s0 / 2, mx + s0 / 2, my + s0 / 2], edge: 0 };
+  return { box: [mx - s0 / 2, my - s0 / 2, mx + s0 / 2, my + s0 / 2], margin: 0 };
 }
 
 /**
- * Tafel A. Optionen: phase (Erklärung), k (Grösse der Symbole, Skript); mitte: Mitte des Ausschnitts bei Zoom
- * (Bruchkoordinaten; ohne Angabe die Stelle des Objekts), fest: Ansicht aus einem früheren Ergebnis, die während einer
- * Geste stehen bleibt. Der Zoom (z.zoomA) ruht während einer Erklärung.
- * @param optionen
- * Ergebnis: auch massObjekt, der Massstab des Objekts (objektMassstab), für den Treffer beim Ziehen, und zoom, der
- * wirksame Zoom.
+ * Panel A. Options: phase (explanation), k (size of the symbols, notes); centre: centre of the section with zoom
+ * (fractional coordinates; without it the place of the object), fixed: view from an earlier result which stays put
+ * during a gesture. The zoom (z.zoomA) rests during an explanation.
+ * @param options
+ * Result: also scaleObject, the scale of the object (objectScale), for the hit when dragging, and zoom, the effective
+ * zoom.
  */
 export function panelA(id: string, z: AppState, colors: Colors, { phase = 3, k = 1, centre = null, fixed = null }: { phase?: number, k?: number, centre?: Vec2 | null, fixed?: View | null } = {}): { svg: string, view: View, explanation: Explanation | null, zoom: number, scaleObject: number } {
   const g = groupOf(id);
   const sys = g.data.system;
   const M = metric(z.lattice[sys]);
   const n = z.cells;
-  // das gewählte Element nur, solange „Herkunft der Elemente“ wirkt (ohne Symmetrieelemente ruht sie, Leitfaden 5.2)
+  // the chosen element only while “origin of the elements” is in effect (without symmetry elements it rests, guide 5.2)
   const explain = z.explain && z.derivation && z.elements ? explanationData(g, z.explain, z.point, n, M) : null;
-  // Ansicht: Zellen, bei einer Erklärung auch die Stellen der Fähnchen
-  // „Bilder rund um die Zelle“: Rand für die Bilder, die Ansicht etwas grösser für die Objekte
+  // view: cells, with an explanation also the places of the flags
+  // “images around the cell”: margin for the images, the view somewhat larger for the objects
   const orbit = z.orbit && z.object && !explain ? NEIGHBOUR_MARGIN : 0;
-  // Erklärung aktiv: Objekt in fester Grösse, keine eigene Zeichnung, der Zoom ruht
+  // explanation active: object in fixed size, no own drawing, the zoom rests
   const calm = explaining(z);
   const zoom = calm ? 1 : (z.zoomA ?? 1);
   let box = cellBox(M, n, orbit ? orbit + 0.06 : 0);
-  // Schritt für Schritt: Ansicht mit allen Bildern der ITA-Liste (auch ausserhalb der Zelle)
+  // step by step: view with all images of the ITA list (also outside the cell)
   const step = stepActs(z) ? z.step : 0;
   const s0 = startPlace(z.point, n);
   if (step) {
@@ -753,31 +752,30 @@ export function panelA(id: string, z: AppState, colors: Colors, { phase = 3, k =
     }
   }
   if (explain) {
-    // alle Punkte der Wege (Bögen, Zwischenbilder) und die Stellen der Fähnchen
+    // all points of the paths (arcs, intermediate images) and the places of the flags
     for (const p of [explain.start, ...Object.values(explain.paths).flatMap((w) => w.parts.flat())]) {
       const c = cart(M, p); const r = 0.12 * Math.max(1, z.lattice[sys].ba);
       box = [Math.min(box[0], c[0] - r), Math.min(box[1], c[1] - r), Math.max(box[2], c[0] + r), Math.max(box[3], c[1] + r)];
     }
   }
-  // hexagonal: die Zelle ist eine flache Raute, die das Bild nur in der Breite füllt; schmalerer Rand
+  // hexagonal: the cell is a flat rhombus that fills the image only in width; narrower margin
   const edgeWhole = sys === 'hexagonal' ? 24 : 46;
-  // Rand für das Objekt (im Gitter festgelegt, objektMassstab): Ein Objekt mit dem Fuss auf dem Rand der
-  // Zellen bleibt ganz sichtbar. Reicht der Rand in Bildpunkten nicht, wird der Ausschnitt um p
-  // grösser: rand / s + p ≥ Reichweite mit s = (520 − 2 rand) / (D + 2 p). Unabhängig von der Lage des
-  // Objekts, damit sich die Ansicht beim Ziehen nicht ändert; während einer Erklärung (Objekt in
-  // fester Grösse) kein Rand für das Objekt. Grenzen: Bilder knapp ausserhalb der Zelle (Rand von bilder()) können
-  // angeschnitten werden, wie Zeichnungen.
+  // Margin for the object (fixed in the lattice, objectScale): an object with its foot on the boundary of the cells
+  // stays completely visible. If the margin in image points is not enough, the section becomes larger by p: margin / s
+  // + p ≥ reach with s = (520 − 2 margin) / (D + 2 p). Independent of the position of the object, so that the view does
+  // not change when dragging; during an explanation (object in fixed size) no margin for the object. Limits: images
+  // just outside the cell (margin of images()) can be cut off, like drawings.
   if (z.object && !calm) {
     const reach = REACH * OBJECT_LENGTH * Math.max(Math.hypot(...M.a), Math.hypot(...M.b)) * (z.objectSize ?? 1);
     const u = edgeWhole / (520 - 2 * edgeWhole); const D = Math.max(box[2] - box[0], box[3] - box[1]);
     const p = Math.max(0, (reach - u * D) / (1 + 2 * u));
     box = [box[0] - p, box[1] - p, box[2] + p, box[3] + p];
   }
-  // Zoom: Ausschnitt zoom-mal kleiner um die Mitte, innerhalb der ganzen Ansicht (zoomAusschnitt); während einer
-  // Geste bleibt die Ansicht stehen
+  // Zoom: section smaller by the factor zoom around the centre, within the whole view (zoomViewport); during a gesture
+  // the view stays put
   const viewport = zoomViewport(M, box, edgeWhole, zoom, centre ?? startPlace(z.point, n));
-  const A = fixed ?? view(M, viewport.box, 520, viewport.edge);
-  // Objekt im Gitter (objektMassstab), während einer Erklärung fest wie bei „Schritt für Schritt“ (k: Skript, Quiz)
+  const A = fixed ?? view(M, viewport.box, 520, viewport.margin);
+  // object in the lattice (objectScale), fixed during an explanation as in “step by step” (k: notes, quiz)
   const scaleObject = calm ? k : objectScale(M, A, z.objectSize ?? 1);
   const parts = [`<rect width="520" height="520" fill="${colors.paper}"/>`];
   if (z.au) {
@@ -789,12 +787,12 @@ export function panelA(id: string, z: AppState, colors: Colors, { phase = 3, k =
     parts.push(`<polygon points="${cellPoly(A, i, j)}" fill="none" stroke="${colors.muted}" stroke-width="1.2"/>`);
   }
   if (!calm) parts.push(drawingSVG(g, A, z, -1, n + 1, colors));
-  // Achsen: a und b am Ursprung beschriftet
+  // axes: a and b labelled at the origin
   const o = A.toImage([0, 0]);
   const pa = A.toImage([n * 0.5, 0]); const pb = A.toImage([0, n * 0.5]);
   const from_ = (p: Vec2, d: Vec2): Vec2 => { const l = Math.hypot(d[0], d[1]); const r = 18 * Math.min(k, 1.4); return [p[0] + (r * d[0]) / l, p[1] + (r * d[1]) / l]; };
-  const la = from_(pa, [-(M.a[1]), M.a[0]]); // links neben der a-Kante
-  const lb = from_(pb, [M.b[1], -M.b[0]]); // über der b-Kante
+  const la = from_(pa, [-(M.a[1]), M.a[0]]); // to the left of the a edge
+  const lb = from_(pb, [M.b[1], -M.b[0]]); // above the b edge
   parts.push(`<g font-family="Source Serif 4, serif" font-style="italic" font-size="${f2(19 * Math.min(k, 1.4))}" fill="${colors.muted}" text-anchor="middle" dominant-baseline="middle"><text x="${f2(la[0])}" y="${f2(la[1])}">a</text><text x="${f2(lb[0])}" y="${f2(lb[1])}">b</text></g>`);
   parts.push(`<circle cx="${f2(o[0])}" cy="${f2(o[1])}" r="2.6" fill="${colors.muted}"/>`);
   if (z.elements) {
@@ -813,10 +811,10 @@ export function panelA(id: string, z: AppState, colors: Colors, { phase = 3, k =
 }
 
 // ---------------------------------------------------------------------------------------------
-// „Herkunft der Elemente“: ein Element als Verknüpfung C = A ∘ B
+// “Origin of the elements”: an element as the composition C = A ∘ B
 // ---------------------------------------------------------------------------------------------
 
-/** Spiegelanteil {R, t − w} einer Gleitspiegelung (w = (t + R t)/2), sonst null. */
+/** Reflection part {R, t − w} of a glide reflection (w = (t + R t)/2), otherwise null. */
 function mirrorPart(C: Op): Op | null {
   if (C.R[0][0] * C.R[1][1] - C.R[0][1] * C.R[1][0] > 0) return null;
   const w = [0, 1].map((i) => (C.t[i] + C.R[i][0] * C.t[0] + C.R[i][1] * C.t[1]) / 2);
@@ -825,14 +823,13 @@ function mirrorPart(C: Op): Op | null {
 }
 
 /**
- * Erklärung einer Gitterkopie: Das Element ist das Vorbild V, um den Gittervektor t verschoben,
- * C = t ∘ V ∘ t⁻¹. Fähnchen: V bringt 0 nach 1; t verschiebt beide nach 2 und 3; C bringt 2
- * nach 3. Wege: V, t (von 0 und von 1), C.
+ * Explanation of a lattice copy: the element is the model V, shifted by the lattice vector t, C = t ∘ V ∘ t⁻¹. Flags:
+ * V takes 0 to 1; t moves both to 2 and 3; C takes 2 to 3. Paths: V, t (from 0 and from 1), C.
  */
 function copyData(g: Group, key_: string, e: { element: OpElement, depth: number }, v: { key_: string, element: OpElement, op: Op, t: Vec2 }, p: Vec2, n: number, M: Metric): ExplanationCopy {
   const T = translation(v.t);
   const V = v.op;
-  const C = compose(T, compose(V, invers(T)));
+  const C = compose(T, compose(V, inverse(T)));
   const pathsFrom = (s: Vec2): Record<string, Path> => {
     const s1 = applyTo(V, s); const s2 = applyTo(T, s);
     return { V: way(V, s, M), T0: way(T, s, M), T1: way(T, s1, M), C: way(C, s2, M) };
@@ -847,18 +844,18 @@ function copyData(g: Group, key_: string, e: { element: OpElement, depth: number
     const cost = points.reduce((sum, q) => { const c = cart(M, q); return sum + (c[0] - centre[0]) ** 2 + (c[1] - centre[1]) ** 2; }, 0);
     if (!best || cost < best.cost - 1e-12) best = { s, cost };
   }
-  const start = (best as { s: Vec2 }).s; // die Schleife läuft mindestens einmal
+  const start = (best as { s: Vec2 }).s; // the loop runs at least once
   return {
-    art: 'copy', key_, element: e.element, depth: e.depth, C, V, t: v.t, T,
+    kind: 'copy', key_, element: e.element, depth: e.depth, C, V, t: v.t, T,
     model_: { key_: v.key_, element: v.element }, chain: [], start, paths: pathsFrom(start), generators: false,
   };
 }
 
 /**
- * Daten der Erklärung eines Elements (Schlüssel aus derivation.ts) in den Zellen [0, n]²:
- * C = A ∘ B (zuerst B, dann A), die Herleitungskette und der Startpunkt des Fähnchens. Der
- * Startpunkt ist ein Gitterbild des Objekts p, bei dem Start, B(Start) und C(Start) möglichst
- * nahe an der Mitte der Zellen liegen. null, wenn das Element nicht bekannt ist.
+ * Data of the explanation of an element (key from derivation.ts) in the cells [0, n]²: C = A ∘ B (first B, then A),
+ * the chain of derivation and the start point of the flag. The start point is a lattice image of the object p for
+ * which start, B(start) and C(start) lie as close as possible to the middle of the cells. null if the element is not
+ * known.
  */
 export function explanationData(g: Group, key_: string, p: Vec2, n: number, M: Metric): Explanation | null {
   const e = derivation(g).elements.get(key_);
@@ -878,7 +875,7 @@ export function explanationData(g: Group, key_: string, p: Vec2, n: number, M: M
   let best: { s: Vec2, cost: number } | null = null;
   for (const z of g.centr) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
     const s: Vec2 = [p0[0] + i + z[0], p0[1] + j + z[1]];
-    // Stellen, Zwischenbilder und die Mitten der Wege möglichst nahe an der Mitte der Zellen
+    // places, intermediate images and the midpoints of the paths as close as possible to the middle of the cells
     const points = [s];
     for (const w of Object.values(pathsFrom(s))) {
       for (const t of w.parts) points.push(t[t.length - 1], t[Math.floor(t.length / 2)]);
@@ -888,12 +885,12 @@ export function explanationData(g: Group, key_: string, p: Vec2, n: number, M: M
     }, 0);
     if (!best || cost < best.cost - 1e-12) best = { s, cost };
   }
-  const start = (best as { s: Vec2 }).s; // die Schleife läuft mindestens einmal
+  const start = (best as { s: Vec2 }).s; // the loop runs at least once
   return { key_, element: e.element, depth: e.depth, C, A, B, chain, start, paths: pathsFrom(start), generators };
 }
 
 /**
- * Element einer Operation als SVG (Drehpunkt oder Linie über den sichtbaren Bereich).
+ * Element of an operation as SVG (rotation point or line across the visible region).
  */
 function opElementSVG(g: Group, op: Op, A: View, color: string, paper: string, n: number, wide: boolean = false) {
   const el = elementOfOp(g, op);
@@ -908,7 +905,7 @@ function opElementSVG(g: Group, op: Op, A: View, color: string, paper: string, n
   return `${lineSVG(p, q, 'mirror', color, wide ? 11 : 8).replace('<line', '<line stroke-opacity="0.25"')}${lineSVG(p, q, el.type, color, 3)}`;
 }
 
-/** Gestrichelter Weg durch Bildpunkte mit Pfeilspitze am Ende (Spitze etwas vor dem Ziel). */
+/** Dashed path through image points with an arrow head at the end (head slightly before the target). */
 function pathSVG(points: Vec2[], color: string) {
   const z = points[points.length - 1];
   let i = points.length - 2;
@@ -924,11 +921,10 @@ function pathSVG(points: Vec2[], color: string) {
 }
 
 /**
- * Weg des Fähnchens von s unter einer Operation, so wie sie wirkt (Bruchkoordinaten):
- * Translation gerade; Drehung als Bogen um den Drehpunkt; Spiegelung senkrecht zur Linie;
- * Gleitspiegelung in zwei Teilen, zuerst gespiegelt (Zwischenbild), dann um die
- * Gleitkomponente parallel zur Linie verschoben. teile: Liste von Punktfolgen;
- * zwischen: { p, op } Zwischenbild der Gleitspiegelung oder null.
+ * Path of the flag from s under an operation, the way it acts (fractional coordinates): translation straight; rotation
+ * as an arc around the rotation point; reflection perpendicular to the line; glide reflection in two parts, first
+ * reflected (intermediate image), then shifted by the glide component parallel to the line. parts: list of sequences
+ * of points; between: { p, op } intermediate image of the glide reflection or null.
  */
 export function way(op: Op, s: Vec2, M: Metric): Path {
   const target_ = applyTo(op, s);
@@ -941,7 +937,7 @@ export function way(op: Op, s: Vec2, M: Metric): Path {
   }
   const isT = op.R[0][0] === 1 && op.R[1][1] === 1 && !op.R[0][1] && !op.R[1][0];
   if (isT) return { parts: [[s, target_]], between: null };
-  // Drehpunkt: (I − R) c = t; Bogen kartesisch um den Drehwinkel
+  // rotation point: (I − R) c = t; arc in Cartesian coordinates by the rotation angle
   const a = 1 - op.R[0][0]; const b = -op.R[0][1]; const c = -op.R[1][0]; const d = 1 - op.R[1][1];
   const D = a * d - b * c;
   const cc = cart(M, [(d * op.t[0] - b * op.t[1]) / D, (a * op.t[1] - c * op.t[0]) / D]);
@@ -957,7 +953,7 @@ export function way(op: Op, s: Vec2, M: Metric): Path {
   return { parts: [arc], between: null };
 }
 
-/** Marke auf halber Länge eines Weges (Bildpunkte): Kreis mit Buchstabe der Operation. */
+/** Mark at half the length of a path (image points): circle with the letter of the operation. */
 function pathMarker(parts: Vec2[][], color: string, paper: string, text: string) {
   const pts_ = parts.flat();
   const seg = pts_.slice(1).map((q, i) => Math.hypot(q[0] - pts_[i][0], q[1] - pts_[i][1]));
@@ -971,39 +967,38 @@ function pathMarker(parts: Vec2[][], color: string, paper: string, text: string)
 }
 
 /**
- * Überlagerung der Erklärung in Tafel A. phase 0: Ausgangsobjekt; 1: zuerst B; 2: dann A;
- * 3: zusammen: C. Die Wege zeigen, wie die Operation wirkt (weg), beschriftet mit dem
- * Buchstaben der Operation; die Stellen des Fähnchens sind nummeriert: 0 Ausgangsobjekt,
- * 1 nach B, 2 nach A (bei einer Erzeugenden: 1 nach C).
+ * Overlay of the explanation in panel A. phase 0: initial object; 1: first B; 2: then A; 3: together: C. The paths
+ * show how the operation acts (path), labelled with the letter of the operation; the places of the flag are numbered:
+ * 0 initial object, 1 after B, 2 after A (for a generator: 1 after C).
  */
 function explanationSVG(g: Group, M: Metric, A: View, d: Explanation, phase: number, colors: Colors, form: string, n: number) {
-  if (d.art === 'copy') return copySVG(g, M, A, d, phase, colors, form, n);
+  if (d.kind === 'copy') return copySVG(g, M, A, d, phase, colors, form, n);
   const parts = ['<g class="explanation">'];
   const fB = colors.fc3; const fA = colors.fc4; const fC = colors.accent;
-  // Elemente: C hervorgehoben, A und B in ihren Farben (Translationen als Pfeil)
+  // elements: C highlighted, A and B in their colours (translations as arrow)
   parts.push(opElementSVG(g, d.C, A, fC, colors.paper, n, true));
   if (phase >= 1 && !d.generators) parts.push(opElementSVG(g, d.B, A, fB, colors.paper, n));
   if (phase >= 2 && !d.generators) parts.push(opElementSVG(g, d.A, A, fA, colors.paper, n));
   const s = d.start; const sB = applyTo(d.B, s); const sC = applyTo(d.C, s);
   const flag = (p: Vec2, op: Op, color: string) => objectSVG(form, A.toImage(p), cartMatrix(M, op.R), op.R[0][0] * op.R[1][1] - op.R[0][1] * op.R[1][0] > 0, color, colors.paper, 1.15);
   const id: Op = { R: [[1, 0], [0, 1]], t: [0, 0] };
-  // Weg einer Operation: Zwischenbild blass, Teilwege mit Pfeil, Buchstabe auf halber Länge. Abgeblendet (blass)
-  // wird nur der Weg; der Buchstabe bleibt lesbar (Kontrast, Leitfaden Abschn. 5.4, #114).
+  // Path of an operation: intermediate image pale, partial paths with arrow, letter at half length. Only the path is
+  // dimmed (pale); the letter stays readable (contrast, shared guide §5.4, #114).
   const pathSVGfrom = (w: Path, color: string, name: string, pale: boolean = false) => {
     const image = w.parts.map((t) => t.map(A.toImage));
     const way = `${w.between ? `<g opacity="0.45">${flag(w.between.p, w.between.op, color)}</g>` : ''}${image.map((t) => pathSVG(t, color)).join('')}`;
     return `<g class="way way-${name.toLowerCase()}">${pale ? `<g opacity="0.35">${way}</g>` : way}${pathMarker(image, color, colors.paper, name)}</g>`;
   };
-  // Nummer einer Stelle, links oberhalb des Fähnchens
+  // number of a place, top left above the flag
   const number_ = (p: Vec2, text: string, color: string) => {
     const q = A.toImage(p); const x = q[0] - 22; const y = q[1] - 20;
     return `<g class="spot"><circle cx="${f2(x)}" cy="${f2(y)}" r="8.5" fill="${color}"/><text x="${f2(x)}" y="${f2(y + 0.5)}" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700" fill="${colors.paper}" text-anchor="middle" dominant-baseline="middle">${text}</text></g>`;
   };
-  // in der Gesamtansicht treten die Wege von B und A hinter den Weg unter C zurück
+  // in the overall view the paths of B and A step back behind the path under C
   if (phase >= 1 && !d.generators) parts.push(pathSVGfrom(d.paths.B, fB, 'B', phase >= 3));
   if (phase >= 2 && !d.generators) parts.push(pathSVGfrom(d.paths.A, fA, 'A', phase >= 3));
   if (phase >= 3) parts.push(pathSVGfrom(d.paths.C, fC, 'C'));
-  // Fähnchen und Stellen
+  // flags and places
   parts.push(flag(s, id, colors.ink));
   const q0 = A.toImage(s);
   parts.push(`<circle cx="${f2(q0[0])}" cy="${f2(q0[1])}" r="16" fill="none" stroke="${colors.ink}" stroke-width="1.5" stroke-dasharray="3 2.5"/>`);
@@ -1022,8 +1017,8 @@ function explanationSVG(g: Group, M: Metric, A: View, d: Explanation, phase: num
 }
 
 /**
- * Überlagerung für eine Gitterkopie. phase 0: Ausgangsobjekt; 1: Vorbild V (0 → 1);
- * 2: um t verschoben (0 → 2, 1 → 3); 3: C bringt 2 nach 3.
+ * Overlay for a lattice copy. phase 0: initial object; 1: model V (0 → 1); 2: shifted by t (0 → 2, 1 → 3); 3: C takes
+ * 2 to 3.
  */
 function copySVG(g: Group, M: Metric, A: View, d: ExplanationCopy, phase: number, colors: Colors, form: string, n: number) {
   const parts = ['<g class="explanation">'];
@@ -1033,7 +1028,7 @@ function copySVG(g: Group, M: Metric, A: View, d: ExplanationCopy, phase: number
   const s0 = d.start; const s1 = applyTo(d.V, s0); const s2 = applyTo(d.T, s0); const s3 = applyTo(d.T, s1);
   const id: Op = { R: [[1, 0], [0, 1]], t: [0, 0] };
   const flag = (p: Vec2, op: Op, color: string) => objectSVG(form, A.toImage(p), cartMatrix(M, op.R), op.R[0][0] * op.R[1][1] - op.R[0][1] * op.R[1][0] > 0, color, colors.paper, 1.15);
-  // abgeblendet (blass) wird nur der Weg, nicht der Buchstabe (wie in erklaerungSVG)
+  // only the path is dimmed (pale), not the letter (as in explanationSVG)
   const pathSVGfrom = (w: Path, color: string, name: string, cls: string, pale: boolean = false) => {
     const image = w.parts.map((t) => t.map(A.toImage));
     const way = `${w.between ? `<g opacity="0.45">${flag(w.between.p, w.between.op, color)}</g>` : ''}${image.map((t) => pathSVG(t, color)).join('')}`;
@@ -1065,27 +1060,26 @@ function copySVG(g: Group, M: Metric, A: View, d: ExplanationCopy, phase: number
 }
 
 /**
- * Tafel B: Muster. Ein quadratischer Ausschnitt des unendlichen Musters, die Elementarzelle
- * hervorgehoben, Symmetrieelemente wahlweise.
- * @param optionen feld: Breite / Höhe, siehe feldRahmen
+ * Panel B: pattern. A square section of the infinite pattern, the unit cell highlighted, symmetry elements optional.
+ * @param options field: width / height, see fieldFrame
  */
 export function panelB(id: string, z: AppState, colors: Colors, { k = 1, field: field = 1 }: { k?: number, field?: number } = {}): { svg: string, view: View, viewBox: string } {
   const g = groupOf(id);
   const sys = g.data.system;
   const M = metric(z.lattice[sys]);
   const centre = cart(M, [0.5, 0.5]);
-  // Tapete: ohne Zelle und Elemente, alles in einer Farbe; Ausschnitt und Grösse wie sonst, damit
-  // das Umschalten nichts verschiebt (mehr zeigen: Vergrösserung unter 1)
+  // Wallpaper: without cell and elements, everything in one colour; section and size as otherwise, so that switching
+  // shifts nothing (show more: magnification below 1)
   const wallpaper = !!z.wallpaper;
-  // Vergrösserung zoomB: kleinerer Ausschnitt, Objekte im selben Verhältnis grösser
+  // magnification zoomB: smaller section, objects larger in the same ratio
   const zoom = z.zoomB ?? 1;
   const w = (PATTERN_WIDTH * Math.max(1, z.lattice[sys].ba)) / zoom;
   const box: Box = [centre[0] - w / 2, centre[1] - w / 2, centre[0] + w / 2, centre[1] + w / 2];
   const { above, viewBox, frame } = fieldFrame(field);
   const A = { ...view(M, box, 520, 10), above };
   const scaleObject = objectScale(M, A, z.objectSize ?? 1, k);
-  // Bruchkoordinaten der Ecken des Ausschnitts: ganzzahliger Bereich, der ihn abdeckt, erweitert um
-  // die Grösse des Objekts (ein Objekt mit Fuss ausserhalb kann ins Bild ragen)
+  // Fractional coordinates of the corners of the section: integral range that covers it, extended by the size of the
+  // object (an object with its foot outside can reach into the image)
   const r = (REACH * scaleObject) / A.s;
   const ext = [fractionOf(M, ([r, 0] as Cartesian<Vec2>)), fractionOf(M, ([0, r] as Cartesian<Vec2>))].reduce((m, v) => Math.max(m, Math.abs(v[0]), Math.abs(v[1])), 0) * 2;
   const [ux, uy] = [above[0] / A.s, above[1] / A.s];

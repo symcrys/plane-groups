@@ -1,4 +1,4 @@
-// „Muster entwerfen“ zeichnen: Kopien der Striche, Radieren, Pflasterung durch die asymmetrische Einheit, Zustand.
+// Drawing in the design mode: copies of the strokes, erasing, tiling by the asymmetric unit, state.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PLANE_GROUPS } from '../src/plane-groups.ts';
@@ -16,7 +16,7 @@ import type { AppState } from '../src/state.ts';
 
 const F: Colors = { paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf', dir: ['#a0a', '#0a0', '#aa0'], fc3: '#0aa', fc4: '#e80' };
 
-/** Punkt im Polygon (Strahlverfahren), Bruchkoordinaten. */
+/** point in polygon (ray casting), fractional coordinates. */
 function inside_(p: number[], poly: number[][]) {
   let yes = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -27,34 +27,34 @@ function inside_(p: number[], poly: number[][]) {
 }
 
 for (const d of PLANE_GROUPS) {
-  test(`${d.symbol}: Die Bilder der asymmetrischen Einheit pflastern die Zelle lückenlos und ohne Überlappung`, () => {
+  test(`${d.symbol}: the images of the asymmetric unit tile the cell without gaps and without overlap`, () => {
     const g = group(d.symbol);
     const polys = copies(g, g.au, 0, 1, 0).map((k) => k.points);
-    // Rasterpunkte mit krummen Versätzen, damit keiner auf einer Grenze liegt
+    // grid points with odd offsets, so that none lies on a boundary
     for (let i = 0; i < 23; i++) for (let j = 0; j < 29; j++) {
       const p = [(i + 0.317) / 23, (j + 0.581) / 29];
       const n = polys.filter((q) => inside_(p, q)).length;
-      assert.equal(n, 1, `${d.symbol}: (${p.map((v) => v.toFixed(3))}) in ${n} Bildern`);
+      assert.equal(n, 1, `${d.symbol}: (${p.map((v) => v.toFixed(3))}) in ${n} images`);
     }
   });
 
-  test(`${d.symbol}: ein kurzer Strich in der Zelle hat je Zelle so viele Kopien wie Operationen`, () => {
+  test(`${d.symbol}: a short stroke in the cell has as many copies per cell as operations`, () => {
     const g = group(d.symbol);
     const st: Vec2[] = [[0.13, 0.29], [0.17, 0.33]];
     const inCell = copies(g, st, 0, 1).filter((k) => k.points[0].every((v) => v >= 0 && v < 1));
-    assert.equal(inCell.length, g.ordering);
+    assert.equal(inCell.length, g.order);
     assert.equal(copies(g, st, 0, 1).filter((k) => k.preimage).length, 1);
   });
 }
 
-test('Striche vereinfachen: Gerade wird zu zwei Punkten, Ecken bleiben', () => {
+test('simplify strokes: a straight line becomes two points, corners stay', () => {
   const straight = Array.from({ length: 50 }, (_, i) => ([i / 100, i / 200] as Vec2));
   assert.equal(simplify(straight).length, 2);
   const corner: Vec2[] = [[0, 0], [0.1, 0], [0.2, 0], [0.2, 0.1], [0.2, 0.2]];
   assert.deepEqual(simplify(corner), [[0, 0], [0.2, 0], [0.2, 0.2]]);
 });
 
-test('Gefüllte asymmetrische Einheit in Tafel A und im Muster; Link: fuell', () => {
+test('filled asymmetric unit in panel A and in the pattern; link: aeFill', () => {
   const z: AppState = { ...startState(), group: 'p4mm', aeFill: true };
   assert.match(panelA('p4mm', z, F).svg, /class="drawing"/);
   assert.match(panelB('p4mm', z, F).svg, /class="drawing"/);
@@ -62,7 +62,7 @@ test('Gefüllte asymmetrische Einheit in Tafel A und im Muster; Link: fuell', ()
   assert.doesNotMatch(panelA('p4mm', { ...z, aeFill: false }, F).svg, /class="drawing"/);
 });
 
-test('Striche im Entwurf: Kopien in Tafel A und im Muster, alle in der Farbe ihrer Atomsorte, nicht im Link', () => {
+test('strokes in the design: copies in panel A and in the pattern, all in the colour of their atom type, not in the link', () => {
   const stroke = { points: ([[0.1, 0.2], [0.2, 0.3]] as Vec2[]), color: 2 };
   const en = { ...designStart('p4mm'), strokes: [stroke] };
   const st = { ...en, bonds: false, basis: [] };
@@ -72,42 +72,42 @@ test('Striche im Entwurf: Kopien in Tafel A und im Muster, alle in der Farbe ihr
   for (const [name, svg] of [['A', a], ['B', b]]) {
     const gr = svg.match(/<g class="strokes">(.*?)<\/g>/)?.[1] ?? '';
     const colors = new Set([...gr.matchAll(/stroke="([^"]+)"/g)].map((m) => m[1]));
-    assert.deepEqual([...colors], [F.dir[1]], `Tafel ${name}: eine Farbe (Atomsorte 3), Spiegelbilder ohne eigene`);
-    assert.ok((gr.match(/<path /g) ?? []).length >= 8, `Tafel ${name}: mindestens 8 Operationen der Gruppe`);
+    assert.deepEqual([...colors], [F.dir[1]], `panel ${name}: one colour (atom type 3), mirror images without their own`);
+    assert.ok((gr.match(/<path /g) ?? []).length >= 8, `panel ${name}: at least 8 operations of the group`);
   }
-  // andere Atomsorte, andere Farbe; ohne Striche keine Gruppe
+  // other atom type, other colour; without strokes no group
   assert.match(structurePanelB({ ...st, strokes: [{ ...stroke, color: 0 }] }, F, r, 1).svg, new RegExp(`<g class="strokes"><path[^>]*stroke="${F.upper}"`));
   assert.doesNotMatch(structurePanelB({ ...st, strokes: [] }, F, r, 1).svg, /class="strokes"/);
-  // „Gitter und Basis“ hat keine Striche
+  // “Lattice and basis” has no strokes
   assert.doesNotMatch(structurePanelB({ ...LATTICE_START.square, basis: [] }, F, null, 1).svg, /class="strokes"/);
-  // Link ohne Striche, Speicher mit
+  // link without strokes, storage with
   const z = { ...startState(), mode: ('design' as const), design: en };
   assert.doesNotMatch(hashOf(z), /strokes|0\.1,0\.2/);
 });
 
-test('Radieren: nur das überfahrene Stück, auch an einer Kopie, Strich zerfällt', () => {
+test('erasing: only the piece run over, also on a copy, the stroke falls apart', () => {
   const M = metric({ ba: 1, gamma: degrees(90) });
   const across: Vec2[][] = [[[0.1, 0.5], [0.9, 0.5]]];
-  // in der Mitte: zwei Stücke, die Lücke so breit wie der Kreis
+  // in the middle: two pieces, the gap as wide as the circle
   const r = erase(across, group('p1'), M, [0.5, 0.5], 0.05);
   assert.deepEqual(r, [[[0.1, 0.5], [0.45, 0.5]], [[0.55, 0.5], [0.9, 0.5]]]);
-  // daneben: nichts
+  // beside it: nothing
   assert.deepEqual(erase(across, group('p1'), M, [0.5, 0.8], 0.05), across);
-  // an einer Gitterkopie (eine Zelle weiter) wirkt es ebenso
+  // on a lattice copy (one cell further) it acts just the same
   assert.deepEqual(erase(across, group('p1'), M, [1.5, 0.5], 0.05), r);
-  // pm: an der Spiegelkopie bei −x radiert, fehlt das Stück am Original
+  // pm: erased at the mirror copy at −x, the piece is missing on the original
   const perp: Vec2[][] = [[[0.2, 0.1], [0.2, 0.9]]];
   assert.deepEqual(erase(perp, group('pm'), M, [-0.2, 0.5], 0.05), [[[0.2, 0.1], [0.2, 0.45]], [[0.2, 0.55], [0.2, 0.9]]]);
-  // p4: an der um 90° gedrehten Kopie
+  // p4: on the copy rotated by 90°
   const g4 = group('p4');
   const copy = there(copies(g4, perp[0], 0, 1).find((k) => !k.preimage && Math.abs(k.points[0][1] - k.points[1][1]) > 0.5 === false));
   const centre: Vec2 = [(copy.points[0][0] + copy.points[1][0]) / 2, (copy.points[0][1] + copy.points[1][1]) / 2];
-  assert.equal(erase(perp, g4, M, centre, 0.05).length, 2, 'p4: Kopie radiert → Original geteilt');
-  // ganz überfahren: Strich weg
+  assert.equal(erase(perp, g4, M, centre, 0.05).length, 2, 'p4: copy erased → original divided');
+  // run over completely: stroke gone
   assert.deepEqual(erase([[[0.5, 0.5], [0.52, 0.5]]], group('p1'), M, [0.51, 0.5], 0.05), []);
 });
 
-test('Bindungen im Entwurf: zwischen den Atomen aller Bilder, schaltbar, im Link nur bei Abweichung', () => {
+test('bonds in the design: between the atoms of all images, switchable, in the link only if different', () => {
   const en = { ...designStart('p4mm'), basis: [{ motif: 'atom', color: 0, p: ([0.1, 0.2] as Vec2), angle: degrees(0) }] };
   const bonds = (an: boolean) => {
     const e = { ...en, bonds: an };
@@ -116,9 +116,9 @@ test('Bindungen im Entwurf: zwischen den Atomen aller Bilder, schaltbar, im Link
     return [structurePanelA(st, { elements: false, cell: true, au: false, bonds: an, colors: false }, F, null, null, r).svg, structurePanelB(st, F, r, 1).svg];
   };
   const lines = (svg: string) => (svg.match(new RegExp(`<path d="[^"]*" stroke="${F.muted}" stroke-width="1.6"`)) ?? []).length;
-  for (const svg of bonds(true)) assert.equal(lines(svg), 1, 'ein Pfad mit den Bindungen');
+  for (const svg of bonds(true)) assert.equal(lines(svg), 1, 'a path with the bonds');
   for (const svg of bonds(false)) assert.equal(lines(svg), 0);
-  // Startwert: an; der Link trägt den Schalter nur, wenn er abweicht, und liest ihn zurück
+  // start value: on; the link carries the switch only if it differs, and reads it back
   assert.equal(designStart().bonds, true);
   const z = { ...startState(), mode: ('design' as const), design: en };
   assert.doesNotMatch(hashOf(z), /bonds/);

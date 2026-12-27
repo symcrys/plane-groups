@@ -1,28 +1,28 @@
-// Rahmen der Oberfläche: Menüs (details.ausklapp), eine Zeichnung allein zeigen, Vollbild. Ohne Fachlogik.
+// Frame of the user interface: menus (details.ausklapp), show one drawing alone, full screen. Without domain logic.
 
 import { elements, button } from 'crystallography-shared/js/page.ts';
 
 const menus = (): HTMLDetailsElement[] => (elements('details.expand') as HTMLDetailsElement[]);
 
-/** Alle Menüs schliessen ausser denen, die `behalten` enthalten; „Üben“ (.bleibt) bleibt offen, ausser mit `auchBleibende`. */
-function close_(keep: Node | null = null, alsoRemaining = false) {
-  for (const m of menus()) if (m.open && !(keep && m.contains(keep)) && (alsoRemaining || !m.classList.contains('stays'))) m.open = false;
+/** Close all menus except those that contain `keep`; “Practise” (.stays) stays open, except with `alsoStaying`. */
+function close_(keep: Node | null = null, alsoStaying = false) {
+  for (const m of menus()) if (m.open && !(keep && m.contains(keep)) && (alsoStaying || !m.classList.contains('stays'))) m.open = false;
 }
 
-/** @param redraw nach einer Änderung der Grösse der Zeichnungen */
+/** @param redraw after a change of the size of the drawings */
 export function setUpFrame(redraw: () => void) {
-  // Ausserhalb getippt: Menüs zu. pointerdown, damit auch ein Ziehen auf der Zeichnung schliesst.
+  // Tapped outside: menus closed. pointerdown, so that dragging on the drawing closes them too.
   document.addEventListener('pointerdown', (e) => close_((e.target as Node)));
   for (const m of menus()) {
     m.addEventListener('toggle', () => { if (m.open && !m.classList.contains('stays')) close_(m); });
   }
-  // Erklärung gewählt: Menü zu, die Zeichnung ist wieder frei
+  // explanation chosen: menu closed, the drawing is free again
   const explain = (document.getElementById('m-explanation') as HTMLDetailsElement);
   explain.querySelector('.menu')?.addEventListener('click', (e) => {
     if (!(e.target as Element).closest('button')) return;
     const inside = explain.contains(document.activeElement);
     explain.open = false;
-    if (inside) explain.querySelector('summary')?.focus(); // der Knopf ist mit dem Menü verschwunden
+    if (inside) explain.querySelector('summary')?.focus(); // the button has disappeared with the menu
   });
   for (const b of elements('[data-close]')) {
     b.addEventListener('click', () => {
@@ -32,7 +32,7 @@ export function setUpFrame(redraw: () => void) {
     });
   }
 
-  // Telefon: „Menü“ zeigt die Wege und Menüs des Kopfs; wird eines davon geöffnet oder etwas gewählt, klappt es zu
+  // Phone: “Menu” shows the modes and menus of the header; if one of them is opened or something is chosen, it folds up
   const header_ = (document.querySelector('.header') as HTMLElement);
   const mainMenu = (an: boolean) => {
     header_.classList.toggle('opened', an);
@@ -48,14 +48,14 @@ export function setUpFrame(redraw: () => void) {
     m.addEventListener('toggle', () => { if ((m as HTMLDetailsElement).open) mainMenu(false); });
   }
 
-  // Telefon: Zu den Blättern, die auf die Zeichnung wirken, rückt die Zeichnung nach oben und bleibt neben dem Blatt sichtbar
+  // Phone: for the sheets that act on the drawing, the drawing moves up and stays visible next to the sheet
   for (const m of elements('#m-practise, #m-display, #m-lattice')) {
     m.addEventListener('toggle', () => {
       if ((m as HTMLDetailsElement).open && matchMedia('(max-width: 719px), (max-height: 500px)').matches) document.querySelector('.figs')?.scrollIntoView({ block: 'start' });
     });
   }
 
-  // Ist die Wahl der Gruppe ein Band zum Wischen (Telefon), bleibt die gewählte Gruppe im Blick
+  // If the choice of the group is a strip to swipe (phone), the chosen group stays in view
   for (const strip of elements('#picker, #e-picker')) {
     const show = () => {
       const k = (strip.querySelector('[aria-pressed="true"]') as HTMLElement | null);
@@ -86,7 +86,7 @@ export function setUpFrame(redraw: () => void) {
   button('fullscreen-on').addEventListener('click', () => fullscreen(true));
   button('fullscreen-off').addEventListener('click', () => fullscreen(false));
 
-  // Escape: erst das offene Menü, dann das Vollbild
+  // Escape: first the open menu, then full screen
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (header_.classList.contains('opened')) { mainMenu(false); button('menu-button').focus(); return; }

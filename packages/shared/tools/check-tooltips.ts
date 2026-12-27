@@ -1,23 +1,23 @@
-// Tooltips im Browser prüfen (Leitfaden Abschn. 5.3, #114): Jedes sichtbare Bedienelement hat einen Tooltip, auch
-// Elemente ohne `id` (z. B. Segmentknöpfe) und solche, die die App im Code erzeugt (`setTip`). Ergänzt
-// `pruefeTooltips` aus js/help.ts, das ohne Browser nur Elemente mit `id` in index.html sieht.
+// Check tooltips in the browser (shared guide §5.3, #114): every visible control has a tooltip, also elements without
+// `id` (e.g. segment buttons) and those that the app creates in code (`setTip`). Complements `checkTooltips` from
+// js/help.ts, which without a browser only sees elements with `id` in index.html.
 //
-// Für die Browserläufe der Apps (in der App: packages/shared/tools/check-tooltips.ts), mit einer Seite von Playwright:
+// For the browser runs of the apps (in the app: packages/shared/tools/check-tooltips.ts), with a page of Playwright:
 //
-//   const fehlend = await fehlendeTooltips(page, { ohne: ['#mein-knopf'] });
+//   const missing = await missingTooltips(page, { without: ['#my-button'] });
 //
-// Ausnahmen nach Leitfaden Abschn. 5.3 (AUSNAHMEN): Links (sie sagen mit ihrem Text, wohin sie führen), Köpfe
-// einklappbarer Abschnitte, Schliessen „×“ (Knopf mit aria-label „… schliessen“), Export-Menü, Knöpfe der Experimente und Erste Schritte
-// (Liste und laufender Ablauf; ihr Text sagt, was sie tun). Ein Element gilt als erklärt, wenn es selbst oder ein
-// Element um es herum `data-tip` trägt (so findet help.ts den Tooltip, bei Eingaben z. B. die Zeile `.check`).
-// `ohne` nennt weitere Ausnahmen der App als CSS-Selektoren (anders als bei pruefeTooltips, das IDs nimmt).
+// Exceptions according to the shared guide §5.3 (EXCEPTIONS): links (their text says where they lead), heads of
+// collapsible sections, close “×” (button with aria-label “Close …”), export menu, buttons of the experiments and first
+// steps (list and running walkthrough; their text says what they do). An element counts as explained if it itself or an
+// element around it carries `data-tip` (this is how help.ts finds the tooltip, for inputs e.g. the row `.check`).
+// `without` names further exceptions of the app as CSS selectors (unlike checkTooltips, which takes IDs).
 
-/** Selektoren der Ausnahmen; ein Element in einem solchen Element ist ebenfalls ausgenommen. */
+/** Selectors of the exceptions; an element inside such an element is excepted too. */
 export const EXCEPTIONS = ['a[href]', 'summary', '.intro-x', 'button[aria-label$="schliessen"]', 'button[aria-label^="Close"]', '.export-button', '.export-menu', '.walkthrough-content'];
 
 /**
- * Sichtbare Bedienelemente ohne Tooltip, als kurze Beschreibung („button#id „Text““).
- * aufklappen: alle Abschnitte (details) öffnen, damit auch ihr Inhalt geprüft wird (Standard ja).
+ * Visible controls without a tooltip, as a short description (“button#id “text””). expand: open all sections
+ * (details), so that their content is checked too (default yes).
  */
 export async function missingTooltips(page: import('playwright').Page, { without: without = [], expand = true }: { without?: string[], expand?: boolean } = {}): Promise<string[]> {
   return page.evaluate(({ exceptions, expand }) => {

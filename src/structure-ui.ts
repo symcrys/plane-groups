@@ -1,11 +1,11 @@
-// Bedienung der Modi „Gitter und Basis“ (Vorgaben, Motive setzen, ziehen, drehen; Gitter; Bestimmung der Gruppe) und
-// „Muster entwerfen“ (#136: Gruppe wählen, Motive setzen; die Gruppe ist fest, nichts wird bestimmt); Tafeln und Kenndaten
-// (structure.ts). Der Zustand steht in z.struktur bzw. z.entwurf (state.ts); Werkzeug, Auswahl und das gewählte
-// Motiv gelten nur in dieser Sitzung und für beide Modi gemeinsam (bei jedem Wechsel der Modi wird die Auswahl aufgehoben).
+// Operation of the modes “lattice and basis” (presets, place, drag, rotate motifs; lattice; determination of the group)
+// and “design a pattern” (#136: choose the group, place motifs; the group is fixed, nothing is determined); panels and
+// key data (structure.ts). The state is in z.structure or z.design (state.ts); tool, selection and the chosen motif
+// apply only in this session and to both modes together (at every change of mode the selection is cancelled).
 //
-// Im Entwurf ist z.entwurf.basis je Bahn ein Vertreter (orbits.ts). Gewählt ist dann ein Bild: Vertreter k und
-// Operation op (Nummer in g.alle); Regler zeigen das Bild, Änderungen und Ziehen gehen über die Umkehroperation an den
-// Vertreter (GUIDE.md, „Muster entwerfen“).
+// In the design z.design.basis is one representative per orbit (orbits.ts). What is chosen is then an image:
+// representative k and operation op (number in g.all); sliders show the image, changes and dragging go via the inverse
+// operation to the representative (GUIDE.md, “Design a pattern”).
 
 import { t } from 'crystallography-shared/js/language.ts';
 import { PRESETS, GROUP_NAMES } from './presets.ts';
@@ -13,7 +13,7 @@ import { MOTIFS, MOTIF_ROWS, chiral, hasJoint } from './motifs.ts';
 import { metric, rotSymbol, elementsInRange, degrees, erase, simplify, STROKE_LIMIT } from './drawing.ts';
 import { group, mod1, pos } from './symmetry.ts';
 import { structureStart, likePreset, STRUCTURE_RANGE, sizeFromSlider, sliderFromSize, BASIS_LIMIT, orbitWeight, FREE } from './state.ts';
-import { imagesWithOperation, imageBelow, representativeOf, visibleOp, switchGroup, adoptionFrom } from './orbits.ts';
+import { imagesWithOperation, imageUnder, representativeOf, visibleOp, switchGroup, adoptionFrom } from './orbits.ts';
 import { structurePanelA, structurePanelB, structureHTML, designHTML, fixedDetermination, motifColors, structureSymmetry, isGiven, motifSymbol } from './structure.ts';
 import { PLANE_GROUPS, SYSTEMS, planeGroup } from './plane-groups.ts';
 import { symbolHTML, decimal, directionsLegend } from './text.ts';
@@ -23,61 +23,59 @@ import { TIPS, LATTICE_FIXED } from './help-texts.ts';
 
 import type { Vec2, Degrees } from 'crystallography-shared/js/types.ts';
 import type { AppState } from './state.ts';
-/** Gitter und Basis, gemeinsam für beide Modi. */
+/** Lattice and basis, shared by both modes. */
 export type Construction = { ba: number, gamma: Degrees, basis: BasisEntry[] };
 import type { View, Colors } from './drawing.ts';
 import type { BasisEntry } from './motifs.ts';
 import type { Determination } from './determination.ts';
-/** Vorlage für „Hinzufügen“ (groesse null: Grösse des Motivs). */
+/** Template for “add” (size null: size of the motif). */
 export type Template = { motif: string, color: number, angle: Degrees, size: number | null, mirror?: true, joint?: true };
 
 const COLOR_NAMES = [t('Sorte 1', 'Type 1'), t('Sorte 2', 'Type 2'), t('Sorte 3', 'Type 3'), t('Sorte 4', 'Type 4')];
-/** Höchstzahl der Schritte für „Rückgängig“ je Modus. */
+/** Maximum number of steps for “undo” per mode. */
 const HISTORY_LIMIT = 50;
 
 /**
- * ctx: { z, farben(), aktualisieren(), svgPunkt(e), coarse, feldB() }.
- * Rückgabe: Funktionen, die main.ts aufruft.
+ * ctx: { z, colors(), update(), svgPoint(e), coarse, fieldB() }. Returns: functions that main.ts calls.
  */
-export function structureUI({ z, colors: colors, update, svgPunkt, coarse, fieldB }: { z: AppState, colors: () => Colors, update: () => void,
-  svgPunkt: (e: { clientX: number, clientY: number }) => Vec2, coarse: { matches: boolean }, fieldB: () => number }) {
-  let tool = 'shift'; // oder 'hinzufuegen', im Entwurf auch 'zeichnen', 'radieren'
-  /** Strich, der gerade gezeichnet wird (Teil von z.entwurf.striche), und Stelle des Radierers (Bildpunkte), solange gedrückt. */
+export function structureUI({ z, colors: colors, update, svgPoint, coarse, fieldB }: { z: AppState, colors: () => Colors, update: () => void,
+  svgPoint: (e: { clientX: number, clientY: number }) => Vec2, coarse: { matches: boolean }, fieldB: () => number }) {
+  let tool = 'shift'; // or 'add', in the design also 'draw', 'erase'
+  /** Stroke being drawn (part of z.design.strokes), and place of the eraser (image points) as long as pressed. */
   let stroke: import('./motifs.ts').Stroke | null = null;
   let erasePlace: Vec2 | null = null;
   /**
-   * Verlauf für „Rückgängig“ (#130): je Modus der Stand von Basis und Strichen vor jeder abgeschlossenen Handlung
-   * (Hinzufügen, Ziehen, Entfernen, Löschen, Eigenschaften eines Motivs, Strich, Radieren), höchstens VERLAUF_GRENZE
-   * Schritte, nur für die Sitzung. Gruppe, Gitter und Anzeigen gehören nicht dazu (Seitenleiste: „was da ist“). Ein
-   * Verlauf gilt für ein Zustandsobjekt (von): Vorgabe, „Vorgabe wiederherstellen“, Übernahme und ein Link ersetzen es
-   * und beginnen damit einen neuen. Die Wahl einer Gruppe im Entwurf behält ihn, ohne die Stände, die unter der neuen
-   * Gruppe die Grenze der Bilder überschritten.
+   * History for “undo” (#130): per mode the state of basis and strokes before every completed action (add, drag,
+   * remove, delete, properties of a motif, stroke, erase), at most HISTORY_LIMIT steps, only for the session. Group,
+   * lattice and displays do not belong to it (side bar: “what is there”). A history applies to one state object
+   * (from): preset, “restore preset”, adoption and a link replace it and thereby start a new one. The choice of a
+   * group in the design keeps it, without the states that exceed the limit of images under the new group.
  */
   const histories: Record<'structure' | 'design', { from: object | null, steps: string[] }> = { structure: { from: null, steps: [] }, design: { from: null, steps: [] } };
-  /** Stand vor der laufenden Handlung und das Zustandsobjekt, zu dem er gehört. */
+  /** state before the current action and the state object it belongs to. */
   let opened: { snapshot: string, from: object } | null = null;
-  let fresh_: Template = { motif: 'triangle', color: 0, angle: degrees(0), size: null }; // Vorlage für „Hinzufügen“
-  let selected: number | null = null; // Index des gewählten Motivs in der Basis (im Entwurf: des Vertreters)
-  let selectedOp = 0; // im Entwurf: Nummer der Operation des gewählten Bildes in g.alle
-  let modeOld: AppState['mode'] = 'group'; // zuletzt abgeglichener Modus: Wechsel (auch der erste Abgleich nach dem Öffnen eines Links) hebt die Auswahl auf
-  let conversion: { cell: import('crystallography-shared/js/types.ts').Mat2 | null, origin: Vec2 | null } | null = null; // nach dem Übergang mit anderer Zelle oder anderem Ursprung, für die Kenndaten des Entwurfs (bis zur nächsten Wahl einer Gruppe)
-  let view: View | null = null; // Ansicht von Tafel A (zuletzt gezeichnet)
-  let fixed: View | null = null; // eingefrorene Ansicht während des Ziehens
-  let move_: { k: number, op: number, offset: Vec2, moved?: boolean } | null = null; // { k, op, versatz }; bewegt: gezogen oder neu gesetzt
-  let lastEntry: string | undefined; // Symbol der letzten Zeichnung
-  let previous: string | null = null; // Symbol vor der letzten Änderung (für den Hinweis in den Kenndaten)
-  /** Struktur in „Gitter und Basis“. */
+  let fresh_: Template = { motif: 'triangle', color: 0, angle: degrees(0), size: null }; // template for “add”
+  let selected: number | null = null; // index of the chosen motif in the basis (in the design: of the representative)
+  let selectedOp = 0; // in the design: number of the operation of the chosen image in g.all
+  let modeOld: AppState['mode'] = 'group'; // mode last synchronised: a change (also the first synchronisation after opening a link) cancels the selection
+  let conversion: { cell: import('crystallography-shared/js/types.ts').Mat2 | null, origin: Vec2 | null } | null = null; // after the transition with another cell or another origin, for the key data of the design (until the next choice of a group)
+  let view: View | null = null; // view of panel A (last drawn)
+  let fixed: View | null = null; // frozen view while dragging
+  let move_: { k: number, op: number, offset: Vec2, moved?: boolean } | null = null; // { k, op, offset }; moved: dragged or newly placed
+  let lastEntry: string | undefined; // symbol of the last drawing
+  let previous: string | null = null; // symbol before the last change (for the note in the key data)
+  /** Structure in “lattice and basis”. */
   const st = () => z.structure;
-  /** Entwurf in „Muster entwerfen“. */
+  /** Design in the design mode. */
   const en = () => z.design;
   const isDesign = () => z.mode === 'design';
-  /** Gitter und Basis des Modus, in dem man ist. */
+  /** Lattice and basis of the mode you are in. */
   const construction = (): Construction => (isDesign() ? z.design : z.structure);
-  /** Gruppe des Entwurfs als Rechenobjekt, in „Gitter und Basis“ null. */
+  /** Group of the design as a calculation object, null in “lattice and basis”. */
   const fixedG = () => (isDesign() ? group(z.design.group) : null);
   /**
-   * Alle gezeichneten Motive mit Herkunft: Vertreter k und Operation op (in „Gitter und Basis“: jedes Motiv mit op 0,
-   * der Identität).
+   * All drawn motifs with their origin: representative k and operation op (in “lattice and basis”: every motif with op
+   * 0, the identity).
  */
   function motifs(): { image: BasisEntry, k: number, op: number }[] {
     const g = fixedG();
@@ -85,61 +83,62 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     const M = metric(en());
     return en().basis.flatMap((e, k) => imagesWithOperation(g, M, e).map((b) => ({ ...b, k })));
   }
-  /** Gezeichnete Struktur: im Entwurf die Bahnen der Vertreter ausgeschrieben (Bindungen wie in „Gitter und Basis“ zwischen den Atomen). */
+  /** Drawn structure: in the design the orbits of the representatives written out (bonds as in “lattice and basis”
+   * between the atoms). */
   const shown = () => (isDesign() ? { ...en(), basis: motifs().map((m) => m.image) } : { ...st(), basis: motifs().map((m) => m.image) });
-  /** Ergebnis, das statt der Bestimmung gilt: im Entwurf die gewählte Gruppe, sonst undefined (bestimmen). */
+  /** Result that applies instead of the determination: in the design the chosen group, otherwise undefined (determine). */
   const selectedGroup = (): import('./determination.ts').Determination | undefined => (isDesign() ? fixedDetermination(en()) : undefined);
   /**
-   * Was Tafel A zeigt: die Anzeigen des Modus und „Darstellung“ (gemeinsam, z). Zoom: Mitte ist die verschobene
-   * (z.ausschnitt), sonst das gewählte, gezeichnete Motiv (gz: die gezeichneten Motive, gewaehltGezeichnet), ohne Wahl die
-   * Mitte der gegebenen Zelle.
-   * @param basis die gezeichneten Motive
+   * What panel A shows: the displays of the mode and “display” (shared, z). Zoom: the centre is the moved one
+   * (z.viewport), otherwise the chosen, drawn motif (basis: the drawn motifs, selectedDrawn), without a selection the
+   * middle of the given cell.
+   * @param basis the drawn motifs
  */
   function displayA(basis: BasisEntry[]): import('./structure.ts').Display {
     const i = selectedDrawn();
     const centre: Vec2 = i !== null && basis[i] ? (basis[i].p.map(mod1) as Vec2) : [0.5, 0.5];
     const shared = { colors: z.colors, fill: z.aeFill, zoom: z.zoomA > 1 ? { factor: z.zoomA, centre: z.viewport[isDesign() ? 'design' : 'structure'] ?? centre } : null };
-    // Entwurf: die Zelle ist die konventionelle (immer eingezeichnet)
+    // design: the cell is the conventional one (always drawn)
     if (isDesign()) return { elements: en().elements, cell: true, au: en().au, bonds: en().bonds, ...shared };
     const s = st();
     return { elements: s.elements, cell: s.cell, au: s.au, bonds: s.bonds, ...shared };
   }
-  /** Optionen von Tafel B aus „Darstellung“: Tapete ohne Zelle und Elemente, einfarbig gefüllt. */
+  /** Options of panel B from “display”: wallpaper without cell and elements, filled in a single colour. */
   const optionsB = () => ({ cell: !z.wallpaper, elements: z.patternElements && !z.wallpaper, directionColors: z.colors, fill: z.aeFill, monochrome: z.wallpaper });
-  /** Ist für ein weiteres Motiv bzw. eine weitere Bahn Platz (BASIS_GRENZE)? */
+  /** Is there room for one more motif or one more orbit (BASIS_LIMIT)? */
   const room = () => (construction().basis.length + 1) * (isDesign() ? orbitWeight(en().group) : 1) <= BASIS_LIMIT;
-  /** Moduswahl als Tab-Muster (Leitfaden Abschn. 5.4); entsteht in init(). */
+  /** Choice of mode as a tab pattern (shared guide §5.4); created in init(). */
   let modes: { markIt: (id: string) => void } | null = null;
 
-  // ---------------------------------------------------------------- Aufbau der Bedienelemente
+  // ---------------------------------------------------------------- structure of the controls
   function build() {
     const groups = [...new Set(PRESETS.map((v) => v.group))];
     $('s-preset').innerHTML = groups.map((g) => `<optgroup label="${GROUP_NAMES[g] ?? g}">${PRESETS.filter((v) => v.group === g).map((v) => `<option value="${v.id}">${v.name}</option>`).join('')}</optgroup>`).join('')
       + t('<option value="" disabled>eigene Struktur (verändert)</option>', '<option value="" disabled>own structure (changed)</option>');
-    // Motive nach eigener Symmetrie gebündelt (Konzept „Muster entwerfen“, Abschn. 2, Punkt 1): je Zeile eine Symmetrie,
-    // je Motiv ein Knopf mit kleinem Bild; Name und Symmetrie im Tooltip und im Namen für Hilfstechnik
-    // ein Raster je Zeile, der Name der Zeile als kleine Überschrift darüber (#130)
+    // Motifs bundled by their own symmetry (concept “design a pattern”, section 2, point 1): per row one symmetry, per
+    // motif a button with a small image; name and symmetry in the tooltip and in the name for assistive technology
+    // one grid per row, the name of the row as a small heading above it (#130)
     $('s-motif').innerHTML = MOTIF_ROWS.map((line_, i) => `<p class="motifRow" id="s-motif-z${i}">${line_.name}</p><div class="btns" role="group" aria-labelledby="s-motif-z${i}">${
       line_.motifs.map((k) => `<button class="pgb motifB" type="button" data-motif="${k}" aria-pressed="false" aria-label="${MOTIFS[k].name}, ${t('Eigensymmetrie', 'symmetry')} ${MOTIFS[k].symmetry}" data-tip="${MOTIFS[k].name} (${MOTIFS[k].symmetry})">${motifSymbol(k, 'var(--mf)', 'var(--paper)')}</button>`).join('')
     }</div>`).join('');
-    // Gruppenwahl im Entwurf: Knöpfe je Kristallsystem wie in „Ebenengruppen“
+    // choice of group in the design: buttons per crystal system as in “plane groups”
     $('e-picker').innerHTML = [...new Set(PLANE_GROUPS.map((d) => d.system))].map((sys) => `<div class="sysrow"><span class="sys">${SYSTEMS[sys].name}</span><div class="btns">${
       PLANE_GROUPS.filter((d) => d.system === sys).map((d) => `<button class="pgb" type="button" data-g="${d.symbol}" aria-pressed="false" data-tip="${t(`Nr. ${d.no}, Punktgruppe ${d.pointGroup}. Passt das Gitter nicht zum Kristallsystem, gilt dessen Startgitter.`, `No. ${d.no}, point group ${d.pointGroup}. If the lattice does not fit the crystal system, the start lattice of the system is used.`)}">${symbolHTML(d.symbol)}</button>`).join('')
     }</div></div>`).join('');
     $('s-color').innerHTML = COLOR_NAMES.map((n, i) => `<button type="button" data-color="${i}" aria-pressed="false" aria-label="${n}" data-tip="${n}"><i class="sw"></i></button>`).join('');
   }
 
-  /** Das gewählte Bild (mit festgehaltener Gruppe) bzw. Motiv, sonst null. */
+  /** The chosen image (with fixed group) or motif, otherwise null. */
   function selectedImage(): BasisEntry | null {
     if (selected === null || !construction().basis[selected]) return null;
     const g = fixedG();
-    return g ? imageBelow(g.all[selectedOp], metric(construction()), construction().basis[selected]) : construction().basis[selected];
+    return g ? imageUnder(g.all[selectedOp], metric(construction()), construction().basis[selected]) : construction().basis[selected];
   }
-  /** Was die Regler zeigen: das gewählte Bild bzw. Motiv oder die Vorlage für „Hinzufügen“. */
+  /** What the sliders show: the chosen image or motif or the template for “add”. */
   const target_ = (): BasisEntry | Template => selectedImage() ?? fresh_;
   /**
-   * Eine Änderung an dem, was die Regler zeigen. Im Entwurf wird das gewählte Bild geändert und
-   * über die Umkehroperation zum Vertreter zurückgerechnet; die Lage des Vertreters bleibt.
+   * A change to what the sliders show. In the design the chosen image is changed and calculated back to the
+   * representative via the inverse operation; the position of the representative stays.
  */
   function change(modification: (e: BasisEntry | Template) => void) {
     const g = fixedG();
@@ -147,10 +146,10 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     const b = (selectedImage() as BasisEntry);
     modification(b);
     construction().basis[selected] = { ...representativeOf(g.all[selectedOp], metric(construction()), b), p: construction().basis[selected].p };
-    // fallen Bilder durch die Änderung zusammen, bleibt das gezeichnete gewählt (Review PR #144)
+    // if images coincide because of the change, the drawn one stays chosen (review PR #144)
     selectedOp = visibleOp(g, metric(construction()), construction().basis[selected], selectedOp);
   }
-  /** Nummer des gewählten Bildes in der gezeichneten Liste (für die Markierung) oder null. */
+  /** number of the chosen image in the drawn list (for the mark) or null. */
   const selectedDrawn = () => {
     if (selected === null) return null;
     const i = motifs().findIndex((m) => m.k === selected && m.op === (fixedG() ? selectedOp : 0));
@@ -158,11 +157,11 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
   };
 
   function reconcile() {
-    // Wechsel der Modi (Tab, Link, Erste Schritte): die Nummern der Auswahl gelten im anderen Modus nicht
+    // change of mode (tab, link, first steps): the numbers of the selection do not apply in the other mode
     if (z.mode !== modeOld) {
       modeOld = z.mode; clearSelection(); stroke = null; erasePlace = null;
       if (!isDesign() && (tool === 'draw' || tool === 'erase')) tool = 'shift';
-      if (isDesign() && !en().basis.length) tool = 'add'; // ein leerer Entwurf braucht als Erstes ein Motiv
+      if (isDesign() && !en().basis.length) tool = 'add'; // an empty design needs a motif first
     }
     const g0 = fixedG();
     if (g0 && selectedOp >= g0.all.length) selectedOp = 0;
@@ -200,8 +199,8 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     const angle = ((e.angle ?? 0) % 360 + 360) % 360;
     input_('s-angle').value = String(angle);
     $('s-angle-out').textContent = `${decimal(angle, 1, { shorten: true })}°`;
-    // Eigenschaften, die das Motiv nicht hat, fehlen (Leitfaden Abschn. 5.2, #130): „Gespiegelt“ nur bei chiralen
-    // Motiven (das Spiegelbild eines achiralen wäre dasselbe), „Mit Fuge“ nur beim Ziegel
+    // properties that the motif does not have are missing (shared guide §5.2, #130): “Mirrored” only for chiral motifs
+    // (the mirror image of an achiral one would be the same), “With joint” only for the brick
     input_('s-mirror').checked = Boolean(e.mirror);
     $('row-mirror').hidden = !chiral(e.motif);
     input_('s-joint').checked = Boolean(e.joint);
@@ -221,57 +220,58 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     }
     $('s-ba-out').textContent = decimal(s.ba, 2);
     $('s-gamma-out').textContent = `${decimal(s.gamma, 1)}°`;
-    // im Entwurf folgt das Gitter dem Kristallsystem der Gruppe: nur die freien Parameter (wie in „Ebenengruppen“)
+    // in the design the lattice follows the crystal system of the group: only the free parameters (as in “plane
+    // groups”)
     const free = isDesign() ? FREE[planeGroup(en().group).system] : ['ba', 'gamma'];
     input_('s-ba').disabled = !free.includes('ba');
     input_('s-gamma').disabled = !free.includes('gamma');
-    // nur der Grund in einem Halbsatz, wenn ein Regler gesperrt ist (Erklärung im ⓘ, Leitfaden Abschn. 5.2, #162)
+    // only the reason in a half sentence if a slider is locked (explanation in the ⓘ, shared guide §5.2, #162)
     $('s-lattice-hint').innerHTML = isDesign() ? LATTICE_FIXED[planeGroup(en().group).system] : '';
     if (isDesign()) syncGroup(); else syncNext();
   }
 
-  // ---------------------------------------------------------------- Gruppe, Übergang
-  /** Übergang aus „Gitter und Basis“ mit der bestimmten Gruppe (orbits.ts). */
+  // ---------------------------------------------------------------- group, transition
+  /** Transition from “lattice and basis” with the determined group (orbits.ts). */
   const adoption = () => { const s0 = shown(); return adoptionFrom(s0, structureSymmetry(s0), STRUCTURE_RANGE, BASIS_LIMIT); };
-  /** Wahl einer Gruppe im Entwurf (orbits.ts): null, wenn die Grenze überschritten würde. */
+  /** Choice of a group in the design (orbits.ts): null if the limit would be exceeded. */
   const toGroup = (sym: string) => switchGroup(en(), sym, BASIS_LIMIT);
-  /** Auswahl zurücksetzen (die Nummern der Basis ändern sich). */
+  /** Reset the selection (the numbers of the basis change). */
   const clearSelection = () => { selected = null; selectedOp = 0; };
-  /** Zeichnen und Radieren: nur im Entwurf. */
+  /** drawing and erasing: only in the design. */
   const draws = () => isDesign() && (tool === 'draw' || tool === 'erase');
   const pointsDrawn = () => en().strokes.reduce((n, st) => n + st.points.length, 0);
-  /** Verlauf des Modus, in dem man ist; neu, wenn das Zustandsobjekt ersetzt wurde. */
+  /** History of the mode you are in; new if the state object was replaced. */
   const history_ = () => {
     const v = histories[isDesign() ? 'design' : 'structure'];
     if (v.from !== construction()) { v.from = construction(); v.steps = []; }
     return v.steps;
   };
   /**
-   * Basis und Striche des Modus als Text (für Vergleich und Wiederherstellen), die Felder eines Motivs sortiert: aendern()
-   * baut einen Eintrag im Entwurf neu auf, eine Änderung ohne Wirkung wäre sonst ein Schritt (Review PR #158).
+   * Basis and strokes of the mode as text (for comparison and restoring), the fields of a motif sorted: change()
+   * builds an entry in the design anew, a change without effect would otherwise be a step (review PR #158).
    */
   const snapshot = () => JSON.stringify({
     basis: construction().basis.map((e) => Object.fromEntries(Object.entries(e).sort(([a], [b]) => (a < b ? -1 : 1)))),
     strokes: isDesign() ? en().strokes : [],
   });
-  /** Eine Handlung beginnt: Stand davor merken (einmal, auch wenn ein Regler viele Schritte meldet). */
+  /** An action begins: remember the state before it (once, even if a slider reports many steps). */
   const begin = () => { if (!opened) { history_(); opened = { snapshot: snapshot(), from: construction() }; } };
-  /** Die Handlung ist abgeschlossen: hat sich etwas geändert, ist der Stand davor ein Schritt im Verlauf. */
+  /** The action is completed: if something has changed, the state before it is a step in the history. */
   const finish = () => {
     if (!opened) return;
     const o = opened; opened = null;
     if (o.from !== construction() || o.snapshot === snapshot()) return;
     const v = history_(); v.push(o.snapshot); if (v.length > HISTORY_LIMIT) v.shift();
   };
-  /** Eine Handlung auf einmal (Knöpfe, Auswahl). */
+  /** An action all at once (buttons, selection). */
   const action = (f: () => void) => { begin(); f(); finish(); };
-  /** Radius des Radierers in Pixeln der Tafel (520 breit). */
+  /** Radius of the eraser in pixels of the panel (520 wide). */
   const ERASE_PX = 12;
 
   /**
-   * Zwischenspeicher für weiterAbgleichen(): Der Übergang hängt nur von der Struktur ab. Er kostet eine Reduktion auf
-   * Vertreter; neu gerechnet wird erst, wenn die Struktur einen Moment ruht (beim Ziehen und an Reglern sonst bei jedem
-   * Schritt). Bis dahin gilt der alte Wert; der Knopf prüft beim Klick ohnehin neu.
+   * Cache for syncNext(): the transition depends only on the structure. It costs a reduction to representatives; it is
+   * recalculated only when the structure rests for a moment (otherwise when dragging and at sliders at every step).
+   * Until then the old value applies; the button checks anew on the click anyway.
  */
   let flag_: { key_: string, ue: ReturnType<typeof adoption> } | null = null;
   let flagTimer: ReturnType<typeof setTimeout> | null = null;
@@ -279,16 +279,16 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
   const flagCompute = () => { flag_ = { key_: flagKey(), ue: adoption() }; };
 
   /**
-   * Übergang „In ‚Muster entwerfen‘ weiterbearbeiten“ in den Kenndaten bei der bestimmten Gruppe (Leitfaden Abschn. 5.1,
-   * #162): Stand aus weiterAbgleichen(), gezeichnet von weiterHTML() mit den Kenndaten.
+   * Transition “continue in ‘design a pattern’” in the key data for the determined group (shared guide §5.1, #162):
+   * state from syncNext(), drawn by nextHTML() with the key data.
    */
   let next_ = { locked: true, text: '', note_: '' };
-  /** Knopf und Hinweis (Grund, wenn gesperrt, sonst die Folge) für die Kenndaten. */
+  /** Button and note (reason if locked, otherwise the consequence) for the key data. */
   const nextHTML = () => ({
     button: `<button class="linkbtn" type="button" id="s-next"${next_.locked ? ' disabled' : ''}>${next_.text}</button>`,
     note_: `<p class="hintline next" id="s-next-hint">${next_.note_}</p>`,
   });
-  /** Knopf und Hinweis in den Kenndaten nachführen, ohne sie neu zu zeichnen (nach der verzögerten Rechnung). */
+  /** Update button and note in the key data without redrawing them (after the delayed calculation). */
   function showNext() {
     const k = document.getElementById('s-next');
     if (!(k instanceof HTMLButtonElement)) return;
@@ -298,7 +298,7 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     const h = document.getElementById('s-next-hint');
     if (h) h.innerHTML = next_.note_;
   }
-  /** „Gitter und Basis“: Stand des Übergangs mit dem Grund, wenn er gesperrt ist (Leitfaden Abschn. 5.2). */
+  /** “Lattice and basis”: state of the transition with the reason if it is locked (shared guide §5.2). */
   function syncNext() {
     if (!flag_) flagCompute();
     else if (flag_.key_ !== flagKey() && !move_) {
@@ -306,9 +306,9 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
       flagTimer = setTimeout(() => { flagTimer = null; if (!move_ && z.mode === 'structure') { flagCompute(); syncNext(); } }, 150);
     }
     const m = (flag_ as NonNullable<typeof flag_>);
-    const r = structureSymmetry(shown()); // aus dem Zwischenspeicher der Bestimmung (dieselbe wie für die Tafel)
+    const r = structureSymmetry(shown()); // from the cache of the determination (the same as for the panel)
     const reason = 'reason' in m.ue ? m.ue.reason : '';
-    // der bisherige Entwurf geht verloren, auch wenn er nur Striche hat
+    // the previous design is lost, even if it only has strokes
     const alt = en().basis.length; const strokes = en().strokes.length;
     const content = [alt ? `${alt} ${alt === 1 ? t('Bahn', 'orbit') : t('Bahnen', 'orbits')}` : '', strokes ? `${strokes} ${strokes === 1 ? t('Strich', 'stroke') : t('Striche', 'strokes')}` : ''].filter(Boolean).join(t(' und ', ' and '));
     next_ = {
@@ -318,14 +318,14 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     };
     showNext();
   }
-  /** Werkzeug Radieren und „Alle Striche löschen“ (nur im Entwurf): gesperrt, solange es keine Striche gibt. */
+  /** tool erase and “delete all strokes” (only in the design): locked as long as there are no strokes. */
   function syncStroke() {
     const n = en().strokes.length;
     button('s-tool-erase').disabled = !n && tool !== 'erase';
     button('strokes-remove').disabled = !n;
   }
 
-  /** „Muster entwerfen“: Gruppenwahl; gesperrt, wo die Grenze überschritten würde (mit Grund). */
+  /** “Design a pattern”: choice of group; locked where the limit would be exceeded (with reason). */
   function syncGroup() {
     let limit = false;
     elements('#e-picker .pgb', HTMLButtonElement).forEach((b) => {
@@ -338,20 +338,20 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     $('e-picker-hint').textContent = limit ? t(`Gesperrt: Gruppen mit mehr als ${BASIS_LIMIT} Bildern.`, `Locked: groups with more than ${BASIS_LIMIT} images.`) : '';
   }
 
-  // ---------------------------------------------------------------- Zeichnen
+  // ---------------------------------------------------------------- drawing
   function legend(f: Colors, r: Determination | null) {
     const items = [];
-    // Anzeigen des Modus; im Entwurf ist die Zelle die konventionelle (kein Paar gegebene/konventionelle Zelle)
+    // displays of the mode; in the design the cell is the conventional one (no pair of given/conventional cell)
     const num = isDesign() ? { elements: en().elements, cell: false, au: en().au } : st();
     items.push(`<span class="lg"><svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.line}" stroke-width="2"/></svg><span>${isDesign() ? t('Zelle', 'Cell') : t('gegebene Zelle', 'given cell')} <i>a</i>, <i>b</i></span></span>`);
     if (r && num.cell) items.push(t(`<span class="lg"><svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.accent}" stroke-width="2.6"/></svg><span>konventionelle Zelle <i>a</i>′, <i>b</i>′</span></span>`, `<span class="lg"><svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.accent}" stroke-width="2.6"/></svg><span>conventional cell <i>a</i>′, <i>b</i>′</span></span>`));
     if (r && num.elements) {
       const g = group(r.symbol);
       const el = elementsInRange(g, 1);
-      /** Farbe der Drehpunkte: die der ersten Position, wenn nach Blickrichtung gefärbt wird. */
+      /** colour of the rotation points: that of the first position if coloured by viewing direction. */
       const color1 = z.colors ? f.dir[0] : f.ink;
       for (const n of [...new Set(el.rotationPoints.map((d) => d.n))].sort()) items.push(t(`<span class="lg"><svg class="sym-icon" width="22" height="22" viewBox="0 0 22 22">${rotSymbol(n, [11, 11], color1, f.paper)}</svg>${n}-zähliger Drehpunkt</span>`, `<span class="lg"><svg class="sym-icon" width="22" height="22" viewBox="0 0 22 22">${rotSymbol(n, [11, 11], color1, f.paper)}</svg>${n}-fold rotation point</span>`));
-      const kinds = new Set(el.lines.map((l) => l.art));
+      const kinds = new Set(el.lines.map((l) => l.kind));
       const line = (dash: boolean) => `<svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.ink}" stroke-width="${dash ? 2 : 2.8}" ${dash ? 'stroke-dasharray="6 4"' : 'stroke-linecap="round"'}/></svg>`;
       if (kinds.has('mirror')) items.push(t(`<span class="lg">${line(false)}Spiegellinie</span>`, `<span class="lg">${line(false)}mirror line</span>`));
       if (kinds.has('glide')) items.push(t(`<span class="lg">${line(true)}Gleitspiegellinie</span>`, `<span class="lg">${line(true)}glide line</span>`));
@@ -362,7 +362,7 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
       items.push(t(`<span class="lg"><i class="sw" style="background:${f.upper}"></i>asymmetrische Einheit mit Bildern, gleiche Händigkeit</span>`, `<span class="lg"><i class="sw" style="background:${f.upper}"></i>asymmetric unit with images, same handedness</span>`));
       if (group(r.symbol).all.some((o) => o.R[0][0] * o.R[1][1] - o.R[0][1] * o.R[1][0] < 0)) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2}"></i>Spiegelbild</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2}"></i>mirror image</span>`));
     }
-    // was ein Tippen auf die Zeichnung tut, und der Grund, wenn es nichts tut (Leitfaden Abschn. 5.1, #130)
+    // what a tap on the drawing does, and the reason if it does nothing (shared guide §5.1, #130)
     const full = isDesign() && pointsDrawn() >= STROKE_LIMIT - 50;
     items.push(draws() ? `<span class="lg hint">${tool === 'draw' ? t('Ziehen: Strich zeichnen', 'Drag: draw a stroke') : t('Über Striche ziehen: radieren', 'Drag over strokes: erase')}${full ? t('; die Zeichnung ist fast voll', '; the drawing is almost full') : ''}</span>`
       : tool === 'add'
@@ -374,8 +374,8 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
 
   function draw({ onlyA = false }: { onlyA?: boolean } = {}) {
     const f = colors();
-    const gz = shown(); // Bahnen einmal ausschreiben, für beide Tafeln und die Kenndaten
-    const given = selectedGroup(); // im Entwurf die gewählte Gruppe, sonst wird bestimmt
+    const gz = shown(); // write out the orbits once, for both panels and the key data
+    const given = selectedGroup(); // in the design the chosen group, otherwise it is determined
     const a = structurePanelA(gz, displayA(gz.basis), f, selectedDrawn(), fixed, given);
     view = a.view;
     const r = a.result;
@@ -390,8 +390,8 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     if (!isDesign()) showNext();
   }
 
-  // ---------------------------------------------------------------- Zeiger
-  /** Einrasten auf Vielfache von 1/12 der gegebenen Zelle (je Koordinate, mit Toleranz in Pixeln). */
+  // ---------------------------------------------------------------- pointer
+  /** Snap to multiples of 1/12 of the given cell (per coordinate, with tolerance in pixels). */
   function snapTo(p: Vec2): Vec2 {
     if (!z.snap || !view) return p;
     const M = metric(construction());
@@ -399,8 +399,8 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     return (p.map((v) => { const r = Math.round(v * 12) / 12; return Math.abs(v - r) < tol ? r : v; }) as Vec2);
   }
   /**
-   * Lage eines Vertreters einrasten: im Entwurf zuerst auf spezielle Lagen (Toleranz in Pixeln wie
-   * im Modus „Ebenengruppen“), sonst auf das 1/12-Raster.
+   * Snap the position of a representative: in the design first to special positions (tolerance in pixels as in the
+   * mode “plane groups”), otherwise to the 1/12 grid.
  */
   function snapRepresentative(p: Vec2): Vec2 {
     const g = fixedG();
@@ -411,8 +411,8 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     return l.general ? snapTo(p) : [l.point[0] + Math.round(p[0] - l.point[0]), l.point[1] + Math.round(p[1] - l.point[1])];
   }
   /**
-   * Motiv unter dem Zeiger (alle Gitterbilder in Tafel A): { k, op, bild } oder null; k und op wie in motive().
-   * Nur mit einer Ansicht aufgerufen.
+   * Motif below the pointer (all lattice images in panel A): { k, op, image } or null; k and op as in motifs(). Only
+   * called with a view.
  */
   function hit(q: Vec2): { d: number, k: number, op: number, image: Vec2 } | null {
     const A = (view as View);
@@ -428,19 +428,19 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
         if (d < r && (!best || d < best.d)) best = { d, k, op, image: p };
       }
     });
-    return (best as { d: number, k: number, op: number, image: Vec2 } | null); // im forEach gesetzt
+    return (best as { d: number, k: number, op: number, image: Vec2 } | null); // set in the forEach
   }
 
-  /** Touch: nur dann das Scrollen verhindern, wenn ein Motiv gezogen oder gesetzt wird. */
+  /** touch: prevent scrolling only if a motif is dragged or placed. */
   function touchstart(e: TouchEvent) {
     if (!view) return;
-    // mit Zoom verschiebt ein Finger ins Leere den Ausschnitt (zoom.ts), statt die Seite zu scrollen
-    if (tool === 'add' || draws() || z.zoomA > 1 || hit(svgPunkt(e.touches[0]))) e.preventDefault();
+    // with zoom one finger on an empty spot moves the section (zoom.ts) instead of scrolling the page
+    if (tool === 'add' || draws() || z.zoomA > 1 || hit(svgPoint(e.touches[0]))) e.preventDefault();
   }
-  /** @returns „leer“: ins Leere getippt (Werkzeug „Wählen und ziehen“) */
+  /** @returns 'empty': tapped on an empty spot (tool “select and drag”) */
   function down(e: PointerEvent): 'empty' | undefined {
     if (!view) return;
-    const q = svgPunkt(e);
+    const q = svgPoint(e);
     const p = view.fromImage(q);
     if (draws()) {
       if (tool === 'draw') {
@@ -470,7 +470,7 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
       move_ = { k: selected, op: 0, offset: [0, 0], moved: true };
     } else {
       const t = hit(q);
-      // ins Leere: Auswahl aufheben; Ziehen verschiebt dann den Ausschnitt (zoom.ts, #162)
+      // on an empty spot: cancel the selection; dragging then moves the section (zoom.ts, #162)
       if (!t) { clearSelection(); update(); return 'empty'; }
       selected = t.k; selectedOp = t.op;
       begin();
@@ -481,17 +481,18 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     update();
   }
   let frame = false;
-  /** Radieren an der Stelle q (Bildpunkt): jeder Strich verliert die überfahrenen Stücke und behält seine Farbe. */
+  /** Erase at the place q (image point): every stroke loses the pieces passed over and keeps its colour. */
   function eraseOn(q: Vec2) {
     const A = ((fixed ?? view) as View);
     erasePlace = q;
     const g = group(en().group); const M = metric(en());
     const p = A.fromImage(q);
     const erased = en().strokes.flatMap((st) => erase([st.points], g, M, p, ERASE_PX / A.s).map((points) => ({ points, color: st.color })));
-    // Jeder Schnitt fügt Randpunkte hinzu: über der Grenze würde der Speicher beim Laden die ältesten Striche verwerfen, also nicht radieren
+    // Every cut adds boundary points: above the limit storage would discard the oldest strokes on loading, so do not
+    // erase
     if (erased.reduce((n, st) => n + st.points.length, 0) <= STROKE_LIMIT) en().strokes = erased;
   }
-  /** Tafel A beim Zeichnen oder Radieren mit dem nächsten Bild neu zeichnen (das Muster folgt am Ende des Strichs). */
+  /** redraw panel A with the next frame while drawing or erasing (the pattern follows at the end of the stroke). */
   function follow() {
     if (frame) return;
     frame = true;
@@ -499,23 +500,24 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
   }
   function move(e: PointerEvent) {
     if (stroke) {
-      const p = (fixed as View).fromImage(svgPunkt(e));
+      const p = (fixed as View).fromImage(svgPoint(e));
       const q = stroke.points[stroke.points.length - 1];
       if (Math.hypot(p[0] - q[0], p[1] - q[1]) >= 0.004 && pointsDrawn() < STROKE_LIMIT) { stroke.points.push(p); follow(); }
       return true;
     }
-    if (erasePlace) { eraseOn(svgPunkt(e)); follow(); return true; }
+    if (erasePlace) { eraseOn(svgPoint(e)); follow(); return true; }
     if (!move_) return false;
     move_.moved = true;
-    const p = (fixed as View).fromImage(svgPunkt(e)); // beim Ziehen eingefroren
+    const p = (fixed as View).fromImage(svgPoint(e)); // frozen while dragging
     const target_: Vec2 = [p[0] + move_.offset[0], p[1] + move_.offset[1]];
     const g = fixedG();
     if (g) {
-      // gezogen wird ein Bild; der Vertreter folgt über die Umkehroperation, die ganze Bahn mit
+      // an image is dragged; the representative follows via the inverse operation, and with it the whole orbit
       const e0 = construction().basis[move_.k];
-      const v = representativeOf(g.all[move_.op], metric(construction()), { ...imageBelow(g.all[move_.op], metric(construction()), e0), p: target_ });
+      const v = representativeOf(g.all[move_.op], metric(construction()), { ...imageUnder(g.all[move_.op], metric(construction()), e0), p: target_ });
       e0.p = snapRepresentative(v.p);
-      // auf einer speziellen Lage fallen Bilder zusammen (dann ist nur eines gezeichnet): die Auswahl zeigt dieses (gezogen wird weiter über zug.op)
+      // on a special position images coincide (then only one is drawn): the selection shows this one (dragging
+      // continues via move_.op)
       selectedOp = visibleOp(g, metric(construction()), e0, move_.op);
     } else construction().basis[move_.k].p = snapTo(target_);
     follow();
@@ -535,7 +537,8 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     }
     if (!move_) return false;
     const e = construction().basis[move_.k];
-    // in die Zelle, aber nur nach einer Bewegung: ein Klick zum Wählen ändert nichts (Lagen der Vorgaben liegen auch ausserhalb)
+    // into the cell, but only after a movement: a click to select changes nothing (positions of the presets also lie
+    // outside)
     if (move_.moved) e.p = (e.p.map((v) => (Math.abs(v - Math.round(v)) < 1e-12 ? 0 : mod1(v))) as Vec2);
     const g = fixedG();
     if (g) selectedOp = visibleOp(g, metric(construction()), e, move_.op);
@@ -545,7 +548,7 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     return true;
   }
 
-  // ---------------------------------------------------------------- Ereignisse
+  // ---------------------------------------------------------------- events
   function init() {
     build();
     modes = modeTabs(element('.tabs'), $('content'));
@@ -573,11 +576,11 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     }
     $('tool-snap').addEventListener('click', () => { z.snap = !z.snap; update(); });
     $('s-tool-shift').addEventListener('click', () => { tool = 'shift'; update(); });
-    // Zeichnen und Radieren schliessen sich mit Hinzufügen und Wählen aus; die Auswahl wird aufgehoben (Leitfaden Abschn. 5.2)
+    // drawing and erasing exclude adding and selecting; the selection is cancelled (shared guide §5.2)
     for (const [id, w] of ([['s-tool-draw', 'draw'], ['s-tool-erase', 'erase']] as [string, 'draw' | 'erase'][])) {
       $(id).addEventListener('click', () => { tool = tool === w ? 'shift' : w; clearSelection(); update(); });
     }
-    // Handlungen auf der Zeichnung (Leitfaden Abschn. 5.2): Rückgängig, Löschen; gesperrt, solange es nichts zu tun gibt
+    // actions on the drawing (shared guide §5.2): undo, delete; locked as long as there is nothing to do
     $('undo').addEventListener('click', () => {
       opened = null;
       const alt = history_().pop();
@@ -586,19 +589,19 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
       construction().basis = s.basis;
       if (isDesign()) en().strokes = s.strokes;
       clearSelection();
-      if (isDesign() && !en().basis.length && !draws()) tool = 'add'; // wie „Entfernen“ des letzten Motivs
+      if (isDesign() && !en().basis.length && !draws()) tool = 'add'; // like “remove” of the last motif
       update();
     });
     $('motifs-remove').addEventListener('click', () => {
       action(() => { construction().basis = []; });
       clearSelection();
-      if (isDesign()) tool = 'add'; // wie beim Öffnen eines leeren Entwurfs
+      if (isDesign()) tool = 'add'; // as when opening an empty design
       update();
     });
     $('strokes-remove').addEventListener('click', () => { action(() => { en().strokes = []; }); update(); });
     $('s-tool-add').addEventListener('click', () => {
       tool = tool === 'add' ? 'shift' : 'add';
-      // die Vorlage übernimmt das gewählte Motiv
+      // the template takes over the chosen motif
       if (tool === 'add' && selected !== null) {
         const e = (selectedImage() as BasisEntry);
         fresh_ = { motif: e.motif, color: e.color ?? 0, angle: e.angle ?? degrees(0), size: e.size ?? null, ...(e.mirror ? { mirror: (true as const) } : {}), ...(e.joint ? { joint: (true as const) } : {}) };
@@ -612,9 +615,9 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
       action(() => change((e) => {
         e.motif = (b.dataset.motif as string);
         if (e === fresh_) fresh_.size = null; else delete (e as BasisEntry).size;
-        // ein achirales Motiv ist gespiegelt dasselbe: das Feld entfällt (GUIDE.md, „Motive“)
+        // an achiral motif is the same when mirrored: the field is dropped (GUIDE.md, “Motifs”)
         if (!chiral(e.motif)) delete e.mirror;
-        if (!hasJoint(e.motif)) delete e.joint; // ohne Fuge-Motiv gibt es nichts, was ruhen könnte
+        if (!hasJoint(e.motif)) delete e.joint; // without a motif with joint there is nothing that could rest
       }));
       update();
     });
@@ -629,9 +632,10 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     $('s-angle').addEventListener('keydown', () => { angleWithPointer = false; });
     $('s-angle').addEventListener('input', () => {
       let w = Number(input_('s-angle').value);
-      // Einrasten auf 15° nur beim Ziehen mit dem Zeiger: Pfeiltasten (±1°) sprängen sonst zurück (Leitfaden 5.4, Review PR #158)
+      // snap to 15° only when dragging with the pointer: arrow keys (±1°) would otherwise jump back (guide 5.4, review
+      // PR #158)
       if (z.snap && angleWithPointer) { const r = Math.round(w / 15) * 15; if (Math.abs(w - r) < 2.5) w = r; }
-      begin(); // ein Schritt im Verlauf je Bewegung des Reglers (bis change)
+      begin(); // one step in the history per movement of the slider (until change)
       change((e) => { e.angle = degrees(w % 360); });
       update();
     });
@@ -651,7 +655,7 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
       const k = selected;
       action(() => { construction().basis.splice(k, 1); });
       clearSelection();
-      if (isDesign() && !en().basis.length) tool = 'add'; // wie beim Öffnen eines leeren Entwurfs
+      if (isDesign() && !en().basis.length) tool = 'add'; // as when opening an empty design
       update();
     });
     for (const k of (['ba', 'gamma'] as ('ba' | 'gamma')[])) {
@@ -668,21 +672,21 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
       Object.assign(st(), { ba, gamma });
       update();
     });
-    // Entwurf: andere Gruppe wählen (die Vertreter bleiben; die Auswahl zeigt wieder den Vertreter selbst)
+    // design: choose another group (the representatives stay; the selection shows the representative itself again)
     $('e-picker').addEventListener('click', (ev) => {
       const b = ((ev.target as Element).closest('.pgb') as HTMLButtonElement | null);
       if (!b || b.disabled || b.dataset.g === en().group) return;
       const newS = toGroup((b.dataset.g as string));
       if (!newS) return;
       Object.assign(en(), newS); selectedOp = 0; conversion = null;
-      // Der Verlauf bleibt (auch für die Striche); verworfen werden nur Stände, die unter der neuen Gruppe die Grenze der
-      // Bilder überschritten (Thomas, 12.11.2026)
+      // the history stays (also for the strokes); only states are discarded that exceed the limit of images under the
+      // new group (Thomas, 12.11.2026)
       opened = null;
       histories.design.steps = histories.design.steps.filter((st) => JSON.parse(st).basis.length * orbitWeight(en().group) <= BASIS_LIMIT);
       update();
     });
-    // Übergang: die Struktur mit der bestimmten Gruppe einmal in den Entwurf übernehmen, der bisherige Entwurf geht verloren
-    // (Knopf in den Kenndaten, die bei jedem Zeichnen neu entstehen: Klick über das umgebende Element)
+    // transition: adopt the structure with the determined group once into the design, the previous design is lost
+    // (button in the key data, which are created anew at every drawing: click via the surrounding element)
     $('info').addEventListener('click', (e) => {
       if (!(e.target instanceof Element) || !e.target.closest('#s-next') || z.mode !== 'structure') return;
       const u = adoption();
@@ -690,15 +694,15 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
       z.design = { ...u.structure, strokes: [], elements: en().elements, au: en().au, bonds: st().bonds };
       conversion = u.conversion; z.mode = 'design'; tool = 'shift';
       update();
-      button('tab-design').focus(); // der Knopf ist mit den Kenndaten verschwunden
+      button('tab-design').focus(); // the button has disappeared with the key data
     });
-    // Aus Link oder Speicher geöffnet mit Entwurf: nichts aufzuklappen; die Gruppenwahl steht offen in der Seitenleiste
+    // opened from link or storage with a design: nothing to open up; the choice of group is open in the side bar
   }
 
   /**
-   * Vorgabe laden wie über die Auswahl, Anzeigen behalten, ein Motiv wählen (Erste Schritte). Anders als
-   * die Auswahl bleibt das Symbol davor stehen, damit die Kenndaten die Änderung nennen.
-   * @param id Vorgabe @param k Index des gewählten Motivs
+   * Load a preset as via the selection, keep the displays, choose a motif (first steps). Unlike the selection the
+   * symbol before stays, so that the key data name the change.
+   * @param id preset @param k index of the chosen motif
  */
   function showPreset(id: string, k: number | null = null) {
     const alt = st();
@@ -707,17 +711,18 @@ export function structureUI({ z, colors: colors, update, svgPunkt, coarse, field
     tool = 'shift';
     selected = k; selectedOp = 0; conversion = null;
   }
-  /** Werkzeug über der Struktur setzen. */
+  /** Set the tool above the structure. */
   function setTool(w: 'shift' | 'add' | 'draw' | 'erase') { tool = w; if (w !== 'shift') clearSelection(); }
 
-  /** Tafel A oder B in den Farben f, ohne Markierung der Auswahl (Bildexport). */
+  /** Panel A or B in the colours f, without the mark of the selection (image export). */
   function image(f: Colors, panel: string) {
     const s = shown(); const r = selectedGroup();
     if (panel === 'b') return structurePanelB(s, f, r === undefined ? structureSymmetry(s) : r, z.zoomB, optionsB()).svg;
     return structurePanelA(s, displayA(s.basis), f, null, view, r).svg;
   }
 
-  /** Die Gruppe der gezeichneten Struktur: im Entwurf die gewählte, in „Gitter und Basis“ die bestimmte (null bei leerer Basis), aus dem Zwischenspeicher. */
+  /** The group of the drawn structure: in the design the chosen one, in “lattice and basis” the determined one (null
+   * for an empty basis), from the cache. */
   const determined = (): Determination | null => selectedGroup() ?? structureSymmetry(shown());
 
   return { init, reconcile, draw: draw, image: image, touchstart, down, move, up, showPreset, setTool, determined, viewA: () => view };

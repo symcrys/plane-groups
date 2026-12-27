@@ -1,78 +1,79 @@
-// Geführte Abläufe (Experimente, Erste Schritte, später die geführte Bestimmung, #87): je Schritt
-// Frage → Vermutung → Handlung → Beobachtung → Erklärung. Die App bleibt dabei normal bedienbar; die Handlung setzt
-// den Zustand über die Link-Adresse (Ausnahme: eine benannte Aktion der App). Vor der Handlung merkt sich der
-// Ablauf die Adresse; danach schaltet „Vorher/Nachher“ zwischen beiden um (#69).
-// Die Abläufe selbst sind Daten der App (Leitfaden Abschn. 9); Texte dürfen einfaches HTML enthalten (<i>, <b>,
-// <sub>), sie stammen aus der App und nicht aus Eingaben. pruefeAblaeufe() hilft den Tests der App.
-// Der Stand der Experimente wird wie der Fortschritt im Quiz gespeichert (#91, gleicher Aufbau wie in quiz-core.ts).
-// Ab GLIEDERN_AB Experimenten je Modus gliedert die Liste sie nach den Kapiteln des Skripts, wie im Quiz (#107), sofern
-// im Schnitt mindestens SCHNITT_AB Experimente auf ein Kapitel kommen.
+// Guided walkthroughs (experiments, first steps, later the guided determination, #87): per step question → guess →
+// action → observation → explanation. The app stays usable as normal; the action sets the state via the link address
+// (exception: a named action of the app). Before the action the walkthrough remembers the address; afterwards
+// “Before/After” switches between the two (#69).
+// The walkthroughs themselves are data of the app (shared guide §9); texts may contain simple HTML (<i>, <b>, <sub>),
+// they come from the app and not from input. checkWalkthroughs() helps the tests of the app.
+// The progress of the experiments is stored like the progress in the quiz (#91, same structure as in quiz-core.ts).
+// From GROUP_FROM experiments per mode on, the list groups them by the chapters of the notes, as in the quiz (#107),
+// provided that on average at least CUT_FROM experiments fall to one chapter.
 
 import { t } from './language.ts';
-import { emptyProgress, progressFrom, noteDown, priority } from './quiz-core.ts';
+import { emptyProgress, progressFrom, record, priority } from './quiz-core.ts';
 
 import type { Progress, Chapter } from './quiz-core.ts';
 
 /**
- * Handlung eines Schritts: Text des Knopfs und entweder eine Link-Adresse (`#…`, Regelfall, auch für die Hilfeseite)
- * oder der Name einer Aktion der App (für Bedienhandlungen, die nicht in der Adresse stehen).
+ * Action of a step: text of the button and either a link address (`#…`, the normal case, also for the help page) or
+ * the name of an action of the app (for operating actions that are not in the address).
  */
 export type Action = { text: string, hash?: string, act?: string };
 /**
- * Schritt. Drei Arten:
- * - Experiment: handlung, dazu meist vermutung (2–3 Antworten) mit richtig (Index der zutreffenden, nach der
- *   Beobachtung markiert, ohne Punkte). Mit Antworten ist die Handlung gesperrt, bis eine gewählt ist.
- * - Frage ohne Handlung: die Wahl beantwortet sie (z. B. Ja/Nein bei der Bestimmung); weiter führt je Antwort
- *   (Index als Schlüssel) zur id eines Schritts. Die Antwort lässt sich ändern.
- * - Text: nur frage (z. B. ein Ergebnis), dazu beobachtung oder erklaerung.
- * In einem Ablauf mit Verzweigung endet ein Schritt ohne weiter den Ablauf; sonst geht es der Reihe nach weiter.
- * skript: Anker im Skript (ohne #). Für die Hilfeseite (Erste Schritte, `help-page.ts`; in der App ohne Wirkung):
- * zeige = CSS-Selektor des Bedienelements, das das Bild des Schritts markiert; bild = Link-Adresse des Zustands im
- * Bild, wo er nicht aus den Adressen der vorigen Schritte folgt (z. B. nach einer Aktion); vorher = Bedienhandlungen
- * vor dem Bild für einen Zustand, der nicht in der Adresse steht (z. B. ein gewähltes Werkzeug, ein Strich).
+ * Step. Three kinds:
+ * - - experiment: action, usually with guess (2–3 answers) and correct (index of the right one, marked after the
+ *   observation, no points). With answers the action is locked until one is chosen.
+ * - - question without an action: the choice answers it (e.g. yes/no in the determination); next leads per answer
+ *   (index as key) to the id of a step. The answer can be changed.
+ * - text: only question (e.g. a result), plus observation or explanation.
+ * In a walkthrough with branches a step without next ends the walkthrough; otherwise it goes on in order.
+ * notes: anchor in the notes (without #). For the help page (first steps, `help-page.ts`; no effect in the app): showIt
+ * = CSS selector of the control that the image of the step marks; image = link address of the state in the image where
+ * it does not follow from the addresses of the previous steps (e.g. after an action); previous = operating actions
+ * before the image for a state that is not in the address (e.g. a selected tool, a stroke).
  */
 export type ImageAction = { click: string } | { drag: string, points: [number, number][] };
 export type Step = { id?: string, question: string, guess?: string[], correct?: number, action?: Action,
   observation?: string, explanation?: string, notes?: string, next?: Record<string, string>, showIt?: string,
   image?: string, previous?: ImageAction[] };
 /**
- * Ablauf (Lernexperiment) mit festen Schritten. modus: Modus der App, in dem er angeboten wird. kapitel: Nummer des
- * Kapitels im Skript wie im Quiz (`nr` in `Kapitel`), nach dem die Liste gliedert (#107). variante: bei einem aus
- * einem erzeugten Experiment gebildeten Ablauf dessen Parameter (setzt ablaufKarte).
+ * Walkthrough (learning experiment) with fixed steps. mode: mode of the app in which it is offered. chapter: number of
+ * the chapter in the notes as in the quiz (`no` in `Chapter`) by which the list is grouped (#107). variant: for a
+ * walkthrough formed from a generated experiment, its parameter (set by walkthroughCard).
  */
 export type Walkthrough = { id: string, mode?: string, chapter?: number, title: string, steps: Step[], variant?: string };
 /**
- * Erzeugtes Experiment (#92, wie ein Generator im Quiz): params() liefert die Parameter, make(p) die Schritte zu
- * einem Parameter. Es bietet am Ende „Neue Aufgabe“ an; sein Stand steht unter `<id>:<parameter>`. kapitel wie bei Ablauf.
+ * Generated experiment (#92, like a generator in the quiz): params() gives the parameters, make(p) the steps for one
+ * parameter. At the end it offers “New task”; its progress is stored under `<id>:<parameter>`. chapter as for
+ * Walkthrough.
  */
 export type Generated = { id: string, mode?: string, chapter?: number, title: string, params: () => string[], make: (p: string) => Step[] };
-/** Eintrag der Karte: fester oder erzeugter Ablauf. */
+/** Entry of the card: fixed or generated walkthrough. */
 export type Experiment = Walkthrough | Generated;
 /**
- * Stand eines laufenden Ablaufs. weg: Indizes der besuchten Schritte (für „Zurück“), gewaehlt: Antwort je
- * Schrittindex, erste: Antwort, die bei der Auflösung galt (zählt für das Ergebnis, auch wenn sie danach geändert
- * wird), gezeigt: Schritte, deren Beobachtung sichtbar ist, vorher/nachher: Adressen um die Handlung,
- * zurueck: Adresse beim Umschalten auf „Vorher“ (dorthin führt „Nachher“), vorherAktiv: „Vorher“ ist angewandt.
+ * State of a running walkthrough. way: indices of the steps visited (for “Back”), selected: answer per step index,
+ * firstOne: answer that counted when it was resolved (it counts for the result, even if changed afterwards), shown:
+ * steps whose observation is visible, previous/later_: addresses around the action, back: address when switching to
+ * “Before” (“After” leads there), previouslyActive: “Before” is applied.
  */
 export type Snapshot = { walkthrough: Walkthrough, way: number[], selected: Record<number, number>, firstOne: Record<number, number>, shown: Set<number>,
   previous: Record<number, string>, later_: Record<number, string>, back: string | null, previouslyActive: boolean };
 
-/** Ab so vielen Experimenten eines Modus gliedert die Liste nach Kapiteln (Entscheidung Thomas, 9.11.2026, #107). */
+/** From this many experiments of a mode on, the list is grouped by chapters (decision of Thomas, 9.11.2026, #107). */
 export const GROUP_FROM = 6;
 /**
- * Gegliedert wird nur, wenn im Schnitt mindestens so viele Experimente auf eine Gruppe kommen (Entscheidung Thomas,
- * 15.11.2026): Viele Kapitel mit je einem Eintrag gliedern nichts. Gruppen zählen wie in nachKapitel (je Kapitel mit
- * Einträgen, dazu „Weitere“).
+ * Grouping only takes place if on average at least this many experiments fall to one group (decision of Thomas,
+ * 15.11.2026): many chapters with one entry each group nothing. Groups count as in byChapter (per chapter with
+ * entries, plus “More”).
  */
 export const CUT_FROM = 2;
 
 /**
- * Experimente eines Modus in Gruppen nach Kapitel (Liste in der App und auf der Hilfeseite): ab GLIEDERN_AB Einträgen
- * und mit Kapiteln je Kapitel eine Gruppe, in der Reihenfolge der Kapitel und darin der Daten; Einträge ohne bekanntes
- * Kapitel zuletzt in einer Gruppe ohne Kapitel („Weitere“). Kämen im Schnitt weniger als SCHNITT_AB Einträge auf eine
- * Gruppe, oder fehlen Kapitel bzw. Einträge, eine Gruppe ohne Kapitel mit allen Einträgen in der Reihenfolge der Daten.
- * Die Daten einer App stehen deshalb je Modus in der Reihenfolge der Kapitel (pruefeAblaeufe prüft es), damit die
- * Nummern gleich bleiben, ob die Liste flach oder gegliedert ist.
+ * Experiments of a mode in groups by chapter (list in the app and on the help page): from GROUP_FROM entries on and
+ * with chapters, one group per chapter, in the order of the chapters and within it of the data; entries without a
+ * known chapter come last in a group without a chapter (“More”). If on average fewer than CUT_FROM entries fell to a
+ * group, or chapters or entries are missing, one group without a chapter with all entries in the order of the data.
+ * The data of an app are therefore in the order of the chapters per mode (checkWalkthroughs checks it), so that the
+ * numbers stay the same whether the list is flat or grouped.
  */
 export function byChapter<T extends Experiment>(list: T[], chapter?: readonly Chapter[]): { chapter: Chapter | null, entryList: T[] }[] {
   if (!chapter?.length || list.length < GROUP_FROM) return [{ chapter: null, entryList: list }];
@@ -82,27 +83,27 @@ export function byChapter<T extends Experiment>(list: T[], chapter?: readonly Ch
   return list.length < CUT_FROM * all.length ? [{ chapter: null, entryList: list }] : all;
 }
 /**
- * Titel einer Gruppe (HTML): Nummer und Kurztitel wie in der Auswahl des Quiz, für Screenreader mit „Kapitel“ davor,
- * damit „5 17 Ebenengruppen“ nicht als Zahl gelesen wird. Ohne Kapitel „Weitere“.
+ * Title of a group (HTML): number and short title as in the selection of the quiz, preceded by “Chapter” for screen
+ * readers, so that “5 17 plane groups” is not read as a number. Without a chapter “More”.
  */
 export const chapterTitle = (k: Chapter | null) => (k ? t(`<span class="sr">Kapitel </span>${k.no} ${k.short}`, `<span class="sr">Chapter </span>${k.no} ${k.short}`) : t('Weitere', 'Other'));
 
-/** Index eines Schritts nach id. */
+/** Index of a step by id. */
 const indexOf_ = (a: Walkthrough, id: string) => a.steps.findIndex((s) => s.id === id);
-/** Hat der Ablauf Verzweigungen? */
+/** Does the walkthrough branch? */
 const branched = (a: Walkthrough) => a.steps.some((s) => s.next);
-/** Wird der Ablauf erzeugt? */
+/** Is the walkthrough generated? */
 export const generated = (a: Experiment): a is Generated => 'params' in a;
-/** Ablauf zu einem Parameter eines erzeugten Experiments. */
+/** Walkthrough for a parameter of a generated experiment. */
 export const variant = (a: Generated, p: string): Walkthrough => ({ id: a.id, mode: a.mode, title: a.title, variant: p, steps: a.make(p) });
-/** Schlüssel im Stand: id, bei erzeugten Abläufen id:parameter. */
+/** Key in the progress: id, for generated walkthroughs id:parameter. */
 export const key_ = (a: Walkthrough) => (a.variant === undefined ? a.id : `${a.id}:${a.variant}`);
-/** Art eines Schritts. */
-const art = (s: Step): 'experiment' | 'question' | 'text' => (s.action ? 'experiment' : s.guess ? 'question' : 'text');
+/** Kind of a step. */
+const kind = (s: Step): 'experiment' | 'question' | 'text' => (s.action ? 'experiment' : s.guess ? 'question' : 'text');
 
 /**
- * Nächster Schritt nach i (Index) oder -1 am Ende: bei Verzweigung nach der gewählten Antwort; in einem Ablauf mit
- * Verzweigung endet ein Schritt ohne weiter, sonst folgt der nächste.
+ * Next step after i (index) or -1 at the end: with a branch according to the chosen answer; in a walkthrough with
+ * branches a step without next ends it, otherwise the next one follows.
  */
 export function nextItem(a: Walkthrough, i: number, answer: number | undefined) {
   const s = a.steps[i];
@@ -112,13 +113,13 @@ export function nextItem(a: Walkthrough, i: number, answer: number | undefined) 
 }
 
 /**
- * Prüft Abläufe auf Fehler in den Daten, für die Tests der App. hashGueltig: Prüffunktion der App für eine
- * Link-Adresse (z. B. Rundlauf durch die Prüffunktion des Zustands), aktionen: Namen der Aktionen der App,
- * modi: Modi der App, anker: Anker im Skript, kapitel: Nummern der Kapitel (je ohne Angabe nicht geprüft). Mit
- * kapitel (`KAPITEL` der App) meldet sie unbekannte Kapitel, in einem Modus mit mindestens GLIEDERN_AB Experimenten
- * fehlende (#107), und Daten eines Modus, die nicht in der Reihenfolge der Kapitel stehen: Eine flache Liste zeigt sie
- * in der Reihenfolge der Daten, und die Nummern sollen gleich bleiben, wenn sie später gegliedert wird.
- * Rückgabe: Liste der Fehler (leer, wenn alles stimmt).
+ * Checks walkthroughs for errors in the data, for the tests of the app. hashValid: check function of the app for a
+ * link address (e.g. round trip through the check function of the state), acts: names of the actions of the app,
+ * modes: modes of the app, anchor: anchors in the notes, chapter: numbers of the chapters (each not checked if not
+ * given). With chapter (`CHAPTERS` of the app) it reports unknown chapters, in a mode with at least GROUP_FROM
+ * experiments missing ones (#107), and data of a mode that are not in the order of the chapters: a flat list shows
+ * them in the order of the data, and the numbers should stay the same when it is grouped later. Returns: list of
+ * errors (empty if everything is right).
  */
 export function checkWalkthroughs(walkthroughs: Experiment[], { hashValid = () => true, acts = [], modes: modes, anchor, chapter: chapter }: { hashValid?: (hash: string) => boolean, acts?: string[], modes?: string[], anchor?: string[], chapter?: readonly Chapter[] } = {}): string[] {
   const f: string[] = [];
@@ -126,62 +127,62 @@ export function checkWalkthroughs(walkthroughs: Experiment[], { hashValid = () =
   const numbers = chapter?.map((k) => k.no);
   const concrete: Walkthrough[] = [];
   for (const a of walkthroughs) {
-    if (ids.has(a.id)) f.push(`${a.id}: id doppelt`);
+    if (ids.has(a.id)) f.push(`${a.id}: duplicate id`);
     ids.add(a.id);
-    if (a.id.includes(':')) f.push(`${a.id}: id mit Doppelpunkt`);
-    if (modes && a.mode !== undefined && !modes.includes(a.mode)) f.push(`${a.id}: unbekannter Modus ${a.mode}`);
-    if (numbers && a.chapter !== undefined && !numbers.includes(a.chapter)) f.push(`${a.id}: unbekanntes Kapitel ${a.chapter}`);
+    if (a.id.includes(':')) f.push(`${a.id}: id contains a colon`);
+    if (modes && a.mode !== undefined && !modes.includes(a.mode)) f.push(`${a.id}: unknown mode ${a.mode}`);
+    if (numbers && a.chapter !== undefined && !numbers.includes(a.chapter)) f.push(`${a.id}: unknown chapter ${a.chapter}`);
     if (generated(a)) {
-      if ('steps' in a || typeof a.make !== 'function') { f.push(`${a.id}: erzeugt braucht params und make, keine schritte`); continue; }
+      if ('steps' in a || typeof a.make !== 'function') { f.push(`${a.id}: generated needs params and make, no steps`); continue; }
       const ps = a.params();
-      if (!ps.length) f.push(`${a.id}: keine Parameter`);
-      if (new Set(ps).size !== ps.length) f.push(`${a.id}: Parameter doppelt`);
+      if (!ps.length) f.push(`${a.id}: no parameters`);
+      if (new Set(ps).size !== ps.length) f.push(`${a.id}: duplicate parameters`);
       for (const p of ps) concrete.push({ ...variant(a, p), id: `${a.id}:${p}` });
-    } else if ('make' in a) f.push(`${a.id}: make ohne params`);
-    else if (!a.steps) f.push(`${a.id}: keine Schritte`);
+    } else if ('make' in a) f.push(`${a.id}: make without params`);
+    else if (!a.steps) f.push(`${a.id}: no steps`);
     else concrete.push(a);
   }
   if (chapter) {
-    // Modi wie in ablaufKarte: ein Experiment ohne Modus erscheint in jedem
+    // modes as in walkthroughCard: an experiment without a mode appears in every one
     const all = modes ?? [...new Set(walkthroughs.map((a) => a.mode).filter((m) => m !== undefined))];
     const without: Set<string> = new Set();
     for (const m of all.length ? all : [undefined]) {
       const inMode = walkthroughs.filter((a) => a.mode === undefined || a.mode === m);
       if (inMode.length >= GROUP_FROM) for (const a of inMode) if (a.chapter === undefined) without.add(a.id);
-      // Reihenfolge: je bekanntem Kapitel seine Stelle in kapitel, nie kleiner als beim Eintrag davor
+      // order: per known chapter its place in chapter, never smaller than for the entry before
       const spots = inMode.map((a) => ({ id: a.id, i: chapter.findIndex((k) => k.no === a.chapter) })).filter((x) => x.i >= 0);
       const wrong = spots.findIndex((x, j) => j > 0 && x.i < spots[j - 1].i);
-      if (wrong > 0) f.push(`Modus ${m ?? '(without)'}: ${spots[wrong].id} steht nach ${spots[wrong - 1].id}, nicht in der Reihenfolge der Kapitel`);
+      if (wrong > 0) f.push(`Mode ${m ?? '(without)'}: ${spots[wrong].id} comes after ${spots[wrong - 1].id}, not in chapter order`);
     }
-    for (const id of without) f.push(`${id}: Kapitel fehlt (ab ${GROUP_FROM} Experimenten je Modus Pflicht)`);
+    for (const id of without) f.push(`${id}: chapter is missing (required from ${GROUP_FROM} experiments per mode)`);
   }
   for (const a of concrete) {
-    if (!a.steps.length) { f.push(`${a.id}: keine Schritte`); continue; }
+    if (!a.steps.length) { f.push(`${a.id}: no steps`); continue; }
     const sids = a.steps.map((s) => s.id).filter(Boolean);
-    if (new Set(sids).size !== sids.length) f.push(`${a.id}: Schritt-id doppelt`);
+    if (new Set(sids).size !== sids.length) f.push(`${a.id}: duplicate step id`);
     a.steps.forEach((s, i) => {
-      const w = `${a.id}, Schritt ${i + 1}`;
+      const w = `${a.id}, step ${i + 1}`;
       const n = s.guess?.length ?? 0;
-      const experiment = art(s) === 'experiment';
-      if (s.guess && (n < 2 || ((experiment || s.correct !== undefined) && n > 3))) f.push(`${w}: ${experiment || s.correct !== undefined ? '2–3' : 'mindestens 2'} Antworten erwartet, ${n} gefunden`);
-      if (s.correct !== undefined && (!s.guess || !Number.isInteger(s.correct) || s.correct < 0 || s.correct >= n)) f.push(`${w}: richtig ausserhalb der Antworten`);
+      const experiment = kind(s) === 'experiment';
+      if (s.guess && (n < 2 || ((experiment || s.correct !== undefined) && n > 3))) f.push(`${w}: ${experiment || s.correct !== undefined ? '2–3' : 'at least 2'} answers expected, ${n} found`);
+      if (s.correct !== undefined && (!s.guess || !Number.isInteger(s.correct) || s.correct < 0 || s.correct >= n)) f.push(`${w}: correct lies outside the answers`);
       if (s.action) {
         const h = s.action;
-        if ((h.hash === undefined) === (h.act === undefined)) f.push(`${w}: Handlung braucht genau eines von hash und aktion`);
-        if (h.hash !== undefined && (!h.hash.startsWith('#') || !hashValid(h.hash))) f.push(`${w}: ungültige Adresse ${h.hash}`);
-        if (h.act !== undefined && !acts.includes(h.act)) f.push(`${w}: unbekannte Aktion ${h.act}`);
-        if (s.guess && !s.observation) f.push(`${w}: Beobachtung fehlt`);
-      } else if (!s.guess && !s.observation && !s.explanation) f.push(`${w}: Text ohne Beobachtung oder Erklärung`);
-      if (anchor && s.notes !== undefined && !anchor.includes(s.notes)) f.push(`${w}: unbekannter Anker ${s.notes}`);
-      if (s.image !== undefined && (!s.image.startsWith('#') || !hashValid(s.image))) f.push(`${w}: ungültige Adresse des Bildes ${s.image}`);
+        if ((h.hash === undefined) === (h.act === undefined)) f.push(`${w}: action needs exactly one of hash and act`);
+        if (h.hash !== undefined && (!h.hash.startsWith('#') || !hashValid(h.hash))) f.push(`${w}: invalid address ${h.hash}`);
+        if (h.act !== undefined && !acts.includes(h.act)) f.push(`${w}: unknown action ${h.act}`);
+        if (s.guess && !s.observation) f.push(`${w}: observation is missing`);
+      } else if (!s.guess && !s.observation && !s.explanation) f.push(`${w}: text without observation or explanation`);
+      if (anchor && s.notes !== undefined && !anchor.includes(s.notes)) f.push(`${w}: unknown anchor ${s.notes}`);
+      if (s.image !== undefined && (!s.image.startsWith('#') || !hashValid(s.image))) f.push(`${w}: invalid image address ${s.image}`);
       if (s.next) {
-        if (s.action || !s.guess) f.push(`${w}: Verzweigung nur bei Antworten ohne Handlung`);
-        for (const k of Object.keys(s.next)) if (String(Number(k)) !== k || Number(k) < 0 || Number(k) >= n) f.push(`${w}: Verzweigung für unbekannte Antwort ${k}`);
-        for (let k = 0; k < n; k++) if (!(String(k) in s.next)) f.push(`${w}: Antwort ${k + 1} ohne Ziel`);
-        for (const z of Object.values(s.next)) if (indexOf_(a, z) < 0) f.push(`${w}: Ziel ${z} fehlt`);
+        if (s.action || !s.guess) f.push(`${w}: branching only for answers without an action`);
+        for (const k of Object.keys(s.next)) if (String(Number(k)) !== k || Number(k) < 0 || Number(k) >= n) f.push(`${w}: branch for unknown answer ${k}`);
+        for (let k = 0; k < n; k++) if (!(String(k) in s.next)) f.push(`${w}: answer ${k + 1} has no target`);
+        for (const z of Object.values(s.next)) if (indexOf_(a, z) < 0) f.push(`${w}: target ${z} is missing`);
       }
     });
-    // jeder Weg endet (keine Schleifen) und jeder Schritt ist erreichbar: Tiefensuche über alle Antworten
+    // every path ends (no loops) and every step is reachable: depth-first search over all answers
     const reached: Set<number> = new Set();
     const ends = (i: number, path_: Set<number>): boolean => {
       if (i < 0) return true;
@@ -191,54 +192,53 @@ export function checkWalkthroughs(walkthroughs: Experiment[], { hashValid = () =
       const p = new Set(path_).add(i);
       return s.next ? Object.keys(s.next).every((k) => ends(nextItem(a, i, Number(k)), p)) : ends(nextItem(a, i, undefined), p);
     };
-    if (!ends(0, new Set())) f.push(`${a.id}: Schleife im Ablauf`);
-    a.steps.forEach((_, i) => { if (!reached.has(i)) f.push(`${a.id}, Schritt ${i + 1}: nicht erreichbar`); });
+    if (!ends(0, new Set())) f.push(`${a.id}: loop in the flow`);
+    a.steps.forEach((_, i) => { if (!reached.has(i)) f.push(`${a.id}, step ${i + 1}: not reachable`); });
   }
   return f;
 }
 
-/** Neuer Stand für einen Ablauf. */
+/** New state for a walkthrough. */
 export const newProgress = (walkthrough: Walkthrough): Snapshot => ({ walkthrough: walkthrough, way: [0], selected: {}, firstOne: {}, shown: new Set(), previous: {}, later_: {}, back: null, previouslyActive: false });
 
 /**
- * Ergebnis eines abgeschlossenen Durchgangs wie im Quiz: richtig, wenn es auf dem gegangenen Weg mindestens eine
- * aufgelöste Vermutung gab und jede bei der Auflösung zutraf (erste). Schritte ohne Auflösung (Bedienschritte,
- * Fragen einer Verzweigung) zählen nicht; ein Ablauf ganz ohne Auflösung gilt nur als durchgespielt.
+ * Result of a completed run as in the quiz: correct if there was at least one resolved guess on the path taken and
+ * every one was right when it was resolved (firstOne). Steps without a resolution (operating steps, questions of a
+ * branch) do not count; a walkthrough without any resolution only counts as played through.
  */
 export function result(st: Snapshot) {
   const reviewed = st.way.filter((i) => st.walkthrough.steps[i].correct !== undefined);
   return reviewed.length > 0 && reviewed.every((i) => (st.firstOne[i] ?? st.selected[i]) === st.walkthrough.steps[i].correct);
 }
 
-/** Stand der Experimente aus dem Speicher (gesperrt oder unbrauchbar: leer). */
+/** Progress of the experiments from storage (blocked or unusable: empty). */
 export function readSnapshot(key_: string): Progress {
   try { return progressFrom(localStorage.getItem(key_)); } catch { return emptyProgress(); }
 }
-/** Stand der Experimente speichern (gesperrter Speicher: nichts). */
+/** Store the progress of the experiments (blocked storage: nothing). */
 export function writeSnapshot(key_: string, f: Progress) {
-  try { localStorage.setItem(key_, JSON.stringify(f)); } catch { /* ohne Speicher weiter */ }
+  try { localStorage.setItem(key_, JSON.stringify(f)); } catch { /* go on without storage */ }
 }
 
-/** Zuletzt gespielter Parameter eines erzeugten Experiments (oder undefined). */
-export function lastly(a: Generated, snapshot: Progress) {
+/** Parameter of a generated experiment played last (or undefined). */
+export function lastParameter(a: Generated, snapshot: Progress) {
   let p: string | undefined;
   for (const q of a.params()) { const v = snapshot.questions[`${a.id}:${q}`]; if (v && (p === undefined || v.t > snapshot.questions[`${a.id}:${p}`].t)) p = q; }
   return p;
 }
 
 /**
- * Eintrag eines Experiments im Stand; bei einem erzeugten der des zuletzt gespielten Parameters.
+ * Entry of an experiment in the progress; for a generated one that of the parameter played last.
  */
 export function entry(a: Experiment, snapshot: Progress): import('./quiz-core.ts').AnswerState | undefined {
   if (!generated(a)) return snapshot.questions[a.id];
-  const p = lastly(a, snapshot);
+  const p = lastParameter(a, snapshot);
   return p === undefined ? undefined : snapshot.questions[`${a.id}:${p}`];
 }
 
 /**
- * Parameter für die nächste Aufgabe eines erzeugten Ablaufs, wie im Quiz nach Vorrang: zuerst nie gespielte,
- * dann zuletzt falsche, dann die übrigen; innerhalb davon zufällig. ausser: zuletzt gestellter Parameter (nur
- * wenn es andere gibt).
+ * Parameter for the next task of a generated walkthrough, by priority as in the quiz: first never played ones, then
+ * last wrong ones, then the rest; random within each. except: parameter asked last (only if there are others).
  */
 export function chooseParameter(a: Generated, snapshot: Progress, chance: () => number = Math.random, except?: string) {
   const all = a.params();
@@ -250,12 +250,12 @@ export function chooseParameter(a: Generated, snapshot: Progress, chance: () => 
 }
 
 /**
- * HTML der Liste der Abläufe eines Modus (Knöpfe data-ablauf). Nach dem Stand (Fortschritt, Schlüssel = id):
- * zuletzt richtig ✓, durchgespielt ○, je mit Text für Screenreader (nicht nur über Farbe); darunter die Übersicht
- * und „Stand löschen“ (data-loeschen), sobald etwas durchgespielt ist. Mit kapitel nach Kapiteln gegliedert, wie
- * nachKapitel() entscheidet (ab GLIEDERN_AB Einträgen, im Schnitt SCHNITT_AB je Kapitel): je Gruppe ein Titel und eine Liste, durchgehend nummeriert (#107). Der Titel ist
- * keine Überschrift, sondern beschriftet die Liste (aria-labelledby, wie `.group-title`): Die Karte „Experimente“ hat
- * nur ein `<summary>`, keine Überschrift, unter die sie sich einordnen liesse.
+ * HTML of the list of walkthroughs of a mode (buttons data-walkthrough). According to the progress (key = id): last
+ * correct ✓, played through ○, each with a text for screen readers (not by colour only); below it the overview and
+ * “Delete progress” (data-delete) as soon as something has been played through. With chapter grouped by chapters, as
+ * byChapter() decides (from GROUP_FROM entries on, on average CUT_FROM per chapter): per group a title and a list,
+ * numbered continuously (#107). The title is not a heading but labels the list (aria-labelledby, like `.group-title`):
+ * the card “Experiments” only has a `<summary>`, no heading under which it could be placed.
  */
 export function listHTML(list: Experiment[], snapshot: Progress = emptyProgress(), chapter?: readonly Chapter[]) {
   if (!list.length) return '';
@@ -270,8 +270,8 @@ export function listHTML(list: Experiment[], snapshot: Progress = emptyProgress(
     return `<li${e ? ` class="${e.lastOne ? 'done' : 'played'}"` : ''}><button class="linkbtn" type="button" data-walkthrough="${a.id}">${a.title}${fresh_}${mark}</button></li>`;
   };
   const groups = byChapter(list, chapter);
-  // Breiter Einzug nur, wenn die Nummern zweistellig werden (#123); in einer gegliederten Liste für alle Teillisten,
-  // damit die Nummern untereinander stehen
+  // Wide indent only when the numbers get two digits (#123); in a grouped list for all partial lists, so that the
+  // numbers are aligned
   const cls = list.length >= 10 ? 'walkthrough-list twoDigit' : 'walkthrough-list';
   let no_ = 1;
   const listen = groups.map((g) => {
@@ -285,26 +285,25 @@ export function listHTML(list: Experiment[], snapshot: Progress = emptyProgress(
   return t(`<p class="walkthrough-note">Kleine Experimente: erst vermuten, dann ausprobieren.</p>${listen}${summary}`, `<p class="walkthrough-note">Small experiments: guess first, then try it out.</p>${listen}${summary}`);
 }
 
-/** Entitäten, die `esc()` erzeugt, und das geschützte Leerzeichen. */
+/** Entities that `esc()` produces, and the non-breaking space. */
 const CHARS: Record<string, string> = { '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ', '&amp;': '&' };
 
-/** Symbol aus hmHTML/hklHTML (format.ts): Grafik mit Ansagetext, innen Text und Querstriche. */
+/** Symbol from hmHTML/hklHTML (format.ts): graphic with spoken text, text and overbars inside. */
 const SYMBOL = /<span role="img" aria-label="([^"]*)">(?:[^<]|<span class="ov">[^<]*<\/span>)*<\/span>/g;
 /**
- * Querstrich im übrigen Text, auch mit Auszeichnung darin (koordHTML in plane-groups: `<i>x</i>`), in jeder
- * Attributform; `class="ovs"` (SVG) nicht. Grenze: ein weiteres `<span>` innerhalb des Querstrichs wird nicht erkannt
- * (dann ohne „quer“ angesagt).
+ * Overbar in the remaining text, also with markup inside (coordHTML in plane-groups: `<i>x</i>`), in any attribute
+ * form; not `class="ovs"` (SVG). Limit: a further `<span>` inside the overbar is not recognised (it is then announced
+ * without “bar”).
  */
 const OVERBAR = /<span\b[^>]*\bclass\s*=\s*["'](?:[^"']*\s)?ov(?:\s[^"']*)?["'][^>]*>((?:[^<]|<(?!\/?span\b)[^<>]*>)*)<\/span>/gi;
 
 /**
- * Text ohne Auszeichnung für die Ansage, gesprochen wie in der Darstellung für Screenreader (Leitfaden Abschn. 4):
- * Symbole aus hmHTML/hklHTML mit ihrem Ansagetext (#82), andere Querstriche als „x quer“ (#90). Das Ergebnis geht nur
- * in textContent (nie in innerHTML); die Tags werden trotzdem wiederholt entfernt, bis nichts mehr zu entfernen ist,
- * und verbliebene spitze Klammern fallen weg. Danach werden die Entitäten aus `esc()` und `&nbsp;` zurückübersetzt
- * (andere bleiben stehen; die Apps schreiben Zeichen wie „−“ oder „½“ direkt) und Leerraum vereinheitlicht: kein
- * Leerzeichen innerhalb von Klammern und Anführungszeichen, vor . , ! ? und vor einem Bindestrich vor einem Wort
- * („4 quer-Achse“); „2 : 1“ bleibt.
+ * Text without markup for the announcement, spoken as in the presentation for screen readers (shared guide §4):
+ * symbols from hmHTML/hklHTML with their spoken text (#82), other overbars as “x bar” (#90). The result only goes into
+ * textContent (never into innerHTML); the tags are nevertheless removed repeatedly until there is nothing left to
+ * remove, and remaining angle brackets are dropped. Then the entities from `esc()` and `&nbsp;` are translated back
+ * (others stay; the apps write characters such as “−” or “½” directly) and white space is normalised: no space inside
+ * brackets and quotation marks, before . , ! ? and before a hyphen in front of a word (“4 bar axis”); “2 : 1” stays.
  */
 export const withoutHTML = (h: string) => {
   let text = h.replace(SYMBOL, ' $1 ').replace(OVERBAR, t(' $1 quer ', ' $1 bar '));
@@ -314,12 +313,12 @@ export const withoutHTML = (h: string) => {
 };
 
 /**
- * Ansage nach Handlung oder Antwort (für die Live-Region): Auflösung der Vermutung und Beobachtung.
+ * Announcement after an action or answer (for the live region): resolution of the guess and observation.
  */
 export function announcement(st: Snapshot) {
   const i = st.way[st.way.length - 1];
   const s = st.walkthrough.steps[i];
-  if (!st.shown.has(i) && art(s) !== 'text') return '';
+  if (!st.shown.has(i) && kind(s) !== 'text') return '';
   const parts: string[] = [];
   if (s.guess && s.correct !== undefined) {
     parts.push(t(`Zutreffend: ${withoutHTML(s.guess[s.correct])}.`, `Correct: ${withoutHTML(s.guess[s.correct])}.`));
@@ -332,18 +331,18 @@ export function announcement(st: Snapshot) {
 }
 
 /**
- * HTML des aktuellen Schritts. skriptUrl: Adresse zu einem Anker im Skript (ohne Angabe kein Link); liste: false
- * ohne „Alle Experimente“ (geführter Einstieg mit nur einem Ablauf).
+ * HTML of the current step. notesUrl: address of an anchor in the notes (without it no link); list: false without “All
+ * experiments” (guided introduction with only one walkthrough).
  */
 export function stepHTML(st: Snapshot, { notesUrl, list: list = true }: { notesUrl?: (anchor: string) => string, list?: boolean } = {}) {
   const a = st.walkthrough;
   const i = st.way[st.way.length - 1];
   const s = a.steps[i];
-  const type = art(s);
+  const type = kind(s);
   const shown = st.shown.has(i);
   const choice = st.selected[i];
   const progress = branched(a) ? t(`Schritt ${st.way.length}`, `Step ${st.way.length}`) : t(`Schritt ${i + 1} von ${a.steps.length}`, `Step ${i + 1} of ${a.steps.length}`);
-  // Antworten eines Experiments nach der Handlung: nicht mehr wählbar (aria-disabled, bleiben im Fokus-Ablauf)
+  // Answers of an experiment after the action: no longer selectable (aria-disabled, stay in the focus order)
   const fixed = type === 'experiment' && shown;
   const resolved = shown && s.correct !== undefined;
   const answers = s.guess ? t(`<div class="walkthrough-guess" role="group" aria-label="${type === 'experiment' ? 'Deine Vermutung' : 'Deine Antwort'}">${s.guess.map((t, k) => {
@@ -367,11 +366,11 @@ export function stepHTML(st: Snapshot, { notesUrl, list: list = true }: { notesU
   const visible = shown || type === 'text';
   const result = visible && (s.observation || s.explanation || notes)
     ? `${s.observation ? `<p class="walkthrough-observation" tabindex="-1">${s.observation}</p>` : ''}${s.explanation || notes ? `<p class="walkthrough-explanation">${s.explanation ?? ''}${notes}</p>` : ''}` : '';
-  // vor der Antwort einer Verzweigung: „Weiter“ (gesperrt), nicht „Fertig“
+  // before the answer of a branch: “Next” (disabled), not “Done”
   const ende = s.next ? choice !== undefined && nextItem(a, i, choice) < 0 : nextItem(a, i, choice) < 0;
-  // ein Bedienschritt ohne Vermutung (Erste Schritte) darf man überspringen
+  // an operating step without a guess (first steps) may be skipped
   const nextFree = type === 'text' || shown || (type === 'experiment' && !s.guess);
-  // im geführten Einstieg steht der Titel schon über der Karte
+  // in the guided introduction the title is already above the card
   return `<div class="walkthrough-header">${list ? `<b>${a.title}</b> ` : ''}<span class="walkthrough-progress">${progress}</span></div>`
     + `<p class="walkthrough-question" tabindex="-1">${s.question}</p>${answers}${action}<div class="walkthrough-result">${result}${comparison}</div>`
     + t(`<div class="walkthrough-nav"><button class="linkbtn" type="button" data-nav="back"${st.way.length > 1 ? '' : ' disabled'}>Zurück</button>`, `<div class="walkthrough-nav"><button class="linkbtn" type="button" data-nav="back"${st.way.length > 1 ? '' : ' disabled'}>Back</button>`)
@@ -381,20 +380,21 @@ export function stepHTML(st: Snapshot, { notesUrl, list: list = true }: { notesU
 }
 
 /**
- * Karte mit den Abläufen der App (Abschnitt „Experimente“ oder Karte „Erste Schritte“); ein Klick ist eine
- * Handlung, Antwort oder Navigation (Ereignis-Delegation, Tastatur über die Knöpfe). Neu erscheinender Text wird
- * über eine bleibende Live-Region angesagt; nach jedem Klick liegt der Fokus auf einem passenden Element.
- * - anwenden(hash): Zustand der App aus einer Adresse setzen und zeichnen,
- * - adresse(): aktuelle Adresse (für Vorher/Nachher),
- * - aktionen: Aktionen der App nach Namen,
- * - skriptUrl(anker), beiAbschluss(id) (nach „Fertig“ und „Neue Aufgabe“): optional,
- * - speicher: Schlüssel im Browser für den Stand der Experimente, `<präfix>-experimente` (Leitfaden Abschn. 5.3;
- *   „Alle Einstellungen zurücksetzen“ verschont ihn wie das Quiz). Ohne Angabe gilt der Stand nur bis zum Neuladen.
- * - zufall: Zufallszahl in [0, 1) für die Wahl des Parameters erzeugter Abläufe (Vorgabe Math.random),
- * - liste: false für einen geführten Einstieg (Erste Schritte): je Modus ein Ablauf, ohne Liste und ohne Stand; nach
- *   „Fertig“ beginnt er wieder von vorn (beiAbschluss schliesst z. B. die Karte).
- * - kapitel: Kapitel des Skripts wie im Quiz (`KAPITEL` der App); ab GLIEDERN_AB Experimenten eines Modus gliedert die
- *   Liste nach ihnen, sofern im Schnitt SCHNITT_AB auf ein Kapitel kommen (#107). Ohne Angabe bleibt sie flach.
+ * Card with the walkthroughs of the app (section “Experiments” or card “First steps”); a click is an action, answer or
+ * navigation (event delegation, keyboard via the buttons). Newly appearing text is announced via a persistent live
+ * region; after every click the focus is on a suitable element.
+ * - applyTo(hash): set the state of the app from an address and draw it,
+ * - urlState(): current address (for before/after),
+ * - acts: actions of the app by name,
+ * - notesUrl(anchor), onCompletion(id) (after “Done” and “New task”): optional,
+ * - - storage: key in the browser for the progress of the experiments, `<prefix>-experiments` (shared guide §5.3;
+ *   “Reset all settings” spares it like the quiz). Without it the progress only lasts until a reload.
+ * - chance: random number in [0, 1) for choosing the parameter of generated walkthroughs (default Math.random),
+ * - - list: false for a guided introduction (first steps): one walkthrough per mode, without a list and without
+ *   progress; after “Done” it starts from the beginning again (onCompletion closes the card, for example).
+ * - - chapter: chapters of the notes as in the quiz (`CHAPTERS` of the app); from GROUP_FROM experiments of a mode on
+ *   the list is grouped by them, provided that on average CUT_FROM fall to a chapter (#107). Without it the list stays
+ *   flat.
  */
 export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: { applyTo: (hash: string) => void, urlState: () => string, acts?: Record<string, () => void>,
   notesUrl?: (anchor: string) => string, onCompletion?: (id: string) => void, storage?: string,
@@ -402,14 +402,14 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
   let mode: string | undefined;
   let st: Snapshot | null = null;
   let progress: Progress = o.storage ? readSnapshot(o.storage) : emptyProgress();
-  // vor jedem Schreiben neu lesen, damit ein zweiter offener Tab nichts überschreibt
+  // read anew before every write, so that a second open tab does not overwrite anything
   const fresh = () => { if (o.storage) progress = readSnapshot(o.storage); };
   const store_ = () => { if (o.storage) writeSnapshot(o.storage, progress); };
   el.innerHTML = '<div class="walkthrough-content"></div><p class="sr walkthrough-announcement" aria-live="polite"></p>';
   const content = (el.firstElementChild as HTMLElement);
   const announcementEl = (el.lastElementChild as HTMLElement);
   const inMode = () => walkthroughs.filter((a) => a.mode === undefined || a.mode === mode);
-  /** Zeichnen und den Fokus auf das Element zum Selektor legen (Tastatur, Screenreader). */
+  /** Draw and put the focus on the element of the selector (keyboard, screen reader). */
   const draw = (focusEl: string | null = null) => {
     if (!st && o.list === false) { const a = inMode()[0]; st = a ? newProgress(concreteOf(a)) : null; }
     content.innerHTML = st ? stepHTML(st, { notesUrl: o.notesUrl, list: o.list !== false }) : listHTML(inMode(), progress, o.chapter);
@@ -418,8 +418,8 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
   };
   let later: number | null = null;
   /**
-   * Ansage über die bleibende Live-Region (erst leeren, damit auch gleicher Text erneut angesagt wird). Eine noch
-   * ausstehende frühere Ansage entfällt, damit sie nicht nach dem Leeren doch noch erscheint.
+   * Announcement via the persistent live region (empty it first, so that the same text is announced again). An earlier
+   * announcement still pending is dropped, so that it does not appear after the emptying.
  */
   const say = (t: string) => {
     if (later !== null) { cancelAnimationFrame(later); later = null; }
@@ -427,8 +427,8 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
     if (t) later = requestAnimationFrame(() => { later = null; announcementEl.textContent = t; });
   };
   /**
-   * Ist „Vorher“ angewandt und hat seither niemand die App bedient, zurück zum Stand vor dem Umschalten, damit die
-   * App nicht im alten Zustand bleibt; eine eigene Änderung bleibt.
+   * If “Before” is applied and nobody has used the app since, return to the state before switching, so that the app
+   * does not stay in the old state; a change of one's own stays.
    */
   const restoreAfter = () => {
     if (!st || !st.previouslyActive) return;
@@ -438,20 +438,20 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
     if (back !== null && o.urlState() === st.previous[i]) o.applyTo(back);
   };
   /**
-   * Ablauf zu einem Experiment: fest, oder zu einem nach Vorrang gewählten Parameter erzeugt, nie dieselbe Aufgabe
-   * wie zuletzt (ausser: eben gestellt, sonst die zuletzt gespielte).
+   * Walkthrough for an experiment: fixed, or generated for a parameter chosen by priority, never the same task as last
+   * time (except: the one just asked, otherwise the one played last).
  */
-  const concreteOf = (a: Experiment, except?: string) => (generated(a) ? variant(a, chooseParameter(a, progress, o.chance, except ?? lastly(a, progress))) : a);
-  /** @param opt fokus: false beim automatischen Start */
+  const concreteOf = (a: Experiment, except?: string) => (generated(a) ? variant(a, chooseParameter(a, progress, o.chance, except ?? lastParameter(a, progress))) : a);
+  /** @param opt focus: false on the automatic start */
   const startIt = (id: string, { focusEl = true }: { focusEl?: boolean } = {}) => {
     const a = walkthroughs.find((x) => x.id === id);
-    if (!a) throw new Error(`ablaufKarte: kein Ablauf „${id}“`);
+    if (!a) throw new Error(`walkthroughCard: no walkthrough “${id}”`);
     restoreAfter();
     st = newProgress(concreteOf(a)); draw(focusEl ? '.walkthrough-question' : null); say('');
   };
-  /** Zur Liste. */
+  /** To the list. */
   const toList = (focusEl: boolean = false) => { restoreAfter(); st = null; draw(focusEl ? (o.list === false ? '.walkthrough-question' : '[data-walkthrough]') : null); say(''); };
-  // ein anderer Tab hat den Stand geändert: die Liste neu zeichnen (ein laufender Ablauf bleibt)
+  // another tab has changed the progress: redraw the list (a running walkthrough stays)
   if (o.storage && typeof window !== 'undefined') window.addEventListener('storage', (e) => {
     if (e.key !== o.storage && e.key !== null) return;
     fresh(); if (!st) draw();
@@ -471,13 +471,13 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
     if (b.dataset.answer !== undefined) {
       const k = Number(b.dataset.answer);
       if (!s.action) {
-        // Frage ohne Handlung: die Wahl beantwortet sie; eine andere Antwort verwirft den Stand späterer Schritte
+        // question without an action: the choice answers it; a different answer discards the state of later steps
         if (snapshot.selected[i] !== k) {
           for (const m of [snapshot.selected, snapshot.firstOne, snapshot.previous, snapshot.later_]) for (const j of Object.keys(m).map(Number)) if (!snapshot.way.includes(j)) delete m[j];
           for (const j of [...snapshot.shown]) if (!snapshot.way.includes(j)) snapshot.shown.delete(j);
         }
         snapshot.shown.add(i);
-        snapshot.firstOne[i] ??= k; // aufgelöst: diese Antwort zählt
+        snapshot.firstOne[i] ??= k; // resolved: this answer counts
       }
       snapshot.selected[i] = k;
       draw(`[data-answer="${k}"]`); say(announcement(snapshot)); return;
@@ -487,10 +487,11 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
       snapshot.previous[i] = o.urlState();
       if (s.action.hash !== undefined) o.applyTo(s.action.hash);
       else o.acts?.[(s.action.act as string)]?.();
-      if (st !== snapshot) return; // die App hat den Ablauf beendet (z. B. Wechsel des Modus)
+      if (st !== snapshot) return; // the app has ended the walkthrough (e.g. change of mode)
       snapshot.later_[i] = o.urlState();
       snapshot.shown.add(i);
-      // ohne Beobachtung (Erste Schritte) auf den Knopf zum nächsten Schritt; sie steht vor den Knöpfen und gilt sonst zuerst
+      // without an observation (first steps) to the button for the next step; it stands before the buttons and would
+      // otherwise count first
       draw('.walkthrough-observation, [data-nav="next"], [data-nav="done"]'); say(announcement(snapshot)); return;
     }
     if (b.dataset.comparison) {
@@ -504,7 +505,7 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
     const nav = b.dataset.nav;
     if (nav === 'back' && snapshot.way.length > 1) {
       restoreAfter(); snapshot.way.pop();
-      // die App in den Zustand des vorigen Schritts, damit sein Text wieder passt
+      // put the app into the state of the previous step, so that its text fits again
       const j = snapshot.way[snapshot.way.length - 1];
       if (snapshot.later_[j] !== undefined && o.urlState() !== snapshot.later_[j]) o.applyTo(snapshot.later_[j]);
       if (st !== snapshot) return;
@@ -516,14 +517,14 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
     } else if (nav === 'done' || nav === 'list' || nav === 'fresh') {
       if ((nav === 'done' || nav === 'fresh') && o.list !== false) {
         const ok = result(snapshot);
-        fresh(); noteDown(progress, key_(snapshot.walkthrough), ok); store_();
+        fresh(); record(progress, key_(snapshot.walkthrough), ok); store_();
         restoreAfter();
-        o.onCompletion?.(snapshot.walkthrough.id); // auch bei „Neue Aufgabe“
-        if (st !== snapshot) return; // die App hat die Karte umgestellt (z. B. Liste oder Modus)
+        o.onCompletion?.(snapshot.walkthrough.id); // also for “New task”
+        if (st !== snapshot) return; // the app has switched the card (e.g. list or mode)
         const text = ok ? t('Alle Vermutungen trafen zu.', 'All your guesses were right.') : t('Durchgespielt.', 'Played through.');
         const basis = walkthroughs.find((x) => x.id === snapshot.walkthrough.id);
         if (nav === 'fresh' && basis) {
-          // neue Aufgabe derselben Art, nicht dieselbe wie eben
+          // new task of the same kind, not the same as just now
           st = newProgress(concreteOf(basis, snapshot.walkthrough.variant)); draw('.walkthrough-question'); say(t(`${text} Neue Aufgabe.`, `${text} New task.`));
           return;
         }
@@ -536,21 +537,21 @@ export function walkthroughCard(el: HTMLElement, walkthroughs: Experiment[], o: 
   });
   return {
     /**
-     * Modus setzen: zeigt die Liste seiner Abläufe (ein laufender Ablauf eines anderen Modus endet). Bei einem Wechsel
-     * wird die Live-Region geleert, damit sie nicht den Text des vorigen Modus behält (#90).
+     * Set the mode: shows the list of its walkthroughs (a running walkthrough of another mode ends). On a change the
+     * live region is emptied, so that it does not keep the text of the previous mode (#90).
  */
     mode(m: string) {
-      // ein Wechsel des Modus ist eine eigene Handlung: „Vorher“ nicht mehr herstellen
+      // a change of mode is an action of its own: do not restore “Before” any more
       if (st && st.walkthrough.mode !== undefined && st.walkthrough.mode !== m) st = null;
       if (m !== mode) say('');
       mode = m; draw();
     },
     startIt,
-    /** Erster Ablauf des aktuellen Modus (beim ersten Aufruf) oder null. */
+    /** First walkthrough of the current mode (on the first call) or null. */
     firstItem: () => inMode()[0]?.id ?? null,
-    /** Läuft gerade ein Ablauf? */
+    /** Is a walkthrough running? */
     running: () => st !== null,
-    /** Zur Liste (z. B. beim Schliessen der Karte); stellt „Nachher“ her. */
+    /** To the list (e.g. when closing the card); restores “After”. */
     list: () => toList(false),
   };
 }

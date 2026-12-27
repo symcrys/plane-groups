@@ -1,24 +1,23 @@
-// Bilder der Hilfeseite erzeugen (Leitfaden Abschn. 5.3, #24, #114): Ausschnitte der App im hellen Modus. Je Schritt
-// einer Anleitung mit `zeige` das Bedienelement umrahmt, je Bereich zum Nachschlagen die Elemente mit nummerierten
-// Marken (Nummer in der Reihenfolge der Einträge).
+// Create the images of the help page (shared guide §5.3, #24, #114): sections of the app in light mode. Per step of an
+// instruction with `showIt` the control framed, per area for reference the elements with numbered markers (number in
+// the order of the entries).
 //
-//   npm run help-images            (im Ordner der App: baut die App und fotografiert dist/)
+//   npm run help-images            (in the folder of the app: builds the app and photographs dist/)
 //
-// Je Sprache ein Lauf; mit --lang de werden die deutschen Texte der Daten gelesen und die App deutsch geöffnet.
+// One run per language; with --lang de the German texts of the data are read and the app is opened in German.
 //
-// Liest die Daten der Hilfeseite aus js/help-data.ts der App (Export HILFE, Typ HilfeDaten aus
-// packages/shared/js/help-page.ts), öffnet die App je Bild mit seiner Adresse (`hilfeBilder`), klappt geschlossene
-// Abschnitte um die Elemente auf (die Überschrift eines Abschnitts lässt ihn zu), führt `vorher` des Schritts aus
-// (Klicks, Ziehen), markiert sie und schneidet den
-// Ausschnitt aus: `ausschnitt` des Bereichs, sonst der Baustein um die Elemente (Karte, Tafel oder Kopfzeile), mit Rand.
-// Ist der Ausschnitt höher als das Fenster oder hat er einen eigenen Scrollbereich (Seitenleiste), wird das Fenster so
-// hoch, dass er ganz hineinpasst. Ausgabe unter public/<bilder> (Standard hilfe/); Bilder, die nicht mehr gebraucht werden oder
-// nicht entstehen, löscht das Werkzeug. Breite 1280 px, deviceScaleFactor 2, Service Worker gesperrt.
-// Fehlt links neben einem grossen nummerierten Baustein der Platz für seine Nummer (Übersichtsbild: Bausteine am Rand
-// und dicht nebeneinander), bekommt die Seite nur für dieses Bild links Rand und grössere Abstände zwischen den Tafeln
-// (RAUM), damit die Nummern links daneben stehen statt auf der Rahmenlinie (Thomas, 15.11.2026, #114).
+// Reads the data of the help page from js/help-data.ts of the app (export HELP, type HelpData from
+// packages/shared/js/help-page.ts), opens the app per image with its address (`helpImages`), opens closed sections
+// around the elements (the heading of a section leaves it closed), performs `previous` of the step (clicks, dragging),
+// marks them and cuts out the section: `viewport` of the area, otherwise the block around the elements (card, panel or
+// header), with a margin. If the section is higher than the window or has a scroll area of its own (sidebar), the
+// window is made so high that it fits completely. Output under public/<images> (default help/); images that are no
+// longer needed or are not created are deleted by the tool. Width 1280 px, deviceScaleFactor 2, service worker blocked.
+// If there is no room for the number to the left of a large numbered block (overview image: blocks at the edge and
+// close to each other), the page gets for this image only a margin on the left and larger gaps between the panels
+// (SPACE), so that the numbers stand next to them on the left instead of on the frame line (Thomas, 15.11.2026, #114).
 //
-// Braucht Playwright mit Chromium (wie tools/notes-pdf.ts); mit CHROMIUM_PATH=<Pfad> ein anderer Chromium.
+// Needs Playwright with Chromium (like tools/notes-pdf.ts); with CHROMIUM_PATH=<path> another Chromium.
 
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -28,31 +27,30 @@ import { server } from './server.ts';
 
 import type { HelpData } from '../js/help-page.ts';
 
-// help-page.ts liegt in common unter js/, in einer App unter packages/shared/js/ (diese Datei dort in packages/shared/tools/)
+// help-page.ts is in packages/shared/js/ (this file in packages/shared/tools/)
 const here = dirname(fileURLToPath(import.meta.url));
 const core = [join(here, '../js/help-page.ts'), join(here, '../../packages/shared/js/help-page.ts')].find((p) => existsSync(p));
-if (!core) throw new Error('help-page.ts nicht gefunden (weder ../js/ noch ../../packages/shared/js/)');
-// Sprache des Laufs; vor jedem Import von Texten, denn diese stehen mit dem Laden fest
+if (!core) throw new Error('help-page.ts not found (neither ../js/ nor ../../packages/shared/js/)');
+// language of the run; before any import of texts, because these are fixed at load time
 const lang = process.argv[process.argv.indexOf('--lang') + 1] === 'de' ? 'de' : 'en';
 if (process.argv.includes('--lang')) (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = lang;
 const coreModule: typeof import('../js/help-page.ts') = await import(pathToFileURL(core).href);
 const helpImages = coreModule.helpImages;
 
-/** Bausteine, deren Ausschnitt ein Bild zeigt (der nächste um das Element), wenn der Bereich keinen `ausschnitt` nennt. */
+/** Blocks whose section an image shows (the nearest around the element) if the area names no `viewport`. */
 export const BUILDING_BLOCK = '.card, .panel, header.top';
-/** Rand um den Ausschnitt in CSS-Pixeln. */
+/** Margin around the section in CSS pixels. */
 const MARGIN = 12;
-/** Farbe der Markierung (Akzent hell, wie --accent2 in base.css). */
+/** Colour of the marking (light accent, like --accent2 in base.css). */
 const MARK = '#bc3f0c';
-/** Platz für eine Nummer links neben einem grossen Baustein (Durchmesser 20 px, Abstand 6 px, Rand 2 px). */
+/** Room for a number to the left of a large block (diameter 20 px, distance 6 px, margin 2 px). */
 const SPACE = 30;
-/** Fenster: Breite und Höhe, die das Fenster höchstens bekommt (für hohe Ausschnitte). */
+/** Window: width, and height that the window gets at most (for tall sections). */
 const WIDTH = 1280, HEIGHT = 900, HEIGHT_MAX = 4000;
 
 /**
- * Bilder erzeugen. root: Ordner der gebauten App; ziel: Ordner, unter dem die Bilder liegen; daten: Daten der
- * Hilfeseite; chrome: Pfad zu einem anderen Chromium.
- * Gibt die geschriebenen Dateien und die Fehler zurück (z. B. fehlendes Element).
+ * Create images. root: folder of the built app; target_: folder under which the images are; data: data of the help
+ * page; chrome: path to another Chromium. Returns the written files and the errors (e.g. missing element).
  */
 export async function makeHelpImages({ root, target_ = root, data, chrome = process.env.CHROMIUM_PATH, lang = 'en' }: { root: string, target_?: string, data: HelpData, chrome?: string, lang?: 'en' | 'de' }): Promise<{ files: string[], error: string[] }> {
   const require = createRequire(import.meta.url);
@@ -66,7 +64,7 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
   const files: string[] = [], error = [];
   try {
     for (const b of helpImages(data)) {
-      // je Bild ein neuer Kontext: leerer Speicher, damit kein Zustand aus dem vorigen Bild übrig bleibt
+      // a new context per image: empty storage, so that no state from the previous image remains
       const ctx = await browser.newContext({ colorScheme: 'light', viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 2, serviceWorkers: 'block', reducedMotion: 'reduce' });
       const page = await ctx.newPage();
       const console_: string[] = [];
@@ -76,23 +74,24 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
         urlState.searchParams.set('lang', lang);
         await page.goto(urlState.href, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
-        // die App zeichnet erst nach dem Laden des Rechenkerns; fehlt das Element dann noch, meldet es der Schritt unten
+        // the app only draws after the calculation core has loaded; if the element is still missing then, the step
+        // below reports it
         for (const sel of b.showIt) await page.waitForSelector(sel, { state: 'attached', timeout: 5000 }).catch(() => {});
-        // 1. Abschnitte aufklappen, Ausschnitt bestimmen und die nötige Höhe des Fensters messen
+        // 1. open sections, determine the section and measure the necessary height of the window
         const prepared = await page.evaluate(({ showIt, viewport: viewport, buildingBlock, numbers, space }) => {
           const els: Element[] = [];
           for (const sel of showIt) {
             const el = document.querySelector(sel);
             if (!(el instanceof HTMLElement || el instanceof SVGElement)) return { isMissing: sel };
-            // Abschnitte um das Element aufklappen; ist es die Überschrift eines Abschnitts, bleibt dieser zu (der
-            // Schritt zeigt, wo man ihn öffnet)
+            // open the sections around the element; if it is the heading of a section, that one stays closed (the step
+            // shows where to open it)
             const start = el.tagName === 'SUMMARY' ? el.parentElement?.parentElement : el.parentElement;
             for (let d = start?.closest('details'); d; d = d.parentElement?.closest('details')) {
               if (d instanceof HTMLDetailsElement) d.open = true;
             }
             els.push(el);
           }
-          // Platz links neben grossen Bausteinen für die Nummer: am Rand oder dicht an einem anderen Element fehlt er
+          // room to the left of large blocks for the number: it is missing at the edge or close to another element
           if (numbers) {
             const rs = els.map((el) => el.getBoundingClientRect());
             const narrow = rs.some((r, i) => r.width > 140 && r.height > 80 && (r.left < space
@@ -106,57 +105,57 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
           const frame = viewport ? document.querySelector(viewport) : null;
           if (viewport && !frame) return { isMissing: viewport };
           const boxes = frame ? [frame] : [...new Set(els.map((el) => el.closest(buildingBlock) ?? el))];
-          // Höhe, damit alle Bausteine samt eigenem Scrollbereich ganz ins Fenster passen
+          // height such that all blocks including their own scroll area fit completely into the window
           let height = 0;
           for (const box of boxes) {
             const r = box.getBoundingClientRect();
-            const top_ = r.top + scrollY;
+            const top = r.top + scrollY;
             const full = box instanceof HTMLElement && box.scrollHeight > box.clientHeight + 1 ? box.scrollHeight + (r.height - box.clientHeight) : r.height;
-            height = Math.max(height, top_ + full);
+            height = Math.max(height, top + full);
           }
           return { height: Math.ceil(height + 40) };
         }, { showIt: b.showIt, viewport: b.viewport ?? null, buildingBlock: BUILDING_BLOCK, numbers: b.numbers, space: SPACE });
-        if ('isMissing' in prepared) throw new Error(`kein Element ${prepared.isMissing} unter ${b.urlState}`);
-        if (prepared.height > HEIGHT_MAX) error.push(`${b.source}: Ausschnitt ${prepared.height} px hoch, abgeschnitten bei ${HEIGHT_MAX} px`);
+        if ('isMissing' in prepared) throw new Error(`no element ${prepared.isMissing} under ${b.urlState}`);
+        if (prepared.height > HEIGHT_MAX) error.push(`${b.source}: crop ${prepared.height} px high, cut off at ${HEIGHT_MAX} px`);
         if (prepared.height > HEIGHT) {
           await page.setViewportSize({ width: WIDTH, height: Math.min(HEIGHT_MAX, prepared.height) });
           await page.waitForTimeout(100);
         }
-        // Bedienhandlungen für Zustand, der nicht in der Adresse steht (Werkzeug, Striche): nach dem Aufklappen und der
-        // Grösse des Fensters, damit kein Neuzeichnen danach den Zustand ändert
+        // operating actions for state that is not in the address (tool, strokes): after opening and after sizing the
+        // window, so that no redraw afterwards changes the state
         for (const h of b.previous ?? []) {
           if ('click' in h) { await page.click(h.click, { timeout: 5000 }); continue; }
-          if (h.points.length < 2) throw new Error(`Ziehen über ${h.drag} ohne mindestens zwei Punkte`);
+          if (h.points.length < 2) throw new Error(`dragging over ${h.drag} without at least two points`);
           const place_ = page.locator(h.drag);
           await place_.scrollIntoViewIfNeeded({ timeout: 5000 });
           const box = await place_.boundingBox();
-          if (!box) throw new Error(`kein sichtbares Element ${h.drag} zum Ziehen unter ${b.urlState}`);
+          if (!box) throw new Error(`no visible element ${h.drag} to drag under ${b.urlState}`);
           const windowEl = page.viewportSize() ?? { width: WIDTH, height: HEIGHT };
           const pt = ([fx, fy]: [number, number]) => [box.x + fx * box.width, box.y + fy * box.height];
           const points = h.points.map(pt);
-          if (points.some(([x, y]) => x < 0 || y < 0 || x > windowEl.width || y > windowEl.height)) throw new Error(`Ziehen über ${h.drag}: Punkte ausserhalb des Fensters`);
+          if (points.some(([x, y]) => x < 0 || y < 0 || x > windowEl.width || y > windowEl.height)) throw new Error(`dragging over ${h.drag}: points outside the window`);
           await page.mouse.move(points[0][0], points[0][1]);
           await page.mouse.down();
           for (const [x, y] of points.slice(1)) await page.mouse.move(x, y, { steps: 8 });
           await page.mouse.up();
         }
         if (b.previous) {
-          // Zeiger weg, damit kein Tooltip ins Bild gerät
+          // move the pointer away, so that no tooltip gets into the picture
           await page.mouse.move(0, 0);
           await page.waitForTimeout(200);
         }
-        // 2. an den Ausschnitt scrollen, Marken zeichnen, Ausschnitt in Koordinaten des Fensters zurückgeben
-        const frame = await page.evaluate(({ showIt, numbers, viewport: viewport, buildingBlock, edge, mark }) => {
+        // 2. scroll to the section, draw the markers, return the section in window coordinates
+        const frame = await page.evaluate(({ showIt, numbers, viewport: viewport, buildingBlock, margin, mark }) => {
           const els = showIt.map((sel) => (document.querySelector(sel) as Element));
           const frameEl = viewport ? document.querySelector(viewport) : null;
           const boxes = frameEl ? [frameEl] : [...new Set(els.map((el) => el.closest(buildingBlock) ?? el))];
           const topDoc = Math.min(...[...boxes, ...els].map((e) => e.getBoundingClientRect().top + scrollY));
-          scrollTo(0, Math.max(0, topDoc - edge - 20));
+          scrollTo(0, Math.max(0, topDoc - margin - 20));
           const parts: { left: number, top: number, right: number, bottom: number }[] = boxes.map((e) => e.getBoundingClientRect());
           const rects = els.map((el) => el.getBoundingClientRect());
           const fallback: number[] = [];
           const occupied = rects.map((r) => ({ left: r.left - 4, top: r.top - 4, right: r.right + 4, bottom: r.bottom + 4 }));
-          /** Marke, die das Element umschliesst (verschachtelte Einträge): ihre Fläche ist kein Hindernis. */
+          /** marker that encloses the element (nested entries): its area is no obstacle */
           const covers = (o: { left: number, top: number, right: number, bottom: number }, r: DOMRect) => o.left <= r.left && o.top <= r.top && o.right >= r.right && o.bottom >= r.bottom;
           const intersects = (a: { left: number, top: number, right: number, bottom: number }, b: { left: number, top: number, right: number, bottom: number }) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
           els.forEach((el, i) => {
@@ -172,10 +171,10 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
           });
           if (numbers) els.forEach((_, i) => {
             const r = rects[i];
-            // Nummer: Lagen der Reihe nach probieren, die erste, die keine andere Marke und keine Nummer überdeckt.
-            // Grosse Elemente (z. B. Tafel): links davor nahe der oberen Ecke, sonst auf der oberen Rahmenlinie nahe der
-            // linken, dann der rechten Ecke (dort kann die Nummer eine Überschrift darüber streifen); breite (z. B. Überschrift eines Abschnitts, nicht in einer anderen Marke): links davor; sonst darüber, darunter, links, rechts;
-            // zuletzt innen in der Ecke oben links.
+            // number: try positions in turn, the first that covers no other marker and no number. Large elements (e.g.
+            // panel): left of it near the upper corner, otherwise on the upper frame line near the left, then the right
+            // corner (there the number may touch a heading above); wide ones (e.g. heading of a section, not inside
+            // another marker): left of it; otherwise above, below, left, right; finally inside in the top left corner.
             const d = 20, h = d / 2;
             const large = r.width > 140 && r.height > 80, wide = r.width > 140;
             const p2 = (x: number, y: number): [number, number] => [x, y];
@@ -185,7 +184,8 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
             const box = ([x, y]: [number, number]) => ({ left: x - h, top: y - h, right: x + h, bottom: y + h });
             const free = positions.find((p) => { const b = box(p); return b.left >= 2 && b.top >= 2 && b.right <= innerWidth - 2 && b.bottom <= innerHeight - 2 && occupied.every((o, j) => j === i || covers(o, r) || !intersects(b, o)); });
             if (!free) fallback.push(i + 1);
-            // Notlösung: bei grossen Elementen auf der oberen Rahmenlinie (streift höchstens einen Nachbarrahmen), sonst innen
+            // fallback: for large elements on the upper frame line (touches at most one neighbouring frame), otherwise
+            // inside
             const [x, y] = free ?? (large ? [r.left + 10 + h, Math.max(h + 2, r.top - 4)] : [r.left + h + 2, r.top + h + 2]);
             const cx = x, cy = y;
             const n = document.createElement('div');
@@ -201,17 +201,17 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
             occupied.push(b);
             parts.push(b);
           });
-          const links = Math.max(0, Math.min(...parts.map((t) => t.left)) - edge), top_ = Math.max(0, Math.min(...parts.map((t) => t.top)) - edge);
-          const right_ = Math.min(innerWidth, Math.max(...parts.map((t) => t.right)) + edge), below_ = Math.min(innerHeight, Math.max(...parts.map((t) => t.bottom)) + edge);
-          return { x: links, y: top_, width: right_ - links, height: below_ - top_, fallback };
-        }, { showIt: b.showIt, numbers: b.numbers, viewport: b.viewport ?? null, buildingBlock: BUILDING_BLOCK, edge: MARGIN, mark: MARK });
-        if (frame.width < 1 || frame.height < 1) throw new Error(`${b.showIt.join(', ')} ist nicht sichtbar`);
-        if (frame.fallback.length) error.push(`${b.source}: Nummer ${frame.fallback.join(', ')} ohne freien Platz (Notlösung)`);
+          const left = Math.max(0, Math.min(...parts.map((t) => t.left)) - margin), top = Math.max(0, Math.min(...parts.map((t) => t.top)) - margin);
+          const right = Math.min(innerWidth, Math.max(...parts.map((t) => t.right)) + margin), bottom = Math.min(innerHeight, Math.max(...parts.map((t) => t.bottom)) + margin);
+          return { x: left, y: top, width: right - left, height: bottom - top, fallback };
+        }, { showIt: b.showIt, numbers: b.numbers, viewport: b.viewport ?? null, buildingBlock: BUILDING_BLOCK, margin: MARGIN, mark: MARK });
+        if (frame.width < 1 || frame.height < 1) throw new Error(`${b.showIt.join(', ')} is not visible`);
+        if (frame.fallback.length) error.push(`${b.source}: number ${frame.fallback.join(', ')} without free space (emergency solution)`);
         await page.screenshot({ path: join(folder, b.file), clip: { x: frame.x, y: frame.y, width: frame.width, height: frame.height }, animations: 'disabled' });
         files.push(b.file);
-        if (console_.length) error.push(`${b.source}: Fehler der Seite: ${console_.join('; ')}`);
+        if (console_.length) error.push(`${b.source}: errors of the page: ${console_.join('; ')}`);
       } catch (e) {
-        // ein altes Bild nicht stehen lassen: pruefeHilfe() meldet das fehlende, ein veraltetes bliebe unbemerkt
+        // do not leave an old image in place: checkHelp() reports the missing one, an outdated one would go unnoticed
         rmSync(join(folder, b.file), { force: true });
         error.push(`${b.source}: ${e instanceof Error ? e.message : String(e)}`);
       } finally {
@@ -222,19 +222,19 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
     await browser.close();
     srv.close();
   }
-  // nicht mehr gebrauchte Bilder entfernen, damit pruefeHilfe() keine überzähligen meldet
+  // remove images that are no longer needed, so that checkHelp() reports no surplus ones
   const used = new Set(helpImages(data).map((b) => b.file));
   for (const f of readdirSync(folder)) if (f.endsWith('.png') && !used.has(f)) rmSync(join(folder, f));
   return { files, error: error };
 }
 
-// Direkt gestartet: im Ordner der App
+// started directly: in the folder of the app
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const app = resolve('.');
   const module_: { HELP?: HelpData } = await import(pathToFileURL(join(app, 'src/help-data.ts')).href);
-  if (!module_.HELP) { console.error('src/help-data.ts exportiert kein HILFE'); process.exit(2); }
+  if (!module_.HELP) { console.error('src/help-data.ts does not export HELP'); process.exit(2); }
   const { files, error: error } = await makeHelpImages({ root: join(app, 'dist'), target_: join(app, 'public'), data: module_.HELP, lang });
-  console.log(`${files.length} Bilder in public/${module_.HELP.images ?? 'help/'}`);
+  console.log(`${files.length} images in public/${module_.HELP.images ?? 'help/'}`);
   for (const f of error) console.error(f);
   process.exit(error.length ? 1 : 0);
 }

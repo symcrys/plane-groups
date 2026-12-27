@@ -1,5 +1,5 @@
-// Quiz der Symmetrie in der Ebene: Fragen, Kapitel und Bilder. Ablauf, Rückmeldung und Fortschritt kommen aus
-// packages/shared/js/quiz-page.ts (gemeinsam mit den anderen Apps der Familie).
+// Quiz of the symmetry in the plane: questions, chapters and images. Procedure, feedback and progress come from
+// packages/shared/js/quiz-page.ts (shared with the other apps of the family).
 
 import { initLanguage, t } from 'crystallography-shared/js/language.ts';
 import { initQuiz } from 'crystallography-shared/js/quiz-page.ts';
@@ -17,7 +17,7 @@ const colors = () => {
 };
 
 /**
- * Bild zu einer Bildangabe (Link-Adresse der App, „B#…“ für das Muster) als SVG; opt.klein für Antwortbilder.
+ * Image for an image spec (link address of the app, “B#…” for the pattern) as SVG; opt.small for answer images.
  */
 function image(spec: string, alt: string | undefined, opt: import('crystallography-shared/js/quiz-core.ts').ImageOptions = {}) {
   return `<svg viewBox="0 0 520 520" role="img" aria-label="${alt || t('Abbildung', 'Figure')}">${imageContent(spec, colors(), opt) ?? ''}</svg>`;

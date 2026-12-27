@@ -1,12 +1,12 @@
-// Skript: gemeinsame Teile aller Apps der Familie. Inhaltsverzeichnis mit Kennzeichnung der Vertiefungen,
-// Links „In der App öffnen“, Nachladen aufwendiger Abbildungen beim Hineinscrollen, Querstriche in SVG-Text.
-// Die Abbildungen selbst zeichnet jede App mit ihrem eigenen Code. Stile in css/notes.css.
+// Notes: parts shared by all apps of the family. Table of contents with marking of the advanced parts, links “Open in
+// the app”, loading of expensive figures on scrolling into view, overbars in SVG text. Each app draws the figures
+// themselves with its own code. Styles in css/notes.css.
 
 import { t } from './language.ts';
 import { elements } from './page.ts';
 
 /**
- * „In der App öffnen“ an die Bildunterschrift einer Abbildung mit data-app (Link-Adresse der App).
+ * “Open in the app” at the caption of a figure with data-app (link address of the app).
  */
 export function appLink(fig: HTMLElement, page: string = 'index.html') {
   const cap = fig.querySelector('figcaption');
@@ -18,12 +18,12 @@ export function appLink(fig: HTMLElement, page: string = 'index.html') {
   cap.append(' ', a);
 }
 
-// ------------------------------------------------------------------ Nachladen beim Hineinscrollen
-// Für Abbildungen, die viel kosten (z. B. 3D-Ansichten mit WebGL: Browser halten nur wenige Kontexte gleichzeitig,
-// Safari auf iPhone/iPad etwa 8). Nur Abbildungen in der Nähe des sichtbaren Bereichs leben: beim Hineinscrollen
-// zeigen(fig), beim Verlassen freigeben(fig). Rückgabe: lebt(fig), z. B. um nach einem asynchronen Laden zu prüfen,
-// ob die Abbildung inzwischen wieder aus dem Bild gescrollt ist.
-export function reload(figs: Element[], { show: show, release, errorText = t('Die Abbildung konnte nicht geladen werden.', 'The figure could not be loaded.'), edge = '300px 0px' }: { show: (fig: Element) => unknown, release: (fig: Element) => void, errorText?: string, edge?: string }): { alive: (fig: Element) => boolean } {
+// ------------------------------------------------------------------ Loading on scrolling into view
+// For figures that are expensive (e.g. 3D views with WebGL: browsers only keep a few contexts at a time, Safari on
+// iPhone/iPad about 8). Only figures near the visible area are alive: show(fig) on scrolling in, release(fig) on
+// leaving. Returns isAlive(fig), e.g. to check after asynchronous loading whether the figure has meanwhile scrolled out
+// of view again.
+export function reload(figs: Element[], { show: show, release, errorText = t('Die Abbildung konnte nicht geladen werden.', 'The figure could not be loaded.'), margin = '300px 0px' }: { show: (fig: Element) => unknown, release: (fig: Element) => void, errorText?: string, margin?: string }): { alive: (fig: Element) => boolean } {
   const live: Set<Element> = new Set();
   const alive = (fig: Element) => live.has(fig);
   if (!figs.length) return { alive };
@@ -35,20 +35,20 @@ export function reload(figs: Element[], { show: show, release, errorText = t('Di
       let p;
       try { p = Promise.resolve(show(e.target)); } catch (err) { p = Promise.reject(err); }
       p.catch((err) => {
-        const art = e.target.querySelector('.fig-art');
-        if (art) art.innerHTML = `<p class="fig-err">${errorText}</p>`;
+        const kind = e.target.querySelector('.fig-art');
+        if (kind) kind.innerHTML = `<p class="fig-err">${errorText}</p>`;
         console.error(err);
       });
     }
-  }, { rootMargin: edge });
+  }, { rootMargin: margin });
   figs.forEach((f) => io.observe(f));
   return { alive };
 }
 
-// ------------------------------------------------------------------ Querstriche in gezeichneten Abbildungen
-// In SVG-Text sitzt text-decoration: overline auf Höhe der Oberlänge, deutlich zu hoch, und läuft über
-// benachbarte Ziffern durch. Deshalb eigene Striche knapp über jeder Ziffer
-// (<tspan class="ovs">); Lage aus der gerenderten Schrift, Farbe wie der Text.
+// ------------------------------------------------------------------ Overbars in drawn figures
+// In SVG text, text-decoration: overline sits at the height of the ascenders, clearly too high, and runs across
+// neighbouring digits. Hence separate bars just above each digit (<tspan class="ovs">); position from the rendered
+// font, colour like the text.
 export function overbars() {
   for (const old of document.querySelectorAll('.ovs-bar')) old.remove();
   for (const text of elements('figure svg text', SVGTextElement)) {
@@ -79,16 +79,16 @@ export function overbars() {
   }
 }
 
-// ------------------------------------------------------------------ Inhaltsverzeichnis
+// ------------------------------------------------------------------ table of contents
 export function toc() {
   const links = [...document.querySelectorAll('.toc a[href^="#"]')];
   const byId = new Map(links.map((a) => [(a.getAttribute('href') ?? '').slice(1), a]));
   const secs = elements('main section[id]').filter((s) => byId.has(s.id));
   if (!secs.length) return;
-  // Vertiefungen im Inhaltsverzeichnis kennzeichnen; die Einstufung steht nur am Abschnitt (data-level)
+  // Mark advanced parts in the table of contents; the classification is only on the section (data-level)
   for (const s of secs) {
     if (s.dataset.level !== 'advanced') continue;
-    // ganze Kapitel: Randlinie am Eintrag (unter der Zwischenüberschrift „Vertiefungen“)
+    // whole chapters: line in the margin of the entry (below the subheading “Advanced”)
     if (s.parentElement?.tagName === 'ARTICLE') { byId.get(s.id)?.parentElement?.classList.add('advanced'); continue; }
     const tag = document.createElement('span');
     tag.className = 'tag';
@@ -96,54 +96,54 @@ export function toc() {
     byId.get(s.id)?.append(tag);
   }
   const io = new IntersectionObserver(() => {
-    // aktueller Abschnitt: der letzte, dessen Anfang oberhalb der Bildschirmmitte liegt
+    // current section: the last one whose start is above the middle of the screen
     let cur = secs[0];
     for (const s of secs) if (s.getBoundingClientRect().top < window.innerHeight * 0.35) cur = s;
     for (const a of links) a.removeAttribute('aria-current');
     byId.get(cur.id)?.setAttribute('aria-current', 'true');
   }, { threshold: [0, 1], rootMargin: '0px 0px -60% 0px' });
   secs.forEach((s) => io.observe(s));
-  // Telefon: Inhaltsverzeichnis nach Auswahl schliessen
+  // phone: close the table of contents after a choice
   const det = (document.querySelector('.toc details') as HTMLDetailsElement | null);
   if (det && window.matchMedia('(max-width: 899px)').matches) det.open = false;
   for (const a of links) a.addEventListener('click', () => { if (det && window.matchMedia('(max-width: 899px)').matches) det.open = false; });
 }
 
-// ------------------------------------------------------------------ Abschnittsnummern und Verweise (#85)
-// Jeder Abschnitt (<section> mit <h3> direkt in einem Kapitel mit <h2><span class="nr">) bekommt Kapitel und
-// laufende Nummer, z. B. „8.2“, in der Überschrift und im Inhaltsverzeichnis; Abschnitte, die Vertiefung sind,
-// zählen mit. Verweise im Text wie „Abschnitt 8.2“, „Abschn. 8.2“ oder „Abschnitte 3.3–3.4“ werden Links auf den
-// Abschnitt, auch gebeugt („des Abschnitts 3.1“, „in den Abschnitten 3.1 und 3.2“) und auf Englisch („section 8.2“,
-// „sections 3.1 and 3.2“; Zitate anderer Werke schreiben dort „sec.“). Nummer und Wort
-// stehen im selben Textknoten (nicht „Abschnitt <b>4.5</b>“). Ein einzelner Verweis bekommt den Titel des Abschnitts
-// dazu („Abschnitt 4.5 „Titel““, Thomas, 15.11.2026), damit er auch ohne Nachschlagen verständlich ist und der Titel im
-// Text nie veraltet; in Listen („Abschnitte 3.3–3.4“) steht er als Tooltip. Kein Verweis auf einen eigenen Abschnitt ist:
-// - Text in .quellen, in Abbildungen (SVG) und in Links (Querverweise auf das Skript einer anderen App sind schon Links);
-// - eine Nummer mit drei Stufen („Abschn. 2.2.7“, International Tables);
-// - ein Zitat „Werk, Abschn. x.y“ (Komma davor) oder mit Seitenangabe („Abschn. 7.2, S. 104“).
-// Die Tests der Apps prüfen mit pruefeAbschnittsverweise, dass jeder Verweis einen Abschnitt trifft.
+// ------------------------------------------------------------------ Section numbers and references (#85)
+// Every section (<section> with <h3> directly in a chapter with <h2><span class="nr">) gets chapter and running number,
+// e.g. “8.2”, in the heading and in the table of contents; advanced sections count too. References in the text such as
+// “Abschnitt 8.2”, “Abschn. 8.2” or “Abschnitte 3.3–3.4” become links to the section, also inflected (“des Abschnitts
+// 3.1”, “in den Abschnitten 3.1 und 3.2”) and in English (“section 8.2”, “sections 3.1 and 3.2”; citations of other
+// works write “sec.” there). Number and word are in the same text node (not “section <b>4.5</b>”). A single reference
+// gets the title of the section added (“section 4.5 “Title””, Thomas, 15.11.2026), so that it can be understood without
+// looking it up and the title in the text never gets out of date; in lists (“sections 3.3–3.4”) it is the tooltip. The
+// following are not references to an own section:
+// - text in .sources, in figures (SVG) and in links (cross-references to the notes of another app are links already);
+// - a number with three levels (“sec. 2.2.7”, International Tables);
+// - a citation “work, sec. x.y” (comma before it) or one with a page number (“sec. 7.2, p. 104”).
+// The tests of the apps check with checkSectionLinks that every reference hits a section.
 
 const NUMBER = String.raw`\d+\.\d+(?![.\d]*\d)`;
 const REFERENCE = new RegExp(String.raw`(?:Abschnitt(?:e|en|s)?|Abschn\.|\b[Ss]ections?)\s+${NUMBER}(?:\s*(?:,|und|bis|and|to|–|-)\s*${NUMBER})*`, 'g');
-/** Werke, deren Abschnitte ein Skript zitiert; ein Verweis im selben Satz ohne Zitierform wird gemeldet. */
+/** Works whose sections a script cites; a reference in the same sentence without the citation form is reported. */
 const WORKS = /Borchardt|Hoffmann|Kleber|Schwarzenbach|Conway|Paufler|Brückler|Rosebrock|Glosauer|Wipf|Wagner|Schattschneider|Grünbaum|ebenda/;
 
-/** Grenze zwischen zwei Textknoten bzw. Elementen im Text, den abschnitte() und skriptGliederung() bilden. */
+/** Boundary between two text nodes or elements in the text that sections() and notesOutline() build. */
 const LIMIT = '\u0001';
 const NO_LIMIT = new RegExp(LIMIT, 'g');
 
 /**
- * Verweise auf eigene Abschnitte in einem Text, je Nummer ein Treffer. Der erste Treffer eines Verweises beginnt
- * beim Wort („Abschnitt 4.2“), weitere stehen nur auf ihrer Nummer („und 3.4“); `einzeln` heisst: ein Verweis mit nur
- * einer Nummer. Zitate anderer Werke (Komma davor, Seitenangabe danach) zählen nicht.
+ * References to own sections in a text, one match per number. The first match of a reference starts at the word
+ * (“section 4.2”), further ones cover only their number (“and 3.4”); `single` means: a reference with only one number.
+ * Citations of other works (comma before, page number after) do not count.
  */
 export function sectionLinks(text: string): { start: number, end: number, number_: string, single: boolean }[] {
   const hit: { start: number, end: number, number_: string, single: boolean }[] = [];
   for (const m of text.matchAll(REFERENCE)) {
     const start = m.index ?? 0;
-    const ende = start + m[0].length;
+    const end = start + m[0].length;
     if (/,\s*$/.test(text.slice(Math.max(0, start - 20), start).replace(NO_LIMIT, ''))) continue;
-    if (/^,\s*(?:S\.|pp?\.)\s/.test(text.slice(ende, ende + 20).replace(NO_LIMIT, ''))) continue;
+    if (/^,\s*(?:S\.|pp?\.)\s/.test(text.slice(end, end + 20).replace(NO_LIMIT, ''))) continue;
     const nums = [...m[0].matchAll(new RegExp(NUMBER, 'g'))];
     nums.forEach((z, i) => {
       const s = start + (z.index ?? 0);
@@ -163,14 +163,14 @@ const decode = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (e, n) 
 });
 
 /**
- * Gliederung und Text eines Skripts aus dem HTML, ohne Browser (für die Tests der Apps): Nummern der Abschnitte wie
- * abschnitte() sie vergibt, und der Text des Artikels, in dem Links und .quellen durch Platzhalter ersetzt sind.
+ * Outline and text of notes from the HTML, without a browser (for the tests of the apps): numbers of the sections as
+ * sections() assigns them, and the text of the article in which links and .sources are replaced by placeholders.
  */
 export function notesOutline(html: string): { numbers: Map<string, { id: string, title: string }>, text: string } {
   const numbers: Map<string, { id: string, title: string }> = new Map();
   const pile: { tag: string, cls: string, id: string, chapter?: { no: string, n: number } }[] = [];
   let text = '';
-  let chapterNo: { no: string, n: number } | null = null; // Kapitel, dessen <h2> gerade gelesen wird
+  let chapterNo: { no: string, n: number } | null = null; // chapter whose <h2> is being read
   let noText = '';
   let h3: { number_: string, id: string } | null = null;
   let h3Text = '';
@@ -214,33 +214,33 @@ export function notesOutline(html: string): { numbers: Map<string, { id: string,
 }
 
 /**
- * Prüfung für die Tests der Apps: Jeder Verweis „Abschnitt x.y“ im Skript zeigt auf einen Abschnitt, den es gibt,
- * und steht nicht im selben Satz wie ein zitiertes Werk (dort gehört die Zitierform „Werk, Abschn. x.y“ hin).
- * Rückgabe: Befunde (leer, wenn alles stimmt) und die Zahl der Verweise.
+ * Check for the tests of the apps: every reference “section x.y” in the notes points to a section that exists and is
+ * not in the same sentence as a cited work (there the citation form “work, sec. x.y” belongs). Returns: findings
+ * (empty if everything is right) and the number of references.
  */
 export function checkSectionLinks(html: string): { findings: string[], links_: number } {
   const { numbers, text } = notesOutline(html);
   const findings: string[] = [];
-  for (const [number_, { id, title: title }] of numbers) if (!id) findings.push(`Abschnitt ${number_} „${title}“ hat keine id; Verweise darauf werden kein Link`);
+  for (const [number_, { id, title: title }] of numbers) if (!id) findings.push(`Section ${number_} “${title}” has no id; references to it do not become a link`);
   const hit = sectionLinks(text);
-  // Verweise, die über eine Elementgrenze reichen („Abschnitt <b>4.5</b>“), verlinkt abschnitte() nicht
+  // references that span an element boundary (“section <b>4.5</b>”) are not linked by sections()
   const without = sectionLinks(text.replace(NO_LIMIT, '')).map((t) => t.number_);
   for (const t of hit) without.splice(without.indexOf(t.number_), 1);
-  for (const n of without) findings.push(`Verweis auf Abschnitt ${n} über eine Elementgrenze (Wort und Nummer im selben Text schreiben)`);
+  for (const n of without) findings.push(`Reference to section ${n} across an element boundary (write word and number in the same text)`);
   for (const t of hit) {
     const environment = text.slice(Math.max(0, t.start - 40), t.end + 20).replaceAll('\u0000', '').replaceAll(LIMIT, '').replace(/\s+/g, ' ');
-    if (!numbers.has(t.number_)) findings.push(`Abschnitt ${t.number_} gibt es nicht: „…${environment}…“`);
-    // den Titel setzt abschnitte() selbst dazu; von Hand geschrieben stünde er doppelt
-    else if (t.single && /^\s*[„“"]/.test(text.slice(t.end, t.end + 3).replace(NO_LIMIT, ''))) findings.push(`Abschnitt ${t.number_}: Titel steht schon im Text (setzt das Skript selbst dazu): „…${environment}…“`);
+    if (!numbers.has(t.number_)) findings.push(`Section ${t.number_} does not exist: “…${environment}…”`);
+    // sections() adds the title itself; written by hand it would appear twice
+    else if (t.single && /^\s*[„“"]/.test(text.slice(t.end, t.end + 3).replace(NO_LIMIT, ''))) findings.push(`Section ${t.number_}: the title is already in the text (the script adds it itself): “…${environment}…”`);
     const sentence = text.slice(0, t.start).split(/[.!?]\s|\n/).pop() ?? '';
-    if (WORKS.test(sentence)) findings.push(`Abschnitt ${t.number_} im Satz eines zitierten Werks (Zitierform „Werk, Abschn. x.y“?): „…${environment}…“`);
+    if (WORKS.test(sentence)) findings.push(`Section ${t.number_} in the sentence of a cited work (citation form “work, sec. x.y”?): “…${environment}…”`);
   }
   return { findings, links_: hit.length };
 }
 
 /**
- * Abschnittsnummern in Überschriften und Inhaltsverzeichnis schreiben und Verweise im Text verlinken (#85). Vor
- * inhaltsverzeichnis() aufrufen. Rückgabe: Nummer → Abschnitt.
+ * Write section numbers into headings and table of contents and link references in the text (#85). Call before toc().
+ * Returns: number → section.
  */
 export function sections(): Map<string, HTMLElement> {
   const numbers: Map<string, HTMLElement> = new Map();
@@ -260,13 +260,13 @@ export function sections(): Map<string, HTMLElement> {
       const span = document.createElement('span');
       span.className = 'no';
       span.textContent = number_;
-      // Leerzeichen nach der Nummer, damit Lesezeichen im PDF und vorgelesener Text „8.2 Titel“ lauten
+      // space after the number, so that bookmarks in the PDF and text read aloud say “8.2 Title”
       h.prepend(span, ' ');
       const toc = s.id ? document.querySelector(`.toc a[href="#${CSS.escape(s.id)}"]`) : null;
       if (toc && !toc.querySelector('.no')) toc.prepend(span.cloneNode(true), ' ');
     }
   }
-  // Text des Artikels am Stück, damit Komma und Seitenangabe über Grenzen von Elementen hinweg erkannt werden
+  // text of the article in one piece, so that comma and page number are recognised across element boundaries
   const parts: { node: Text, start: number }[] = [];
   let text = '';
   let block: Element | null = null;
@@ -284,8 +284,8 @@ export function sections(): Map<string, HTMLElement> {
   const hit = sectionLinks(text);
   for (let i = parts.length - 1; i >= 0; i--) {
     const { node, start } = parts[i];
-    const ende = start + node.data.length;
-    for (const t of hit.filter((x) => x.start >= start && x.end <= ende).reverse()) { // Treffer liegen nie über einer Grenze
+    const end = start + node.data.length;
+    for (const t of hit.filter((x) => x.start >= start && x.end <= end).reverse()) { // matches never lie across a boundary
       const target_ = numbers.get(t.number_);
       if (!target_?.id) continue;
       const rest = node.splitText(t.start - start);
@@ -293,7 +293,7 @@ export function sections(): Map<string, HTMLElement> {
       const a = document.createElement('a');
       a.className = 'section-link';
       a.href = `#${target_.id}`;
-      // Wort und Nummer nicht trennen; der Titel danach darf umbrechen
+      // do not separate word and number; the title after them may wrap
       rest.data = rest.data.replace(/\s+(?=\d)/, '\u00a0');
       rest.replaceWith(a);
       a.append(rest);

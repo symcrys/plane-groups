@@ -116,63 +116,63 @@ Die gebaute Fassung, wie sie ausgeliefert wird: `npm run build`, dann `npm run p
 
 ## Sprachen
 
-Die App startet englisch; der Knopf in der Kopfzeile stellt auf Deutsch um, unter derselben Adresse. Die Wahl bleibt im Browser gespeichert (`ebenen-language`). `?lang=de` bzw. `?lang=en` vor dem `#` wählt die Sprache mit dem Link, z. B. `?lang=de#m=eg&g=p4gm`. Das Skript hat je Sprache eine Seite und ein PDF: `notes.html` und `notes.pdf` (englisch), `notes.de.html` und `notes.de.pdf` (deutsch).
+Die App startet englisch; der Knopf in der Kopfzeile stellt auf Deutsch um, unter derselben Adresse. Die Wahl bleibt im Browser gespeichert (`plane-groups-language`). `?lang=de` bzw. `?lang=en` vor dem `#` wählt die Sprache mit dem Link, z. B. `?lang=de#m=group&g=p4gm`. Das Skript hat je Sprache eine Seite und ein PDF: `notes.html` und `notes.pdf` (englisch), `notes.de.html` und `notes.de.pdf` (deutsch).
 
 ## Link-Adressen
 
-Der Zustand steht lesbar in der Adresse, z. B. `#m=eg&g=p4gm&x=0.12&y=0.31`. Geschrieben wird nur, was vom Startzustand abweicht; Schalter mit `1` (ein) und `0` (aus). Die Link-Adressen sind eine Schnittstelle (Skript, Quiz, andere Apps der Familie; Test `tests/state.test.ts`). Solange die App in Entwicklung ist, dürfen sie sich ändern: Ein Schlüssel, der seine Bedeutung ändert, bekommt einen neuen Namen, und alte Links ergeben den Startwert (Leitfaden Abschn. 8). Stabil werden sie erst mit der endgültigen Form der App.
+Der Zustand steht lesbar in der Adresse, z. B. `#m=group&g=p4gm&x=0.12&y=0.31`. Geschrieben wird nur, was vom Startzustand abweicht; Schalter mit `1` (ein) und `0` (aus). Die Link-Adressen sind eine Schnittstelle (Skript, Quiz, andere Apps der Familie; Test `tests/state.test.ts`). Solange die App in Entwicklung ist, dürfen sie sich ändern: Ein Schlüssel, der seine Bedeutung ändert, bekommt einen neuen Namen, und alte Links ergeben den Startwert (Leitfaden Abschn. 8). Stabil werden sie erst mit der endgültigen Form der App.
 
 | Schlüssel | Bedeutung | Werte (Startwert fett) |
 |---|---|---|
-| `m` | Modus | **`eg`** (Ebenengruppen), `struktur` (Gitter und Basis, Schlüssel unten) |
+| `m` | Modus | **`group`** (Ebenengruppen), `structure` (Gitter und Basis, Schlüssel unten) |
 | `g` | Ebenengruppe | Symbol wie in ITA, z. B. `p4gm`, `p31m`; **`p2mg`** |
 | `x`, `y` | Lage des Objekts in Bruchkoordinaten | Zahl oder Bruch (z. B. `1/3`; spezielle Lagen werden als Bruch geschrieben), **`0.12`**, **`0.31`** |
 | `el` | Symmetrieelemente | `0`, **`1`** |
 | `obj` | Objekt in allgemeiner Lage | `0`, **`1`** |
-| `ae` | asymmetrische Einheit | **`0`**, `1` |
-| `zellen` | Zellen im Symmetriegerüst | **`1`**, `2` (2 × 2) |
-| `form` | Form des Objekts | **`fahne`**, `komma` (Kreis mit Komma wie ITA) |
-| `og` | Grösse des Objekts (Faktor; im Gitter, in beiden Tafeln im selben Verhältnis zur Zelle) | 0.5–3, **1** |
-| `rast` | Einrasten beim Ziehen (in allen Modi): auf spezielle Lagen („Ebenengruppen“, „Muster entwerfen“), auf Zwölftel der Zelle und 15° („Gitter und Basis“, „Muster entwerfen“) | `0`, **`1`** |
+| `au` | asymmetrische Einheit | **`0`**, `1` |
+| `cells` | Zellen im Symmetriegerüst | **`1`**, `2` (2 × 2) |
+| `form` | Form des Objekts | **`flag`**, `comma` (Kreis mit Komma wie ITA) |
+| `os` | Grösse des Objekts (Faktor; im Gitter, in beiden Tafeln im selben Verhältnis zur Zelle) | 0.5–3, **1** |
+| `snap` | Einrasten beim Ziehen (in allen Modi): auf spezielle Lagen („Ebenengruppen“, „Muster entwerfen“), auf Zwölftel der Zelle und 15° („Gitter und Basis“, „Muster entwerfen“) | `0`, **`1`** |
 | `orbit` | Bilder rund um die Zelle (wie in ITA) | **`0`**, `1` |
-| `fuell` | asymmetrische Einheit gefüllt und vervielfältigt (in allen Modi) | **`0`**, `1` |
-| `farb` | nach Blickrichtung färben (in allen Modi) | `0`, **`1`** |
-| `mel` | Symmetrieelemente im Muster (in allen Modi) | **`0`**, `1` |
-| `tap` | Muster als Tapete (ohne Zelle und Elemente; in „Ebenengruppen“ einfarbig; in allen Modi) | **`0`**, `1` |
+| `fill` | asymmetrische Einheit gefüllt und vervielfältigt (in allen Modi) | **`0`**, `1` |
+| `col` | nach Blickrichtung färben (in allen Modi) | `0`, **`1`** |
+| `pe` | Symmetrieelemente im Muster (in allen Modi) | **`0`**, `1` |
+| `wall` | Muster als Tapete (ohne Zelle und Elemente; in „Ebenengruppen“ einfarbig; in allen Modi) | **`0`**, `1` |
 | `zoomB` | Zoom des Musters (Tafel B, in allen Modi) | 0.5–3, **1** |
 | `zoomA` | Zoom des Symmetriegerüsts bzw. der Struktur (Tafel A, in allen Modi); die Mitte des Ausschnitts steht nur im Speicher | 1–8, **1** |
-| `schritt` | Schritt für Schritt (höchstens eine der drei Erklärungen `schritt`, `aufbau`, `herkunft`; zwei oder drei zusammen ergeben für alle den Startwert) | **`0`** (aus), Operation `1` … *N* der Liste, *N* + 1 Gittertranslationen |
-| `aufbau` | Aufbau aus Erzeugenden | **`0`** (aus), Schritt `1`, `2`, … |
-| `herkunft` | „Herkunft der Elemente“ | **`0`**, `1` |
-| `aet` | angetippte Bedingungen der asymmetrischen Einheit | Nummern ab `0` in der Reihenfolge der ITA-Seite, z. B. `0,2`; **leer** |
-| `erkl` | erklärtes Element (nur mit `herkunft=1`) | z. B. `4;1/2,1/2` (4-zähliger Drehpunkt bei ½, ½), `m;1/4,0;0,1` (Spiegellinie durch ¼, 0 in Richtung [01]), `g;…` (Gleitspiegellinie) |
+| `step` | Schritt für Schritt (höchstens eine der drei Erklärungen `step`, `build`, `derivation`; zwei oder drei zusammen ergeben für alle den Startwert) | **`0`** (aus), Operation `1` … *N* der Liste, *N* + 1 Gittertranslationen |
+| `build` | Aufbau aus Erzeugenden | **`0`** (aus), Schritt `1`, `2`, … |
+| `derivation` | „Herkunft der Elemente“ | **`0`**, `1` |
+| `aup` | angetippte Bedingungen der asymmetrischen Einheit | Nummern ab `0` in der Reihenfolge der ITA-Seite, z. B. `0,2`; **leer** |
+| `explain` | erklärtes Element (nur mit `derivation=1`) | z. B. `4;1/2,1/2` (4-zähliger Drehpunkt bei ½, ½), `m;1/4,0;0,1` (Spiegellinie durch ¼, 0 in Richtung [01]), `g;…` (Gleitspiegellinie) |
 | `ba` | *b*/*a* (nur schiefwinklig, rechteckig) | 0.5–2; **1.25** bzw. **1.35** |
 | `gamma` | γ in Grad (nur schiefwinklig) | 60–150; **105** |
 
-Im Modus „Gitter und Basis“ (`m=struktur`):
+Im Modus „Gitter und Basis“ (`m=structure`):
 
 | Schlüssel | Bedeutung | Werte (Startwert fett) |
 |---|---|---|
-| `v` | Vorgabe, von der die Struktur ausgeht (Ziel von „Zurücksetzen“); von der App immer geschrieben, fehlt es, gilt `dreieck1` | Kennung aus `src/presets.ts`, z. B. `graphen`, `a33434`, `asi-pinwheel`; **`dreieck1`** |
+| `p` | Vorgabe, von der die Struktur ausgeht (Ziel von „Zurücksetzen“); von der App immer geschrieben, fehlt es, gilt `triangle1` | Kennung aus `src/presets.ts`, z. B. `graphene`, `a33434`, `asi-pinwheel`; **`triangle1`** |
 | `ba`, `gamma` | Gitter, wenn Gitter oder Basis von der Vorgabe abweichen | 0.5–2 bzw. 60–150 |
-| `basis` | Basis, wenn verändert: Motive durch `;` getrennt, je `motiv,farbe,x,y,winkel[,grösse][,m][,f]`; `m`: gespiegelt (vor der Drehung, nur bei Fähnchen und Windrädern; ohne `m` nicht gespiegelt); `f`: mit Fuge (nur beim Ziegel; ohne `f` füllt er sein Rechteck lückenlos) | z. B. `atom,0,1/3,2/3,0;atom,1,2/3,1/3,0` (h-BN), `fahne,0,1/5,3/10,30;fahne,0,4/5,3/10,150,m` (*pm*); Motive wie in `src/motifs.ts`, Farbe `0`–`3`, Winkel in Grad |
+| `basis` | Basis, wenn verändert: Motive durch `;` getrennt, je `motif,color,x,y,angle[,size][,m][,f]`; `m`: gespiegelt (vor der Drehung, nur bei Fähnchen und Windrädern; ohne `m` nicht gespiegelt); `f`: mit Fuge (nur beim Ziegel; ohne `f` füllt er sein Rechteck lückenlos) | z. B. `atom,0,1/3,2/3,0;atom,1,2/3,1/3,0` (h-BN), `flag,0,1/5,3/10,30;flag,0,4/5,3/10,150,m` (*pm*); Motive wie in `src/motifs.ts`, Farbe `0`–`3`, Winkel in Grad |
 | `sel` | Symmetrieelemente | `0`, **`1`** |
-| `szelle` | konventionelle Zelle | `0`, **`1`** |
-| `sae` | asymmetrische Einheit | **`0`**, `1` |
-| `sbind` | Bindungen zwischen nächsten Nachbarn | `0`, **`1`** |
-| `farb`, `mel`, `tap`, `fuell`, `rast`, `zoomA`, `zoomB` | „Darstellung“ und Zoom: dieselben Schlüssel und Werte wie im Modus `eg` (oben); `fuell` füllt die asymmetrische Einheit der bestimmten Gruppe | wie oben |
+| `scell` | konventionelle Zelle | `0`, **`1`** |
+| `sau` | asymmetrische Einheit | **`0`**, `1` |
+| `sbonds` | Bindungen zwischen nächsten Nachbarn | `0`, **`1`** |
+| `col`, `pe`, `wall`, `fill`, `snap`, `zoomA`, `zoomB` | „Darstellung“ und Zoom: dieselben Schlüssel und Werte wie im Modus `group` (oben); `fill` füllt die asymmetrische Einheit der bestimmten Gruppe | wie oben |
 
-Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere Entwurf in *p*4*mm*, ohne Umdeuten):
+Im Modus „Muster entwerfen“ (`m=design`; ohne gültige Gruppe `g` der leere Entwurf in *p*4*mm*, ohne Umdeuten):
 
 | Schlüssel | Bedeutung | Werte (Startwert fett) |
 |---|---|---|
 | `g` | Ebenengruppe des Entwurfs | Symbol, z. B. `p4gm`; **`p4mm`** |
 | `ba`, `gamma` | Gitter, wo das Kristallsystem es freigibt und es vom Startgitter des Systems abweicht; passt das Gitter nicht zum System (auf 0.0005 bzw. 0.005°), gilt das Startgitter | 0.5–2 bzw. 60–150 |
-| `basis` | je Bahn ein Vertreter, die App schreibt die Bilder aus (Format wie in „Gitter und Basis“); höchstens 48 Motive ausgeschrieben, überzählige am Ende entfallen. Beispiel: `m=entwurf&g=p4mm&basis=fahne,0,1/10,1/5,0` (acht Fähnchen) | **leer** |
+| `basis` | je Bahn ein Vertreter, die App schreibt die Bilder aus (Format wie in „Gitter und Basis“); höchstens 48 Motive ausgeschrieben, überzählige am Ende entfallen. Beispiel: `m=design&g=p4mm&basis=flag,0,1/10,1/5,0` (acht Fähnchen) | **leer** |
 | `el` | Symmetrieelemente | `0`, **`1`** |
-| `ae` | asymmetrische Einheit | **`0`**, `1` |
-| `bind` | Bindungen zwischen nächsten Nachbarn (Atome aller Bilder) | `0`, **`1`** |
-| `farb`, `mel`, `tap`, `fuell`, `rast`, `zoomA`, `zoomB` | „Darstellung“ und Zoom wie oben; `fuell` füllt die asymmetrische Einheit der gewählten Gruppe | wie oben |
+| `au` | asymmetrische Einheit | **`0`**, `1` |
+| `bonds` | Bindungen zwischen nächsten Nachbarn (Atome aller Bilder) | `0`, **`1`** |
+| `col`, `pe`, `wall`, `fill`, `snap`, `zoomA`, `zoomB` | „Darstellung“ und Zoom wie oben; `fill` füllt die asymmetrische Einheit der gewählten Gruppe | wie oben |
 
 
 ## Konventionen
@@ -205,8 +205,8 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 | `src/determine.ts` | Leitfragen und Flussdiagramm nach Sanderson (Skript Kap. 8), geprüft gegen die Symmetrieelemente aller 17 Gruppen |
 | `src/references.ts` | Links in die App „Stereographische Projektion“ (Punktgruppe einer Ebenengruppe) |
 | `src/help-texts.ts` | Texte der Tooltips und ⓘ-Erklärungen, Erste Schritte und Experimente |
-| `help.html`, `src/help-main.ts`, `src/help-data.ts`, `public/help/` | Hilfeseite: Erste Schritte als Anleitungen mit Bildern, Experimente als Liste (Reihenfolge `EXPERIMENTE` auch für die App); Bilder mit `npm run help-images` |
-| `tools/readme-images.ts`, `docs/screenshot.png`, `docs/readme/` | Bilder dieses README: Bildschirmfoto und Bilder zu den Funktionen, je eine Ansicht der App (`BILDER`); neu mit `node tools/readme-images.ts` |
+| `help.html`, `src/help-main.ts`, `src/help-data.ts`, `public/help/` | Hilfeseite: Erste Schritte als Anleitungen mit Bildern, Experimente als Liste (Reihenfolge `EXPERIMENTS` auch für die App); Bilder mit `npm run help-images` |
+| `tools/readme-images.ts`, `docs/screenshot.png`, `docs/readme/` | Bilder dieses README: Bildschirmfoto und Bilder zu den Funktionen, je eine Ansicht der App (`IMAGES`); neu mit `node tools/readme-images.ts` |
 | `notes.html` (englisch), `notes.de.html` (deutsch), `src/notes.ts`, `src/sketches.ts` | Skript; Abbildungen aus Link-Adressen der App, Skizzen für Skript und Quiz |
 | `quiz.html`, `src/quiz.ts`, `src/quiz-chapters.ts` | Quiz: Ablauf aus `packages/shared/`, Kapitel und Speicher dieser App |
 | `src/quiz-bank.ts`, `src/quiz-gen.ts`, `src/quiz-image.ts` | Handgeschriebene Fragen (mit Quelle und Prüfstatus), Generatoren für erzeugte Fragen, Bilder aus der App |
@@ -247,7 +247,7 @@ node tools/check-build.ts   # Offline-Liste deckt die gebaute App ab
 - Skript als PDF: `npm run pdf` (nach dem Build; braucht Playwright mit Chromium)
 - Bilder der Hilfeseite: `npm run help-images`
 - Browser-Tests der gemeinsamen Bausteine: `npm run test:browser`
-- Quiz für Moodle: `node tools/moodle-export.ts quiz.xml` (englisch; deutsch mit `--lang de`; mit `--entwurf` auch die ungeprüften Fragen)
+- Quiz für Moodle: `node tools/moodle-export.ts quiz.xml` (englisch; deutsch mit `--lang de`; mit `--draft` auch die ungeprüften Fragen)
 - Bedienung im Browser prüfen: `npm run build`, dann `npm run check:browser` (Klicks und Ziehen mit der Maus, Link, Kenndaten, Konsole; braucht Playwright mit Chromium). Läuft auch in der CI.
 - Prüfung und Rückmeldungen zum Quiz: in der gemeinsamen Fragenliste der App-Familie (crystallography-common, `fragenliste/`). Eine Frage wird erst „geprüft“, wenn sie dort fachlich freigegeben ist.
 

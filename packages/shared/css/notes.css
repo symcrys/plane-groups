@@ -1,5 +1,5 @@
-/* Skript: links das Inhaltsverzeichnis (angeheftet wie die Seitenleiste der App), rechts der Text in
-   Lesebreite. Kästen, Kennzeichnung der Vertiefungen, Abbildungsrahmen, Tabellen. Abbildungen zeichnet jede App selbst. */
+/* Notes: the table of contents on the left (pinned like the sidebar of the app), the text at reading width on the
+   right. Boxes, marking of the advanced parts, figure frames, tables. Each app draws its figures itself. */
 body { font-size: 16px; line-height: 1.6; }
 .headtools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .page {
@@ -26,7 +26,7 @@ article h1, article h2, article h3 { font-family: var(--font-display); font-weig
 article h2 { font-size: 1.7rem; margin: 0 0 14px; }
 article > section + section { margin-top: 64px; }
 article :is(h2, h3) .no { color: var(--muted); margin-right: 0.3em; }
-/* Abschnittsnummern (abschnitte() in js/notes-core.ts): Abstand kommt vom Leerzeichen nach der Nummer */
+/* Section numbers (in js/notes-core.ts): the gap comes from the space after the number */
 article h3 .no, .toc ol ol .no { margin-right: 0; }
 article h3 { font-size: 1.22rem; margin: 34px 0 8px; }
 article p, article li { max-width: 70ch; }
@@ -41,8 +41,7 @@ article li { margin-bottom: 4px; }
 .box.remember { border-left-color: var(--accent); }
 .box.remember p { font-weight: 500; }
 .box.together { border-left-color: var(--ax4); }
-/* Grundstoff ist unmarkiert. Gekennzeichnet werden Vertiefungen (bernsteinfarben) und
-   Bedienhinweise zur App (grau, kleiner). */
+/* Basic material is unmarked. Advanced parts (amber) and notes on operating the app (grey, smaller) are marked. */
 .box > h5 { margin: 12px 0 4px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; }
 .box.advanced { border-left-color: var(--ax3); background: color-mix(in srgb, var(--ax3) 7%, var(--surface)); }
 .box.advanced > h4 b { color: var(--ink); font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 0.86rem; }
@@ -60,24 +59,24 @@ article li { margin-bottom: 4px; }
 }
 section[data-level="advanced"] > :is(h2, h3)::after { content: 'In depth'; }
 html[lang="de"] section[data-level="advanced"] > :is(h2, h3)::after { content: 'Vertiefung'; }
-/* Ein unmarkierter Merke-Kasten ist immer Grundstoff */
+/* An unmarked remember box is always basic material */
 [data-level="advanced"] .box.remember { border-left-color: var(--ax3); }
 [data-level="advanced"] .box.remember > h4::after { content: ' · In depth'; }
 html[lang="de"] [data-level="advanced"] .box.remember > h4::after { content: ' · Vertiefung'; }
 .box.reference { border-left-color: var(--ax3); }
-/* Grundlagen: Grundwissen, das das Skript voraussetzt; Haupttext wie „Merke“ */
+/* Foundations: basic knowledge that the notes take for granted; main text as in “Remember” */
 .box.basics { border-left-color: var(--fc3); background: color-mix(in srgb, var(--fc3) 6%, var(--surface)); }
 .box.basics > h4 b { color: var(--ink); font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 0.86rem; }
 .box.basics figure { margin-block: 12px; }
 .box.buildUp dt .swatch.g { background: var(--fc3); }
 .toc .tag { margin-left: 0.4em; padding: 0 5px; font-size: 0.56rem; vertical-align: 0.15em; }
-/* Ganze Abschnitte als Vertiefung: abgesetzt wie ein Vertiefungskasten */
+/* Whole sections as advanced material: set off like an advanced box */
 section > section[data-level="advanced"] {
   border: 1px solid var(--line); border-left: 4px solid var(--ax3); border-radius: 8px;
   background: color-mix(in srgb, var(--ax3) 7%, var(--surface)); padding: 2px 16px 14px; margin: 30px 0;
 }
 section > section[data-level="advanced"] > h3 { margin-top: 14px; }
-/* Vertiefungskapitel: Trenner davor und durchgehende Randlinie */
+/* Advanced chapter: divider before it and a continuous line in the margin */
 .part {
   margin: 56px 0 32px; padding: 16px 20px; border-radius: 8px; border: 1px solid var(--ax3);
   background: color-mix(in srgb, var(--ax3) 13%, var(--surface));
@@ -92,7 +91,7 @@ article > section[data-level="advanced"] + section[data-level="advanced"] { marg
   article > section[data-level="advanced"] { padding-left: 12px; }
 }
 .term { font-weight: 600; }
-/* Querstriche (.ov aus base.css): in Überschriften (Source Serif) etwas tiefer; in SVG als Überstrich */
+/* Overbars (.ov from base.css): a little lower in headings (Source Serif); in SVG as an overline */
 article :is(h2, h3), .formula, .part-title { --ovt: 0.22em; }
 .ovs { text-decoration: none; }
 .sym { font-family: var(--font-ui); white-space: nowrap; }
@@ -102,7 +101,7 @@ article :is(h2, h3), .formula, .part-title { --ovt: 0.22em; }
 .sources h4 { margin: 0 0 4px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; }
 .sources ul { padding-left: 1.2em; margin: 0; }
 .sources li { max-width: none; }
-/* Abbildungen */
+/* figures */
 figure { margin: 20px 0; }
 .fig-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
 .fig-row figure { margin: 0; }
@@ -115,7 +114,7 @@ figure { margin: 20px 0; }
 .fig-note { font-size: 0.86rem; color: var(--muted); }
 .fig-note b { color: var(--ink); }
 .tabwrap { overflow-x: auto; margin: 12px 0 16px; container-type: inline-size; }
-/* Unterschrift nie breiter als der Rahmen: sonst läuft sie auf dem Telefon mit der breiten Tabelle aus dem Bild */
+/* Caption never wider than the frame: otherwise on the phone it runs out of the picture together with the wide table */
 .tab caption { caption-side: top; text-align: left; font-size: 0.86rem; color: var(--muted); padding-bottom: 6px; white-space: normal; max-width: 100cqw; }
 .tab caption b { color: var(--ink); font-weight: 600; }
 .tab { border-collapse: collapse; font-size: 0.9rem; min-width: 460px; }
@@ -138,7 +137,7 @@ figcaption b { color: var(--ink); font-weight: 600; }
 .slider output { grid-column: 1 / -1; color: var(--muted); font-size: 0.86rem; min-height: 2.6em; }
 footer { max-width: 1180px; margin: 32px auto 0; color: var(--muted); font-size: 0.78rem; }
 footer a { color: inherit; }
-/* iPad hochkant und Telefon: Inhaltsverzeichnis oben, einklappbar */
+/* iPad portrait and phone: table of contents at the top, collapsible */
 @media (max-width: 899px) {
   .page { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .toc { position: static; max-height: none; }

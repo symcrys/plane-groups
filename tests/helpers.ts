@@ -1,24 +1,24 @@
-// Gemeinsame Helfer der Tests. Kein Test: `node --test tests/*.test.ts` lädt die Datei nur über Importe.
+// Shared helpers of the tests. No test: `node --test tests/*.test.ts` loads the file only via imports.
 
 /**
- * Wert, den der Test sicher erwartet (null oder undefined wäre ein Fehler, den der Test meldet).
+ * Value that the test certainly expects (null or undefined would be an error that the test reports).
  */
 export const there = <T>(x: T): NonNullable<T> => (x as NonNullable<T>);
 
 import type { Op } from '../src/symmetry.ts';
-// Koordinaten der Abschrift der ITA lesen, unabhängig von symcrys
+// read coordinates of the transcription of ITA, independently of symcrys
 
 /**
- * Affinen Ausdruck in x, y lesen, z. B. „-x+y“, „2x“, „x+1/2“, „3/4“.
- * Ergebnis: [Koeffizient von x, Koeffizient von y, Konstante].
+ * Read an affine expression in x, y, e.g. “-x+y”, “2x”, “x+1/2”, “3/4”. Result: [coefficient of x, coefficient of y,
+ * constant].
  */
 function readTerm(s: string): [number, number, number] {
   const out: [number, number, number] = [0, 0, 0];
   const terms = s.replace(/\s/g, '').match(/[+-]?[^+-]+/g);
-  if (!terms) throw new Error(`leerer Ausdruck: „${s}“`);
+  if (!terms) throw new Error(`empty expression: “${s}”`);
   for (const term of terms) {
     const m = term.match(/^([+-]?)(\d*(?:\/\d+)?)([xy]?)$/);
-    if (!m || (m[2] === '' && m[3] === '')) throw new Error(`unbekannter Term „${term}“ in „${s}“`);
+    if (!m || (m[2] === '' && m[3] === '')) throw new Error(`unknown term “${term}” in “${s}”`);
     const vz = m[1] === '-' ? -1 : 1;
     let num_ = 1;
     if (m[2] !== '') {
@@ -32,15 +32,15 @@ function readTerm(s: string): [number, number, number] {
   return out;
 }
 
-/** Koordinatenpaar wie in ITA („-x+1/2,y“) als affine Abbildung { R, t }. */
+/** Pair of coordinates as in ITA (“-x+1/2,y”) as an affine map { R, t }. */
 export function readOp(text: string): Op {
   const parts = text.split(',');
-  if (parts.length !== 2) throw new Error(`kein Koordinatenpaar: „${text}“`);
+  if (parts.length !== 2) throw new Error(`not a coordinate pair: “${text}”`);
   const [z1, z2] = parts.map(readTerm);
   return { R: [[z1[0], z1[1]], [z2[0], z2[1]]], t: [z1[2], z2[2]] };
 }
 
-/** Kürzeste Gittertranslation (mit Zentrierung) entlang der ganzzahligen Richtung d. */
+/** Shortest lattice translation (with centring) along the integral direction d. */
 export function latticePeriod(g: import('../src/symmetry.ts').Group, d: import('crystallography-shared/js/types.ts').Vec2) {
   let best = 1;
   for (const z of g.centr) {

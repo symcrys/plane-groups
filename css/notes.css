@@ -1,12 +1,12 @@
-/* Stile von notes.html: zuerst die gemeinsamen, danach die eigenen (sie überschreiben). */
+/* Styles of notes.html: first the shared ones, then its own (they override). */
 @import 'crystallography-shared/fonts/fonts.css';
 @import 'crystallography-shared/css/base.css';
 @import 'crystallography-shared/css/notes.css';
 @import './family.css';
-/* Karten, gewählte Bedienelemente und Knöpfe in den Farben der Familie */
-.toc .card, .fig-card, a.linkcopy, button.linkcopy { background: var(--karte); }
+/* Cards, selected controls and buttons in the colours of the family */
+.toc .card, .fig-card, a.linkcopy, button.linkcopy { background: var(--card); }
 .tabs button[aria-selected="true"] { background: var(--ctl); color: var(--ctl-ink); }
-/* Nur in diesem Skript: Stile eigener Abbildungen. Alles Gemeinsame steht in lib/common/css/notes.css. */
+/* Only in these notes: styles of their own figures. Everything shared is in lib/common/css/notes.css. */
 .fig-means { max-width: 460px; margin-inline: auto; }
 .tab.panel th { text-transform: none; letter-spacing: 0; font-size: inherit; color: var(--ink); }
 .tab.panel td, .tab.panel th { text-align: center; }

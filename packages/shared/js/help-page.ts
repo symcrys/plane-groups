@@ -1,12 +1,12 @@
-// Hilfeseite einer App (Leitfaden Abschn. 5.3, #24, #114): eine Anleitung zur Bedienung. Aufbau (Entscheidung Thomas,
-// 15.11.2026): Überblick (Zweck, Teile, Modi, Aufbau der Werkbank), Bedienkonzepte, je Modus Nachschlagen (Seitenleiste,
-// Tafeln, Kenndaten), Anleitungen und Experimente, dann typische Fragen und zuletzt Link, Speicher, offline, Export,
-// Geräte und Tastatur. Gemeinsame Texte in js/help-shared.ts, die der App in ihrer js/help-data.ts (Typ HilfeDaten),
-// die Seite selbst in help.html.
+// Help page of an app (shared guide §5.3, #24, #114): a manual for operating it. Structure (decision of Thomas,
+// 15.11.2026): overview (purpose, parts, modes, layout of the workbench), operating concepts, per mode a reference
+// (sidebar, panels, data panel), instructions and experiments, then typical questions and finally link, storage,
+// offline, export, devices and keyboard. Shared texts in js/help-shared.ts, those of the app in its js/help-data.ts
+// (type HelpData), the page itself in help.html.
 //
-// Bilder: tools/help-images.ts erzeugt sie im hellen Modus unter hilfe/: je Schritt einer Anleitung mit `zeige` einen
-// Ausschnitt mit umrahmtem Bedienelement (<Ablauf>-<Nr>.png), je Bereich zum Nachschlagen einen Ausschnitt mit
-// nummerierten Marken (<Modus>-<Bereich>.png, im Überblick <Bereich>.png). pruefeHilfe() ist für die Tests der App.
+// Images: tools/help-images.ts creates them in light mode under help/: per step of an instruction with `showIt` a
+// section with the control framed (<walkthrough>-<no>.png), per area for reference a section with numbered markers
+// (<mode>-<area>.png, in the overview <area>.png). checkHelp() is for the tests of the app.
 
 import { t } from './language.ts';
 import { generated, withoutHTML, byChapter, chapterTitle } from './walkthrough.ts';
@@ -16,78 +16,82 @@ import type { Walkthrough, ImageAction, Experiment, Step } from './walkthrough.t
 import type { Chapter } from './quiz-core.ts';
 
 /**
- * Modus der App: Kennung wie in `Ablauf.modus`, Name wie auf dem Tab, Link-Adresse, die ihn wählt (z. B. `#m=form`),
- * zweck: wozu er dient (HTML ohne Blockelemente, ein bis zwei Sätze; die Seite setzt ihn in ein `<p>` bzw. `<li>`).
+ * Mode of the app: id as in `Walkthrough.mode`, name as on the tab, link address that selects it (e.g. `#m=form`),
+ * purpose: what it is for (HTML without block elements, one or two sentences; the page puts it into a `<p>` or
+ * `<li>`).
  */
 export type HelpMode = { id: string, name: string, hash: string, purpose?: string };
-/** Abschnitt mit Text (HTML): Bedienkonzept oder gemeinsamer Text. */
+/** Section with text (HTML): operating concept or shared text. */
 export type HelpText = { id: string, title: string, text: string };
 /**
- * Eintrag eines Bereichs: Name und Erklärung (HTML). zeige: Selektor des Elements, das im Bild eine nummerierte Marke
- * bekommt (möglichst mit `#id` am Anfang, dann prüft pruefeHilfe die ID; sonst z. B. `header.top`); Einträge ohne `zeige` stehen ohne Nummer darunter. id: Anker des Eintrags (auf der Seite
- * `<Modus>-<id>`), z. B. Ziel eines ⓘ.
+ * Entry of an area: name and explanation (HTML). showIt: selector of the element that gets a numbered marker in the
+ * image (if possible with `#id` at the start, then checkHelp checks the ID; otherwise e.g. `header.top`); entries
+ * without `showIt` are listed below without a number. id: anchor of the entry (on the page `<mode>-<id>`), e.g. target
+ * of an ⓘ.
  */
 export type HelpEntry = { id?: string, showIt?: string, name: string, text: string };
 /**
- * Bereich zum Nachschlagen (Seitenleiste, Tafel, Kenndaten) in einem Modus; ohne `modus` in jedem Modus, je mit eigenem
- * Bild. text: Einleitung (HTML mit Absätzen `<p>`); Name und Text eines Eintrags ohne Blockelemente. Anker auf der Seite `<Modus>-<id>`. Das Bild zeigt den Ausschnitt `ausschnitt` (Selektor; ohne: der Baustein um
- * die Marken, z. B. Karte oder Tafel) im Zustand `adresse` (ohne: die Adresse des Modus), die Einträge mit `zeige`
- * nummeriert in ihrer Reihenfolge.
+ * Area for reference (sidebar, panel, data panel) in one mode; without `mode` in every mode, each with its own image.
+ * text: introduction (HTML with paragraphs `<p>`); name and text of an entry without block elements. Anchor on the
+ * page `<mode>-<id>`. The image shows the section `viewport` (selector; without: the block around the markers, e.g.
+ * card or panel) in the state `urlState` (without: the address of the mode), the entries with `showIt` numbered in
+ * their order.
  */
 export type HelpArea = { id: string, mode?: string, title: string, text?: string, viewport?: string, urlState?: string,
   entryList: HelpEntry[] };
 /**
- * Typische Frage: Antwort (HTML), app: Link-Adresse, die es in der App zeigt, skript: Anker im Skript.
+ * Typical question: answer (HTML), app: link address that shows it in the app, notes: anchor in the notes.
  */
 export type HelpQuestion = { id: string, question: string, answer: string, app?: string, notes?: string };
 /**
- * Daten der Hilfeseite. modi: Modi der App; zweck: Zweck der App (HTML mit Absätzen `<p>`); ueberblick: Bereich „Aufbau der App“ (Bild der
- * ganzen App, Anker `aufbau`); konzepte: Bedienkonzepte der App (nach den gemeinsamen); bereiche: zum Nachschlagen je
- * Modus; ersteSchritte und anleitungen: Anleitungen je Modus (gleicher Typ, die Erste Schritte auch als Karte in der
- * App, die anleitungen nur hier); experimente: wie in der App; fragen: typische Fragen. ergaenzungen: HTML, das an einen
- * gemeinsamen Text (js/help-shared.ts, nach Kennung) angehängt wird; ohne: gemeinsame Texte, die für die App nicht
- * gelten. repo: GitHub-Repository (`owner/name`) für Rückmeldungen. app: Seite der App (Standard index.html), skript:
- * Seite des Skripts (Standard notes.html), bilder: Ordner der Bilder (Standard hilfe/), kapitel: Kapitel des Skripts wie
- * im Quiz (#107).
+ * Data of the help page. modes: modes of the app; purpose: purpose of the app (HTML with paragraphs `<p>`); overview:
+ * area “layout of the app” (image of the whole app, anchor `buildUp`); concepts: operating concepts of the app (after
+ * the shared ones); areas: for reference per mode; firstSteps and instructions: instructions per mode (same type, the
+ * first steps also as a card in the app, the instructions only here); experiments: as in the app; questions: typical
+ * questions. addenda: HTML that is appended to a shared text (js/help-shared.ts, by id); without: shared texts that do
+ * not apply to the app. repo: GitHub repository (`owner/name`) for feedback. app: page of the app (default
+ * index.html), notes: page of the notes (default notes.html), images: folder of the images (default help/), chapters:
+ * chapters of the notes as in the quiz (#107).
  */
 export type HelpData = { modes: HelpMode[], firstStepsList: Walkthrough[], experiments: Experiment[], purpose?: string,
   overview?: HelpArea, concepts?: HelpText[], areas?: HelpArea[], guides?: Walkthrough[],
   questions?: HelpQuestion[], addenda?: Record<string, string>, without?: string[], repo?: string, app?: string,
   notes?: string, images?: string, chapter?: readonly Chapter[] };
 /**
- * Ein Bild der Hilfeseite: Dateiname (ohne Ordner), Link-Adresse des Zustands, Bedienhandlungen davor (`vorher` des
- * Schritts: Klick auf einen Selektor oder Ziehen über Punkte in Bruchteilen seiner Breite und Höhe), Selektoren der
- * markierten Elemente (nummeriert, wenn `nummern`, sonst umrahmt), Ausschnitt (Selektor) und Herkunft für Meldungen.
+ * An image of the help page: file name (without folder), link address of the state, operating actions before it
+ * (`previous` of the step: click on a selector or drag over points in fractions of its width and height), selectors of
+ * the marked elements (numbered if `numbers`, otherwise framed), section (selector) and origin for messages.
  */
 export type HelpImage = { file: string, urlState: string, previous?: ImageAction[], showIt: string[], numbers: boolean, viewport?: string,
   source: string };
 
-/** Name des Parameters, mit dem die Hilfeseite ein Experiment in der App startet (`index.html?experiment=<id>#…`). */
+/** Name of the parameter with which the help page starts an experiment in the app (`index.html?experiment=<id>#…`). */
 export const EXPERIMENT_PARAM = 'experiment';
 
-/** Attributwert maskieren. */
+/** Escape an attribute value. */
 const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const modeOf = (d: HelpData, id: string | undefined) => d.modes.find((m) => m.id === id) ?? d.modes[0];
-/** Anleitungen eines Modus (ohne Modus: der erste). */
+/** Instructions of a mode (without mode: the first). */
 const guidesIn = (d: HelpData, m: HelpMode) => [...d.firstStepsList, ...(d.guides ?? [])].filter((a) => (a.mode ?? d.modes[0].id) === m.id);
-/** Bereiche eines Modus (ohne Modus: jeder). */
+/** Areas of a mode (without mode: every one). */
 const areasIn = (d: HelpData, m: HelpMode) => (d.areas ?? []).filter((b) => b.mode === undefined || b.mode === m.id);
-/** Experimente eines Modus (ohne Modus: jeder, wie in der App). */
+/** Experiments of a mode (without mode: every one, as in the app). */
 const experimentsIn = (d: HelpData, m: HelpMode) => d.experiments.filter((e) => e.mode === undefined || e.mode === m.id);
-/** Gemeinsame Texte einer Gruppe ohne die ausgelassenen. */
+/** Shared texts of a group without the omitted ones. */
 const shared = (d: HelpData, list: readonly HelpText[]) => list.filter((t) => !(d.without ?? []).includes(t.id));
 
-/** Anker eines Bereichs bzw. Eintrags in einem Modus. */
+/** Anchor of an area or entry in a mode. */
 const inMode = (m: HelpMode, id: string) => `${m.id}-${id}`;
-/** Dateiname des Bildes eines Bereichs (ohne Modus: der Überblick). */
+/** File name of the image of an area (without mode: the overview). */
 const areaFile = (b: HelpArea, m?: HelpMode) => `${m ? inMode(m, b.id) : b.id}.png`;
 
 /**
- * Die Bilder der Hilfeseite. Anleitungen: je Schritt mit `zeige` eines; Zustand `bild` des Schritts, sonst die Adresse
- * des letzten Schritts davor, der eine hat (`handlung.hash` oder `bild`), sonst die des Modus. Aktionen der App
- * (`handlung.aktion`) wirken nicht auf die Bilder; ein Schritt nach einer Aktion braucht deshalb `bild`, wenn sein
- * Bild deren Wirkung zeigen soll, und `vorher` für Zustand, der nicht in der Adresse steht (gilt nur für sein Bild). Bereiche: je Bereich und Modus eines, wenn er Einträge mit `zeige` hat.
+ * The images of the help page. Instructions: one per step with `showIt`; state `image` of the step, otherwise the
+ * address of the last step before it that has one (`action.hash` or `image`), otherwise that of the mode. Actions of
+ * the app (`action.act`) do not affect the images; a step after an action therefore needs `image` if its image is to
+ * show the effect, and `previous` for state that is not in the address (applies to its image only). Areas: one per
+ * area and mode if it has entries with `showIt`.
  */
 export function helpImages(d: HelpData): HelpImage[] {
   const images: HelpImage[] = [];
@@ -108,18 +112,18 @@ export function helpImages(d: HelpData): HelpImage[] {
   return images;
 }
 
-/** Erster Schritt eines Experiments (bei einem erzeugten der zum ersten Parameter, als Beispiel). */
+/** First step of an experiment (for a generated one the step for the first parameter, as an example). */
 const firstStep = (e: Experiment): Step | undefined => {
   if (!generated(e)) return e.steps[0];
   const p = e.params();
   return p.length ? e.make(p[0])[0] : undefined;
 };
 
-/** Bild als HTML. */
+/** Image as HTML. */
 const imageHTML = (src: string, alt: string) => `<figure class="help-image"><img src="${attr(src)}" alt="${attr(alt)}"></figure>`;
 
 /**
- * Gemeinsamer Text mit Ergänzung der App, als Abschnitt mit Überschrift (h3) und Anker `<praefix><id>`.
+ * Shared text with the addendum of the app, as a section with heading (h3) and anchor `<prefix><id>`.
  */
 const textHTML = (d: HelpData, t: HelpText, prefix: string) => `<section class="help-text" id="${attr(prefix + t.id)}">
 <h3>${t.title}</h3>
@@ -127,8 +131,8 @@ ${t.text}${d.addenda?.[t.id] ?? ''}
 </section>`;
 
 /**
- * Bereich zum Nachschlagen: Text, Bild mit nummerierten Marken, nummerierte Liste (Einträge mit `zeige`), weitere
- * Einträge ohne Nummer. m: Modus (ohne: Überblick).
+ * Area for reference: text, image with numbered markers, numbered list (entries with `showIt`), further entries
+ * without a number. m: mode (without: overview).
  */
 function areaHTML(d: HelpData, b: HelpArea, m?: HelpMode) {
   const anchor = m ? inMode(m, b.id) : b.id;
@@ -145,7 +149,7 @@ ${further.length ? `<ul class="help-further">\n${further.map(li).join('\n')}\n</
 }
 
 /**
- * Anleitung (Erste Schritte oder weitere): je Schritt Text, Bild und, bei einer Link-Adresse, „In der App zeigen“.
+ * Instruction (first steps or further ones): per step text, image and, with a link address, “Show in the app”.
  */
 function guideHTML(d: HelpData, a: Walkthrough, m: HelpMode, images: Map<string, HelpImage>) {
   const app = d.app ?? 'index.html', folder = d.images ?? 'help/';
@@ -175,8 +179,8 @@ ${steps}
 }
 
 /**
- * Experimente eines Modus als Liste, nach Kapiteln wie in der App (nachKapitel in walkthrough.ts, #107); ein Experiment ohne
- * Modus erscheint wie in der App (ablaufKarte) in jedem Modus. Leer, wenn es keine gibt.
+ * Experiments of a mode as a list, by chapters as in the app (byChapter in walkthrough.ts, #107); an experiment
+ * without a mode appears in every mode, as in the app (walkthroughCard). Empty if there are none.
  */
 function experimentsHTML(d: HelpData, m: HelpMode) {
   const app = d.app ?? 'index.html';
@@ -205,15 +209,15 @@ ${list}
 }
 
 /**
- * Inhalt der Hilfeseite als HTML (Aufbau oben). Texte stammen aus den Daten der App und aus js/help-shared.ts
- * (HTML erlaubt, Leitfaden Abschn. 9).
+ * Content of the help page as HTML (structure above). Texts come from the data of the app and from js/help-shared.ts
+ * (HTML allowed, shared guide §9).
  */
 export function helpHTML(d: HelpData) {
   const app = d.app ?? 'index.html', notes = d.notes ?? 'notes.html';
   const images = new Map(helpImages(d).map((b) => [b.file, b]));
   const parts = [];
 
-  // Überblick: Zweck, Teile, Modi, Aufbau der Werkbank, Familie, Rückmeldung
+  // Overview: purpose, parts, modes, layout of the workbench, family, feedback
   const [partsText, ...remaining] = shared(d, OVERVIEW);
   const modes = d.modes.some((m) => m.purpose) ? t(`<section class="help-text" id="modes">
 <h3>Die Modi</h3>
@@ -253,7 +257,7 @@ ${remaining.map((t) => textHTML(d, t, '')).join('\n')}
 ${feedback}
 </section>`));
 
-  // Bedienkonzepte: gemeinsame, dann die der App
+  // Operating concepts: shared ones, then those of the app
   const concepts = [...shared(d, CONCEPTS), ...(d.concepts ?? [])];
   if (concepts.length) parts.push(t(`<section class="help-part" id="concepts">
 <h2>Bedienkonzepte</h2>
@@ -263,7 +267,7 @@ ${concepts.map((t) => textHTML(d, t, 'concept-')).join('\n')}
 ${concepts.map((t) => textHTML(d, t, 'concept-')).join('\n')}
 </section>`));
 
-  // je Modus: Zweck, Nachschlagen, Anleitungen, Experimente
+  // per mode: purpose, reference, instructions, experiments
   for (const m of d.modes) {
     const content = [
       ...areasIn(d, m).map((b) => areaHTML(d, b, m)),
@@ -278,7 +282,7 @@ ${content.join('\n')}
 </section>`);
   }
 
-  // typische Fragen
+  // typical questions
   if (d.questions?.length) parts.push(t(`<section class="help-part" id="questions">
 <h2>Typische Fragen</h2>
 ${d.questions.map((f) => {
@@ -307,7 +311,7 @@ ${links.length ? `<p class="help-links">${links.join(' · ')}</p>` : ''}
   }).join('\n')}
 </section>`));
 
-  // Link, Speicher, offline, Export, Geräte, Tastatur
+  // Link, storage, offline, export, devices, keyboard
   const technique = shared(d, TECHNOLOGY);
   if (technique.length) parts.push(t(`<section class="help-part" id="technique">
 <h2>Link, Speicher, offline und Geräte</h2>
@@ -320,7 +324,7 @@ ${technique.map((t) => textHTML(d, t, 'technique-')).join('\n')}
 }
 
 /**
- * Inhaltsverzeichnis der Hilfeseite als HTML-Liste: die Teile, darunter ihre Abschnitte.
+ * Table of contents of the help page as an HTML list: the parts, below them their sections.
  */
 export function helpContent(d: HelpData) {
   const a = (anchor: string, title: string) => `<a href="#${attr(anchor)}">${title}</a>`;
@@ -350,30 +354,30 @@ export function helpContent(d: HelpData) {
 }
 
 /**
- * Alle Anker der Hilfeseite (Teile, Abschnitte, Bereiche, Einträge mit id, Anleitungen, Experimente, Fragen), z. B. für
- * die Verweise aus dem ⓘ (`Abschnitt.hilfe` in help.ts), in der Reihenfolge der Seite; doppelte bleiben doppelt.
+ * All anchors of the help page (parts, sections, areas, entries with id, instructions, experiments, questions), e.g.
+ * for the references from the ⓘ (`Section.help` in help.ts), in the order of the page; duplicates remain duplicates.
  */
 export function helpAnchor(d: HelpData): string[] {
   return [...helpHTML(d).matchAll(/\sid="([^"]+)"/g)].map((x) => x[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
 }
 
 /**
- * Hilfeseite füllen: Inhalt in `ziel`, Inhaltsverzeichnis in `inhalt` (falls angegeben).
+ * Fill the help page: content into `target_`, table of contents into `content` (if given).
  */
 export function helpPage(target_: HTMLElement, d: HelpData, content?: HTMLElement) {
   target_.insertAdjacentHTML('beforeend', helpHTML(d));
   if (content) content.innerHTML = helpContent(d);
-  // Bilder mit doppelter Auflösung (deviceScaleFactor 2) in ihrer Grösse in der App zeigen
+  // Show images with double resolution (deviceScaleFactor 2) at their size in the app
   for (const img of target_.querySelectorAll('.help-image img')) {
     if (!(img instanceof HTMLImageElement)) continue;
     const place = () => { if (img.naturalWidth) img.style.width = `${img.naturalWidth / 2}px`; };
     if (img.complete) place(); else img.addEventListener('load', place, { once: true });
   }
-  // Sprung an einen Anker, nachdem der Inhalt steht (ein fehlerhafter Anker wird übergangen). Die Bilder haben ihre Höhe
-  // erst nach dem Laden; der Sprung wird deshalb wiederholt, bis alle geladen sind, solange man nicht selbst scrollt (die
-  // Verweise aus dem ⓘ führen tief in die Seite; Safari hält die Lage beim Nachladen nicht)
+  // Jump to an anchor after the content is there (a faulty anchor is skipped). The images only have their height after
+  // loading; the jump is therefore repeated until all are loaded, as long as the user does not scroll (the references
+  // from the ⓘ lead deep into the page; Safari does not keep the position while loading)
   let anchor = location.hash.slice(1);
-  try { anchor = decodeURIComponent(anchor); } catch { /* wie geschrieben */ }
+  try { anchor = decodeURIComponent(anchor); } catch { /* as written */ }
   const jump = anchor ? document.getElementById(anchor) : null;
   if (jump) {
     jump.scrollIntoView();
@@ -386,12 +390,12 @@ export function helpPage(target_: HTMLElement, d: HelpData, content?: HTMLElemen
 }
 
 /**
- * In der App: Experiment aus der Adresse starten (`?experiment=<id>`, von der Hilfeseite). Entfernt den Parameter aus
- * der Adresse und gibt die gestartete Kennung zurück (sonst null). experimente: die Experimente der App (Kennung und
- * Modus). o.modusWaehlen: wechselt in den Modus des Experiments, bevor es startet (sonst beendete der Abgleich der Karte
- * ein Experiment aus einem anderen Modus gleich wieder; #114); o.einstiegSchliessen: schliesst die Karte „Erste Schritte“,
- * die ohne Zustand in der Adresse sonst zugleich erschiene; o.oeffnen: macht die Karte der Experimente sichtbar
- * (Abschnitt aufklappen), vor dem Start, damit der Fokus auf der Frage landet.
+ * In the app: start an experiment from the address (`?experiment=<id>`, from the help page). Removes the parameter
+ * from the address and returns the started id (otherwise null). experiments: the experiments of the app (id and mode).
+ * o.selectMode: switches to the mode of the experiment before it starts (otherwise the synchronisation of the card
+ * would end an experiment from another mode at once; #114); o.closeIntro: closes the card “First steps”, which would
+ * appear at the same time without a state in the address; o.open: makes the card of the experiments visible (open the
+ * section) before the start, so that the focus lands on the question.
  */
 export function experimentFromUrl(card: { startIt: (id: string) => void }, experiments: readonly { id: string, mode?: string }[], o: { selectMode?: (mode: string) => void, closeFirstSteps?: () => void, open_?: () => void } = {}): string | null {
   const url = new URL(location.href);
@@ -409,66 +413,66 @@ export function experimentFromUrl(card: { startIt: (id: string) => void }, exper
 }
 
 /**
- * Prüft die Daten der Hilfeseite, für die Tests der App: Modi der Abläufe und Bereiche bekannt, Adressen der Modi, jedes
- * `zeige` einer Anleitung beginnt mit `#id` (eines Bereichs: wenn es eine ID hat) und diese ID steht im HTML der App (der Rest des Selektors und Elemente, die erst das
- * Programm erzeugt, prüft erst tools/help-images.ts), zu jedem Bild eine Datei, keine überzähligen Bilder, kein Anker
- * doppelt, Ergänzungen und Auslassungen nur zu gemeinsamen Texten, Adressen der Fragen, erzeugte Experimente mit
- * Parametern, jeder Anker aus `verweise` (z. B. die Ziele der ⓘ, `Abschnitt.hilfe`; mit `{modus}` in mindestens einem
- * Modus) auf der Seite. Rückgabe: Liste der Fehler. html:
- * Inhalt von index.html; dateien: Namen der Dateien im Ordner der Bilder.
+ * Checks the data of the help page, for the tests of the app: modes of the walkthroughs and areas known, addresses of
+ * the modes, every `showIt` of an instruction starts with `#id` (of an area: if it has an ID) and this ID is in the
+ * HTML of the app (the rest of the selector and elements that only the program creates are only checked by
+ * tools/help-images.ts), a file for every image, no surplus images, no anchor twice, addenda and omissions only for
+ * shared texts, addresses of the questions, generated experiments with parameters, every anchor from `links_` (e.g.
+ * the targets of the ⓘ, `Section.help`; with `{mode}` in at least one mode) on the page. Returns: list of errors.
+ * html: content of index.html; files: names of the files in the image folder.
  */
 export function checkHelp(d: HelpData, { html, files, links_ = [] }: { html: string, files: string[], links_?: string[] }) {
   const error: string[] = [];
   const modes = new Set(d.modes.map((m) => m.id));
   for (const a of [...d.firstStepsList, ...(d.guides ?? []), ...d.experiments, ...(d.areas ?? [])]) {
-    if (a.mode !== undefined && !modes.has(a.mode)) error.push(`${a.id}: unbekannter Modus ${a.mode}`);
+    if (a.mode !== undefined && !modes.has(a.mode)) error.push(`${a.id}: unknown mode ${a.mode}`);
   }
-  for (const m of d.modes) if (!m.hash.startsWith('#')) error.push(`Modus ${m.id}: Adresse muss mit # beginnen`);
-  for (const f of d.questions ?? []) if (f.app !== undefined && !f.app.startsWith('#')) error.push(`Frage ${f.id}: Adresse muss mit # beginnen`);
+  for (const m of d.modes) if (!m.hash.startsWith('#')) error.push(`Mode ${m.id}: address has to start with #`);
+  for (const f of d.questions ?? []) if (f.app !== undefined && !f.app.startsWith('#')) error.push(`Question ${f.id}: address has to start with #`);
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((x) => x[1]));
-  // Anleitungen: Selektor beginnt mit #id (Leitfaden 5.3); Bereiche dürfen auch Bausteine ohne ID markieren (z. B.
-  // header.top), geprüft wird dann nur die ID am Anfang, wo es eine gibt
+  // Instructions: selector starts with #id (shared guide §5.3); areas may also mark blocks without an ID (e.g.
+  // header.top), then only the ID at the start is checked, where there is one
   const element = (sel: string, where_: string, strict: boolean) => {
     const id = sel.match(/^#([\w-]+)/)?.[1];
-    if (!id) { if (strict) error.push(`${where_}: Selektor muss mit #id beginnen (${sel})`); }
-    else if (!ids.has(id)) error.push(`${where_}: Element #${id} fehlt in der App`);
+    if (!id) { if (strict) error.push(`${where_}: selector has to start with #id (${sel})`); }
+    else if (!ids.has(id)) error.push(`${where_}: element #${id} is missing in the app`);
   };
   const images = helpImages(d);
   for (const b of images) {
     b.showIt.forEach((z) => element(z, b.source, !b.numbers));
     if (b.viewport) element(b.viewport, b.source, false);
-    if (!files.includes(b.file)) error.push(`${b.source}: Bild ${b.file} fehlt (node packages/shared/tools/help-images.ts)`);
+    if (!files.includes(b.file)) error.push(`${b.source}: image ${b.file} is missing (node packages/shared/tools/help-images.ts)`);
     for (const h of b.previous ?? []) {
       if ('click' in h) { element(h.click, `${b.source}, vorher`, true); continue; }
       element(h.drag, `${b.source}, vorher`, true);
-      if (h.points.length < 2) error.push(`${b.source}, vorher: Ziehen braucht mindestens zwei Punkte`);
-      if (h.points.some(([x, y]) => !(x >= 0 && x <= 1 && y >= 0 && y <= 1))) error.push(`${b.source}, vorher: Punkte zwischen 0 und 1 (Bruchteile des Elements)`);
+      if (h.points.length < 2) error.push(`${b.source}, before: dragging needs at least two points`);
+      if (h.points.some(([x, y]) => !(x >= 0 && x <= 1 && y >= 0 && y <= 1))) error.push(`${b.source}, before: points between 0 and 1 (fractions of the element)`);
     }
   }
-  // vorher wirkt nur auf das Bild seines Schritts; ohne zeige gibt es keines
+  // previous only affects the image of its step; without showIt there is none
   for (const a of [...d.firstStepsList, ...(d.guides ?? [])]) {
-    a.steps.forEach((s, i) => { if (s.previous && !s.showIt) error.push(`${a.id}, Schritt ${i + 1}: vorher ohne zeige bleibt ohne Wirkung`); });
+    a.steps.forEach((s, i) => { if (s.previous && !s.showIt) error.push(`${a.id}, step ${i + 1}: before without show has no effect`); });
   }
   for (const e of d.experiments) {
-    if (!generated(e) && e.steps.some((s) => s.previous)) error.push(`${e.id}: vorher gilt nur in Anleitungen (Bilder der Hilfeseite)`);
+    if (!generated(e) && e.steps.some((s) => s.previous)) error.push(`${e.id}: before only applies in guides (images of the help page)`);
   }
   const names = images.map((b) => b.file);
-  for (const n of new Set(names.filter((n, i) => names.indexOf(n) !== i))) error.push(`Bild ${n} doppelt`);
-  for (const e of d.experiments) if (generated(e) && !e.params().length) error.push(`${e.id}: keine Parameter`);
+  for (const n of new Set(names.filter((n, i) => names.indexOf(n) !== i))) error.push(`image ${n} twice`);
+  for (const e of d.experiments) if (generated(e) && !e.params().length) error.push(`${e.id}: no parameters`);
   const expected = new Set(names);
-  for (const f of files) if (f.endsWith('.png') && !expected.has(f)) error.push(`überzähliges Bild ${f}`);
+  for (const f of files) if (f.endsWith('.png') && !expected.has(f)) error.push(`surplus image ${f}`);
   const anchor = helpAnchor(d);
-  for (const a of new Set(anchor.filter((a, i) => anchor.indexOf(a) !== i))) error.push(`Anker ${a} doppelt`);
+  for (const a of new Set(anchor.filter((a, i) => anchor.indexOf(a) !== i))) error.push(`anchor ${a} twice`);
   const sharedIds = new Set([...OVERVIEW, ...CONCEPTS, ...TECHNOLOGY].map((t) => t.id));
   for (const id of [...Object.keys(d.addenda ?? {}), ...(d.without ?? [])]) {
-    if (!sharedIds.has(id)) error.push(`kein gemeinsamer Text ${id} (ergaenzungen, ohne)`);
+    if (!sharedIds.has(id)) error.push(`no shared text ${id} (additions, without)`);
   }
-  for (const id of Object.keys(d.addenda ?? {})) if ((d.without ?? []).includes(id)) error.push(`${id}: ergänzt und ausgelassen`);
-  // Verweise mit {modus}: in mindestens einem Modus vorhanden (welche Modi einen Abschnitt zeigen, weiss nur die App)
+  for (const id of Object.keys(d.addenda ?? {})) if ((d.without ?? []).includes(id)) error.push(`${id}: added and left out`);
+  // References with {mode}: present in at least one mode (which modes show a section is known only to the app)
   const present = new Set(anchor);
   for (const v of links_) {
     const goals = v.includes('{mode}') ? d.modes.map((m) => v.replace('{mode}', m.id)) : [v];
-    if (!goals.some((z) => present.has(z))) error.push(`Verweis auf #${v}: kein solcher Anker auf der Hilfeseite`);
+    if (!goals.some((z) => present.has(z))) error.push(`Reference to #${v}: no such anchor on the help page`);
   }
   return error;
 }

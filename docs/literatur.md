@@ -3,7 +3,7 @@
 Lesen vor dem Zitieren einer Quelle und bei fachlichen Fragen; allgemeine Regeln:
 [Literatur der App-Familie](https://github.com/manganite/crystallography-common/blob/main/docs/literatur.md).
 
-Quellen je Kapitel in `skript.html` (`.quellen`). Darüber hinaus für Konzept, Quiz und Entscheidungen:
+Quellen je Kapitel in `notes.html` (`.sources`). Darüber hinaus für Konzept, Quiz und Entscheidungen:
 
 - **ITA Vol. A** (5. Aufl., Hahn, 2006): 2.2.6.1 (Diagramme, *a* nach unten, *b* nach rechts, S. 20),
   2.2.6.4 (Orientierung, S. 22), 2.2.7 (Ursprung, S. 24), 2.2.8 (asymmetrische Einheit); Part 6,

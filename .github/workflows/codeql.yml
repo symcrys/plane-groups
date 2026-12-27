@@ -1,7 +1,7 @@
 name: CodeQL
 
-# Erweiterte Einrichtung statt der Standardeinrichtung, damit Tests und Fremdcode nicht geprüft
-# werden (.github/codeql/codeql-config.yml). Die Standardeinrichtung muss dafür aus sein.
+# Advanced setup instead of the default setup, so that tests and third-party code are not checked
+# (.github/codeql/codeql-config.yml). The default setup has to be off for that.
 on:
   push:
     branches: ['main']
@@ -27,13 +27,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: CodeQL einrichten
+      - name: Set up CodeQL
         uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
           build-mode: none
           config-file: ./.github/codeql/codeql-config.yml
-      - name: Analysieren
+      - name: Analyze
         uses: github/codeql-action/analyze@v4
         with:
           category: /language:${{ matrix.language }}

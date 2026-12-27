@@ -1,9 +1,8 @@
-// Fragen des Quiz (handgeschrieben). Aufbau siehe packages/shared/js/quiz-core.ts.
-// Nur Fragen mit status 'geprüft' erscheinen; Entwürfe zeigt quiz.html?entwurf.
-// id wie im Stereo-Quiz: Kürzel des Kapitels, Stufe, laufende Nummer je Kürzel und Stufe (z. B. gl-2-03).
-// Wechselt eine Frage die Stufe, bekommt sie die nächste freie Nummer der neuen Stufe; die übrigen IDs bleiben.
-// lernziel steht wörtlich in den Lernzielen oder der Zusammenfassung des Kapitels (Test).
-// Bildangaben: Link-Adresse der App (Tafel A) oder „B#…“ (Tafel B, das Muster); siehe quiz-image.ts.
+// Questions of the quiz (handwritten). Structure see packages/shared/js/quiz-core.ts. Only questions with status
+// 'reviewed' appear; drafts are shown by quiz.html?draft. id as in the stereo quiz: abbreviation of the chapter, level,
+// running number per abbreviation and level (e.g. gl-2-03). If a question changes its level it gets the next free
+// number of the new level; the other IDs stay. learningGoal is literally in the learning goals or the summary of the
+// chapter (test). Image specs: link address of the app (panel A) or “B#…” (panel B, the pattern); see quiz-image.ts.
 
 import { t } from 'crystallography-shared/js/language.ts';
 import type { Question } from 'crystallography-shared/js/quiz-core.ts';
@@ -11,10 +10,10 @@ import type { Question } from 'crystallography-shared/js/quiz-core.ts';
 const ov = (s: string) => `<i><span class="ov">${s}</span></i>`;
 const sym = (s: string) => s.replace(/([a-z])/g, '<i>$1</i>');
 /**
- * Matrix oder Spaltenvektor (Zeilen als Arrays) mit Klammern. Nur <span> mit Inline-Stilen (Tabellen-
- * Darstellung über CSS): Ein <table> darf nicht in einem Absatz stehen, und Fragen und Erklärungen
- * landen auf der Prüfliste und in Moodle in einem <p>. Die Klammern sind Ränder der ersten und letzten
- * Spalte, oben und unten mit kurzem Haken (abgerundet, wo die Darstellung border-radius erlaubt).
+ * Matrix or column vector (rows as arrays) with brackets. Only <span> with inline styles (table layout via CSS): a
+ * <table> must not be inside a paragraph, and questions and explanations end up in a <p> on the review list and in
+ * Moodle. The brackets are borders of the first and last column, with a short hook at the top and bottom (rounded
+ * where the display allows border-radius).
  */
 const mat = (rows: (string | number)[][]) => {
   const n = rows.length;
@@ -30,14 +29,14 @@ const mat = (rows: (string | number)[][]) => {
 };
 
 const LZ = {
-  // Kap. 1
+  // ch. 1
   cell: t('in einem periodischen Muster Gittervektoren und eine Elementarzelle angeben', 'to give lattice vectors and a unit cell of a periodic pattern'),
   primitive: t('primitive und nichtprimitive Elementarzellen unterscheiden und die Gitterpunkte je Zelle abzählen', 'to distinguish primitive and non-primitive unit cells and to count the lattice points per cell'),
   fraction: t('Punkte in Bruchkoordinaten (x, y) angeben und erkennen, welche Punkte durch eine Gittertranslation auseinander hervorgehen', 'to give points in fractional coordinates (x, y) and to recognise which points are related by a lattice translation'),
   graphene: t('eine Kristallstruktur als Gitter und Basis beschreiben und begründen, warum die Atome des Graphens kein Gitter bilden', 'to describe a crystal structure as lattice and basis and to explain why the atoms of graphene do not form a lattice'),
   basisLattice: t('erkennen, wann eine Änderung der Basis neue Translationen und damit eine kleinere Elementarzelle erzeugt', 'to recognise when a change of the basis creates new translations and thus a smaller unit cell'),
   distance: t('Abstände aus Bruchkoordinaten berechnen', 'to calculate distances from fractional coordinates'),
-  // Kap. 2
+  // ch. 2
   symbols: t('Drehpunkte und Spiegellinien in ein Gitter einzeichnen und ihre Symbole angeben', 'to draw rotation points and mirror lines into a lattice and to give their symbols'),
   fold: t('begründen, warum es in einem Gitter nur 1-, 2-, 3-, 4- und 6-zählige Drehpunkte gibt', 'to explain why a lattice has only 1-, 2-, 3-, 4- and 6-fold rotation points'),
   systems: t('die vier Kristallsysteme der Ebene mit ihren Bedingungen an die Metrik nennen', 'to name the four crystal systems of the plane with their conditions on the metric'),
@@ -45,14 +44,14 @@ const LZ = {
   conv: t('gegebene und konventionelle Zelle unterscheiden', 'to distinguish the given cell from the conventional cell'),
   net: t('die Netzebenen einiger Flächen kubischer Kristalle einem Bravais-Gitter der Ebene zuordnen', 'to assign the lattice planes of some faces of cubic crystals to a Bravais lattice of the plane'),
   tc: t('begründen, warum es kein zentriertes quadratisches Gitter gibt', 'to explain why there is no centred square lattice'),
-  // Kap. 3
+  // ch. 3
   pg10: t('die zehn Punktgruppen der Ebene nennen und ihre Symbole lesen', 'to name the ten point groups of the plane and to read their symbols'),
   symbolCoarse: t('das Symbol einer Ebenengruppe in groben Zügen lesen', 'to read the symbol of a plane group in outline'),
   latticeMotif: t('die Symmetrie eines Musters aus Gitter und Motiv bestimmen und begründen, warum das Motiv die Symmetrie des Gitters nur erniedrigen kann', 'to determine the symmetry of a pattern from lattice and motif and to explain why the motif can only lower the symmetry of the lattice'),
   orient: t('erklären, warum es auf die Orientierung des Motivs ankommt', 'to explain why the orientation of the motif matters'),
   change_: t('beim Ändern der Basis erkennen, ob sich die Ebenengruppe, die Grösse der Zelle, ihre Achsen oder ihr Ursprung ändern', 'to recognise, when the basis is changed, whether the plane group, the size of the cell, its axes or its origin change'),
   polar: t('die Punktgruppen der Ebene den polaren Punktgruppen des Raums zuordnen', 'to assign the point groups of the plane to the polar point groups of space'),
-  // Kap. 4
+  // ch. 4
   glide: t('eine Gleitspiegelung beschreiben und Gleitspiegellinien in einem Muster erkennen', 'to describe a glide reflection and to recognise glide lines in a pattern'),
   ita: t('eine Symmetrieoperation in der Schreibweise der International Tables lesen, etwa <i><span class="ov">x</span></i>&nbsp;+&nbsp;½, <i>y</i>', 'to read a symmetry operation in the notation of the International Tables, for example <i><span class="ov">x</span></i>&nbsp;+&nbsp;½, <i>y</i>'),
   panel: t('die Gruppentafel einer Punktgruppe lesen und aufstellen', 'to read and set up the multiplication table of a point group'),
@@ -60,40 +59,40 @@ const LZ = {
   more: t('begründen, warum ein Muster mehr Symmetrieelemente hat, als sein Symbol nennt', 'to explain why a pattern has more symmetry elements than its symbol names'),
   matrix: t('zu einer Operation die Matrix und die Verschiebung angeben', 'to give the matrix and the shift of an operation'),
   frieze: t('erklären, warum es nur sieben Arten von Friesen gibt, und drei davon an Fussspuren erkennen', 'to explain why there are only seven kinds of frieze and to recognise three of them from footprints'),
-  // Kap. 5
+  // ch. 5
   seventeen: t('erklären, wie aus 5 Bravais-Gittern und 10 Punktgruppen 17 Ebenengruppen entstehen', 'to explain how 17 plane groups arise from 5 Bravais lattices and 10 point groups'),
   symbol: t('das Symbol einer Ebenengruppe lesen und die Symmetrieelemente den Blickrichtungen zuordnen', 'to read the symbol of a plane group and to assign the symmetry elements to the viewing directions'),
   diagram: t('die beiden Diagramme einer Ebenengruppe in den International Tables lesen', 'to read the two diagrams of a plane group in the International Tables'),
   pointGroup: t('zu einer Ebenengruppe die Punktgruppe und das Kristallsystem angeben', 'to give the point group and the crystal system of a plane group'),
   symmorph: t('symmorphe und nichtsymmorphe Ebenengruppen unterscheiden', 'to distinguish symmorphic and non-symmorphic plane groups'),
   factor: t('die Punktgruppe als Faktorgruppe der Ebenengruppe verstehen', 'to understand the point group as a factor group of the plane group'),
-  // Kap. 6
+  // ch. 6
   pos: t('allgemeine und spezielle Lagen unterscheiden und für eine Lage Zähligkeit, Lagesymmetrie und Freiheitsgrade angeben', 'to distinguish general and special positions and to give multiplicity, site symmetry and degrees of freedom of a position'),
   wyckoff: t('die Tabelle der Wyckoff-Lagen einer Ebenengruppe lesen', 'to read the table of Wyckoff positions of a plane group'),
   au: t('die asymmetrische Einheit im Bild finden und ihre Ungleichungen in ein Bild übersetzen', 'to find the asymmetric unit in a picture and to translate its inequalities into a picture'),
   page: t('eine Seite der International Tables von oben bis unten lesen', 'to read a page of the International Tables from top to bottom'),
   structure: t('eine zweidimensionale Kristallstruktur mit Ebenengruppe, Gitter und Wyckoff-Lagen beschreiben', 'to describe a two-dimensional crystal structure with plane group, lattice and Wyckoff positions'),
   origin: t('erklären, wohin die International Tables den Ursprung legen', 'to explain where the International Tables put the origin'),
-  // Kap. 7
+  // ch. 7
   arrangement: t('erklären, warum die Ebenengruppe eines Musters von der Anordnung der Motive abhängt und bei Motiven ohne eigene Symmetrie nicht von ihrer Gestalt', 'to explain why the plane group of a pattern depends on the arrangement of the motifs and, for motifs without symmetry of their own, not on their shape'),
   wall: t('an Mauerwerk und Pflaster zeigen, wie der Versatz der Reihen die Symmetrie ändert, und die Ebenengruppen der Beispiele im Bild nachvollziehen', 'to show with brickwork and paving how the offset of the rows changes the symmetry, and to follow the plane groups of the examples in the picture'),
   parquet: t('Parkettierungen aus regelmässigen Vielecken beschreiben und ihre Symmetrie angeben', 'to describe tilings of regular polygons and to give their symmetry'),
   archimedes: t('die Namen archimedischer Parkettierungen lesen und erklären, was eine chirale Parkettierung ist', 'to read the names of Archimedean tilings and to explain what a chiral tiling is'),
   escher: t('erklären, wie man Kacheln im Stil von Escher konstruiert', 'to explain how tiles in the style of Escher are constructed'),
   color: t('am Schachbrett erklären, was eine Operation mit Farbwechsel ist', 'to explain with the chessboard what an operation with colour change is'),
-  // Kap. 8
+  // ch. 8
   determine: t('die Ebenengruppe eines periodischen Musters mit den Leitfragen des Flussdiagramms bestimmen', 'to determine the plane group of a periodic pattern with the guiding questions of the flow chart'),
   distinguish: t('erklären, welche Symmetrieelemente und welche Lagen der Drehpunkte die Gruppen mit gleicher höchster Zähligkeit unterscheiden', 'to explain which symmetry elements and which positions of the rotation points distinguish the groups with the same highest order'),
   error: t('typische Fehler beim Bestimmen erkennen, etwa einen übersehenen Drehpunkt oder eine übersehene Farbe', 'to recognise typical mistakes in the determination, such as an overlooked rotation point or an overlooked colour'),
   cellPosition: t('zur bestimmten Gruppe die konventionelle Zelle und die Lage der Symmetrieelemente im Muster angeben', 'to give the conventional cell and the position of the symmetry elements in the pattern for the determined group'),
-  // Kap. 9
+  // ch. 9
   conway: t('die Signatur einer Ebenengruppe nach Conway lesen und ihren Preis berechnen', 'to read the signature of a plane group after Conway and to calculate its cost'),
   conway17: t('erklären, warum die Bedingung „Preis 2“ auf genau 17 Ebenengruppen führt', 'to explain why the condition “cost 2” leads to exactly 17 plane groups'),
   wallpaper: t('Tapeten, Stoffe, Fliesen, Mauerwerk und Pflaster sind periodische Muster mit denselben 17 Ebenengruppen; englisch heissen sie wallpaper groups.', 'Wallpapers, fabrics, tiles, brickwork and paving are periodic patterns with the same 17 plane groups; they are therefore also called wallpaper groups.'),
 };
 
 export const BANK: Question[] = [
-  // ================================================================== Kap. 1 Gitter, Elementarzelle und Basis
+  // ================================================================== ch. 1 lattice, unit cell and basis
   {
     id: 'gb-1-01', level: 1, chapter: 1, type: 'simple', learningGoal: LZ.primitive,
     question: t('Wie viele Gitterpunkte enthält eine primitive Elementarzelle?', 'How many lattice points does a primitive unit cell contain?'),
@@ -227,7 +226,7 @@ export const BANK: Question[] = [
     explanation: t('<i>F</i> = <i>a b</i> sin γ = 3 Å · 4 Å · √3/2 = 6√3 Å² ≈ 10,4 Å².', '<i>F</i> = <i>a b</i> sin γ = 3 Å · 4 Å · √3/2 = 6√3 Å² ≈ 10.4 Å².'),
     notes: 'unitCell',
     source: t('Skript, Abschn. 1.3', 'Notes, sec. 1.3'),
-    checkRun: { art: 'area', a: 3, b: 4, gamma: 120, value_: t('10,4', '10.4') },
+    checkRun: { kind: 'area', a: 3, b: 4, gamma: 120, value_: t('10,4', '10.4') },
     status: 'reviewed',
   },
   {
@@ -242,7 +241,7 @@ export const BANK: Question[] = [
     explanation: t('Allgemein gilt <i>d</i>² = (Δ<i>x</i> <i>a</i>)² + (Δ<i>y</i> <i>b</i>)² + 2 Δ<i>x</i> Δ<i>y</i> <i>a b</i> cos γ. Hier ist Δ<i>x</i> = ⅓, Δ<i>y</i> = −⅓: <i>d</i>² = (1/9 + 1/9 + 2 · ⅓ · (−⅓) · (−½)) <i>a</i>² = <i>a</i>²/3, also <i>d</i> = <i>a</i>/√3 = 1,42 Å.', 'In general <i>d</i>² = (Δ<i>x</i> <i>a</i>)² + (Δ<i>y</i> <i>b</i>)² + 2 Δ<i>x</i> Δ<i>y</i> <i>a b</i> cos γ. Here Δ<i>x</i> = ⅓, Δ<i>y</i> = −⅓: <i>d</i>² = (1/9 + 1/9 + 2 · ⅓ · (−⅓) · (−½)) <i>a</i>² = <i>a</i>²/3, so <i>d</i> = <i>a</i>/√3 = 1.42 Å.'),
     notes: 'coordinates', app: '#m=structure&p=graphene',
     source: t('Skript, Abschn. 1.4, Vertiefung „Abstände aus Bruchkoordinaten“', 'Notes, sec. 1.4, in depth “Distances from fractional coordinates”'),
-    checkRun: { art: 'distance', a: 2.46, gamma: 120, p1: [1 / 3, 2 / 3], p2: [2 / 3, 1 / 3], value_: t('1,42', '1.42') },
+    checkRun: { kind: 'distance', a: 2.46, gamma: 120, p1: [1 / 3, 2 / 3], p2: [2 / 3, 1 / 3], value_: t('1,42', '1.42') },
     status: 'reviewed',
   },
   {
@@ -296,7 +295,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
 
-  // ================================================================== Kap. 2 Symmetrie des Gitters
+  // ================================================================== ch. 2 symmetry of the lattice
   {
     id: 'gs-1-01', level: 1, chapter: 2, type: 'multiple', learningGoal: LZ.fold,
     question: t('Welche Drehpunkte kann ein Gitter in der Ebene haben?', 'Which rotation points can a lattice in the plane have?'),
@@ -560,7 +559,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
 
-  // ================================================================== Kap. 3 Gitter und Motiv
+  // ================================================================== ch. 3 lattice and motif
   {
     id: 'gm-1-01', level: 1, chapter: 3, type: 'simple', learningGoal: LZ.pg10,
     question: t('Wie viele verschiedene Punktgruppen gibt es für periodische Muster in der Ebene?', 'How many different point groups are there for periodic patterns in the plane?'),
@@ -604,9 +603,9 @@ export const BANK: Question[] = [
       t('Das Windrad hat keine Spiegellinien; seine Flügel sind schief.', 'The pinwheel has no mirror lines; its blades are skewed.'),
       t('Das wäre die Symmetrie des Gitters allein; das Motiv erniedrigt sie.', 'That would be the symmetry of the lattice alone; the motif lowers it.')],
     explanation: t('Gitter (4<i>mm</i>) und Windrad (2) haben nur die 2-zähligen Drehungen gemeinsam: <i>p</i>2. Das Muster gehört trotz quadratischer Metrik zum schiefwinkligen System.', 'Lattice (4<i>mm</i>) and pinwheel (2) have only the 2-fold rotations in common: <i>p</i>2. Despite its square metric the pattern belongs to the oblique system.'),
-    notes: 'lattice-und-motif', app: '#m=structure&ba=1&gamma=90&basis=w2,0,0,0,0,0.3&sbonds=0',
+    notes: 'lattice-and-motif', app: '#m=structure&ba=1&gamma=90&basis=w2,0,0,0,0,0.3&sbonds=0',
     source: t('Skript, Abschn. 3.2, Abb. 3.2d; Borchardt-Ott & Sowa (2018), Abb. 10.9', 'Notes, sec. 3.2, Fig. 3.2d; Borchardt-Ott & Sowa (2018), Fig. 10.9'),
-    checkRun: { art: 'structure' },
+    checkRun: { kind: 'structure' },
     status: 'reviewed',
   },
   {
@@ -619,7 +618,7 @@ export const BANK: Question[] = [
       t('Das Sechseck hat keine 4-zähligen Drehpunkte; gemeinsam bleiben höchstens ein 2-zähliger Drehpunkt und zwei Spiegellinien.', 'The hexagon has no 4-fold rotation points; at most a 2-fold rotation point and two mirror lines remain in common.'),
       t('Den 2-zähligen Drehpunkt haben Gitter und Sechseck immer gemeinsam; bei passender Orientierung auch zwei Spiegellinien.', 'Lattice and hexagon always have the 2-fold rotation point in common; with a suitable orientation also two mirror lines.')],
     explanation: t('Ein Motiv kann die Symmetrie des Gitters nur erniedrigen. Gemeinsam haben 4<i>mm</i> und 6<i>mm</i> höchstens 2<i>mm</i>.', 'A motif can only lower the symmetry of the lattice. 4<i>mm</i> and 6<i>mm</i> have at most 2<i>mm</i> in common.'),
-    notes: 'lattice-und-motif', app: '#m=structure&ba=1&gamma=90&basis=hexagon,0,0,0,0&sbonds=0',
+    notes: 'lattice-and-motif', app: '#m=structure&ba=1&gamma=90&basis=hexagon,0,0,0,0&sbonds=0',
     source: t('Skript, Abschn. 3.2', 'Notes, sec. 3.2'),
     status: 'reviewed',
   },
@@ -636,7 +635,7 @@ export const BANK: Question[] = [
     explanation: t('Eine Spiegellinie des Motivs bleibt nur, wenn sie auf einer Spiegellinie des Gitters liegt. Gedreht bleiben nur die 4-zähligen Drehungen: <i>p</i>4.', 'A mirror line of the motif remains only if it lies on a mirror line of the lattice. When turned, only the 4-fold rotations remain: <i>p</i>4.'),
     notes: 'orientation', app: '#m=structure&ba=1&gamma=90&basis=square,0,0,0,20,0.25&sbonds=0',
     source: t('Skript, Abschn. 3.3, Abb. 3.5a', 'Notes, sec. 3.3, Fig. 3.5a'),
-    checkRun: { art: 'structure' },
+    checkRun: { kind: 'structure' },
     status: 'reviewed',
   },
   {
@@ -655,7 +654,7 @@ export const BANK: Question[] = [
     explanation: t('Das Muster behält 2<i>mm</i>, mit Spiegellinien entlang der Diagonalen. Die konventionelle Zelle <i>a</i>′ = <i>a</i> + <i>b</i>, <i>b</i>′ = −<i>a</i> + <i>b</i> ist zentriert: <i>c</i>2<i>mm</i>.', 'The pattern keeps 2<i>mm</i>, with mirror lines along the diagonals. The conventional cell <i>a</i>′ = <i>a</i> + <i>b</i>, <i>b</i>′ = −<i>a</i> + <i>b</i> is centred: <i>c</i>2<i>mm</i>.'),
     notes: 'orientation', app: '#m=structure&ba=1&gamma=90&basis=island,0,0,0,45&sbonds=0',
     source: t('Skript, Abschn. 3.3, Abb. 3.5b', 'Notes, sec. 3.3, Fig. 3.5b'),
-    checkRun: { art: 'structure' },
+    checkRun: { kind: 'structure' },
     status: 'reviewed',
   },
   {
@@ -671,7 +670,7 @@ export const BANK: Question[] = [
       t('Die erste Zahl ist die höchste Zähligkeit: 2. Es gibt keine 4-zähligen Drehpunkte.', 'The first number is the highest order: 2. There are no 4-fold rotation points.'),
       t('Das Symbol nennt nicht alle Elemente. <i>c</i>2<i>mm</i> hat Gleitspiegellinien zwischen den Spiegellinien (Kapitel 4).', 'The symbol does not name all elements. <i>c</i>2<i>mm</i> has glide lines between the mirror lines (chapter 4).')],
     explanation: t('<i>c</i>: zentrierte Zelle; dann wie bei einer Punktgruppe die höchste Zähligkeit (2) und die Spiegellinien (<i>mm</i>).', '<i>c</i>: centred cell; then, as for a point group, the highest order (2) and the mirror lines (<i>mm</i>).'),
-    notes: 'lattice-und-motif', app: '#m=group&g=c2mm',
+    notes: 'lattice-and-motif', app: '#m=group&g=c2mm',
     source: t('Skript, Abschn. 3.2', 'Notes, sec. 3.2'),
     status: 'reviewed',
   },
@@ -687,7 +686,7 @@ export const BANK: Question[] = [
     explanation: t('Es fallen die 6- und 2-zähligen Drehpunkte und die Spiegellinien senkrecht zu den Bindungen weg, die Bor und Stickstoff vertauschen. Es bleiben die 3-zähligen Drehpunkte und die Spiegellinien entlang der Bindungen, durch die Atome: <i>p</i>3<i>m</i>1.', 'The 6- and 2-fold rotation points and the mirror lines perpendicular to the bonds, which swap boron and nitrogen, disappear. The 3-fold rotation points and the mirror lines along the bonds, through the atoms, remain: <i>p</i>3<i>m</i>1.'),
     notes: 'cellChange', app: '#m=structure&p=hbn',
     source: t('Skript, Abschn. 3.4, Abb. 3.8', 'Notes, sec. 3.4, Fig. 3.8'),
-    checkRun: { art: 'structure' },
+    checkRun: { kind: 'structure' },
     status: 'reviewed',
   },
   {
@@ -736,12 +735,12 @@ export const BANK: Question[] = [
       t('Auch die Spiegelung an der Linie <i>x</i> = 0 bringt (<i>x</i>,&nbsp;<i>y</i>) nach (−<i>x</i>,&nbsp;<i>y</i>); einem runden Punkt sieht man sie nicht an.', 'The reflection in the line <i>x</i> = 0 also brings (<i>x</i>,&nbsp;<i>y</i>) to (−<i>x</i>,&nbsp;<i>y</i>); a round dot does not show it.'),
       t('Die Verschiebung um (−2<i>x</i>,&nbsp;0) leistet das zwar auch, aber nicht nur sie: Die Spiegelung und die Drehung bringen (<i>x</i>,&nbsp;<i>y</i>) ebenso nach (−<i>x</i>,&nbsp;<i>y</i>).', 'The shift by (−2<i>x</i>,&nbsp;0) does this too, but it is not the only one: the reflection and the rotation also bring (<i>x</i>,&nbsp;<i>y</i>) to (−<i>x</i>,&nbsp;<i>y</i>).')],
     explanation: t('Ein runder Punkt geht bei jeder Drehung um seine Mitte und jeder Spiegelung an einer Linie durch seine Mitte in sich über; man sieht ihm nicht an, ob er gespiegelt oder gedreht wurde. Erst ein Objekt ohne eigene Symmetrie wie das Fähnchen zeigt den Unterschied: Gespiegelt wird es zu seinem Spiegelbild, gedreht nicht. Deshalb zeigen die App und die International Tables Fähnchen bzw. Kreise mit Komma.', 'A round dot is carried into itself by every rotation about its centre and every reflection in a line through its centre; it does not show whether it was reflected or rotated. Only an object without symmetry of its own, such as the flag, shows the difference: reflected, it becomes its mirror image, rotated it does not. That is why the app and the International Tables show flags or circles with a comma.'),
-    notes: 'lattice-und-motif',
+    notes: 'lattice-and-motif',
     source: t('Skript, Abschn. 3.2; Borchardt-Ott & Sowa (2018), Aufg. 10.3', 'Notes, sec. 3.2; Borchardt-Ott & Sowa (2018), Exercise 10.3'),
     status: 'reviewed',
   },
 
-  // ================================================================== Kap. 4 Gleitspiegelung und Verknüpfung
+  // ================================================================== ch. 4 glide reflection and composition
   {
     id: 'gl-1-01', level: 1, chapter: 4, type: 'simple', learningGoal: LZ.glide,
     question: t('Was ist eine Gleitspiegelung als Symmetrieoperation eines periodischen Musters?', 'What is a glide reflection as a symmetry operation of a periodic pattern?'),
@@ -955,7 +954,7 @@ export const BANK: Question[] = [
   {
     id: 'gl-2-07', level: 2, chapter: 4, type: 'image-text', learningGoal: LZ.panel,
     question: t('Das Bild zeigt die Punktgruppe 3<i>m</i> mit den Stellen 1, 2, 3 und den Spiegellinien <i>m</i>₁, <i>m</i>₂, <i>m</i>₃. Was ergibt +3 ∘ <i>m</i>₁?', 'The picture shows the point group 3<i>m</i> with the places 1, 2, 3 and the mirror lines <i>m</i>₁, <i>m</i>₂, <i>m</i>₃. What is +3 ∘ <i>m</i>₁?'),
-    image: 'skizze:3m', imageAlt: t('Gleichseitiges Dreieck mit drei Spiegellinien und 3-zähligem Drehpunkt', 'Equilateral triangle with three mirror lines and a 3-fold rotation point'),
+    image: 'sketch:3m', imageAlt: t('Gleichseitiges Dreieck mit drei Spiegellinien und 3-zähligem Drehpunkt', 'Equilateral triangle with three mirror lines and a 3-fold rotation point'),
     answers: ['<i>m</i>₃', '<i>m</i>₂', '−3', '<i>m</i>₁'],
     correct: [0],
     notes_: [null,
@@ -1050,7 +1049,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
 
-  // ================================================================== Kap. 5 Die 17 Ebenengruppen
+  // ================================================================== ch. 5 the 17 plane groups
   {
     id: 'eg-1-01', level: 1, chapter: 5, type: 'simple', learningGoal: LZ.seventeen,
     question: t('Wie entstehen die 17 Ebenengruppen aus Punktgruppen und Bravais-Gittern?', 'How do the 17 plane groups arise from point groups and Bravais lattices?'),
@@ -1188,7 +1187,7 @@ export const BANK: Question[] = [
       t('Auch ausserhalb der Zelle gibt es Kreise mit und ohne Komma.', 'There are circles with and without commas outside the cell too.'),
       t('Eine Drehung ändert nichts am Komma: Das Drehbild eines Kreises ohne Komma bleibt ohne Komma. Nur Spiegelungen und Gleitspiegelungen setzen eines.', 'A rotation changes nothing about the comma: the rotated image of a circle without a comma stays without one. Only reflections and glide reflections add one.')],
     explanation: t('Ein Kreis mit Komma ist ein Spiegelbild eines Kreises ohne Komma, so wie das Fähnchen in der App seine Fahne nach der anderen Seite trägt.', 'A circle with a comma is a mirror image of a circle without one, just as the flag in the app carries its pennant to the other side.'),
-    notes: 'diagramme', app: '#m=group&g=p2mg&form=comma&el=0&orbit=1',
+    notes: 'diagrams', app: '#m=group&g=p2mg&form=comma&el=0&orbit=1',
     source: t('Skript, Abschn. 5.3, Abb. 5.4b; ITA (2006), S. 98', 'Notes, sec. 5.3, Fig. 5.4b; ITA (2006), p. 98'),
     status: 'reviewed',
   },
@@ -1243,7 +1242,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
 
-  // ================================================================== Kap. 6 Punktlagen
+  // ================================================================== ch. 6 point positions
   {
     id: 'pl-1-01', level: 1, chapter: 6, type: 'simple', learningGoal: LZ.pos,
     question: t('In <i>pg</i> sitzt ein Fähnchen genau auf einer Gleitspiegellinie. Wie viele Fähnchen gibt es je Zelle?', 'In <i>pg</i> a flag sits exactly on a glide line. How many flags are there per cell?'),
@@ -1256,7 +1255,7 @@ export const BANK: Question[] = [
     explanation: t('Gleitspiegellinien machen eine Lage nicht speziell. Ein Fähnchen bei (½;&nbsp;0,3) hat sein Bild bei (½;&nbsp;0,8), um <i>b</i>/2 verschoben; die Lage bleibt 2-zählig.', 'Glide lines do not make a position special. A flag at (½;&nbsp;0.3) has its image at (½;&nbsp;0.8), shifted by <i>b</i>/2; the position keeps the multiplicity 2.'),
     notes: 'general-special', app: '#m=group&g=pg&x=1/2&y=0.3',
     source: t('Skript, Abschn. 6.1, Abb. 6.2; ITA (2006), Abschn. 2.2.11', 'Notes, sec. 6.1, Fig. 6.2; ITA (2006), sec. 2.2.11'),
-    checkRun: { art: 'multiplicity', group: 'pg', point: [0.5, 0.3] },
+    checkRun: { kind: 'multiplicity', group: 'pg', point: [0.5, 0.3] },
     status: 'reviewed',
   },
   {
@@ -1271,7 +1270,7 @@ export const BANK: Question[] = [
     explanation: t('Zähligkeit × Ordnung der Lagesymmetrie = Zähligkeit der allgemeinen Lage: 1 × 8 = 8.', 'Multiplicity × order of the site symmetry = multiplicity of the general position: 1 × 8 = 8.'),
     notes: 'general-special', app: '#m=group&g=p4mm&x=0&y=0',
     source: t('Skript, Abschn. 6.1', 'Notes, sec. 6.1'),
-    checkRun: { art: 'multiplicity', group: 'p4mm', point: [0, 0] },
+    checkRun: { kind: 'multiplicity', group: 'p4mm', point: [0, 0] },
     status: 'reviewed',
   },
   {
@@ -1429,7 +1428,7 @@ export const BANK: Question[] = [
     explanation: t('Die Koordinaten ½,&nbsp;<i>y</i> enthalten einen freien Parameter: ein Freiheitsgrad. Das Fähnchen darf nur entlang der Spiegellinie wandern, sonst trennen sich die Kopien wieder.', 'The coordinates ½,&nbsp;<i>y</i> contain one free parameter: one degree of freedom. The flag may only move along the mirror line, otherwise the copies separate again.'),
     notes: 'general-special', app: '#m=group&g=p2mm&x=1/2&y=0.3',
     source: t('Skript, Abschn. 6.1 und 6.2', 'Notes, sec. 6.1 and 6.2'),
-    checkRun: { art: 'degreesOfFreedom', group: 'p2mm', point: [0.5, 0.3] },
+    checkRun: { kind: 'degreesOfFreedom', group: 'p2mm', point: [0.5, 0.3] },
     status: 'reviewed',
   },
   {
@@ -1462,7 +1461,7 @@ export const BANK: Question[] = [
     explanation: t('Die vier Operationen erzeugen vier Punkte, die Zentrierung (½,&nbsp;½) verdoppelt sie: 8. Die Tabelle der Wyckoff-Lagen von <i>c</i>2<i>mm</i> in den International Tables (wie in den Kenndaten der App) nennt deshalb nur die vier Koordinatenpaare für (0,&nbsp;0)+ und schreibt darüber (0,&nbsp;0)+ (½,&nbsp;½)+: Zu jedem Paar gehört ein zweiter Punkt, um (½,&nbsp;½) verschoben.', 'The four operations create four points, the centring (½,&nbsp;½) doubles them: 8. The table of Wyckoff positions of <i>c</i>2<i>mm</i> in the International Tables (as in the key data of the app) therefore names only the four coordinate pairs for (0,&nbsp;0)+ and writes above them (0,&nbsp;0)+ (½,&nbsp;½)+: each pair goes with a second point, shifted by (½,&nbsp;½).'),
     notes: 'wyckoff', app: '#m=group&g=c2mm',
     source: t('Skript, Abschn. 6.2, Abb. 6.3', 'Notes, sec. 6.2, Fig. 6.3'),
-    checkRun: { art: 'multiplicity', group: 'c2mm', point: [0.12, 0.31] },
+    checkRun: { kind: 'multiplicity', group: 'c2mm', point: [0.12, 0.31] },
     status: 'reviewed',
   },
   {
@@ -1484,7 +1483,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
 
-  // ================================================================== Kap. 7 Tapeten, Ornamente und Kunst
+  // ================================================================== ch. 7 wallpapers, ornaments and art
   {
     id: 'tk-1-01', level: 1, chapter: 7, type: 'simple', learningGoal: LZ.wallpaper,
     question: t('Was bezeichnet der englische Ausdruck <i>wallpaper group</i>?', 'What does the term <i>wallpaper group</i> denote?'),
@@ -1635,7 +1634,7 @@ export const BANK: Question[] = [
   {
     id: 'tk-3-04', level: 3, chapter: 7, type: 'image-text', learningGoal: LZ.escher,
     question: t('Die vier Kanten einer Kachel sind verschieden geformt, jede punktsymmetrisch zu ihrer Mitte; die Nachbarkacheln sind um die Kantenmitten gedreht. Welche Symmetrie hat das Muster?', 'The four edges of a tile have different shapes, each point-symmetric about its middle; the neighbouring tiles are rotated about the middles of the edges. Which symmetry does the pattern have?'),
-    image: 'skizze:tile-p2', imageAlt: t('Muster aus Kacheln mit verformten Kanten', 'Pattern of tiles with deformed edges'),
+    image: 'sketch:tile-p2', imageAlt: t('Muster aus Kacheln mit verformten Kanten', 'Pattern of tiles with deformed edges'),
     answers: [
       t('<i>p</i>2, mit 2-zähligen Drehpunkten auf den Kantenmitten', '<i>p</i>2, with 2-fold rotation points on the middles of the edges'),
       t('<i>p</i>2<i>mm</i>, mit Spiegellinien durch die Kantenmitten', '<i>p</i>2<i>mm</i>, with mirror lines through the middles of the edges'),
@@ -1691,7 +1690,7 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
 
-  // ================================================================== Kap. 8 Ebenengruppen bestimmen (#102)
+  // ================================================================== ch. 8 determining plane groups (#102)
   {
     id: 'bs-1-01', level: 1, chapter: 8, type: 'simple', learningGoal: LZ.determine,
     question: t('Die erste Leitfrage im Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8) lautet: „Welche Zähligkeit hat der Drehpunkt höchster Zähligkeit (1, wenn es keinen gibt)?“ Ein Muster hat 2-, 3- und 6-zählige Drehpunkte. Wie lautet die Antwort?', 'The first guiding question in the flow chart for determining the plane group (notes, ch. 8) is: “What is the order of the rotation point of highest order (1 if there is none)?” A pattern has 2-, 3- and 6-fold rotation points. What is the answer?'),
@@ -1818,7 +1817,7 @@ export const BANK: Question[] = [
     explanation: t('Um die Punkte zwischen vier Stäbchen ist das Muster 4-zählig. Spiegellinien laufen entlang und quer zu den Stäbchen, diagonal zur Zelle; durch die 4-zähligen Drehpunkte geht keine. Höchste Zähligkeit 4, Spiegellinien vorhanden, ein Drehpunkt auf keiner Spiegellinie: Das führt zu <i>p</i>4<i>gm</i>, wie beim Flechtverband (Abb. 8.3d).', 'About the points between four rods the pattern is 4-fold. Mirror lines run along and across the rods, diagonally to the cell; none passes through the 4-fold rotation points. Highest order 4, mirror lines present, a rotation point on no mirror line: this leads to <i>p</i>4<i>gm</i>, as for the basket weave (Fig. 8.3d).'),
     notes: 'flowchart', app: '#m=structure&p=asi-pinwheel',
     source: t('Skript, Abschn. 8.3; Symmetriebestimmung der App (Vorgabe „Pinwheel“ im Modus „Gitter und Basis“)', 'Notes, sec. 8.3; symmetry determination of the app (preset “Pinwheel” in the mode “Lattice and basis”)'),
-    checkRun: { art: 'structure' },
+    checkRun: { kind: 'structure' },
     status: 'reviewed',
   },
   {
@@ -1892,7 +1891,8 @@ export const BANK: Question[] = [
     status: 'reviewed',
   },
 
-  // ================================================================== Kap. 9 Die Signatur nach Conway (Vertiefung; bis 6.11.2026 Kap. 7, tk-3-06, -07, -08, -10)
+  // ================================================================== ch. 9 the signature after Conway (advanced;
+  // until 6.11.2026 ch. 7, tk-3-06, -07, -08, -10)
   {
     id: 'sc-3-01', level: 3, chapter: 9, type: 'simple', learningGoal: LZ.conway,
     question: t('Welche dieser Signaturen gehört zu keiner Ebenengruppe?', 'Which of these signatures belongs to no plane group?'),
@@ -1905,7 +1905,7 @@ export const BANK: Question[] = [
     explanation: t('4*4 kostet ¾ + 1 + ⅜ = 2⅛, mehr als 2. Nur Signaturen mit dem Preis 2 gehören zu Ebenengruppen; die Ziffer <i>n</i> vor dem * kostet (<i>n</i> − 1)/<i>n</i>, hinter dem * (<i>n</i> − 1)/(2<i>n</i>), das * kostet 1.', '4*4 costs ¾ + 1 + ⅜ = 2⅛, more than 2. Only signatures with the cost 2 belong to plane groups; a digit <i>n</i> before the * costs (<i>n</i> − 1)/<i>n</i>, after the * (<i>n</i> − 1)/(2<i>n</i>), the * costs 1.'),
     notes: 'conway',
     source: t('Skript, Abschn. 9.2; Conway, Burgiel & Goodman-Strauss (2016), Tab. 3.1, S. 29–30', 'Notes, sec. 9.2; Conway, Burgiel & Goodman-Strauss (2016), Table 3.1, pp. 29–30'),
-    checkRun: { art: 'price' },
+    checkRun: { kind: 'price' },
     status: 'reviewed',
   },
   {

@@ -1,6 +1,6 @@
-// Abschnittsnummern und Verweise im Skript (abschnitte, js/notes-core.ts; #85): Nummern in Überschriften und
-// Inhaltsverzeichnis, Verweise als Links mit Titel, Zitate anderer Werke und Links bleiben Text. Läuft in der CI im
-// Job „browser“; lokal: node --test tests/browser/*.test.ts (mit CHROMIUM_PATH=<Pfad> ein vorhandener Chrome).
+// Section numbers and references in the notes (sections, js/notes-core.ts; #85): numbers in headings and table of
+// contents, references as links with title, citations of other works and links stay text. Runs in CI in the job
+// “browser”; locally: node --test tests/browser/*.test.ts (with CHROMIUM_PATH=<path> an existing Chrome).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
@@ -23,7 +23,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); srv?.close(); });
 
-test('abschnitte: Nummern und Links', async () => {
+test('sections: numbers and links', async () => {
   const p = await browser.newPage();
   const error: string[] = [];
   p.on('pageerror', (e) => error.push(String(e)));
@@ -39,7 +39,7 @@ test('abschnitte: Nummern und Links', async () => {
     source: document.querySelector('#q a'),
   }));
   assert.equal(r.count, 3);
-  assert.deepEqual(r.h3, ['1.1 Erster', '1.2 Zweiter', '2.1 Dritter'], 'Nummern einmal, auch nach zweitem Aufruf');
+  assert.deepEqual(r.h3, ['1.1 Erster', '1.2 Zweiter', '2.1 Dritter'], 'numbers once, also after a second call');
   assert.deepEqual(r.toc, ['1.1 Erster', '1.2 Zweiter', '2.1 Dritter']);
   assert.deepEqual(r.links, [
     'Abschnitt 1.2 „Zweiter“|#b|null',
@@ -48,11 +48,11 @@ test('abschnitte: Nummern und Links', async () => {
     'Abschn. 1.2 „Zweiter“|#b|null',
     'Abschnitts 2.1 „Dritter“|#c|null',
   ]);
-  assert.equal(await p.locator('svg a, #p3 b a').count(), 0, 'kein Link in SVG und über eine Elementgrenze');
-  assert.equal(r.p1?.replace(/\u00a0/g, ' '), 'Siehe Abschnitt 1.2 „Zweiter“ und Skript, Abschnitt 1.1; Abschnitte 1.1–2.1, auch Werk, Abschn. 1.1.', 'Titel nur beim einzelnen Verweis, sonst Text unverändert');
+  assert.equal(await p.locator('svg a, #p3 b a').count(), 0, 'no link in SVG and across an element boundary');
+  assert.equal(r.p1?.replace(/\u00a0/g, ' '), 'Siehe Abschnitt 1.2 „Zweiter“ und Skript, Abschnitt 1.1; Abschnitte 1.1–2.1, auch Werk, Abschn. 1.1.', 'title only with a single reference, otherwise text unchanged');
   assert.match(r.p2 ?? '', /\(Abschnitt 9\.9\)/);
-  assert.equal(r.source, null, 'Quellen bleiben Text');
-  // ein Link führt zum Abschnitt
+  assert.equal(r.source, null, 'sources stay text');
+  // a link leads to the section
   await p.click('#p1 a.section-link');
   assert.equal(await p.evaluate(() => location.hash), '#b');
   assert.deepEqual(error, []);

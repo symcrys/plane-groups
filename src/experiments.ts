@@ -1,6 +1,6 @@
-// Erzeugte Experimente (crystallography-common#92): je Art viele Aufgaben aus den Daten der App, wie die Generatoren
-// im Quiz. Die Aussagen rechnet die App mit denselben Funktionen wie die Darstellung; ein Test prüft sie für jeden
-// Parameter (tests/walkthrough.test.ts). Die festen Experimente stehen in src/help-texts.ts.
+// Generated experiments (crystallography-common#92): per kind many tasks from the data of the app, like the generators
+// in the quiz. The app calculates the statements with the same functions as the display; a test checks them for every
+// parameter (tests/walkthrough.test.ts). The fixed experiments are in src/help-texts.ts.
 import { t } from 'crystallography-shared/js/language.ts';
 import { PLANE_GROUPS } from './plane-groups.ts';
 import { corePointOnPosition } from './core.ts';
@@ -12,20 +12,20 @@ import type { Generated, Step } from 'crystallography-shared/js/walkthrough.ts';
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
 
 /**
- * Ergebnis beim ersten Aufruf berechnen und merken (die Parameter erst bei Bedarf, nicht beim Laden).
+ * Calculate the result on the first call and keep it (the parameters only when needed, not on loading).
  */
 function once_<T>(f: () => T): () => T {
   let c: { v: T } | null = null;
   return () => (c ??= { v: f() }).v;
 }
 
-/** Werte für die freien Parameter einer Wyckoff-Lage: Brüche mit kleinem Nenner (die Adresse bleibt exakt). */
+/** Values for the free parameters of a Wyckoff position: fractions with a small denominator (the address stays exact). */
 const VALUES = [5, 8, 10, 12].flatMap((n) => Array.from({ length: (n - 1) * (n - 1) }, (_, i) => [(1 + (i % (n - 1))) / n, (1 + Math.floor(i / (n - 1))) / n]));
 
-/** Kartesische Koordinaten in Einheiten von a (hexagonal γ = 120°, sonst rechtwinklig mit b = a). */
+/** Cartesian coordinates in units of a (hexagonal γ = 120°, otherwise rectangular with b = a). */
 const cart = (p: Vec2, hex: boolean): Vec2 => (hex ? [p[0] - p[1] / 2, p[1] * Math.sqrt(3) / 2] : [p[0], p[1]]);
 
-/** Abstand zweier Punkte modulo Gitter. */
+/** Distance of two points modulo lattice. */
 function distance(a: Vec2, b: Vec2, hex: boolean) {
   let best = Infinity;
   for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
@@ -36,7 +36,7 @@ function distance(a: Vec2, b: Vec2, hex: boolean) {
 }
 
 /**
- * Abstand eines Punkts von einer Linie und ihren Bildern unter dem Gitter (Punkt und Richtung in Zellkoordinaten).
+ * Distance of a point from a line and its images under the lattice (point and direction in cell coordinates).
  */
 export function lineSpacing(r: Vec2, point: Vec2, direction: Vec2, hex: boolean) {
   const [dx, dy] = cart(direction, hex);
@@ -50,46 +50,46 @@ export function lineSpacing(r: Vec2, point: Vec2, direction: Vec2, hex: boolean)
 
 const ELEMENTS: Map<string, ReturnType<typeof elements>> = new Map();
 /**
- * Wie gut die Bilder eines Punkts zu sehen sind: kleinster Abstand zweier Bilder an verschiedenen Stellen, zum
- * Rand der Zelle und zu den Drehpunkten und Spiegellinien, auf denen sie nicht liegen (gross: Fähnchen getrennt,
- * keines nahe einer Kante). Ein Punkt in allgemeiner Lage auf einer Gleitspiegellinie ist ausgeschlossen (-1): Er
- * sähe speziell aus. Gleitspiegellinien zählen sonst nicht, sie gehen ohnehin durch viele Stellen.
+ * How well the images of a point can be seen: smallest distance of two images at different places, to the boundary of
+ * the cell and to the rotation points and mirror lines on which they do not lie (large: flags separated, none near an
+ * edge). A point in general position on a glide line is excluded (-1): it would look special. Glide lines do not count
+ * otherwise, they pass through many places anyway.
  */
 function visibility(g: import('./symmetry.ts').Group, p: Vec2) {
   const hex = g.data.system === 'hexagonal';
   let el = ELEMENTS.get(g.data.symbol);
   if (!el) { el = elements(g); ELEMENTS.set(g.data.symbol, el); }
   const b = orbit(g, p);
-  const general = b.length === g.ordering;
+  const general = b.length === g.order;
   let m = Math.min(...b.flatMap((r) => [r[0], 1 - r[0], r[1], 1 - r[1]])) * 2;
   for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) m = Math.min(m, distance(b[i], b[j], hex));
   for (const r of b) {
     for (const d of el.rotationPoints) { const a = distance(r, d.point, hex); if (a > 1e-6) m = Math.min(m, 2 * a); }
     for (const l of el.lines) {
       const a = lineSpacing(r, l.point, l.direction, hex);
-      if (l.art === 'glide') { if (general && a < 1e-6) return -1; continue; }
+      if (l.kind === 'glide') { if (general && a < 1e-6) return -1; continue; }
       if (a > 1e-6) m = Math.min(m, 2 * a);
     }
   }
   return m;
 }
 
-/** Unter diesem Wert zeigt die Aufgabe das Objekt halb so gross, damit sich die Fähnchen nicht decken. */
+/** Below this value the task shows the object at half size, so that the flags do not cover each other. */
 export const TIGHT = 0.3;
 
 /**
- * Lagesymmetrie in Achse und Zahl der Spiegellinien (die Symbole sind orientiert, z. B. „.m.“, „2mm“, „4..“).
+ * Site symmetry in axis and number of mirror lines (the symbols are oriented, e.g. “.m.”, “2mm”, “4..”).
  */
 export function posParts(symbol: string) {
   const s = symbol.replace(/\./g, '');
   const n = Math.max(1, ...[...s].filter((c) => /\d/.test(c)).map(Number));
   const mirror = [...s].filter((c) => c === 'm').length;
-  // 4mm, 6mm: die Symbole nennen je Blickrichtung eine Sorte; durch den Punkt gehen n Spiegellinien
+  // 4mm, 6mm: the symbols name one kind per viewing direction; n mirror lines pass through the point
   const lines = !mirror ? 0 : n === 1 ? 1 : n === 2 ? 2 : n;
-  return { n, lines, ordering: n * (lines ? 2 : 1) };
+  return { n, lines, order: n * (lines ? 2 : 1) };
 }
 
-/** Ort des Objekts in Worten, nach seiner Lagesymmetrie. */
+/** Place of the object in words, according to its site symmetry. */
 export function placeText(symbol: string) {
   const { n, lines } = posParts(symbol);
   if (n === 1) return lines ? t('auf einer Spiegellinie', 'on a mirror line') : t('in allgemeiner Lage, also auf keinem Symmetrieelement', 'at a general position, i.e. on no symmetry element');
@@ -97,15 +97,15 @@ export function placeText(symbol: string) {
   return t(`auf einem ${n}-zähligen Drehpunkt, durch den ${NUMBER[lines]} Spiegellinien gehen`, `on a ${n}-fold rotation point through which ${NUMBER[lines]} mirror lines pass`);
 }
 
-/** Zahlwörter wie im Skript („vier Spiegellinien“). */
+/** Number words as in the notes (“four mirror lines”). */
 const NUMBER = t(['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs'], ['no', 'one', 'two', 'three', 'four', 'five', 'six']);
 
 const POINTS: Map<string, { p: Vec2, value_: number } | null> = new Map();
 /**
- * Punkt auf der Wyckoff-Lage b, dessen Bilder alle im Innern der Zelle liegen (nicht auf Kanten oder Ecken,
- * Entscheidung Thomas, 7.11.2026, #108), oder null, wenn die Lage keinen solchen Punkt hat (z. B. 0,0). Unter
- * den möglichen der am besten sichtbare (sichtbarkeit), mit seinem Wert.
- * @param id Ebenengruppe @param b Buchstabe
+ * Point on the Wyckoff position b whose images all lie inside the cell (not on edges or corners, decision of Thomas,
+ * 7.11.2026, #108), or null if the position has no such point (e.g. 0,0). Among the possible ones the best visible one
+ * (visibility), with its value.
+ * @param id plane group @param b letter
  */
 export function pointInside(id: string, b: string) {
   const key = `${id}:${b}`;
@@ -128,30 +128,30 @@ export function pointInside(id: string, b: string) {
 }
 
 /**
- * Kann die Lage einen Punkt mit allen Bildern im Innern haben? Genau dann nicht, wenn eine Koordinate fest 0 ist
- * (z. B. „0,y“, „x,0“, „1/2,0“): Modulo Gitter bleibt der Punkt dann auf dem Rand. Aus den Daten, ohne Rechnung.
+ * Can the position have a point with all images inside? Exactly not if one coordinate is fixed at 0 (e.g. “0,y”,
+ * “x,0”, “1/2,0”): modulo lattice the point then stays on the boundary. From the data, without calculation.
  */
 export const possibleInside = (w: { coord: string[] }) => !w.coord.some((k) => k.split(',').some((c) => c.trim() === '0'));
 
-/** Adresse und Kenndaten zu einem Parameter (Gruppe:Buchstabe). */
+/** Address and key data for a parameter (group:letter). */
 export function foldnessData(param: string) {
   const [id, b] = param.split(':');
   const g = group(id);
   const { p, value_ } = (pointInside(id, b) as { p: Vec2, value_: number });
   const l = pos(g, p);
   return {
-    id, b, p, value_, symbol: l.symbol, multiplicity: l.multiplicity, ordering: g.ordering,
+    id, b, p, value_, symbol: l.symbol, multiplicity: l.multiplicity, order: g.order,
     centred: g.centr.length > 1, spots: orbit(g, p).length,
     hash: `#m=group&g=${id}&x=${coordText(p[0])}&y=${coordText(p[1])}${value_ < TIGHT ? '&os=0.5' : ''}`,
   };
 }
 
-/** Frage zu Gruppe und Lagesymmetrie. */
+/** Question on group and site symmetry. */
 const question = (id: string, symbol: string) => t(`In ${symbolHTML(id)} liegt das Objekt ${placeText(symbol)}. An wie vielen Stellen je Elementarzelle liegen seine Bilder?`, `In ${symbolHTML(id)} the object lies ${placeText(symbol)}. At how many sites per unit cell do its images lie?`);
 
 /**
- * Parameter: jede Wyckoff-Lage jeder Ebenengruppe ausser p1, deren Bilder im Innern der Zelle liegen können;
- * Lagen mit gleichem Wortlaut der Frage nur einmal. Aus den Daten (schnell, die Liste braucht sie beim Zeichnen).
+ * Parameters: every Wyckoff position of every plane group except p1 whose images can lie inside the cell; positions
+ * with the same wording of the question only once. From the data (fast, the list needs them when drawing).
  */
 export const FOLDNESS_PARAMS = once_((): string[] => {
   const seen = new Set();
@@ -161,8 +161,8 @@ export const FOLDNESS_PARAMS = once_((): string[] => {
 });
 
 /**
- * Zwei Ablenker aus typischen Fehlern, ohne die richtige Zahl, jede höchstens einmal; nur Teiler der Zahl der
- * Operationen je Zelle (andere Zahlen sind unmöglich).
+ * Two distractors from typical errors, without the right number, each at most once; only divisors of the number of
+ * operations per cell (other numbers are impossible).
  */
 function distractors(correct: number, n: number, cand: number[]) {
   const out: number[] = [];
@@ -177,9 +177,9 @@ export const FOLDNESS: Generated = {
   params: FOLDNESS_PARAMS,
   make(param) {
     const d = foldnessData(param);
-    const k = posParts(d.symbol).ordering;
-    // typische Fehler: Lage vergessen (alle Operationen), Ordnung der Lagesymmetrie, doppelt bzw. halb so viele
-    const wrong = distractors(d.multiplicity, d.ordering, [d.ordering, k, d.multiplicity * 2, d.multiplicity / 2, 1]);
+    const k = posParts(d.symbol).order;
+    // typical errors: position forgotten (all operations), order of the site symmetry, twice or half as many
+    const wrong = distractors(d.multiplicity, d.order, [d.order, k, d.multiplicity * 2, d.multiplicity / 2, 1]);
     const nums = [d.multiplicity, ...wrong].sort((a, b) => b - a);
     const per = d.centred ? t(' je Elementarzelle (mit der Zentrierung)', ' per unit cell (including the centring)') : t(' je Elementarzelle', ' per unit cell');
     const s: Step = {
@@ -188,13 +188,13 @@ export const FOLDNESS: Generated = {
       action: { text: t('Objekt dorthin setzen', 'Put the object there'), hash: d.hash },
       observation: t(`${an(d.multiplicity).replace(/^an/, 'An')} Stelle${d.multiplicity === 1 ? '' : 'n'}.`, `${an(d.multiplicity).replace(/^at/, 'At')} site${d.multiplicity === 1 ? '' : 's'}.`),
       explanation: k === 1
-        ? t(`Keine Operation ausser der Identität hält das Objekt fest; die ${d.ordering} Operationen${per} bringen es an ${d.ordering} verschiedene Stellen.`, `No operation other than the identity leaves the object in place; the ${d.ordering} operations${per} take it to ${d.ordering} different sites.`)
-        : t(`Die Lagesymmetrie ${posHTML(d.symbol)} hat ${k} Operationen; sie halten das Objekt fest. Zähligkeit mal Ordnung der Lagesymmetrie ergibt die ${d.ordering} Operationen${per}: ${d.multiplicity} · ${k} = ${d.ordering}.`, `The site symmetry ${posHTML(d.symbol)} has ${k} operations; they leave the object in place. Multiplicity times order of the site symmetry gives the ${d.ordering} operations${per}: ${d.multiplicity} · ${k} = ${d.ordering}.`),
+        ? t(`Keine Operation ausser der Identität hält das Objekt fest; die ${d.order} Operationen${per} bringen es an ${d.order} verschiedene Stellen.`, `No operation other than the identity leaves the object in place; the ${d.order} operations${per} take it to ${d.order} different sites.`)
+        : t(`Die Lagesymmetrie ${posHTML(d.symbol)} hat ${k} Operationen; sie halten das Objekt fest. Zähligkeit mal Ordnung der Lagesymmetrie ergibt die ${d.order} Operationen${per}: ${d.multiplicity} · ${k} = ${d.order}.`, `The site symmetry ${posHTML(d.symbol)} has ${k} operations; they leave the object in place. Multiplicity times order of the site symmetry gives the ${d.order} operations${per}: ${d.multiplicity} · ${k} = ${d.order}.`),
       notes: 'wyckoff',
     };
     return [s];
   },
 };
 
-/** Alle erzeugten Experimente. */
+/** All generated experiments. */
 export const GENERATED = [FOLDNESS];

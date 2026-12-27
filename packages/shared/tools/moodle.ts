@@ -1,9 +1,9 @@
-// Export der Quizfragen als Moodle-XML (Fragentyp „Multiple Choice“), zum Import in die Fragensammlung eines
-// Moodle-Kurses. Bilder werden als SVG-Dateien in die Fragen eingebettet. Gemeinsam für alle Apps der Familie;
-// die App liefert Fragen, Kapitel, Kursname und die Bildfunktion (tools/moodle-export.ts der App).
+// Export of the quiz questions as Moodle XML (question type “Multiple Choice”), for import into the question bank of a
+// Moodle course. Images are embedded into the questions as SVG files. Shared by all apps of the family; the app
+// provides questions, chapters, course name and the image function (tools/moodle-export.ts of the app).
 //
-// Ohne entwurf nur geprüfte Fragen (status 'geprüft'); erzeugte Fragen einmal je Parameter.
-// Kategorien: <Kurs> / Kap. n … / Stufe s.
+// Without drafts only reviewed questions (status 'reviewed'); generated questions once per parameter. Categories:
+// <course> / ch. n … / level s.
 
 import { t } from '../js/language.ts';
 import { readFileSync } from 'node:fs';
@@ -11,11 +11,11 @@ import { join } from 'node:path';
 
 import type { Question, QuestionContent, Generator, Chapter, ImageOptions, ImageAnswer } from '../js/quiz-core.ts';
 export type ChapterName = Pick<Chapter, 'no' | 'title'>;
-/** Bild als eigenständige SVG-Datei (Text) zu einer Bildangabe. */
+/** Image as a standalone SVG file (text) for an image spec. */
 export type ImageSVG = (spec: string, opt?: ImageOptions) => string;
 
 /**
- * Farben des hellen Modus aus base.css ({ Name ohne --: Wert }), für Bilder ohne Browser.
+ * Colours of light mode from base.css ({ name without --: value }), for images without a browser.
  */
 export function lightPalette(cssPath: string): Record<string, string> {
   const css = readFileSync(cssPath, 'utf8');
@@ -26,22 +26,22 @@ export function lightPalette(cssPath: string): Record<string, string> {
   return v;
 }
 
-// Eigene Maskierung für XML (nicht esc aus js/format.ts): In Textknoten genügen & < >, in Attributen
-// kommt " dazu; so bleibt der Export bytegleich.
+// Own escaping for XML (not esc from js/format.ts): in text nodes & < > are enough, in attributes " is added; this way
+// the export stays byte-identical.
 export const xmlEsc = (s: unknown) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-/** Wert eines Attributs in doppelten Anführungszeichen (z. B. alt="…"): zusätzlich " maskiert. */
+/** Value of an attribute in double quotes (e.g. alt="…"): " escaped in addition. */
 export const attrEsc = (s: unknown) => xmlEsc(s).replace(/"/g, '&quot;');
-/** HTML der App für Moodle: Querstrich als kombinierender Überstrich (Moodle kennt die CSS-Klasse nicht). */
+/** HTML of the app for Moodle: overbar as a combining overline (Moodle does not know the CSS class). */
 export const html = (s: unknown) => String(s).replace(/<span class="ov">([^<]*)<\/span>/g, (m, t) => [...t].map((c) => c + '̅').join(''));
 const cdata = (s: unknown) => `<![CDATA[${String(s).replace(/]]>/g, ']]]]><![CDATA[>')}]]>`;
 
-// Querstriche über negativen Indizes setzen die Apps nach den Laufweiten von IBM Plex Sans. Ohne diese Schrift
-// (Moodle) stünden sie neben den Ziffern; deshalb wird die Schrift in Bilder mit Beschriftung eingebettet
-// (SIL Open Font License, siehe fonts/LICENSE-ibm-plex-sans.txt).
+// The apps place overbars above negative indices according to the advance widths of IBM Plex Sans. Without this font
+// (Moodle) they would sit next to the digits; therefore the font is embedded into images with labels (SIL Open Font
+// License, see fonts/LICENSE-ibm-plex-sans.txt).
 const fonts: Map<string, string> = new Map();
 /**
- * SVG mit eingebetteter Schrift, wenn es Text enthält.
- * @param fontsDir Ordner der Schriften (fonts/)
+ * SVG with embedded font if it contains text.
+ * @param fontsDir folder of the fonts (fonts/)
  */
 export function withFont(svg: string, fontsDir: string) {
   if (!svg.includes('<text')) return svg;
@@ -55,15 +55,15 @@ export function withFont(svg: string, fontsDir: string) {
 
 const file = (name: string, svg: string) => `<file name="${name}" path="/" encoding="base64">${Buffer.from(svg).toString('base64')}</file>`;
 
-/** Bruchteile nach Moodle: richtige Antworten teilen sich 100 %, falsche bei Mehrfachauswahl −100 %. */
+/** Fractions for Moodle: correct answers share 100 %, wrong ones with multiple selection −100 %. */
 function share(n: number) {
   const x = 100 / n;
   return Number.isInteger(x) ? String(x) : x.toFixed(5);
 }
 
 /**
- * Eine Frage (Aufbau wie in quiz-core.ts) als <question type="multichoice">.
- * kapitel: [{ nr, titel }]; bildSVG(angabe, opt): eigenständige SVG-Datei (Text) zu einer Bildangabe.
+ * A question (structure as in quiz-core.ts) as <question type="multichoice">. chapter: [{ no, title }]; imageSVG(spec,
+ * opt): standalone SVG file (text) for an image spec.
  */
 export function questionXML(q: QuestionContent & { id: string, chapter: number }, { chapter: chapter, imageSVG }: { chapter: readonly ChapterName[], imageSVG: ImageSVG }) {
   const simple = q.correct.length === 1;
@@ -102,10 +102,10 @@ ${answers.join('\n')}
 }
 
 /**
- * Alle (geprüften) Fragen, nach Kapitel und Stufe in Kategorien unter dem Kursnamen.
+ * All (reviewed) questions, in categories by chapter and level below the course name.
  */
-export function moodleXML({ bank, generatorList = [], chapter: chapter, course, imageSVG, design: design = false }: { bank: readonly Question[], generatorList?: readonly Generator[], chapter: readonly ChapterName[], course: string, imageSVG: ImageSVG, design?: boolean }) {
-  const ok = (s: Question['status']) => s === 'reviewed' || design;
+export function moodleXML({ bank, generatorList = [], chapter: chapter, course, imageSVG, drafts = false }: { bank: readonly Question[], generatorList?: readonly Generator[], chapter: readonly ChapterName[], course: string, imageSVG: ImageSVG, drafts?: boolean }) {
+  const ok = (s: Question['status']) => s === 'reviewed' || drafts;
   const questions = bank.filter((q) => ok(q.status));
   for (const g of generatorList) {
     if (!ok(g.status)) continue;

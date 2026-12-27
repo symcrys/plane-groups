@@ -1,7 +1,7 @@
-// Tooltips im Browser (#114): der Prüfhelfer für die Apps (tools/check-tooltips.ts) und Tooltips an gesperrten
-// Knöpfen in Chromium, Firefox und WebKit (Safari), soweit diese Browser installiert sind; ein Browser, der sich nicht
-// starten lässt, wird mit Grund übersprungen. In der CI: Chromium und Firefox im Job „browser“ (Ubuntu), WebKit im Job
-// „webkit“ (macOS, dort startet WebKit ohne Pakete aus apt). Lokal: node --test tests/browser/*.test.ts.
+// Tooltips in the browser (#114): the check helper for the apps (tools/check-tooltips.ts) and tooltips on disabled
+// buttons in Chromium, Firefox and WebKit (Safari), as far as these browsers are installed; a browser that cannot be
+// started is skipped with the reason. In CI: Chromium and Firefox in the job “browser” (Ubuntu), WebKit in the job
+// “webkit” (macOS, where WebKit starts without packages from apt). Locally: node --test tests/browser/*.test.ts.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
@@ -23,22 +23,22 @@ const startRun = (art: import('playwright').BrowserType) => art === chromium
   ? chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chromium' })
   : art.launch();
 
-test('fehlendeTooltips: meldet nur Bedienelemente ohne Tooltip, die keine Ausnahme sind', async () => {
+test('missingTooltips: reports only controls without tooltip that are no exception', async () => {
   const b = await startRun(chromium);
   try {
     const p = await b.newPage();
     await p.goto(url);
     await p.waitForSelector('body[data-ready]');
-    // nicht gemeldet: Knöpfe mit Tooltip (auch gesperrt, ohne id, im Code erzeugt, in Abschnitten), Link, Experiment
-    // (geprüft im Bereich #tip-probe; die übrigen Karten der Testseite dienen anderen Tests)
+    // not reported: buttons with a tooltip (also disabled, without id, created in code, in sections), link, experiment
+    // (checked in the area #tip-probe; the other cards of the test page serve other tests)
     const inRange = (l: string[]) => l.filter((x) => x.includes('#tip-probe'));
     assert.deepEqual(inRange(await missingTooltips(p)), ['button in #tip-probe „Fehlt“']);
-    assert.deepEqual(inRange(await missingTooltips(p, { without: ['[data-art="b"]'] })), []);
+    assert.deepEqual(inRange(await missingTooltips(p, { without: ['[data-kind="b"]'] })), []);
   } finally { await b.close(); }
 });
 
 for (const [name, art] of ([['Chromium', chromium], ['Firefox', firefox], ['WebKit (Safari)', webkit]] as const)) {
-  test(`Tooltip an einem gesperrten Knopf mit der Maus: ${name}`, async (t) => {
+  test(`tooltip on a locked button with the mouse: ${name}`, async (t) => {
     let b: import('playwright').Browser;
     try { b = await startRun(art); } catch (e) {
       t.skip(`${name} lässt sich nicht starten: ${String(e).split('\n').slice(0, 4).join(' ')}`);

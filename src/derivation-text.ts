@@ -1,10 +1,9 @@
-// „Herkunft der Elemente“: Texte zur Herkunft eines Symmetrieelements (ohne DOM, Tests in Node).
-// Begriffe und Regeln nach Borchardt-Ott & Sowa (2018), Abschn. 10.2, und Hoffmann (2016),
-// Kap. 4: Drehung + Translation, Spiegelung + Translation (senkrecht bzw. schräg), zwei
-// Spiegelungen im Winkel α = Drehung um 2α.
+// “Origin of the elements”: texts on the origin of a symmetry element (without DOM, tests in Node). Terms and rules
+// according to Borchardt-Ott & Sowa (2018), section 10.2, and Hoffmann (2016), ch. 4: rotation + translation,
+// reflection + translation (perpendicular or oblique), two reflections at the angle α = rotation by 2α.
 
 import { t } from 'crystallography-shared/js/language.ts';
-import { art, describe, lineText, fraction } from './symmetry.ts';
+import { kind, describe, lineText, fraction } from './symmetry.ts';
 import { elementOfOp, elementKey } from './derivation.ts';
 import { cart } from './drawing.ts';
 import { opHTML, coordHTML, fractionChar } from './text.ts';
@@ -12,17 +11,17 @@ import { opHTML, coordHTML, fractionChar } from './text.ts';
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
 import type { Op, Kind, Group } from './symmetry.ts';
 /**
- * Was elementName() und bestimmt() von einem Element brauchen (Element aus derivation.ts oder eine Angabe
- * aus den gezeichneten Elementen).
+ * What elementName() and theElement() need of an element (element from derivation.ts or a specification from the drawn
+ * elements).
  */
 export type ElementSpec = { type: 'rot', n: number, point: Vec2 } | { type: 'mirror' | 'glide', point: Vec2, direction: Vec2 };
 import type { Metric, Explanation } from './drawing.ts';
 
 const nearby = (a: number, b: number, tol: number = 1e-7) => Math.abs(a - b) < tol;
-/** Spiegelung oder Gleitspiegelung? */
-const isRef = (a: Kind): a is Extract<Kind, { direction: Vec2 }> => a.art === 'mirror' || a.art === 'glide';
+/** Reflection or glide reflection? */
+const isRef = (a: Kind): a is Extract<Kind, { direction: Vec2 }> => a.kind === 'mirror' || a.kind === 'glide';
 
-/** Vektor in Bruchteilen als Ausdruck in a und b: [1,0] → a, [1/2,1/2] → (a + b)/2, [2,-1] → 2a − b. */
+/** Vector in fractions as an expression in a and b: [1,0] → a, [1/2,1/2] → (a + b)/2, [2,-1] → 2a − b. */
 export function vectorText(v: readonly number[]) {
   const [x, y] = v;
   if (nearby(Math.abs(x), Math.abs(y)) && !nearby(x, 0) && nearby(Math.abs(x), 0.5)) {
@@ -39,8 +38,8 @@ export function vectorText(v: readonly number[]) {
 }
 
 /**
- * Name eines Elements: „4-zähliger Drehpunkt bei (½, ½)“, „Spiegellinie x, x“; mit
- * artikel: true „ein 4-zähliger Drehpunkt …“, „eine Spiegellinie …“.
+ * Name of an element: “4-fold rotation point at (½, ½)”, “mirror line x, x”; with article: true “a 4-fold rotation
+ * point …”, “a mirror line …”.
  */
 export function elementName(el: ElementSpec, article: boolean = false) {
   if (el.type === 'rot') return t(`${article ? 'ein ' : ''}${el.n}-zähliger Drehpunkt bei (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`, `${article ? 'a ' : ''}${el.n}-fold rotation point at (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`);
@@ -48,79 +47,78 @@ export function elementName(el: ElementSpec, article: boolean = false) {
   return `${article ? t('eine ', 'a ') : ''}${el.type === 'mirror' ? t('Spiegellinie', 'mirror line') : t('Gleitspiegellinie', 'glide line')} ${place_}`;
 }
 
-/** Element mit bestimmtem Artikel: „der 4-zählige Drehpunkt bei (0, 0)“, „die Spiegellinie x, 0“. */
+/** Element with the definite article: “the 4-fold rotation point at (0, 0)”, “the mirror line x, 0”. */
 export function determined(el: ElementSpec) {
   if (el.type === 'rot') return t(`der ${el.n}-zählige Drehpunkt bei (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`, `the ${el.n}-fold rotation point at (${el.point.map((v) => fractionChar(fraction(v))).join(', ')})`);
   return t(`die ${elementName(el)}`, `the ${elementName(el)}`);
 }
 
-/** Operation in Worten, mit der Schreibweise der ITA in Klammern. */
+/** Operation in words, with the notation of ITA in brackets. */
 export function opName(op: Op) {
-  const a = art(op);
+  const a = kind(op);
   const ita = `<span class="muted">(${opHTML(describe(op))})</span>`;
-  if (a.art === '1') return t('Identität', 'identity');
-  if (a.art === 't') return t(`Translation um ${vectorText(a.t)} ${ita}`, `translation by ${vectorText(a.t)} ${ita}`);
-  if (a.art === 'rot') {
+  if (a.kind === '1') return t('Identität', 'identity');
+  if (a.kind === 't') return t(`Translation um ${vectorText(a.t)} ${ita}`, `translation by ${vectorText(a.t)} ${ita}`);
+  if (a.kind === 'rot') {
     const sense = a.n === 2 ? '' : a.sense === '+' ? t(' gegen den Uhrzeigersinn', ' anticlockwise') : t(' im Uhrzeigersinn', ' clockwise');
     return t(`Drehung um ${360 / a.n}°${sense} um (${a.point.map((v) => fractionChar(fraction(v))).join(', ')}) ${ita}`, `rotation by ${360 / a.n}°${sense} about (${a.point.map((v) => fractionChar(fraction(v))).join(', ')}) ${ita}`);
   }
   const place_ = coordHTML(lineText(a.point, a.direction));
-  if (a.art === 'mirror') return t(`Spiegelung an der Linie ${place_} ${ita}`, `reflection in the line ${place_} ${ita}`);
+  if (a.kind === 'mirror') return t(`Spiegelung an der Linie ${place_} ${ita}`, `reflection in the line ${place_} ${ita}`);
   return t(`Gleitspiegelung an der Linie ${place_} ${ita}`, `glide reflection in the line ${place_} ${ita}`);
 }
 
-/** Winkel (Grad, 0 … 90) zwischen zwei Linien mit Richtungen in Bruchkoordinaten, in der Metrik M. */
+/** Angle (degrees, 0 … 90) between two lines with directions in fractional coordinates, in the metric M. */
 function lineAngle(M: Metric, d1: Vec2, d2: Vec2) {
   const u = cart(M, d1); const v = cart(M, d2);
   const c = Math.abs(u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v));
   return Math.round((Math.acos(Math.min(1, c)) * 180) / Math.PI);
 }
 
-/** Regel, nach der C = A ∘ B entsteht (Text), oder null. */
+/** Rule by which C = A ∘ B arises (text), or null. */
 export function rule(A: Op, B: Op, C: Op, M: Metric) {
-  const a = art(A); const b = art(B); const c = art(C);
-  if (a.art === 't' && b.art === 'rot') {
+  const a = kind(A); const b = kind(B); const c = kind(C);
+  if (a.kind === 't' && b.kind === 'rot') {
     return b.n === 2
       ? t('Drehung um 180° + Translation = Drehung um 180° um einen anderen Punkt: Er liegt in der Mitte der Translation.', 'Rotation by 180° + translation = rotation by 180° about another point: it lies in the middle of the translation.')
       : t('Drehung + Translation = Drehung um denselben Winkel um einen verschobenen Punkt.', 'Rotation + translation = rotation by the same angle about a shifted point.');
   }
-  if (a.art === 't' && isRef(b)) {
-    // Anteile der Translation senkrecht und parallel zur Linie (kartesisch)
+  if (a.kind === 't' && isRef(b)) {
+    // components of the translation perpendicular and parallel to the line (Cartesian)
     const v = cart(M, a.t); const d = cart(M, b.direction); const l = Math.hypot(...d);
     const par = (v[0] * d[0] + v[1] * d[1]) / l;
     const perp = Math.hypot(v[0] - (par * d[0]) / l, v[1] - (par * d[1]) / l);
     if (nearby(perp, 0)) return t('Translation parallel zur Linie: Die Linie bleibt, nur die Gleitkomponente ändert sich.', 'Translation parallel to the line: the line stays, only the glide component changes.');
-    if (b.art === 'mirror' && c.art === 'mirror') return t('Spiegelung + Translation senkrecht zur Spiegellinie = Spiegelung an einer parallelen Linie im halben Abstand der Translation.', 'Reflection + translation perpendicular to the mirror line = reflection in a parallel line at half the distance of the translation.');
-    if (b.art === 'mirror') return t('Spiegelung + Translation schräg zur Spiegellinie = Gleitspiegelung: Der Anteil der Translation senkrecht zur Linie verschiebt sie um die Hälfte, der Anteil parallel zur Linie wird zur Gleitkomponente.', 'Reflection + translation oblique to the mirror line = glide reflection: the part of the translation perpendicular to the line shifts it by half, the part parallel to the line becomes the glide component.');
-    return t(`Gleitspiegelung + Translation = ${c.art === 'mirror' ? 'Spiegelung' : 'Gleitspiegelung'} an einer parallelen Linie: Der Anteil der Translation senkrecht zur Linie verschiebt sie um die Hälfte, der parallele Anteil verrechnet sich mit der Gleitkomponente.`, `Glide reflection + translation = ${c.art === 'mirror' ? 'reflection' : 'glide reflection'} in a parallel line: the part of the translation perpendicular to the line shifts it by half, the parallel part adds to the glide component.`);
+    if (b.kind === 'mirror' && c.kind === 'mirror') return t('Spiegelung + Translation senkrecht zur Spiegellinie = Spiegelung an einer parallelen Linie im halben Abstand der Translation.', 'Reflection + translation perpendicular to the mirror line = reflection in a parallel line at half the distance of the translation.');
+    if (b.kind === 'mirror') return t('Spiegelung + Translation schräg zur Spiegellinie = Gleitspiegelung: Der Anteil der Translation senkrecht zur Linie verschiebt sie um die Hälfte, der Anteil parallel zur Linie wird zur Gleitkomponente.', 'Reflection + translation oblique to the mirror line = glide reflection: the part of the translation perpendicular to the line shifts it by half, the part parallel to the line becomes the glide component.');
+    return t(`Gleitspiegelung + Translation = ${c.kind === 'mirror' ? 'Spiegelung' : 'Gleitspiegelung'} an einer parallelen Linie: Der Anteil der Translation senkrecht zur Linie verschiebt sie um die Hälfte, der parallele Anteil verrechnet sich mit der Gleitkomponente.`, `Glide reflection + translation = ${c.kind === 'mirror' ? 'reflection' : 'glide reflection'} in a parallel line: the part of the translation perpendicular to the line shifts it by half, the parallel part adds to the glide component.`);
   }
-  if (isRef(a) && isRef(b) && c.art === 'rot') {
+  if (isRef(a) && isRef(b) && c.kind === 'rot') {
     const w = lineAngle(M, a.direction, b.direction);
-    const both = a.art === 'mirror' && b.art === 'mirror';
+    const both = a.kind === 'mirror' && b.kind === 'mirror';
     return t(`Zwei ${both ? 'Spiegelungen' : '(Gleit-)Spiegelungen'} an Linien, die sich unter ${w}° schneiden, ergeben eine Drehung um 2 · ${w}° = ${2 * w}°${both ? ' um ihren Schnittpunkt' : ''}.`, `Two ${both ? 'reflections' : '(glide) reflections'} in lines that intersect at ${w}° give a rotation by 2 · ${w}° = ${2 * w}°${both ? ' about their intersection' : ''}.`);
   }
-  if ((a.art === 'rot' && isRef(b)) || (isRef(a) && b.art === 'rot')) {
+  if ((a.kind === 'rot' && isRef(b)) || (isRef(a) && b.kind === 'rot')) {
     return t('Drehung und Spiegelung ergeben wieder eine Spiegelung oder Gleitspiegelung, an einer um den halben Drehwinkel gedrehten Linie.', 'A rotation and a reflection give again a reflection or glide reflection, in a line turned by half the rotation angle.');
   }
-  if (a.art === 'rot' && b.art === 'rot') return t('Zwei Drehungen ergeben eine Drehung; die Drehwinkel addieren sich.', 'Two rotations give a rotation; the rotation angles add.');
+  if (a.kind === 'rot' && b.kind === 'rot') return t('Zwei Drehungen ergeben eine Drehung; die Drehwinkel addieren sich.', 'Two rotations give a rotation; the rotation angles add.');
   return null;
 }
 
 /**
- * HTML der Erklärung (Kasten in den Kenndaten). d: Ergebnis von erklaerungsDaten(); g: Gruppe;
- * M: Metrik; phase: angezeigter Schritt (0 … 3). Knöpfe: data-phase, data-abspielen,
- * data-explain-close (schliessen), data-erkl (Element von B wählen).
+ * HTML of the explanation (box in the data panel). d: result of explanationData(); g: group; M: metric; phase: step
+ * shown (0 … 3). Buttons: data-phase, data-play, data-explain-close (close), data-explain (choose an element of B).
  */
-/** Wie eine Operation das Fähnchen bewegt, passend zu ihrem Weg in Tafel A (drawing.ts, weg). */
+/** How an operation moves the flag, matching its path in panel A (drawing.ts, path). */
 export function pathText(op: Op) {
-  const a = art(op);
-  if (a.art === 'glide') return t('spiegelt es an der Gleitspiegellinie (blasses Zwischenbild) und verschiebt es dann um die Gleitkomponente entlang der Linie. Beide Teile gehören zu der einen Operation', 'reflects it in the glide line (faint intermediate image) and then shifts it by the glide component along the line. Both parts belong to the one operation');
-  if (a.art === 'mirror') return t('spiegelt es an der Spiegellinie', 'reflects it in the mirror line');
-  if (a.art === 'rot') return t('dreht es um den Drehpunkt', 'rotates it about the rotation point');
+  const a = kind(op);
+  if (a.kind === 'glide') return t('spiegelt es an der Gleitspiegellinie (blasses Zwischenbild) und verschiebt es dann um die Gleitkomponente entlang der Linie. Beide Teile gehören zu der einen Operation', 'reflects it in the glide line (faint intermediate image) and then shifts it by the glide component along the line. Both parts belong to the one operation');
+  if (a.kind === 'mirror') return t('spiegelt es an der Spiegellinie', 'reflects it in the mirror line');
+  if (a.kind === 'rot') return t('dreht es um den Drehpunkt', 'rotates it about the rotation point');
   return t('verschiebt es', 'shifts it');
 }
 
-/** Nummer der Operation unter den Erzeugenden der ITA („Generators selected“), sonst 0. */
+/** Number of the operation among the generators of ITA (“Generators selected”), otherwise 0. */
 function generatorNumber(g: Group, op: Op) {
   const equal = (o: Op) => o.R.every((r, i) => r.every((v, j) => v === op.R[i][j])) && o.t.every((v, i) => nearby(v, op.t[i]));
   const i = g.ops.findIndex(equal);
@@ -132,7 +130,7 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
   const spot = (i: number, cls: string = `st${i}`) => `<span class="st ${cls}" title="${t(`Stelle ${i}`, `Place ${i}`)}">${i}</span>`;
   const header_ = t(`<h3>Warum ist da ${elementName(d.element, true)}?</h3>`, `<h3>Why is there ${elementName(d.element, true)}?</h3>`);
   const phases = (names: [number, string][]) => t(`<div class="phases">${names.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-play data-tip="Die Schritte nacheinander zeigen.">Abspielen</button><button class="linkbtn" type="button" data-explain-close data-tip="Die Erklärung schliessen.">Schliessen</button></div>`, `<div class="phases">${names.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-play data-tip="Show the steps one after another.">Play</button><button class="linkbtn" type="button" data-explain-close data-tip="Close the explanation.">Close</button></div>`);
-  if (d.art === 'copy') {
+  if (d.kind === 'copy') {
     const around = vectorText(d.t);
     return t(`${header_}
     <p>Das Muster wiederholt sich bei jeder Gittertranslation, und mit ihm jedes Symmetrieelement. Darum ist ${d.element.type === 'rot' ? 'er' : 'sie'} nur ${determined(d.model_.element)}, um ${around} verschoben${d.t.some((x) => Math.abs(x - Math.round(x)) > 1e-9) ? ' (die Zentrierung ist eine Gittertranslation)' : ''}.</p>
@@ -168,10 +166,10 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
       <p class="note">Gelesen von rechts nach links: zuerst die rechte, dann die linke Operation. Die erste Zeile verknüpft Erzeugende nach den International Tables.</p></details>`, `<details class="explain"><summary>Derivation from the generators (${d.chain.length} steps)</summary><ol>${[...d.chain].reverse().map((s) => `<li>${opHTML(describe(s.c))} = ${opHTML(describe(s.a))} ∘ ${opHTML(describe(s.b))}</li>`).join('')}</ol>
       <p class="note">Read from right to left: first the right operation, then the left one. The first line combines generators as in the International Tables.</p></details>`)
     : '';
-  // A ist nach der Suche (derivation.ts) immer eine Erzeugende oder eine Gittertranslation; nur B
-  // kann selbst hergeleitet sein. „Woher kommt …?“ nur, wo es etwas herzuleiten gibt.
+  // After the search (derivation.ts) A is always a generator or a lattice translation; only B can itself be derived.
+  // “Where does … come from?” only where there is something to derive.
   const derivationText = (op: Op) => {
-    if (art(op).art === 't') return t(' – Gittertranslation', ' – lattice translation');
+    if (kind(op).kind === 't') return t(' – Gittertranslation', ' – lattice translation');
     const no_ = generatorNumber(g, op);
     return no_ ? t(` – Erzeugende (${no_}) nach ITA`, ` – generator (${no_}) as in ITA`) : '';
   };

@@ -1,15 +1,14 @@
-// PDF-Fassung eines Skripts (A4) mit dem Browser Chromium über Playwright, für alle Apps der Familie.
-// Die App ruft skriptPDF() aus ihrem eigenen tools/notes-pdf.ts auf (Titel, Adresse, Vorbereitung).
+// PDF version of notes (A4) with the browser Chromium via Playwright, for all apps of the family. The app calls
+// notesPDF() from its own tools/notes-pdf.ts (title, address, preparation).
 //
-// Die Seite wird über einen kleinen eingebauten Webserver geladen, die Abbildungen zeichnet derselbe Code wie online.
-// Für das PDF:
-// - Abbildungen mit WebGL (Selektor statisch) werden einzeln gezeichnet und als Bild eingesetzt;
-// - interaktive Abbildungen (IDs in interaktiv) zeigen einen festen Zustand mit Hinweis auf die Online-Version;
-// - relative Links (App, Quiz) zeigen auf die veröffentlichte Seite (base);
-// - Inhaltsverzeichnis vorn, jedes Kapitel auf neuer Seite, Lesezeichen, Kopf- und Fusszeile.
+// The page is loaded via a small built-in web server, the figures are drawn by the same code as online. For the PDF:
+// - figures with WebGL (selector static_) are drawn one at a time and inserted as images;
+// - interactive figures (IDs in interactive) show a fixed state with a note on the online version;
+// - relative links (app, quiz) point to the published page (base);
+// - table of contents at the front, each chapter on a new page, bookmarks, header and footer.
 //
-// Braucht Playwright mit Chromium (npm install --no-save playwright && npx playwright install chromium); mit
-// CHROMIUM_PATH=<Pfad> ein vorhandener Chromium (wie tools/contrast.ts und tools/help-images.ts).
+// Needs Playwright with Chromium (npm install --no-save playwright && npx playwright install chromium); with
+// CHROMIUM_PATH=<path> an existing Chromium (like tools/contrast.ts and tools/help-images.ts).
 
 import { createRequire } from 'node:module';
 import { server } from './server.ts';
@@ -48,12 +47,12 @@ const PRINT_CSS = `
 const header_ = (links: string, right_: string) => `<div style="font: 7.5pt sans-serif; color:#7a8794; width:100%; padding:0 18mm; display:flex; justify-content:space-between;"><span>${links}</span><span>${right_}</span></div>`;
 
 /**
- * root: Ordner der App; out: Ausgabedatei; base: veröffentlichte Adresse (mit / am Ende); titel: Name der App;
- * version: Version der App; seite: Seite des Skripts; vorbereiten(page): App-spezifische Schritte vor dem Festhalten
- * (z. B. interaktive Abbildungen in einen Zustand bringen); statisch: Abbildungen, die als Bild eingesetzt werden;
- * reste: Elemente ausserhalb dieser Bilder, die danach entfernt werden (z. B. Beschriftungen der 3D-Ansichten);
- * interaktiv: IDs interaktiver Abbildungen (Hinweis auf die Online-Version); css: zusätzliche Druckstile.
- * @param optionen.chrome Pfad eines vorhandenen Chromium (Standard: CHROMIUM_PATH, sonst der von Playwright)
+ * root: folder of the app; out: output file; base: published address (with / at the end); title: name of the app;
+ * version: version of the app; page: page of the notes; prepare(page): app-specific steps before capturing (e.g. bring
+ * interactive figures into a state); static_: figures that are inserted as images; remainders: elements outside these
+ * images that are removed afterwards (e.g. labels of the 3D views); interactive: IDs of interactive figures (note on
+ * the online version); css: additional print styles.
+ * @param options.chrome path of an existing Chromium (default: CHROMIUM_PATH, otherwise the one of Playwright)
  */
 export async function notesPDF({
   root, out, base, title: title, version, page: htmlFile = 'notes.html', prepare = async () => {},
@@ -75,14 +74,14 @@ export async function notesPDF({
 
     await prepare(page);
 
-    // Abbildungen mit WebGL einzeln zeichnen lassen (die Seite hält nur die sichtbaren live) und festhalten
+    // let figures with WebGL be drawn one at a time (the page only keeps the visible ones alive) and capture them
     const images: string[] = [];
     for (const fig of await page.$$(static_)) {
       await fig.scrollIntoViewIfNeeded();
-      const art = ((await fig.$('.fig-art')) as import('playwright').ElementHandle);
-      await page.waitForFunction((el) => (el as Element).querySelector('canvas'), art, { timeout: 20000 });
+      const kind = ((await fig.$('.fig-art')) as import('playwright').ElementHandle);
+      await page.waitForFunction((el) => (el as Element).querySelector('canvas'), kind, { timeout: 20000 });
       await page.waitForTimeout(700);
-      images.push((await art.screenshot({ type: 'png' })).toString('base64'));
+      images.push((await kind.screenshot({ type: 'png' })).toString('base64'));
     }
     count = images.length;
 
@@ -102,7 +101,7 @@ export async function notesPDF({
       for (const a of document.querySelectorAll('a[href]')) {
         const h = a.getAttribute('href');
         if (!h || h.startsWith('#') || /^[a-z]+:/i.test(h)) continue;
-        // aus der deutschen Fassung öffnen App, Quiz und Hilfe deutsch
+        // from the German version, app, quiz and help open in German
         a.setAttribute('href', BASE + (german ? h.replace(/^(index|quiz|help)\.html(\?|(?=#)|$)/, (_, s, q) => `${s}.html?lang=de${q ? '&' : ''}`) : h));
         a.removeAttribute('target');
       }

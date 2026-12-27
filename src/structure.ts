@@ -1,9 +1,7 @@
-// Modi „Gitter und Basis“ (Konzept §3.2) und „Muster entwerfen“ (Konzept „Muster entwerfen“, Abschn. 3.3): Tafeln und
-// Kenndaten, ohne DOM.
-// Struktur = Gitter (b/a, γ wie metrik()) und Basis aus Motiven (motifs.ts). Die Symmetrie wird
-// mit bestimme() (determination.ts) bestimmt; Tafel A zeigt die Struktur mit konventioneller Zelle,
-// Symmetrieelementen und asymmetrischer Einheit der gefundenen Gruppe, Tafel B einen grösseren
-// Ausschnitt.
+// Modes “lattice and basis” (concept §3.2) and “design a pattern” (concept “design a pattern”, section 3.3): panels and
+// key data, without DOM. Structure = lattice (b/a, γ as in metric()) and basis of motifs (motifs.ts). The symmetry is
+// determined with determine() (determination.ts); panel A shows the structure with conventional cell, symmetry elements
+// and asymmetric unit of the found group, panel B a larger section.
 
 import { t } from 'crystallography-shared/js/language.ts';
 import { metric, cart, fractionOf, view, elementsInRange, elementsSVG, aeFilling, copies, zoomViewport, ornamentSVG, ornamentCentre, ORNAMENT_UNIT, f2, pt, fieldFrame } from './drawing.ts';
@@ -20,22 +18,23 @@ import type { Vec2, Mat2, Cartesian, Degrees } from 'crystallography-shared/js/t
 import type { Metric, View, Colors } from './drawing.ts';
 import type { BasisEntry, Structure } from './motifs.ts';
 import type { Determination } from './determination.ts';
-/** Bereich [[lo, hi], [lo, hi]] in Bruchkoordinaten. */
+/** Range [[lo, hi], [lo, hi]] in fractional coordinates. */
 export type Area = [[number, number], [number, number]];
 /**
- * Was Tafel A zeigt; farben: Symmetrieelemente in den Farben der Blickrichtungen, k: Grösse der Symbole, fuell: die
- * asymmetrische Einheit der bestimmten Gruppe mit allen Bildern gefüllt, zoom: Zoom von Tafel A mit der Mitte des
- * Ausschnitts (Bruchkoordinaten der gegebenen Zelle; ohne Angabe die ganze Ansicht, #162).
+ * What panel A shows; colors: symmetry elements in the colours of the viewing directions, k: size of the symbols,
+ * fill: the asymmetric unit of the determined group filled with all images, zoom: zoom of panel A with the centre of
+ * the section (fractional coordinates of the given cell; without specification the whole view, #162).
  */
 export type Display = { elements?: boolean, cell?: boolean, au?: boolean, bonds?: boolean, colors?: boolean, k?: number, fill?: boolean, zoom?: { factor: number, centre: Vec2 } | null };
 
 
-/** Farben der Atomsorten (Motivfarben). */
+/** Colours of the atom types (motif colours). */
 export const motifColors = (f: Colors) => [f.upper, f.accent2, f.dir[1], f.dir[0]];
 
 /**
- * Die gezeichneten Striche des Entwurfs mit allen Operationen der Gruppe im Bereich [lo, hi]², je in der Farbe ihrer
- * Atomsorte (wie die Motive); Spiegelbilder bekommen keine eigene Farbe. A: Ansicht der Zelle, in der g gilt. @param width Strichbreite in Bildpunkten
+ * The drawn strokes of the design with all operations of the group in the region [lo, hi]², each in the colour of its
+ * atom type (like the motifs); mirror images get no colour of their own. A: view of the cell in which g applies.
+ * @param width stroke width in image points
  */
 export function strokeSVG(g: import('./symmetry.ts').Group, A: View, strokes: import('./motifs.ts').Stroke[], lo: number, hi: number, colors: Colors, width: number) {
   const cs = motifColors(colors);
@@ -50,11 +49,11 @@ export function strokeSVG(g: import('./symmetry.ts').Group, A: View, strokes: im
   return parts.length ? `<g class="strokes">${parts.join('')}</g>` : '';
 }
 
-/** Symmetrie der Struktur st = { ba, gamma, basis }: Ergebnis von bestimme() oder null. */
+/** Symmetry of the structure st = { ba, gamma, basis }: result of determine() or null. */
 export function structureSymmetry(st: Structure) {
   if (!st.basis.length) return null;
-  // Zwischenspeicher: dieselbe Struktur wird je Änderung mehrfach bestimmt (Tafel, Kenndaten, Bedienung); die
-  // Bestimmung ist der teuerste Schritt (docs/entscheidungen-bis-2026-12.md, „Muster entwerfen“, Grenze)
+  // Cache: the same structure is determined several times per change (panel, key data, operation); the determination is
+  // the most expensive step (docs/entscheidungen-bis-2026-12.md, “design a pattern”, limit)
   const key_ = JSON.stringify([st.ba, st.gamma, st.basis]);
   const alt = LAST.find((x) => x.key_ === key_);
   if (alt) return alt.r;
@@ -65,32 +64,32 @@ export function structureSymmetry(st: Structure) {
   return r;
 }
 /**
- * Die gewählte Gruppe eines Entwurfs als Ergebnis wie von bestimme(): konventionelle Zelle = gegebene Zelle, Ursprung
- * bei 0, 0 (die Gruppe steht im Entwurf in der Aufstellung nach ITA). Damit zeichnen Tafel A und B den Entwurf mit
- * denselben Bausteinen wie eine bestimmte Struktur; die Punkte der Struktur fehlen (nichts wird bestimmt).
+ * The chosen group of a design as a result like that of determine(): conventional cell = given cell, origin at 0, 0
+ * (in the design the group stands in the setting of ITA). With it panels A and B draw the design with the same
+ * building blocks as a determined structure; the points of the structure are missing (nothing is determined).
  */
 export function fixedDetermination(en: { ba: number, gamma: Degrees, group: string }): Determination {
   const g = group(en.group); const M = metric(en);
-  return { symbol: en.group, group: g.data, ordering: g.ordering, system: g.data.system, a: M.a, b: M.b, cell: [[1, 0], [0, 1]], origin: [0, 0], points: [], primitive: 1 };
+  return { symbol: en.group, group: g.data, order: g.order, system: g.data.system, a: M.a, b: M.b, cell: [[1, 0], [0, 1]], origin: [0, 0], points: [], primitive: 1 };
 }
-/** Zuletzt bestimmte Strukturen (höchstens 4). Das Ergebnis wird nirgends verändert. */
+/** Structures determined last (at most 4). The result is changed nowhere. */
 const LAST: { key_: string, r: Determination | null }[] = [];
 
-/** Bruchkoordinaten (gegebene Zelle) eines Punktes x in der konventionellen Zelle des Ergebnisses. */
+/** Fractional coordinates (given cell) of a point x in the conventional cell of the result. */
 export const fromConventional: (r: Determination, x: Vec2) => Vec2 = (r, x) => [r.origin[0] + r.cell[0][0] * x[0] + r.cell[0][1] * x[1], r.origin[1] + r.cell[1][0] * x[0] + r.cell[1][1] * x[1]];
-/** Umgekehrt: Punkt p (gegebene Zelle) in Bruchkoordinaten der konventionellen Zelle, ohne Reduktion auf [0, 1). */
+/** Reverse: point p (given cell) in fractional coordinates of the conventional cell, without reduction to [0, 1). */
 function convRaw(r: Determination, p: Vec2): Vec2 {
   const Z = r.cell; const d = Z[0][0] * Z[1][1] - Z[0][1] * Z[1][0];
   const v = [p[0] - r.origin[0], p[1] - r.origin[1]];
   return [(Z[1][1] * v[0] - Z[0][1] * v[1]) / d, (-Z[1][0] * v[0] + Z[0][0] * v[1]) / d];
 }
-/** Umgekehrt: Lage p (gegebene Zelle) in der konventionellen Zelle, in [0, 1). */
+/** Reverse: position p (given cell) in the conventional cell, in [0, 1). */
 export function inConventional(r: Determination, p: Vec2): Vec2 {
   return (convRaw(r, p).map(mod1) as Vec2);
 }
 /**
- * Bereich [lo, hi]² in Bruchkoordinaten der konventionellen Zelle, der das ganze Bild der Ansicht A (gegebene Zelle)
- * abdeckt; für die Bilder der asymmetrischen Einheit.
+ * Region [lo, hi]² in fractional coordinates of the conventional cell that covers the whole image of the view A (given
+ * cell); for the images of the asymmetric unit.
  */
 function convRange(r: Determination, A: View): [number, number] {
   const [dx, dy] = A.above ?? [0, 0];
@@ -99,7 +98,7 @@ function convRange(r: Determination, A: View): [number, number] {
 }
 
 /**
- * Ein Motiv als SVG, an der Lage p (Bruchkoordinaten der gegebenen Zelle).
+ * A motif as SVG, at the position p (fractional coordinates of the given cell).
  */
 export function motifSVG(e: BasisEntry, p: Vec2, A: View, M: Metric, color: string, paper: string, { selection: selection = false }: { selection?: boolean } = {}) {
   const d = MOTIFS[e.motif];
@@ -113,12 +112,12 @@ export function motifSVG(e: BasisEntry, p: Vec2, A: View, M: Metric, color: stri
     svg = `<line x1="${f2(q[0][0])}" y1="${f2(q[0][1])}" x2="${f2(q[1][0])}" y2="${f2(q[1][1])}" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`
       + `<polygon points="${[q[1], q[2], q[3]].map(pt).join(' ')}" fill="${color}"/>`;
   } else if (d.form === 'ornament') {
-    // Pfade des Ornaments: Bildpunkte um dessen Mitte, in lokale Einheiten, dann wie die Punkte des Motivs
+    // paths of the ornament: image points around its centre, into local units, then like the points of the motif
     const [mx, my] = ornamentCentre((d.ornament as string));
     svg = ornamentSVG((d.ornament as string), ([x, y]) => image(localCart(e, [(x - mx) / ORNAMENT_UNIT, (y - my) / ORNAMENT_UNIT])), color, paper, s / ORNAMENT_UNIT);
-  } else if (d.form === 'stab') {
-    // Abgerundetes Stäbchen durch die Endpunkte (lokal ±1, 0) und die Seiten (0, ±0,32): Halbkreise mit Radius 0,32
-    // um (±0,68, 0), dazwischen gerade Seiten
+  } else if (d.form === 'bar') {
+    // rounded bar through the end points (local ±1, 0) and the sides (0, ±0.32): half circles with radius 0.32 around
+    // (±0.68, 0), straight sides between them
     const rad = ((e.angle ?? 0) * Math.PI) / 180; const g = e.size ?? d.size;
     const r = 0.32; const n = 14;
     const local: [number, number][] = [];
@@ -133,33 +132,33 @@ export function motifSVG(e: BasisEntry, p: Vec2, A: View, M: Metric, color: stri
 }
 
 /**
- * Kleines Bild eines Motivs für die Motivauswahl (quadratisch, Seitenlänge SYMBOL px), in der Grösse so, dass jedes
- * Motiv das Feld füllt; die Farben dürfen CSS-Variablen sein.
+ * Small image of a motif for the motif selection (square, side length SYMBOL px), in such a size that every motif
+ * fills the field; the colours may be CSS variables.
  */
 export function motifSymbol(motif: string, color: string, paper: string) {
   const M = metric({ ba: 1, gamma: (90 as Degrees) });
   const A = view(M, [0, 0, 1, 1], SYMBOL, 0);
-  // das Atom ist ein Kreis mit Radius groesse · s, die übrigen Motive reichen etwa eine Einheit weit
+  // the atom is a circle with radius size · s, the other motifs reach about one unit far
   const size = MOTIFS[motif].form === 'circle' ? 0.2 : 0.4;
-  // die Mitte des Rechtecks um die Punkte in die Mitte des Felds: Das Fähnchen liegt mit dem Fuss auf der Lage und ragt
-  // zwei Einheiten nach oben; auf die Mitte gesetzt, läge die Fahne ausserhalb des Felds
+  // the centre of the rectangle around the points into the middle of the field: the flag lies with its foot on the
+  // position and protrudes two units upwards; placed on the middle, the pennant would lie outside the field
   const f = motifCart({ motif: motif, size: size }).map((q) => fractionOf(M, q.c));
   const means = (i: number) => (Math.min(...f.map((q) => q[i])) + Math.max(...f.map((q) => q[i]))) / 2;
   const p = ([0.5 - means(0), 0.5 - means(1)] as Vec2);
   return `<svg class="motifSym" width="${SYMBOL}" height="${SYMBOL}" viewBox="0 0 ${SYMBOL} ${SYMBOL}" aria-hidden="true" focusable="false">${motifSVG({ motif: motif, p, size: size }, p, A, M, color, paper)}</svg>`;
 }
-/** Seitenlänge des Symbols eines Motivs in der Auswahl, in Bildpunkten. */
+/** Side length of the symbol of a motif in the selection, in image points. */
 const SYMBOL = 30;
 
-/** Bereich der Bruchkoordinaten (gegebene Zelle), den das Bild der Ansicht A zeigt, mit Rand. */
-function imageRange(A: View, edge = 0.3): Area {
+/** Region of the fractional coordinates (given cell) that the image of the view A shows, with margin. */
+function imageRange(A: View, margin = 0.3): Area {
   const corners = ([[0, 0], [A.size, 0], [0, A.size], [A.size, A.size]] as Vec2[]).map((q) => A.fromImage(q));
-  return ([0, 1].map((i) => [Math.min(...corners.map((e) => e[i])) - edge, Math.max(...corners.map((e) => e[i])) + edge]) as Area);
+  return ([0, 1].map((i) => [Math.min(...corners.map((e) => e[i])) - margin, Math.max(...corners.map((e) => e[i])) + margin]) as Area);
 }
 
 /**
- * Alle Gitterbilder der Basis im Bereich [[lo, hi], [lo, hi]] (Bruchkoordinaten der gegebenen Zelle).
- * @param selection Nummer des ausgewählten Basiseintrags
+ * All lattice images of the basis in the region [[lo, hi], [lo, hi]] (fractional coordinates of the given cell).
+ * @param selection number of the selected basis entry
  */
 function basisSVG(st: Structure, A: View, M: Metric, range: Area, colors: Colors, selection: number | null = null) {
   const f = motifColors(colors);
@@ -167,8 +166,8 @@ function basisSVG(st: Structure, A: View, M: Metric, range: Area, colors: Colors
   const out: string[] = [];
   st.basis.forEach((e, k) => {
     const p0 = e.p.map(mod1);
-    // Ausdehnung des Motivs in Bruchkoordinaten: Kopien, deren Mitte knapp ausserhalb liegt,
-    // ragen bei grossen Motiven (z. B. Ziegel) noch ins Bild
+    // extent of the motif in fractional coordinates: copies whose centre lies just outside still reach into the image
+    // with large motifs (e.g. bricks)
     const r = [0, 1].map((n) => Math.max(0, ...motifCart(e).map((q) => Math.abs(fractionOf(M, q.c)[n]))));
     const [a0, b0, a1, b1] = [lo0 - r[0], hi0 + r[0], lo1 - r[1], hi1 + r[1]];
     for (let i = Math.floor(a0) - 1; i <= Math.ceil(b0); i++) for (let j = Math.floor(a1) - 1; j <= Math.ceil(b1); j++) {
@@ -181,11 +180,10 @@ function basisSVG(st: Structure, A: View, M: Metric, range: Area, colors: Colors
 }
 
 /**
- * Bindungen zwischen nächsten Nachbarn: Linien zwischen den Mitten der Atome (Motiv „Atom“),
- * deren Abstand höchstens 5 % über dem kleinsten Abstand zweier Atome liegt. Die Bindungen werden
- * einmal in der periodischen Zelle bestimmt (je Atom der Basis die Partner mit Gitterverschiebung)
- * und dann auf die Gitterbilder im Bereich übertragen; der Aufwand wächst so nur linear mit der
- * Zahl der Atome im Bild.
+ * Bonds between nearest neighbours: lines between the centres of the atoms (motif “atom”) whose distance is at most 5
+ * % above the smallest distance of two atoms. The bonds are determined once in the periodic cell (per atom of the
+ * basis the partners with lattice shift) and then transferred to the lattice images in the region; the effort thus
+ * grows only linearly with the number of atoms in the image.
  */
 export function bondsBasis(st: Structure, M: Metric): { k: number, l: number, t: Vec2, from: number[], to: number[] }[] {
   const atoms = st.basis.filter((e) => e.motif === 'atom').map((e) => e.p.map(mod1));
@@ -197,15 +195,15 @@ export function bondsBasis(st: Structure, M: Metric): { k: number, l: number, t:
     const c = cart(M, [atoms[l][0] + t[0] - atoms[k][0], atoms[l][1] + t[1] - atoms[k][1]]);
     return Math.hypot(c[0], c[1]);
   };
-  // obere Schranke für den kleinsten Abstand: kürzester Gittervektor unter (±1, ±1)
+  // upper bound for the smallest distance: shortest lattice vector among (±1, ±1)
   const L = Math.min(Math.hypot(...a), Math.hypot(...b), Math.hypot(a[0] + b[0], a[1] + b[1]), Math.hypot(a[0] - b[0], a[1] - b[1]));
-  // Bindungen sind höchstens 1,05 L lang; |Bruchkoordinate| ≤ Länge · |reziproker Vektor|, Basisdifferenzen < 1
+  // bonds are at most 1.05 L long; |fractional coordinate| ≤ length · |reciprocal vector|, basis differences < 1
   const D = 1.05 * L + 1e-9;
   const R = [Math.ceil((D * Math.hypot(...b)) / area) + 1, Math.ceil((D * Math.hypot(...a)) / area) + 1];
   const candidates: { k: number, l: number, t: Vec2, d: number }[] = [];
   for (let k = 0; k < atoms.length; k++) for (let l = k; l < atoms.length; l++) {
     for (let i = -R[0]; i <= R[0]; i++) for (let j = -R[1]; j <= R[1]; j++) {
-      // jede Bindung nur einmal: (k, l, t) und (l, k, −t) sind dieselbe
+      // each bond only once: (k, l, t) and (l, k, −t) are the same
       if (k === l && (i < 0 || (i === 0 && j <= 0))) continue;
       const d = distance(k, l, [i, j]);
       if (d > 1e-6 && d <= D) candidates.push({ k, l, t: [i, j], d });
@@ -231,19 +229,19 @@ function bondsSVG(st: Structure, A: View, M: Metric, range: Area, color: string)
   return out.length ? `<path d="${out.join('')}" stroke="${color}" stroke-width="1.6" stroke-linecap="round" fill="none"/>` : '';
 }
 
-/** Ansicht der konventionellen Zelle: Bruchkoordinaten der konventionellen Zelle → Bild. */
+/** View of the conventional cell: fractional coordinates of the conventional cell → image. */
 const convView: (A: View, r: Determination) => View = (A, r) => ({ ...A, toImage: (x) => A.toImage(fromConventional(r, x)) });
 
 /**
- * Ist die konventionelle Zelle die gegebene (gleiche Achsen, Ursprung bei 0, 0)? Mit Toleranz: Bei zentrierten
- * Gittern entsteht die Zelle aus der primitiven und trägt Rundungsfehler (z. B. 0,9999999999999999).
+ * Is the conventional cell the given one (same axes, origin at 0, 0)? With tolerance: for centred lattices the cell
+ * arises from the primitive one and carries rounding errors (e.g. 0.9999999999999999).
  */
 export const isGiven = (r: Determination) => [[1, 0], [0, 1]].every((z, i) => z.every((x, j) => Math.abs(r.cell[i][j] - x) < 1e-9))
   && Math.abs(r.origin[0]) < 1e-9 && Math.abs(r.origin[1]) < 1e-9;
 
 /**
- * Beschriftung der Achsen einer Zelle (Ansicht Az der Zelle): ausserhalb, an den Kantenmitten. Ein Hof in der
- * Papierfarbe hält sie lesbar, wo sie auf Motiven liegen (Kontrast, Leitfaden Abschn. 5.4, #114).
+ * Labels of the axes of a cell (view Az of the cell): outside, at the edge midpoints. A halo in the paper colour keeps
+ * them readable where they lie on motifs (contrast, shared guide §5.4, #114).
  */
 function axesSVG(Az: View, names: [string, string], color: string, paper: string, size: string) {
   const m = Az.toImage([0.5, 0.5]);
@@ -257,11 +255,11 @@ function axesSVG(Az: View, names: [string, string], color: string, paper: string
 }
 
 /**
- * Tafel A: die gegebene und die konventionelle Zelle mit der Struktur ringsum, darüber
- * Symmetrieelemente und asymmetrische Einheit der gefundenen Gruppe (in der konventionellen
- * Zelle, wie in ITA). fest: Ansicht, die beim Ziehen gleich bleibt. Rückgabe { svg, ansicht, ergebnis }.
- * @param selection Nummer des ausgewählten Basiseintrags
- * @param given Ergebnis, das statt der Bestimmung gilt (Entwurf: festeBestimmung)
+ * Panel A: the given and the conventional cell with the structure around, above it symmetry elements and asymmetric
+ * unit of the found group (in the conventional cell, as in ITA). fixed: view that stays the same while dragging.
+ * Returns { svg, view, result }.
+ * @param selection number of the selected basis entry
+ * @param given result that applies instead of the determination (design: fixedDetermination)
  */
 export function structurePanelA(st: Structure, display: Display, colors: Colors, selection: number | null = null, fixed: View | null = null, given: Determination | null | undefined = undefined): { svg: string, view: View, result: Determination | null } {
   const M = metric(st);
@@ -271,22 +269,22 @@ export function structurePanelA(st: Structure, display: Display, colors: Colors,
     const corners: Vec2[] = [[0, 0], [1, 0], [0, 1], [1, 1]];
     if (r) for (const c of ([[0, 0], [1, 0], [0, 1], [1, 1]] as Vec2[])) corners.push(fromConventional(r, c));
     const cs = corners.map((p) => cart(M, p));
-    const edge = 0.3;
-    const box: [number, number, number, number] = [Math.min(...cs.map((c) => c[0])) - edge, Math.min(...cs.map((c) => c[1])) - edge, Math.max(...cs.map((c) => c[0])) + edge, Math.max(...cs.map((c) => c[1])) + edge];
-    // Zoom: der Ausschnitt zoom-mal kleiner um die Mitte, ohne Rand (wie Tafel A von „Ebenengruppen“)
-    const from_ = display.zoom ? zoomViewport(M, box, 20, display.zoom.factor, display.zoom.centre) : { box, edge: 20 };
-    A0 = view(M, from_.box, 520, from_.edge);
+    const margin = 0.3;
+    const box: [number, number, number, number] = [Math.min(...cs.map((c) => c[0])) - margin, Math.min(...cs.map((c) => c[1])) - margin, Math.max(...cs.map((c) => c[0])) + margin, Math.max(...cs.map((c) => c[1])) + margin];
+    // zoom: the section smaller by the factor zoom around the centre, without margin (like panel A of “plane groups”)
+    const from_ = display.zoom ? zoomViewport(M, box, 20, display.zoom.factor, display.zoom.centre) : { box, margin: 20 };
+    A0 = view(M, from_.box, 520, from_.margin);
   }
   const A = A0;
   const isCell = r && isGiven(r);
   const parts = [`<rect width="520" height="520" fill="${colors.paper}"/>`];
-  // Gitter der gegebenen Zellen (dünn) im ganzen Bild
+  // lattice of the given cells (thin) in the whole image
   const [[lo0, hi0], [lo1, hi1]] = imageRange(A, 1);
   const line = (p: Vec2, q: Vec2) => { const [a, b] = [A.toImage(p), A.toImage(q)]; return `<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="${colors.line}" stroke-width="1"/>`; };
   for (let i = Math.floor(lo0); i <= Math.ceil(hi0); i++) parts.push(line([i, lo1], [i, hi1]));
   for (let j = Math.floor(lo1); j <= Math.ceil(hi1); j++) parts.push(line([lo0, j], [hi0, j]));
   if (!isCell) {
-    // gestrichelt neben der konventionellen Zelle; ohne sie ist die gegebene Zelle die einzige
+    // dashed beside the conventional cell; without it the given cell is the only one
     const poly = ([[0, 0], [1, 0], [1, 1], [0, 1]] as Vec2[]).map((p) => pt(A.toImage(p))).join(' ');
     parts.push(display.cell || !r
       ? `<polygon points="${poly}" fill="none" stroke="${colors.muted}" stroke-width="1.4" stroke-dasharray="4 3"/>`
@@ -311,10 +309,10 @@ export function structurePanelA(st: Structure, display: Display, colors: Colors,
     parts.push(strokeSVG(group(r.symbol), convView(A, r), st.strokes, Math.floor(Math.min(a0, b0)), Math.ceil(Math.max(a1, b1)), colors, 2.6 * Math.min(display.k ?? 1, 1.4)));
   }
   parts.push(basisSVG(st, A, M, imageRange(A), colors, selection));
-  // Symmetrieelemente über den Motiven, damit Drehpunkte auf Atomen sichtbar bleiben
+  // symmetry elements above the motifs, so that rotation points on atoms remain visible
   if (r && display.elements) parts.push(elementsSVG(group(r.symbol), elementsInRange(group(r.symbol), 1), convView(A, r), colors, display.colors, { k: display.k ?? 1 }));
-  // Achsen: gegebene Zelle a, b; konventionelle a′, b′ (nur wenn verschieden)
-  // Beschriftung der Achsen wie in Tafel A der Ebenengruppen (drawing.ts): wächst mit der Symbolgrösse k
+  // axes: given cell a, b; conventional a′, b′ (only if different)
+  // labels of the axes as in panel A of the plane groups (drawing.ts): grows with the symbol size k
   const font = f2(19 * Math.min(display.k ?? 1, 1.4));
   parts.push(axesSVG(A, ['a', 'b'], isCell || !display.cell ? colors.accent : colors.muted, colors.paper, font));
   if (r && !isCell && display.cell) parts.push(axesSVG(convView(A, r), ['a′', 'b′'], colors.accent, colors.paper, font));
@@ -322,10 +320,11 @@ export function structurePanelA(st: Structure, display: Display, colors: Colors,
 }
 
 /**
- * Tafel B: grösserer Ausschnitt der Struktur, konventionelle Zelle hervorgehoben; zoom > 1 zeigt einen kleineren Ausschnitt grösser.
- * Zelle weglassen (zelle) und Symmetrieelemente über das ganze Muster legen (elemente, im Skript Kap. 8 und mit
- * „Symmetrieelemente im Muster“ der App); richtungsfarben: die Elemente in den Farben ihrer Blickrichtung; fuell: die
- * asymmetrische Einheit der bestimmten Gruppe mit allen Bildern gefüllt, einfarbig (Tapete) in einer Farbe.
+ * Panel B: larger section of the structure, conventional cell highlighted; zoom > 1 shows a smaller section larger.
+ * Omit the cell (cell) and lay symmetry elements over the whole pattern (elements, in the notes ch. 8 and with
+ * “symmetry elements in the pattern” of the app); directionColors: the elements in the colours of their viewing
+ * direction; fill: the asymmetric unit of the determined group filled with all images, single-coloured (wallpaper) in
+ * one colour.
  */
 export function structurePanelB(st: Structure, colors: Colors, r: Determination | null, zoom: number = 1, { cell: withCell = true, elements: elements = false, directionColors = false, fill: fill = false, monochrome = false, field: field = 1 }: { cell?: boolean, elements?: boolean, directionColors?: boolean, fill?: boolean, monochrome?: boolean, field?: number } = {}): { svg: string, view: View, viewBox: string } {
   const M = metric(st);
@@ -335,7 +334,7 @@ export function structurePanelB(st: Structure, colors: Colors, r: Determination 
   const { above, viewBox, frame } = fieldFrame(field);
   const [dx, dy] = above;
   const A = { ...view(M, box, 520, 10), above };
-  // Ecken des Ausschnitts (kartesisch) in Bruchkoordinaten, mit dem Überstand des Felds
+  // corners of the section (Cartesian) in fractional coordinates, with the protrusion of the field
   const [ux, uy] = [dx / A.s, dy / A.s];
   const corners = ([[box[0] - ux, box[1] - uy], [box[2] + ux, box[1] - uy], [box[0] - ux, box[3] + uy], [box[2] + ux, box[3] + uy]] as Cartesian<Vec2>[]).map((c) => fractionOf(M, c));
   const lo = Math.floor(Math.min(...corners.flat())) - 1; const hi = Math.ceil(Math.max(...corners.flat())) + 1;
@@ -354,13 +353,13 @@ export function structurePanelB(st: Structure, colors: Colors, r: Determination 
   if (r && st.strokes?.length) parts.push(strokeSVG(group(r.symbol), convView(A, r), st.strokes, lo, hi, colors, 2));
   parts.push(basisSVG(st, A, M, [[lo, hi], [lo, hi]], colors));
   if (r && elements) {
-    // Elemente einer konventionellen Zelle, über den ganzen Ausschnitt wiederholt (der Ausschnitt schneidet ab)
+    // elements of one conventional cell, repeated over the whole section (the section cuts off)
     const g = group(r.symbol);
     const e = elementsInRange(g, 1);
     const all: { rotationPoints: typeof e.rotationPoints, lines: typeof e.lines } = { rotationPoints: [], lines: [] };
     const Ak = convView(A, r);
     const n = Math.ceil(hi - lo) + 2;
-    // nur, was ins Bild reicht (mit Rand für die Symbole)
+    // only what reaches into the image (with margin for the symbols)
     const inImage = (q: Vec2) => { const b = Ak.toImage(q); return b[0] > -40 - dx && b[0] < 560 + dx && b[1] > -40 - dy && b[1] < 560 + dy; };
     for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
       for (const d of e.rotationPoints) {
@@ -380,7 +379,7 @@ export function structurePanelB(st: Structure, colors: Colors, r: Determination 
 }
 
 /**
- * Lage jedes Basiseintrags in der gefundenen Gruppe (Wyckoff-Lage der Motivmitte).
+ * Position of every basis entry in the found group (Wyckoff position of the motif centre).
  */
 export function basisPositions(st: Structure, r: Determination | null): { x: Vec2, multiplicity: number, letter: string, symbol: string }[] {
   if (!r) return [];
@@ -392,7 +391,7 @@ export function basisPositions(st: Structure, r: Determination | null): { x: Vec
   });
 }
 
-/** Konventionelle Zelle in a, b; null, wenn sie (bis auf Vorzeichen) die gegebene ist. */
+/** Conventional cell in a, b; null if it is (up to sign) the given one. */
 export function cellText(z: Mat2) {
   const a: Vec2 = [z[0][0], z[1][0]];
   const b: Vec2 = [z[0][1], z[1][1]];
@@ -402,12 +401,12 @@ export function cellText(z: Mat2) {
 }
 
 /**
- * Kenndaten im Modus „Muster entwerfen“ (HTML), wie eine Atomliste: die gewählte Gruppe, je Motiv seine Lage (Wyckoff-Lage,
- * Zähligkeit, Lagesymmetrie) und die Zahl seiner Bilder. Überlagern sich Bilder, weil dem Motiv die Lagesymmetrie in seiner
- * Ausrichtung fehlt, steht dabei, wie viele verschiedene an jeder Stelle liegen (in einem Kristall wäre das Fehlordnung).
- * Es wird nichts bestimmt: Was das Muster tatsächlich für eine Symmetrie hat, zeigt „Gitter und Basis“.
- * @param conversion nach dem Übergang aus „Gitter und Basis“: die neue
- * Zelle in Vielfachen der vorherigen und der neue Ursprung
+ * Key data in the mode “design a pattern” (HTML), like a list of atoms: the chosen group, per motif its position
+ * (Wyckoff position, multiplicity, site symmetry) and the number of its images. If images overlap because the motif
+ * lacks the site symmetry in its orientation, it says how many different ones lie at every place (in a crystal that
+ * would be disorder). Nothing is determined: which symmetry the pattern actually has is shown by “lattice and basis”.
+ * @param conversion after the transition from “lattice and basis”: the new cell in multiples of the previous one and
+ * the new origin
  */
 export function designHTML(en: import('./state.ts').DesignState, colors: Colors, conversion: { cell: Mat2 | null, origin: Vec2 | null } | null = null) {
   const g = group(en.group); const d = g.data; const M = metric(en);
@@ -434,11 +433,11 @@ export function designHTML(en: import('./state.ts').DesignState, colors: Colors,
   parts.push(t(`<dl class="facts">
       <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
-      <div><dt>Operationen je Zelle</dt><dd class="num">${g.ordering}</dd></div>
+      <div><dt>Operationen je Zelle</dt><dd class="num">${g.order}</dd></div>
     </dl>`, `<dl class="facts">
       <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
-      <div><dt>Operations per cell</dt><dd class="num">${g.ordering}</dd></div>
+      <div><dt>Operations per cell</dt><dd class="num">${g.order}</dd></div>
     </dl>`));
   if (!en.basis.length) {
     parts.push(t('<p>Der Entwurf ist leer: Mit „Hinzufügen“ ein Motiv in die Zelle setzen. Es erscheint mit allen Operationen der Gruppe.</p>', '<p>The design is empty: place a motif in the cell with “Add”. It appears with all operations of the group.</p>'));
@@ -465,10 +464,9 @@ export function designHTML(en: import('./state.ts').DesignState, colors: Colors,
 }
 
 /**
- * Kenndaten (HTML). st: Struktur; r: Ergebnis; vorher: Symbol vor der letzten Änderung (oder
- * null); farben: Motivfarben. Knopf data-zu-eg öffnet die Gruppe im Modus „Ebenengruppen“; weiter: der Übergang
- * „In ‚Muster entwerfen‘ weiterbearbeiten“ mit Grund und Folge (HTML, structure-ui.ts), bei der bestimmten Gruppe
- * (Leitfaden Abschn. 5.1, #162).
+ * Key data (HTML). st: structure; r: result; previous: symbol before the last change (or null); colors: motif colours.
+ * The button data-to-group opens the group in the mode “plane groups”; next_: the transition “continue in ‘design a
+ * pattern’” with reason and consequence (HTML, structure-ui.ts), for the determined group (shared guide §5.1, #162).
  */
 export function structureHTML(st: Structure, r: Determination | null, previous: string | null, colors: Colors, next_: { button: string, note_: string } = { button: '', note_: '' }) {
   if (!r) return t('<p>Die Basis ist leer: Mit „Hinzufügen“ ein Motiv in die Struktur setzen.</p>', '<p>The basis is empty: place a motif in the structure with “Add”.</p>');
@@ -477,7 +475,7 @@ export function structureHTML(st: Structure, r: Determination | null, previous: 
   const positions = basisPositions(st, r);
   const cell = cellText(r.cell);
   const modification = previous && previous !== r.symbol
-    ? t(`<div class="explainBox"><strong>Geändert: ${symbolHTML(previous)} → ${symbolHTML(r.symbol)}</strong> (Operationen je Zelle ${group(previous).ordering} → ${r.ordering})</div>`, `<div class="explainBox"><strong>Changed: ${symbolHTML(previous)} → ${symbolHTML(r.symbol)}</strong> (operations per cell ${group(previous).ordering} → ${r.ordering})</div>`) : '';
+    ? t(`<div class="explainBox"><strong>Geändert: ${symbolHTML(previous)} → ${symbolHTML(r.symbol)}</strong> (Operationen je Zelle ${group(previous).order} → ${r.order})</div>`, `<div class="explainBox"><strong>Changed: ${symbolHTML(previous)} → ${symbolHTML(r.symbol)}</strong> (operations per cell ${group(previous).order} → ${r.order})</div>`) : '';
   const rows = st.basis.map((e, k) => {
     const l = positions[k];
     return `<tr><td><i class="sw" style="background:${f[(e.color ?? 0) % f.length]}"></i> ${MOTIFS[e.motif].name}${e.mirror ? t(' (gespiegelt)', ' (mirrored)') : ''}</td><td data-title="${t('Eigene Symmetrie', 'Own symmetry')}">${posHTML(MOTIFS[e.motif].symmetry)}</td>
@@ -494,7 +492,7 @@ export function structureHTML(st: Structure, r: Determination | null, previous: 
     <dl class="facts">
       <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
-      <div><dt>Operationen je Zelle</dt><dd class="num">${r.ordering}</dd></div>
+      <div><dt>Operationen je Zelle</dt><dd class="num">${r.order}</dd></div>
       <div class="wide"><dt>Konventionelle Zelle nach ITA</dt><dd>${cell ?? 'die gegebene Zelle (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; die gegebene Zelle enthält ${r.primitive} Gitterpunkte, die kleinste Zelle ist ${r.primitive}-mal kleiner` : ''}</dd></div>
       <div class="wide"><dt>Ursprung nach ITA</dt><dd>bei ${coordText(r.origin)} der gegebenen Zelle</dd></div>
     </dl>
@@ -510,7 +508,7 @@ export function structureHTML(st: Structure, r: Determination | null, previous: 
     <dl class="facts">
       <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
-      <div><dt>Operations per cell</dt><dd class="num">${r.ordering}</dd></div>
+      <div><dt>Operations per cell</dt><dd class="num">${r.order}</dd></div>
       <div class="wide"><dt>Conventional cell of ITA</dt><dd>${cell ?? 'the given cell (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; the given cell contains ${r.primitive} lattice points, the smallest cell is ${r.primitive} times smaller` : ''}</dd></div>
       <div class="wide"><dt>Origin of ITA</dt><dd>at ${coordText(r.origin)} of the given cell</dd></div>
     </dl>

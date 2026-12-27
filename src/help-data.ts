@@ -1,7 +1,7 @@
-// Daten der Hilfeseite (Leitfaden Abschn. 5.3): Zweck, Modi, Bedienkonzepte, Bereiche zum Nachschlagen, Anleitungen
-// (Erste Schritte und weitere), Experimente, typische Fragen. Texte in src/help-guide.ts und src/help-texts.ts,
-// erzeugte Experimente in src/experiments.ts, gemeinsame Texte und Mechanik in packages/shared/js/help-shared.ts und
-// help-page.ts. Bilder: npm run help-images (schreibt public/help/, deutsch public/help/de/), geprüft in tests/common.test.ts.
+// Data of the help page (shared guide §5.3): purpose, modes, operating concepts, areas for reference, guides (first
+// steps and others), experiments, typical questions. Texts in src/help-guide.ts and src/help-texts.ts, generated
+// experiments in src/experiments.ts, shared texts and mechanics in packages/shared/js/help-shared.ts and help-page.ts.
+// Images: npm run help-images (writes public/help/, German public/help/de/), checked in tests/common.test.ts.
 
 import { t } from 'crystallography-shared/js/language.ts';
 import { FIRST_STEPS, WALKTHROUGHS } from './help-texts.ts';
@@ -12,13 +12,14 @@ import { CHAPTERS } from './quiz-chapters.ts';
 import type { HelpData } from 'crystallography-shared/js/help-page.ts';
 import type { Experiment } from 'crystallography-shared/js/walkthrough.ts';
 
-/** Lage der erzeugten Aufgaben zur Zähligkeit: direkt nach „Allgemeine und spezielle Lage“ (Reihenfolge des Skripts). */
+/** Position of the generated tasks on the order of rotation: directly after “general and special position” (order of
+ * the notes). */
 const byPosition = WALKTHROUGHS.findIndex((x) => x.id === 'pos') + 1;
 
-/** Alle Experimente in der Reihenfolge der Liste (App und Hilfeseite). */
+/** All experiments in the order of the list (app and help page). */
 export const EXPERIMENTS: Experiment[] = [...WALKTHROUGHS.slice(0, byPosition), ...GENERATED, ...WALKTHROUGHS.slice(byPosition)];
 
-/** Modi: Kennung wie `z.modus`, Name wie auf dem Tab, Link-Adresse, die ihn wählt. */
+/** Modes: id as in `z.mode`, name as on the tab, link address that selects it. */
 export const HELP: HelpData = {
   purpose: PURPOSE,
   modes: [

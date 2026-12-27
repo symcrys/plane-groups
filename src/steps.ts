@@ -1,7 +1,6 @@
-// „Schritt für Schritt“: Text in den Kenndaten (ohne DOM, Tests in Node). Blickrichtung „Erzeugen“
-// (Konzept §1b, §3.1): Das Objekt wird mit jeder Operation der ITA-Liste abgebildet, dann mit den
-// Gittertranslationen. Auf einer speziellen Lage fallen Bilder zusammen; übrig bleibt die
-// Zähligkeit der Wyckoff-Lage.
+// “Step by step”: text in the key data (without DOM, tests in Node). Viewing direction “generate” (concept §1b, §3.1):
+// the object is mapped with every operation of the ITA list, then with the lattice translations. On a special position
+// images coincide; what remains is the multiplicity of the Wyckoff position.
 
 import { t } from 'crystallography-shared/js/language.ts';
 import { opName } from './derivation-text.ts';
@@ -12,18 +11,18 @@ import type { Vec2 } from 'crystallography-shared/js/types.ts';
 import type { Group, Position } from './symmetry.ts';
 import type { stepData } from './drawing.ts';
 
-/** Stelle wie in der Lage-Anzeige der Kenndaten: „(0.120, 0.310)“, Brüche exakt. */
+/** Place as in the position display of the key data: “(0.120, 0.310)”, fractions exact. */
 const spot = (p: Vec2) => coordText(p);
 
 /**
- * HTML des Kastens. g: gruppe(); d: schrittDaten(); l: lage() des Objekts.
+ * HTML of the box. g: group(); d: stepData(); l: position() of the object.
  */
 export function stepHTML(g: Group, d: ReturnType<typeof stepData>, l: Position) {
   const N = d.N;
-  const ordering = g.ordering;
-  // Durchschalten über die Leiste unter Tafel A (#162), nicht hier. Die Zahl der verschiedenen Stellen steht nur dort, wo
-  // sie etwas sagt: wenn ein Bild zusammenfällt, und im letzten Schritt (Thomas, 13.11.2026; in allgemeiner Lage wäre sie
-  // nur die Schrittnummer)
+  const order = g.order;
+  // Stepping through is done by the bar below panel A (#162), not here. The number of different places stands only
+  // there where it says something: when an image coincides, and in the last step (Thomas, 13.11.2026; in general
+  // position it would only be the step number)
   const soFar = d.different === 1
     ? t(`Bisher liegen alle ${d.k} Bilder an <strong>einer</strong> Stelle (bis auf Gittertranslationen).`, `So far all ${d.k} images lie at <strong>one</strong> site (up to lattice translations).`)
     : t(`Bisher <strong>${d.different}</strong> verschiedene Stellen (bis auf Gittertranslationen) aus ${d.k} Bildern.`, `So far <strong>${d.different}</strong> different sites (up to lattice translations) from ${d.k} images.`);
@@ -32,13 +31,13 @@ export function stepHTML(g: Group, d: ReturnType<typeof stepData>, l: Position) 
     return t(`<h3>Schritt ${N + 1} von ${N + 1}: die Gittertranslationen</h3>
       <p>Die Gittertranslationen verschieben jedes Bild in die Elementarzelle (Pfeile) und von dort in alle weiteren Zellen. Damit ist das ganze Muster erzeugt.</p>
       <p>Je Elementarzelle liegen <strong>${d.different}</strong> Bilder an verschiedenen Stellen: ${special
-    ? `die Zähligkeit der speziellen Lage ${l.multiplicity}<span class="wy">${l.letter}</span>. Von den ${ordering} Operationen je Zelle bilden je ${ordering / l.multiplicity} das Objekt auf dieselbe Stelle ab.`
-    : `so viele, wie die Gruppe Operationen je Zelle hat (${ordering}). Das ist die Zähligkeit der allgemeinen Lage.`}</p>
+    ? `die Zähligkeit der speziellen Lage ${l.multiplicity}<span class="wy">${l.letter}</span>. Von den ${order} Operationen je Zelle bilden je ${order / l.multiplicity} das Objekt auf dieselbe Stelle ab.`
+    : `so viele, wie die Gruppe Operationen je Zelle hat (${order}). Das ist die Zähligkeit der allgemeinen Lage.`}</p>
 `, `<h3>Step ${N + 1} of ${N + 1}: the lattice translations</h3>
       <p>The lattice translations move every image into the unit cell (arrows) and from there into all other cells. This generates the whole pattern.</p>
       <p>In each unit cell there are <strong>${d.different}</strong> images at different sites: ${special
-    ? `the multiplicity of the special position ${l.multiplicity}<span class="wy">${l.letter}</span>. Of the ${ordering} operations per cell, ${ordering / l.multiplicity} at a time map the object to the same site.`
-    : `as many as the group has operations per cell (${ordering}). This is the multiplicity of the general position.`}</p>
+    ? `the multiplicity of the special position ${l.multiplicity}<span class="wy">${l.letter}</span>. Of the ${order} operations per cell, ${order / l.multiplicity} at a time map the object to the same site.`
+    : `as many as the group has operations per cell (${order}). This is the multiplicity of the general position.`}</p>
 `);
   }
   const b = d.images[d.images.length - 1];

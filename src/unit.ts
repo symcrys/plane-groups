@@ -1,10 +1,10 @@
-// Ansicht einer Einheit: links die App wie sonst (rechnet mit), darunter Kenndaten, Operationen, Lagen oder
-// Basis als Reiter; rechts Lesen (das Skript, auf die Abschnitte der Einheit beschränkt), Ausprobieren (die
-// Experimente dazu) und Prüfen (die Fragen dazu, mit demselben Lernstand wie im Quiz).
+// View of a unit: on the left the app as otherwise (calculates along), below it key data, operations, positions or
+// basis as tabs; on the right Read (the notes, restricted to the sections of the unit), Try (the experiments for it)
+// and Check (the questions for it, with the same learning progress as in the quiz).
 
 import { t } from 'crystallography-shared/js/language.ts';
 import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
-import { candidates, spots, check, progressFrom, noteDown, shuffle, priority } from 'crystallography-shared/js/quiz-core.ts';
+import { candidates, pose, check, progressFrom, record, shuffle, priority } from 'crystallography-shared/js/quiz-core.ts';
 import { $, element } from 'crystallography-shared/js/page.ts';
 import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit } from './units.ts';
 import { EXPERIMENTS } from './help-data.ts';
@@ -16,7 +16,7 @@ const QUIZ_PROGRESS = `${STORAGE}-v1`;
 const BU = ['A', 'B', 'C', 'D', 'E', 'F'];
 const COLOR_NAMES = ['paper', 'ink', 'muted', 'line', 'accent', 'accent2', 'upper', 'crystal', 'dir1', 'dir2', 'dir3', 'fc0', 'fc1', 'fc2', 'fc3', 'fc4', 'fc5'];
 
-/** Stil des eingebetteten Skripts: nur der Text, ohne Kopf, Inhaltsverzeichnis und Fuss. */
+/** Style of the embedded notes: only the text, without header, table of contents and footer. */
 const EMBEDDING = `
   body > :not(.page), .toc, article > :not(section) { display: none !important; }
   [hidden] { display: none !important; }
@@ -32,7 +32,7 @@ const EMBEDDING = `
 
 export type Context = {
   z: AppState;
-  /** Zustand aus einer Link-Adresse, die Einheit bleibt */
+  /** State from a link address, the unit stays */
   applyTo: (hash: string) => void;
   urlState: () => string;
   acts: Record<string, () => void>;
@@ -42,8 +42,8 @@ export type Context = {
 export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   let tabList: 'read' | 'tryOut' | 'check' = 'read';
   let dataTabs: 'keyData' | 'operations' | 'positions' | 'basis' = 'keyData';
-  let shown = 0; // Einheit, die gerade aufgebaut ist
-  let part = 0; // gezeigter Abschnitt im Lesen
+  let shown = 0; // unit that is being built up
+  let part = 0; // section shown in Read
 
   const body_ = document.body;
   const content = $('e-content');
@@ -51,14 +51,14 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   let frame: HTMLIFrameElement | null = null;
   let notesReady = false;
 
-  // ------------------------------------------------------------------ Liste der Einheiten
+  // ------------------------------------------------------------------ list of the units
   const list = $('e-list');
   list.innerHTML = CHAPTERS.map((k) => {
     const owned = UNITS.map((e, i) => ({ e, n: i + 1 })).filter(({ e }) => e.chapter === k.no);
     return `<div class="e-ch"><b>${k.no} ${k.short}</b>${owned.map(({ e, n }) => `<button type="button" data-unit="${n}" data-tip="${t('Zeichnung und Lesetext dieser Einheit öffnen.', 'Open the drawing and the text of this unit.')}">${n}. ${e.title}</button>`).join('')}</div>`;
   }).join('') + t('<button type="button" class="button e-free" data-unit="0" data-tip="Alle Modi und Werkzeuge ohne Einheit.">Freie App (ohne Einheit)</button>', '<button type="button" class="button e-free" data-unit="0" data-tip="All modes and tools without a unit.">Full app (without a unit)</button>');
 
-  /** Einheit öffnen (0: freie App). Zeigt die erste Abbildung der Einheit, sobald das Skript geladen ist. */
+  /** Open a unit (0: free app). Shows the first figure of the unit as soon as the notes are loaded. */
   function open_(n: number) {
     z.unit = n;
     part = 0; tabList = 'read'; dataTabs = 'keyData';
@@ -67,7 +67,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     menu.open = false;
     startImage = n > 0;
     update();
-    // der Knopf ist mit dem Menü bzw. der Einheit verschwunden; am Telefon steckt „Einheiten“ hinter „Menü“
+    // the button has disappeared with the menu or the unit; on the phone “Units” is behind “Menu”
     if (vanishes) [menu.querySelector('summary'), $('menu-button')].find((x) => x && x.getClientRects().length > 0)?.focus();
   }
   let startImage = false;
@@ -80,9 +80,9 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   $('e-forward').addEventListener('click', () => open_(Math.min(UNITS.length, z.unit + 1)));
   $('e-free').addEventListener('click', () => open_(0));
 
-  // ------------------------------------------------------------------ Kenndaten und Basis als Reiter
-  // Die Karten der freien App ziehen in das Feld der Einheit um und beim Verlassen zurück (dieselben Elemente,
-  // dieselbe Bedienung).
+  // ------------------------------------------------------------------ key data and basis as tabs
+  // The cards of the free app move into the field of the unit and back on leaving (the same elements, the same
+  // operation).
   const MOVE = ([['keyData', '#info'], ['operations', '#card-ops'], ['positions', '#card-positions'], ['basis', '.construction']] as const);
   const moved_: { el: Element, room: Comment }[] = [];
   function indent() {
@@ -112,7 +112,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     $('e-data-content').dataset.shows = dataTabs;
   }
 
-  // ------------------------------------------------------------------ Lesen: das Skript
+  // ------------------------------------------------------------------ Read: the notes
   function loadNotes() {
     if (frame) return;
     frame = document.createElement('iframe');
@@ -133,12 +133,12 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     notesField.append(frame);
   }
 
-  /** Links im eingebetteten Skript bleiben in der Einheit. */
+  /** Links in the embedded notes stay in the unit. */
   function notesClick(e: MouseEvent) {
     const a = (e.target as Element).closest?.('a[href]');
     if (!a) return;
     const href = a.getAttribute('href') ?? '';
-    if (href.startsWith('index.html#')) { // Abbildung: in der Zeichnung zeigen
+    if (href.startsWith('index.html#')) { // figure: show in the drawing
       e.preventDefault();
       applyTo(href.slice('index.html'.length));
       if (window.matchMedia('(max-width: 999px)').matches) $('image-a').scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -149,7 +149,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
       const anchor = href.slice(1);
       const d = (frame?.contentDocument as Document);
       const target_ = d.getElementById(anchor);
-      if (target_?.offsetParent) return; // sichtbar: der Browser springt
+      if (target_?.offsetParent) return; // visible: the browser jumps
       e.preventDefault();
       const n = unitOfSection(anchor);
       if (n) {
@@ -161,7 +161,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     }
   }
 
-  /** Teile der Einheit im Skript: gegebenenfalls Einstieg des Kapitels, die Abschnitte, Rückblick. */
+  /** Parts of the unit in the notes: where applicable the introduction of the chapter, the sections, the review. */
   function parts() {
     const e = UNITS[z.unit - 1];
     const equalOnes = UNITS.filter((x) => x.chapter === e.chapter);
@@ -198,7 +198,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     $('e-next').textContent = part < list2.length - 1 ? t(`Weiter: ${list2[part + 1].name}`, `Next: ${list2[part + 1].name}`) : t(`Weiter: ${withExperiment() ? 'Ausprobieren' : 'Prüfen'}`, `Next: ${withExperiment() ? 'Try' : 'Test'}`);
   }
 
-  /** Beim Öffnen einer Einheit die erste Abbildung ihrer Abschnitte in die Zeichnung holen. */
+  /** When a unit is opened, fetch the first figure of its sections into the drawing. */
   function firstFigure() {
     const d = frame?.contentDocument;
     if (!startImage || !d || !notesReady || !z.unit) return;
@@ -216,10 +216,10 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   $('e-next').addEventListener('click', () => {
     if (part < parts().length - 1) { part += 1; showSection(); return; }
     tabList = withExperiment() ? 'tryOut' : 'check'; right_();
-    element(`#e-tabList [data-r="${tabList}"]`).focus(); // „Weiter“ ist mit dem Lesetext verschwunden
+    element(`#e-tabList [data-r="${tabList}"]`).focus(); // “Next” has disappeared with the reading text
   });
 
-  // ------------------------------------------------------------------ Ausprobieren: Experimente
+  // ------------------------------------------------------------------ try out: experiments
   const withExperiment = () => EXPERIMENTS.some((x) => unitOfExperiment(x) === z.unit);
   const cards: Map<number, HTMLElement> = new Map();
   function tryOut() {
@@ -228,13 +228,13 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     if (!card) {
       card = document.createElement('div');
       cards.set(z.unit, card);
-      // ohne Modus: alle Experimente der Einheit stehen da; ihr erster Schritt stellt den Modus selbst ein
+      // without mode: all experiments of the unit are there; their first step sets the mode itself
       walkthroughCard(card, owned.map((x) => ({ ...x, mode: undefined })), { applyTo, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS }).mode(z.mode);
     }
     content.replaceChildren(card);
   }
 
-  // ------------------------------------------------------------------ Prüfen: Fragen
+  // ------------------------------------------------------------------ Check: questions
   let quiz: Promise<{ questions: ReturnType<typeof questionsPerUnit>, image: (spec: string, alt: string | undefined, opt: import('crystallography-shared/js/quiz-core.ts').ImageOptions) => string }> | null = null;
   function loadQuiz() {
     quiz ??= Promise.all([import('./quiz-bank.ts'), import('./quiz-gen.ts'), import('./quiz-image.ts')]).then(([bank, gen, image]) => ({
@@ -248,7 +248,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     return quiz;
   }
   const readSnapshot = () => { try { return progressFrom(localStorage.getItem(QUIZ_PROGRESS)); } catch { return progressFrom(null); } };
-  /** Reihenfolge je Einheit: nie beantwortet, zuletzt falsch, dann der Rest. */
+  /** Order per unit: never answered, last wrong, then the rest. */
   const roundIt: Map<number, { i: number, sequence: import('crystallography-shared/js/quiz-core.ts').Candidate[] }> = new Map();
 
   async function question() {
@@ -266,7 +266,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     }
     const r = roundNo;
     const cand = r.sequence[r.i];
-    const q = spots(cand);
+    const q = pose(cand);
     const mehr = q.type === 'multiple' || q.correct.length > 1;
     const images = q.type === 'text-image' || q.type === 'image-image';
     const box = document.createElement('div');
@@ -288,7 +288,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     const evaluate = () => {
       done = true;
       const ok = check(q, [...choice]);
-      try { localStorage.setItem(QUIZ_PROGRESS, JSON.stringify(noteDown(readSnapshot(), cand.key, ok))); } catch { /* ohne Speicher weiter */ }
+      try { localStorage.setItem(QUIZ_PROGRESS, JSON.stringify(record(readSnapshot(), cand.key, ok))); } catch { /* go on without storage */ }
       buttons.forEach((b, i) => {
         b.disabled = true;
         if (q.correct.includes(i)) b.classList.add('correct');
@@ -327,7 +327,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     content.scrollTop = 0;
   }
 
-  // ------------------------------------------------------------------ Rechte Seite
+  // ------------------------------------------------------------------ right side
   $('e-tabList').addEventListener('click', (e) => {
     const b = (e.target as Element).closest('button[data-r]');
     if (b instanceof HTMLElement) { tabList = (b.dataset.r as typeof tabList); right_(); }
@@ -346,7 +346,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   }
 
   return {
-    /** Ansicht an den Zustand angleichen (bei jedem Aktualisieren). */
+    /** Align the view with the state (at every update). */
     reconcile() {
       const n = z.unit;
       body_.classList.toggle('in-unit', n > 0);

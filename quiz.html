@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-de="Quiz: Symmetrie in der Ebene – die 17 Ebenengruppen">Quiz: Symmetry in the Plane – the 17 plane groups</title>
 <meta name="description" content="Quiz on “Symmetry in the Plane”: lattice and motif, glide reflection, the 17 plane groups and how to determine them, positions, art." data-de-content="Quiz zum Skript „Symmetrie in der Ebene“: Gitter und Motiv, Gittersymmetrie, Gleitspiegelung, die 17 Ebenengruppen und ihre Bestimmung, Punktlagen, Kunst.">
-<!-- Auffindbarkeit (Leitfaden Abschn. 9): Titel und Beschreibung stehen gleich in Open Graph und JSON-LD (Test). -->
+<!-- Discoverability (shared guide §9): title and description are the same in Open Graph and JSON-LD (test). -->
 <link rel="canonical" href="https://manganite.github.io/plane-groups/quiz.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB" data-de-content="de_CH">
@@ -63,7 +63,7 @@
 </header>
 
 <main class="quiz">
-  <!-- Auswahl -->
+  <!-- selection -->
   <section id="start" aria-labelledby="start-title">
     <h2 id="start-title">Quiz</h2>
     <p class="lead" data-de="Prüfen Sie, ob Sie die Lernziele des Skripts erreichen. Nach jeder Antwort sehen Sie eine Erklärung und den passenden Abschnitt im Skript.">Check whether you reach the learning objectives of the lecture notes. After each answer you see an explanation and the matching section of the notes.</p>
@@ -97,24 +97,24 @@
       </div>
     </form>
     <div class="preview" id="preview" hidden>
-      <label class="switch"><input type="checkbox" id="design-switch"> <span data-de="Auch ungeprüfte Fragen zeigen">Also show unreviewed questions</span></label>
-      <p class="hint" id="design-note"></p>
+      <label class="switch"><input type="checkbox" id="draft-switch"> <span data-de="Auch ungeprüfte Fragen zeigen">Also show unreviewed questions</span></label>
+      <p class="hint" id="draft-note"></p>
     </div>
-    <div class="card" id="snapshot-card">
-      <h3><span data-de="Ihr Stand ·">Your progress ·</span> <span id="snapshot-level"></span></h3>
-      <ul class="snapshot" id="snapshot"></ul>
+    <div class="card" id="tally-card">
+      <h3><span data-de="Ihr Stand ·">Your progress ·</span> <span id="tally-level"></span></h3>
+      <ul class="tally" id="tally"></ul>
       <p class="hint"><span data-de="Gezählt werden die Fragen der gewählten Stufe und der Stufen darunter, wie in der Auswahl oben, und davon die, deren letzte Antwort richtig war. Der Stand wird nur in diesem Browser gespeichert.">Counted are the questions of the chosen level and the levels below, as selected above, and of these the ones whose last answer was correct. Progress is stored only in this browser.</span> <button class="linkbtn" type="button" id="reset" data-de="Zurücksetzen">Reset</button></p>
     </div>
   </section>
 
-  <!-- Frage -->
+  <!-- question -->
   <section id="question-view" hidden aria-live="polite">
     <div class="header">
       <div class="continue" aria-hidden="true"><i id="continue"></i></div>
       <span id="counter"></span>
       <span class="tag" id="tag-ch"></span>
       <span class="tag" id="tag-level"></span>
-      <span class="tag design" id="tag-design" hidden data-de="Entwurf">Draft</span>
+      <span class="tag draft" id="tag-draft" hidden data-de="Entwurf">Draft</span>
       <button class="linkbtn cancel" type="button" id="cancel" data-de="Quiz beenden">End quiz</button>
     </div>
     <p class="question" id="question"></p>
@@ -135,12 +135,12 @@
     </div>
   </section>
 
-  <!-- Auswertung -->
+  <!-- evaluation -->
   <section id="end" hidden aria-labelledby="end-title">
     <h2 id="end-title" data-de="Auswertung">Results</h2>
     <div class="card">
       <p class="result" id="result"></p>
-      <ul class="snapshot" id="end-ch"></ul>
+      <ul class="tally" id="end-ch"></ul>
     </div>
     <div class="card" id="wrong-card">
       <h3 data-de="Zum Nachlesen">To read up</h3>

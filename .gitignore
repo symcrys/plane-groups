@@ -1,6 +1,6 @@
-# Build (npm run build) und PDF des Skripts
+# Build (npm run build) and PDF of the notes
 notes.pdf
 node_modules/
-# gebaute App
+# built app
 dist/
 .wrangler/

@@ -1,46 +1,46 @@
-// Gemeinsame Typen der App-Familie für die Typprüfung (tsconfig.json; LEITFADEN.md, Abschn. 9).
-// Nur Typen, kein Laufzeitcode; der Browser lädt diese Datei nie. Einbinden in einer App:
+// Shared types of the app family for the type check (tsconfig.json; shared guide §9). Types only, no run-time code; the
+// browser never loads this file. Use in an app:
 //
-//   import type { Vec3, Mat3, Richtung, Normale } from 'crystallography-shared/js/types.ts';
+//   import type { Vec3, Mat3, Direction, Normal } from 'crystallography-shared/js/types.ts';
 //
-// Vektoren und Matrizen sind Arrays fester Länge; Matrizen zeilenweise ([[a, b, c], [d, e, f], [g, h, i]]).
+// Vectors and matrices are arrays of fixed length; matrices row by row ([[a, b, c], [d, e, f], [g, h, i]]).
 //
-// Gekennzeichnete Typen (Richtung, Normale, Grad, Bogenmass, Fraktional, Kartesisch) unterscheiden Werte gleicher
-// Form, die man leicht vertauscht. Sie tragen eine Kennzeichnung, die es nur für die Typprüfung gibt. Ein solcher
-// Wert ist überall verwendbar, wo die Grundform verlangt ist (eine Richtung ist ein Vec3); umgekehrt braucht es
-// eine ausdrückliche Umwandlung an der Stelle, an der die Bedeutung feststeht:
+// Branded types (direction, normal, degrees, radians, fractional, Cartesian) distinguish values of the same shape that
+// are easily mixed up. They carry a brand that exists only for the type check. Such a value can be used wherever the
+// basic shape is asked for (a direction is a Vec3); the other way round it needs an explicit conversion at the place
+// where the meaning is certain:
 //
-//   const n = [1, 1, 0] as Normale;
-//   const phi = Number(params.get('phi')) as Grad;
+//   const n = [1, 1, 0] as Normal;
+//   const phi = Number(params.get('phi')) as Degrees;
 //
-// Rechnen mit gekennzeichneten Werten ergibt wieder die Grundform (Grad + Grad ist eine Zahl).
+// Calculating with branded values gives the basic shape again (degrees + degrees is a number).
 
 export {};
 
-/** Vektor in der Ebene. */
+/** Vector in the plane. */
 export type Vec2 = [number, number];
-/** Vektor im Raum. */
+/** Vector in space. */
 export type Vec3 = [number, number, number];
-/** 2×2-Matrix, zeilenweise. */
+/** 2×2 matrix, row by row. */
 export type Mat2 = [Vec2, Vec2];
-/** 3×3-Matrix, zeilenweise. */
+/** 3×3 matrix, row by row. */
 export type Mat3 = [Vec3, Vec3, Vec3];
 
-/** Richtung [uvw]: Komponenten bezüglich der Gittervektoren a, b, c. */
-export type Richtung = Vec3 & { readonly __kind: 'direction' };
-/** Flächennormale (hkl): Millersche Indizes, Komponenten bezüglich des reziproken Gitters. */
+/** Direction [uvw]: components with respect to the lattice vectors a, b, c. */
+export type Direction = Vec3 & { readonly __kind: 'direction' };
+/** Plane normal (hkl): Miller indices, components with respect to the reciprocal lattice. */
 export type Normal = Vec3 & { readonly __kind: 'normal' };
 
-/** Winkel in Grad. */
+/** Angle in degrees. */
 export type Degrees = number & { readonly __unit: 'degrees' };
-/** Winkel im Bogenmass. */
+/** Angle in radians. */
 export type Radians = number & { readonly __unit: 'radians' };
 
 /**
- * Koordinaten bezüglich der Gittervektoren (Bruchkoordinaten).
+ * Coordinates with respect to the lattice vectors (fractional coordinates).
  */
 export type Fractional<V> = V & { readonly __coord: 'fractional' };
 /**
- * Kartesische Koordinaten (orthonormale Achsen).
+ * Cartesian coordinates (orthonormal axes).
  */
 export type Cartesian<V> = V & { readonly __coord: 'cartesian' };

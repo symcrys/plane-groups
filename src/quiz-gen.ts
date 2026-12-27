@@ -1,11 +1,11 @@
-// Erzeugte Fragen: aus den Daten der App, die schon getestet sind, mit sicherer richtiger Antwort.
-// Ein Generator: { id, kapitel, stufen, status, params(stufe) → Parameter, make(param, stufe) → Frage }.
-// Die Frage hat denselben Aufbau wie in quiz-bank.ts (ohne id, stufe, kapitel, status; die setzt quiz-core.ts).
-// Bildangaben: Link-Adresse der App (Tafel A) oder „B#…“ (Tafel B, das Muster); siehe quiz-image.ts.
+// Generated questions: from the data of the app, which are tested already, with a certain correct answer. A generator:
+// { id, chapter, levels, status, params(level) → parameters, make(param, level) → question }. The question has the same
+// structure as in quiz-bank.ts (without id, level, chapter, status; quiz-core.ts sets them). Image specs: link address
+// of the app (panel A) or “B#…” (panel B, the pattern); see quiz-image.ts.
 
 import { t } from 'crystallography-shared/js/language.ts';
 import { PLANE_GROUPS, SYSTEMS as SYSTEM_NAMES, planeGroup } from './plane-groups.ts';
-import { group, pointOnPosition, pos, elements, art, equalModLattice } from './symmetry.ts';
+import { group, pointOnPosition, pos, elements, kind, equalModLattice } from './symmetry.ts';
 import { coordText } from './state.ts';
 import { symbolHTML } from './text.ts';
 import { PRESETS, preset } from './presets.ts';
@@ -20,14 +20,14 @@ import type { Preset } from './presets.ts';
 import type { PG } from './point-operations.ts';
 import type { Node, KeyQuestion } from './determine.ts';
 /**
- * Element an gegebener Lage (Kap. 4): Spiegel- oder Gleitspiegellinie x = c bzw. y = c, Drehpunkt.
+ * Element at a given position (ch. 4): mirror or glide line x = c or y = c, rotation point.
  */
-export type ElementPosition = { art: 'm' | 'g', axis: 'x' | 'y', c: number } | { art: '2', point: Vec2 };
+export type ElementPosition = { kind: 'm' | 'g', axis: 'x' | 'y', c: number } | { kind: '2', point: Vec2 };
 
 const S = symbolHTML;
 const ALL = PLANE_GROUPS.map((d) => d.symbol);
 
-/** Was eine Ebenengruppe im Bild zeigt (für Hinweise zu Ablenkern). Geprüft gegen die Elemente der App (Test). */
+/** What a plane group shows in the image (for hints on distractors). Checked against the elements of the app (test). */
 export const FEATURES: Record<string, string> = {
   p1: t('nur Translationen, keine Drehpunkte und keine Spiegel- oder Gleitspiegellinien', 'only translations, no rotation points and no mirror or glide lines'),
   p2: t('nur 2-zählige Drehpunkte, keine Spiegel- oder Gleitspiegellinien', 'only 2-fold rotation points, no mirror or glide lines'),
@@ -48,13 +48,13 @@ export const FEATURES: Record<string, string> = {
   p6mm: t('6-zählige Drehpunkte auf Schnittpunkten von Spiegellinien in sechs Richtungen', '6-fold rotation points on intersections of mirror lines in six directions'),
 };
 
-// Ablenker: zuerst die naheliegenden (VORZUG), dann gleiche Punktgruppe, gleiches System, Nachbarsysteme
+// Distractors: first the obvious ones (PREFERENCE), then same point group, same system, neighbouring systems
 const NEIGHBOURS: Record<System, System[]> = { oblique: ['rectangular'], rectangular: ['oblique', 'square'], square: ['rectangular'], hexagonal: ['rectangular'] };
 const PREFERENCE: Record<string, string[]> = {
   p6: ['p6mm', 'p3', 'p31m'], p6mm: ['p6', 'p3m1', 'p31m'], p3: ['p6', 'p3m1', 'p31m'],
   p4: ['p4mm', 'p4gm', 'p2'], p4mm: ['p4gm', 'p4', 'p2mm'], p4gm: ['p4mm', 'p4', 'p2gg'],
 };
-/** Drei andere Ebenengruppen als Ablenker für symbol (deterministisch), ohne die in ausser. */
+/** Three other plane groups as distractors for symbol (deterministic), without those in except. */
 export function groupDistractors(symbol: string, n: number = 3, except: readonly string[] = []) {
   const d = planeGroup(symbol);
   const other = PLANE_GROUPS.filter((x) => x.symbol !== symbol && !except.includes(x.symbol));
@@ -69,9 +69,9 @@ export function groupDistractors(symbol: string, n: number = 3, except: readonly
 
 const noteGroup = (wrong: string) => t(`${S(wrong)} hätte ${FEATURES[wrong]}.`, `${S(wrong)} would have ${FEATURES[wrong]}.`);
 
-// ------------------------------------------------------------------ Symmetriegerüst → Ebenengruppe
-// Stufe 1: die gängigen Beispiele (auch pg, p2mg, p2gg); Stufe 2: Gruppen, die man erst mit den
-// Blickrichtungen sicher unterscheidet (p3m1/p31m) oder deren Gerüst unübersichtlich ist (p4gm)
+// ------------------------------------------------------------------ symmetry framework → plane group
+// Level 1: the common examples (also pg, p2mg, p2gg); level 2: groups that are told apart safely only with the viewing
+// directions (p3m1/p31m) or whose framework is confusing (p4gm)
 const LEVEL2_DIAGRAM = ['p3m1', 'p31m', 'p4gm'];
 export const DIAGRAM = {
   id: 'diagram', chapter: 5, levels: [1, 2], status: 'reviewed',
@@ -87,21 +87,22 @@ export const DIAGRAM = {
       correct: [0],
       notes_: [null, ...from.map(noteGroup)],
       explanation: t(`${S(g)} hat ${FEATURES[g]}.`, `${S(g)} has ${FEATURES[g]}.`),
-      notes: 'diagramme', app: `#m=group&g=${g}`,
+      notes: 'diagrams', app: `#m=group&g=${g}`,
       source: 'International Tables for Crystallography, Vol. A (2006), Part 6',
     };
   },
 } satisfies Generator;
 
-// ------------------------------------------------------------------ Ebenengruppe → Punktgruppe, Kristallsystem
+// ------------------------------------------------------------------ plane group → point group, crystal system
 const SYSTEMS: System[] = ['oblique', 'rectangular', 'square', 'hexagonal'];
 const pgHTML = (p: string) => p.replace(/m/g, '<i>m</i>');
-/** Punktgruppe aus dem Symbol nach der Regel des Skripts (Abschn. 5.4): Zellbuchstabe weg, g → m, Einsen weg. */
+/** Point group from the symbol according to the rule of the notes (section 5.4): cell letter removed, g → m, ones
+ * removed. */
 export function pointGroupFromSymbol(symbol: string) {
   const r = symbol.slice(1).replace(/g/g, 'm');
   return r === '1' ? '1' : r.replace(/1/g, '');
 }
-/** Kristallsystem aus der Punktgruppe: höchste Zähligkeit, sonst Spiegellinien. */
+/** Crystal system from the point group: highest order, otherwise mirror lines. */
 export function systemFromPointGroup(pg: string) {
   if (/^[36]/.test(pg)) return 'hexagonal';
   if (pg.startsWith('4')) return 'square';
@@ -120,20 +121,20 @@ const PG_TEXT: Record<string, string> = {
   '3m': t('einen 3-zähligen Drehpunkt mit drei Spiegellinien', 'a 3-fold rotation point with three mirror lines'), 6: t('einen 6-zähligen Drehpunkt ohne Spiegellinien', 'a 6-fold rotation point without mirror lines'),
   '6mm': t('einen 6-zähligen Drehpunkt mit sechs Spiegellinien', 'a 6-fold rotation point with six mirror lines'),
 };
-// Ablenker je Punktgruppe: zuerst dieselbe ohne Spiegellinien bzw. mit, dann Nachbarn
+// Distractors per point group: first the same one without or with mirror lines, then neighbours
 const PG_DISTRACTORS: Record<string, string[]> = {
   1: ['2', 'm', '2mm'], 2: ['1', 'm', '2mm'], m: ['1', '2', '2mm'], '2mm': ['2', 'm', '4mm'], 4: ['2', '4mm', '6'],
   '4mm': ['4', '2mm', '6mm'], 3: ['6', '3m', '2'], '3m': ['3', '6mm', '2mm'], 6: ['3', '6mm', '4'], '6mm': ['6', '3m', '4mm'],
 };
 const withoutMirror = (p: string) => p.replace(/m/g, '') || '1';
-/** Weg vom Symbol zur Punktgruppe, nur mit den Schritten, die das Symbol braucht. */
+/** Way from the symbol to the point group, only with the steps that the symbol needs. */
 export function rulePointGroup(symbol: string) {
   const ones = /1/.test(symbol.slice(1)) && symbol !== 'p1';
   const g = symbol.includes('g');
   if (!ones && !g) return t(`Für ${S(symbol)} lässt man nur den Zellbuchstaben weg.`, `For ${S(symbol)} one drops only the cell letter.`);
   return t(`Für ${S(symbol)} lässt man den Zellbuchstaben${ones ? ' und die 1' : ''} weg${g ? ' und liest <i>g</i> als <i>m</i>' : ''}.`, `For ${S(symbol)} one drops the cell letter${ones ? ' and the 1' : ''}${g ? ' and reads <i>g</i> as <i>m</i>' : ''}.`);
 }
-/** Typischer Fehler hinter einer falschen Punktgruppe. */
+/** Typical mistake behind a wrong point group. */
 function notePointGroup(symbol: string, correct: string, wrong: string) {
   if (wrong === withoutMirror(correct)) {
     return symbol.includes('g')
@@ -146,9 +147,9 @@ export const POINT_GROUP = {
   id: 'pointGroup', chapter: 5, levels: [1], status: 'reviewed',
   params: () => ALL.flatMap((g) => [`${g}:pg`, `${g}:sys`]),
   make(param) {
-    const [g, art] = param.split(':');
+    const [g, kind] = param.split(':');
     const d = planeGroup(g);
-    if (art === 'sys') {
+    if (kind === 'sys') {
       const from = SYSTEMS.filter((x) => x !== d.system);
       return {
         type: 'simple',
@@ -178,29 +179,31 @@ export const POINT_GROUP = {
   },
 } satisfies Generator;
 
-// ------------------------------------------------------------------ Lage: Zähligkeit und Lagesymmetrie
-// Stufe 1: primitive symmorphe Gruppen, deren Lagen Skript Kap. 6 ausführlich zeigt; Stufe 2: die übrigen (zentriert, nichtsymmorph)
+// ------------------------------------------------------------------ position: multiplicity and site symmetry
+// Level 1: primitive symmorphic groups whose positions notes ch. 6 shows in detail; level 2: the others (centred,
+// non-symmorphic)
 const REASON = ['p2mm', 'p4mm', 'p6mm'];
-/** Punkt auf der Wyckoff-Lage b (mit festen Werten für freie Parameter) und die Lage, wie die App sie bestimmt. */
+/** Point on the Wyckoff position b (with fixed values for free parameters) and the position as the app determines it. */
 export function posPoint(symbol: string, b: string) {
   const g = group(symbol);
   const p = pointOnPosition(g, b, [0.137, 0.291]);
   return { g, p, l: pos(g, p) };
 }
-/** Ordnung einer Lagesymmetrie aus dem orientierten Symbol: n-zähliger Drehpunkt mit Spiegellinien hat 2n, ohne n; m allein 2. */
-const ordering = (sym: string) => {
+/** Order of a site symmetry from the oriented symbol: n-fold rotation point with mirror lines has 2n, without n; m
+ * alone 2. */
+const orderOf = (sym: string) => {
   const s = sym.replace(/\./g, '');
   const n = Number(s.match(/^\d/)?.[0] ?? 1);
   const m = (s.match(/m/g) || []).length;
   return m ? (n === 1 ? 2 : 2 * n) : n;
 };
-// Lagesymmetrie als Punktgruppe (ohne die Punkte des orientierten Symbols, Skript Abschn. 6.2)
+// Site symmetry as point group (without the dots of the oriented symbol, notes section 6.2)
 const symHTML = (sym: string) => (sym.replace(/\./g, '') || '1').replace(/m/g, '<i>m</i>');
 export const POSITION = {
   id: 'pos', chapter: 6, levels: [1, 2], status: 'reviewed',
   params: (s) => PLANE_GROUPS.filter((d) => (s === 1) === REASON.includes(d.symbol))
     .flatMap((d) => {
-      // je Gruppe nur eine Lage je Paar aus Zähligkeit und Lagesymmetrie (sonst gleiche Fragen)
+      // per group only one position per pair of multiplicity and site symmetry (otherwise equal questions)
       const seen = new Set();
       return group(d.symbol).wyckoff.filter((w) => {
         const k = `${w.n}|${w.sym.replace(/\./g, '')}`;
@@ -213,17 +216,18 @@ export const POSITION = {
     const [symbol, b] = param.split(':');
     const d = group(symbol);
     const { p, l } = posPoint(symbol, b);
-    const w = (d.wyckoff.find((x) => x.b === b) as Wyckoff); // b stammt aus params()
+    const w = (d.wyckoff.find((x) => x.b === b) as Wyckoff); // b comes from params()
     const N = d.wyckoff[0].n;
     const text = (n: number, sym: string) => t(`Zähligkeit ${n}, Lagesymmetrie ${symHTML(sym)}`, `Multiplicity ${n}, site symmetry ${symHTML(sym)}`);
     const correct = text(w.n, w.sym);
     const cand: [number, string, string][] = [];
-    // allgemeine Lage; Zähligkeit falsch (Lagesymmetrie richtig); andere spezielle Lagen derselben Gruppe
+    // general position; multiplicity wrong (site symmetry right); other special positions of the same group
     cand.push([N, '1', t(`So wäre es in allgemeiner Lage. Das Fähnchen liegt aber auf ${/[2-6]/.test(w.sym) ? 'einem Drehpunkt' : 'einer Spiegellinie'}; dort fallen Kopien zusammen.`, `That would be the case in the general position. But the flag lies on ${/[2-6]/.test(w.sym) ? 'a rotation point' : 'a mirror line'}; copies coincide there.`)]);
     const nWrong = w.n * 2 < N ? w.n * 2 : w.n / 2;
     if (Number.isInteger(nWrong) && nWrong !== w.n) cand.push([nWrong, w.sym, t(`Zähligkeit × Ordnung der Lagesymmetrie muss die Zähligkeit der allgemeinen Lage ergeben, hier ${N}.${symbol.startsWith('c') ? ' In der zentrierten Zelle verdoppelt die Zentrierung (0,&nbsp;0)+ (½,&nbsp;½)+ jede Lage.' : ''}`, `Multiplicity × order of the site symmetry must give the multiplicity of the general position, here ${N}.${symbol.startsWith('c') ? ' In the centred cell the centring (0,&nbsp;0)+ (½,&nbsp;½)+ doubles every position.' : ''}`)]);
     for (const x of d.wyckoff) if (x.sym !== '1' && x.b !== b) cand.push([x.n, x.sym, t(`So wäre es auf einer Lage mit der Lagesymmetrie ${symHTML(x.sym)}. Entscheidend ist, welche Drehpunkte und Spiegellinien durch den markierten Punkt gehen.`, `That would be the case on a position with the site symmetry ${symHTML(x.sym)}. What matters is which rotation points and mirror lines pass through the marked point.`)]);
-    // Reserve: Lagesymmetrie 1 bei richtiger Zähligkeit; richtige Lagesymmetrie bei Zähligkeit der allgemeinen Lage
+    // reserve: site symmetry 1 with the right multiplicity; right site symmetry with the multiplicity of the general
+    // position
     cand.push([w.n, '1', t('Lagesymmetrie 1 hat nur die allgemeine Lage. Hier geht ein Drehpunkt oder eine Spiegellinie durch den markierten Punkt.', 'Only the general position has site symmetry 1. Here a rotation point or a mirror line passes through the marked point.')]);
     cand.push([N, w.sym, t(`Auf einer Lage mit der Lagesymmetrie ${symHTML(w.sym)} fallen Kopien zusammen; die Zähligkeit ist deshalb kleiner als die der allgemeinen Lage.`, `On a position with the site symmetry ${symHTML(w.sym)} copies coincide; the multiplicity is therefore smaller than that of the general position.`)]);
     const from: { t: string, h: string }[] = [];
@@ -239,18 +243,19 @@ export const POSITION = {
       answers: [correct, ...from.map((a) => a.t)],
       correct: [0],
       notes_: [null, ...from.map((a) => a.h)],
-      explanation: t(`Das Fähnchen liegt auf der Wyckoff-Lage ${w.n}<i>${w.b}</i> mit der Lagesymmetrie ${symHTML(w.sym)}. Die allgemeine Lage hat die Zähligkeit ${N}; ${N} = ${w.n} × ${ordering(w.sym)}.`, `The flag lies on the Wyckoff position ${w.n}<i>${w.b}</i> with the site symmetry ${symHTML(w.sym)}. The general position has the multiplicity ${N}; ${N} = ${w.n} × ${ordering(w.sym)}.`),
+      explanation: t(`Das Fähnchen liegt auf der Wyckoff-Lage ${w.n}<i>${w.b}</i> mit der Lagesymmetrie ${symHTML(w.sym)}. Die allgemeine Lage hat die Zähligkeit ${N}; ${N} = ${w.n} × ${orderOf(w.sym)}.`, `The flag lies on the Wyckoff position ${w.n}<i>${w.b}</i> with the site symmetry ${symHTML(w.sym)}. The general position has the multiplicity ${N}; ${N} = ${w.n} × ${orderOf(w.sym)}.`),
       notes: 'wyckoff', app: `#m=group&g=${symbol}&x=${coordText(p[0])}&y=${coordText(p[1])}`,
       source: 'International Tables for Crystallography, Vol. A (2006), Part 6',
-      // für den Test: die App bestimmt an diesem Punkt genau diese Lage
-      checkRun: { symbol, letter: l.letter }, // ohne art: die Fragenliste zeigt „ja“
+      // for the test: at this point the app determines exactly this position
+      checkRun: { symbol, letter: l.letter }, // without kind: the question list shows “yes”
     };
   },
 } satisfies Generator;
 
-// ------------------------------------------------------------------ Struktur (Vorgabe) → Ebenengruppe
+// ------------------------------------------------------------------ structure (preset) → plane group
 /**
- * Generator: Vorgaben der genannten Gruppen (ohne die in ohne) → Ebenengruppe; Ablenker ohne die in ausser.
+ * Generator: presets of the named groups (without those in without) → plane group; distractors without those in
+ * except.
  */
 function structureGenerator({ id, chapter: chapter, groups, without: without = [], except = [], question: question, bonds: bonds = false, zoom = () => 1, learningGoal: learningGoal, notes: notes, levels: levels = [2], status = 'reviewed', suffix = {} }: { id: string, chapter: number, groups: string[], without?: string[], except?: string[], question: string, bonds?: boolean,
   zoom?: (vid: string) => number, learningGoal: string, notes: string, levels?: Level[], status?: Status,
@@ -260,10 +265,10 @@ function structureGenerator({ id, chapter: chapter, groups, without: without = [
     id, chapter: chapter, levels: levels, status,
     params: () => presets.map((v) => v.id),
     make(vid) {
-      const v = (presets.find((x) => x.id === vid) as Preset); // vid stammt aus params()
+      const v = (presets.find((x) => x.id === vid) as Preset); // vid comes from params()
       const g = v.expected;
       const from = groupDistractors(g, 3, except);
-      const zz = zoom(vid) === 1 ? '' : `&zoomB=${zoom(vid)}`; // Vergrösserung des Musters (Tafel B), auch im App-Link
+      const zz = zoom(vid) === 1 ? '' : `&zoomB=${zoom(vid)}`; // magnification of the pattern (panel B), also in the app link
       return {
         type: 'image-text',
         learningGoal: learningGoal,
@@ -282,14 +287,14 @@ function structureGenerator({ id, chapter: chapter, groups, without: without = [
 export const STRUCTURE = structureGenerator({
   id: 'structure', chapter: 3,
   groups: ['Bravais-Gitter', 'Dreiecksbeispiel', '2D-Materialien', 'Künstliches Spin-Eis'],
-  // Gleitspiegellinien kommen erst in Kap. 4, p3m1 und p31m unterscheidet erst Kap. 5
+  // glide lines come only in ch. 4, p3m1 and p31m are told apart only in ch. 5
   without: ['triangle2', 'triangle3', 'asi-pinwheel'],
   except: ['pg', 'p2mg', 'p2gg', 'p4gm', 'p31m'],
   question: t('Welche Ebenengruppe hat das Muster? Hervorgehoben ist eine Elementarzelle; gleiche Farbe und Form heissen gleiches Motiv.', 'Which plane group does the pattern have? One unit cell is highlighted; the same colour and shape mean the same motif.'),
-  // Motive gross genug: Gitter etwas, Strukturen deutlich vergrössert; das dichte Kagome-Spin-Eis nicht
+  // motifs large enough: lattices somewhat, structures clearly enlarged; the dense kagome spin ice not
   zoom: (vid) => ((preset(vid) as Preset).group === 'Bravais-Gitter' ? 1.25 : vid === 'asi-kagome' ? 1 : 1.6),
   learningGoal: t('die Symmetrie eines Musters aus Gitter und Motiv bestimmen und begründen, warum das Motiv die Symmetrie des Gitters nur erniedrigen kann', 'to determine the symmetry of a pattern from lattice and motif and to explain why the motif can only lower the symmetry of the lattice'),
-  notes: 'lattice-und-motif',
+  notes: 'lattice-and-motif',
 });
 export const BOND = structureGenerator({
   id: 'masonryBond', chapter: 7,
@@ -297,7 +302,7 @@ export const BOND = structureGenerator({
   question: t('Welche Ebenengruppe hat der Verband? Alle Steine sind gleich; hervorgehoben ist eine Elementarzelle.', 'Which plane group does the bond pattern have? All bricks are identical; one unit cell is highlighted.'),
   learningGoal: t('an Mauerwerk und Pflaster zeigen, wie der Versatz der Reihen die Symmetrie ändert, und die Ebenengruppen der Beispiele im Bild nachvollziehen', 'to show with brickwork and paving how the offset of the rows changes the symmetry, and to follow the plane groups of the examples in the picture'),
   notes: 'masonry',
-  // Die konventionelle Zelle ist hier zufällig quadratisch; das verleitet zu p4…
+  // the conventional cell happens to be square here; that tempts to p4…
   suffix: { runners: t('Die hervorgehobene Zelle ist zufällig quadratisch; das Muster hat aber keine 4-zählige Drehung, das Gitter ist deshalb rechteckig zentriert.', 'The highlighted cell happens to be square; but the pattern has no 4-fold rotation, so the lattice is rectangular centred.') },
 });
 
@@ -308,24 +313,24 @@ export const TILING = structureGenerator({
   question: t('Welche Ebenengruppe hat die Parkettierung? Hervorgehoben ist eine Elementarzelle.', 'Which plane group does the tiling have? One unit cell is highlighted.'),
   learningGoal: t('Parkettierungen aus regelmässigen Vielecken beschreiben und ihre Symmetrie angeben', 'to describe tilings of regular polygons and to give their symmetry'),
   notes: 'tiles',
-  levels: [3], // Abschnitt „Fliesen und die Alhambra“ ist Vertiefung
+  levels: [3], // section “Tiles and the Alhambra” is advanced
   status: 'reviewed',
 });
 
-// ------------------------------------------------------------------ Untergruppen der Punktgruppen (Kap. 4)
-// Operationen und Verknüpfungen aus point-operations.ts (Test: Gruppentafel 3m = Tafel im Skript).
-// Ohne 2mm und ohne die Untergruppen m: Jede Menge {1, X} mit X ∘ X = 1 ist eine Gruppe; die richtige
-// Antwort wäre dort die einzige zweielementige Menge mit der Identität.
+// ------------------------------------------------------------------ subgroups of the point groups (ch. 4)
+// Operations and compositions from point-operations.ts (test: group table 3m = table in the notes). Without 2mm and
+// without the subgroups m: every set {1, X} with X ∘ X = 1 is a group; the correct answer there would be the only
+// two-element set with the identity.
 const PG_ROW: PG[] = ['4', '3m', '4mm', '6', '6mm'];
-const IMAGE_PG: Record<string, string> = { '3m': 'skizze:3m', '4mm': 'skizze:4mm', '6mm': 'skizze:6mm' };
+const IMAGE_PG: Record<string, string> = { '3m': 'sketch:3m', '4mm': 'sketch:4mm', '6mm': 'sketch:6mm' };
 export const setHTML = (pg: PG, s: readonly number[]) => `{${s.map((i) => OPERATIONS[pg][i].html).join(', ')}}`;
-const composition_ = (pg: PG, s: readonly number[]) => { const d = s.filter((i) => OPERATIONS[pg][i].art === 'd').length; return [d, s.length - d]; };
+const composition_ = (pg: PG, s: readonly number[]) => { const d = s.filter((i) => OPERATIONS[pg][i].kind === 'd').length; return [d, s.length - d]; };
 const symDiff = (x: readonly number[], y: readonly number[]) => x.filter((i) => !y.includes(i)).length + y.filter((i) => !x.includes(i)).length;
 
 /**
- * Drei Teilmengen, die keine Gruppen sind, möglichst ähnlich zur Untergruppe t und untereinander
- * verschieden. Die richtige Antwort soll sich nicht durch eine äussere Eigenschaft verraten: Für
- * Grösse, Zahl der Spiegelungen und „enthält die Identität“ hat möglichst ein Ablenker denselben Wert.
+ * Three subsets that are no groups, as similar as possible to the subgroup t and different from each other. The
+ * correct answer should not give itself away by an outward property: for size, number of reflections and “contains the
+ * identity” at least one distractor has the same value where possible.
  */
 export function subgroupDistractors(pg: PG, t: number[]): number[][] {
   const n = OPERATIONS[pg].length;
@@ -347,28 +352,28 @@ export function subgroupDistractors(pg: PG, t: number[]): number[][] {
       const key = [-fresh_, Math.abs(s.length - t.length), s.includes(0) ? 0 : 1, Math.abs(d - td) + Math.abs(m - tm), -Math.min(variety, 2), symDiff(s, t)];
       if (!bestKey || smaller(key, bestKey)) { best = s; bestKey = key; }
     }
-    selected.push((best as number[])); // es gibt genug Teilmengen, die keine Gruppe sind
+    selected.push((best as number[])); // there are enough subsets that are no group
   }
   return selected;
 }
 
-/** Warum die Menge keine Gruppe ist (Text mit HTML). */
+/** Why the set is no group (text with HTML). */
 export function subgroupNote(pg: PG, s: number[]) {
   const o = OPERATIONS[pg];
   if (!s.includes(0)) {
     for (const a of s) for (const b of s) if (composeWith(pg, a, b) === 0) return t(`Es fehlt die Identität: ${o[a].html} ∘ ${o[b].html} = 1 liegt nicht in der Menge.`, `The identity is missing: ${o[a].html} ∘ ${o[b].html} = 1 is not in the set.`);
     return t('Es fehlt die Identität 1; jede Gruppe enthält sie.', 'The identity 1 is missing; every group contains it.');
   }
-  const [a, b] = (notFinished(pg, s) as [number, number]); // enthält die Identität, ist aber keine Gruppe
+  const [a, b] = (notFinished(pg, s) as [number, number]); // contains the identity but is no group
   return t(`${o[a].html} ∘ ${o[b].html} = ${o[composeWith(pg, a, b)].html} liegt nicht in der Menge.`, `${o[a].html} ∘ ${o[b].html} = ${o[composeWith(pg, a, b)].html} is not in the set.`);
 }
 
 export const SUBGROUP = {
   id: 'subgroup', chapter: 4, levels: [1], status: 'reviewed',
-  // je Punktgruppe eine Frage je Art von Untergruppe (z. B. nur eine der beiden Untergruppen 2mm von 4mm)
+  // per point group one question per kind of subgroup (e.g. only one of the two subgroups 2mm of 4mm)
   params: () => PG_ROW.flatMap((pg) => {
     const seen = new Set();
-    // in 4mm und 6mm ohne die Drehgruppen 2 und 3: dieselbe Frage wie in 4 und 6
+    // in 4mm and 6mm without the rotation groups 2 and 3: the same question as in 4 and 6
     const rotationsOnly = (s: number[]) => composition_(pg, s)[1] === 0 && s.length < composition_(pg, OPERATIONS[pg].map((_, i) => i))[0];
     return subgroups(pg)
       .filter((s) => symbolOf(pg, s) !== 'm' && !(pg.endsWith('mm') && rotationsOnly(s)))
@@ -377,11 +382,11 @@ export const SUBGROUP = {
   }),
   make(param) {
     const [pgText, list] = param.split(':');
-    const pg = (pgText as PG); // aus params()
+    const pg = (pgText as PG); // from params()
     const part = list.split('.').map(Number);
     const from = subgroupDistractors(pg, part);
     const o = OPERATIONS[pg];
-    // ein Beispiel für die Abgeschlossenheit: zwei Operationen ausser der Identität
+    // an example of closure: two operations other than the identity
     const x = part.filter((i) => i !== 0);
     const [a, b] = x.length > 1 ? [x[1], x[0]] : [x[0], x[0]];
     const image = IMAGE_PG[pg];
@@ -396,17 +401,16 @@ export const SUBGROUP = {
       explanation: t(`Die Menge enthält die Identität, und jede Verknüpfung zweier ihrer Operationen liegt wieder in ihr, zum Beispiel ${o[a].html} ∘ ${o[b].html} = ${o[composeWith(pg, a, b)].html}. Sie bildet die Punktgruppe ${pgHTML(symbolOf(pg, part))}.`, `The set contains the identity, and every composition of two of its operations lies in it again, for example ${o[a].html} ∘ ${o[b].html} = ${o[composeWith(pg, a, b)].html}. It forms the point group ${pgHTML(symbolOf(pg, part))}.`),
       notes: 'composition',
       source: t('Skript, Abschn. 4.4, Abb. 4.4 und 4.5', 'Notes, sec. 4.4, Figs. 4.4 and 4.5'),
-      checkRun: { art: 'subgroup', pg, set_: part },
+      checkRun: { kind: 'subgroup', pg, set_: part },
     };
   },
 } satisfies Generator;
 
-// ------------------------------------------------------------------ Muster → Ebenengruppe (Kap. 5)
-// Nach Borchardt-Ott, Aufg. 10.1 („nach Kockel“): das Muster aus Fähnchen ohne Symmetrieelemente,
-// die Elementarzelle hervorgehoben. Spiegelbildliche Fähnchen haben eine andere Farbe (wie in der App).
-// Lage des Fähnchens je Gruppe: allgemeine Lage mit möglichst grossem Abstand zwischen den Kopien
-// (Raster 1/40, gesucht mit bahn() aus symmetry.ts). Wo die Kopien trotzdem eng liegen, ist das
-// Fähnchen kleiner (MUSTER_GROESSE, Link „og“), damit sich die Fähnchen nicht überdecken.
+// ------------------------------------------------------------------ pattern → plane group (ch. 5)
+// After Borchardt-Ott, exercise 10.1 (“after Kockel”): the pattern of flags without symmetry elements, the unit cell
+// highlighted. Mirror image flags have another colour (as in the app). Position of the flag per group: general position
+// with as large a distance between the copies as possible (grid 1/40, searched with orbit() from symmetry.ts). Where
+// the copies still lie close, the flag is smaller (PATTERN_SIZE, link “os”), so that the flags do not cover each other.
 const ROTATION_ONLY = ['p1', 'p2', 'p3', 'p4', 'p6'];
 const ROTATION_DISTRACTORS: Record<string, string[]> = { p1: ['p2', 'p3', 'p4'], p2: ['p1', 'p4', 'p6'], p3: ['p6', 'p1', 'p2'], p4: ['p2', 'p6', 'p3'], p6: ['p3', 'p2', 'p4'] };
 const PATTERN_SIZE: Record<string, number> = { p1: 1, p2: 1, pg: 1, p2gg: 1, p3: 1, p6mm: 0.5 };
@@ -418,11 +422,11 @@ const PATTERN_POINT: Record<string, Vec2> = {
 };
 export const PATTERN = {
   id: 'pattern', chapter: 5, levels: [2], status: 'reviewed',
-  // ohne p1: Dort sind alle Fähnchen nur verschoben, die Antwort liegt ohne Überlegen auf der Hand
+  // without p1: there all flags are only shifted, the answer is obvious without thinking
   params: () => ALL.filter((g) => g !== 'p1'),
   make(g) {
-    // Ablenker derselben Art: Gruppen ohne Spiegel- und Gleitspiegellinien haben nur eine Fähnchenfarbe,
-    // die übrigen zwei; so verrät die Farbe die Antwort nicht
+    // distractors of the same kind: groups without mirror and glide lines have only one flag colour, the others two; so
+    // the colour does not give away the answer
     const from = ROTATION_ONLY.includes(g) ? ROTATION_DISTRACTORS[g] : groupDistractors(g, 3, ROTATION_ONLY);
     const [x, y] = PATTERN_POINT[g];
     const og = PATTERN_SIZE[g] ?? 0.7;
@@ -436,45 +440,45 @@ export const PATTERN = {
       correct: [0],
       notes_: [null, ...from.map(noteGroup)],
       explanation: t(`Das Muster hat ${S(g)}: ${FEATURES[g]}.`, `The plane group of the pattern is ${S(g)}: ${FEATURES[g]}.`),
-      notes: 'diagramme', app: `${addr}&pe=1`,
+      notes: 'diagrams', app: `${addr}&pe=1`,
       source: t('Borchardt-Ott & Sowa (2018), Aufg. 10.1; Symmetrieelemente aus den Daten der App', 'Borchardt-Ott & Sowa (2018), Exercise 10.1; symmetry elements from the data of the app'),
     };
   },
 } satisfies Generator;
 
-// ------------------------------------------------------------------ Element an gegebener Lage → Koordinaten (Kap. 4)
-// Nach Borchardt-Ott, Aufg. 10.2 b, d, l: In einer rechteckigen Zelle liegt ein Symmetrieelement an
-// gegebener Stelle; gesucht sind die Koordinaten des Bildpunkts von (x, y) wie in den International Tables.
+// ------------------------------------------------------------------ element at a given position → coordinates (ch. 4)
+// After Borchardt-Ott, exercise 10.2 b, d, l: in a rectangular cell a symmetry element lies at a given place; sought
+// are the coordinates of the image point of (x, y) as in the International Tables.
 const BR: Record<number, string> = { 0: '0', 0.125: '⅛', 0.25: '¼', 0.375: '⅜', 0.5: '½', 0.75: '¾', 1: '1' };
 const br = (v: number) => BR[Math.round(v * 1000) / 1000] ?? String(v);
 const MX: Mat2 = [[-1, 0], [0, 1]];
 const MY: Mat2 = [[1, 0], [0, -1]];
 const TWO: Mat2 = [[-1, 0], [0, -1]];
-/** Elemente: Spiegellinie oder Gleitspiegellinie x = c bzw. y = c, Drehpunkt (p, q). */
+/** elements: mirror line or glide line x = c or y = c, rotation point (p, q). */
 export const ELEMENT_POSITIONS: Record<string, ElementPosition> = {
-  'm-x14': { art: 'm', axis: 'x', c: 0.25 },
-  'm-y14': { art: 'm', axis: 'y', c: 0.25 },
-  'g-x14': { art: 'g', axis: 'x', c: 0.25 },
-  'g-y14': { art: 'g', axis: 'y', c: 0.25 },
-  'g-x0': { art: 'g', axis: 'x', c: 0 },
-  'g-y0': { art: 'g', axis: 'y', c: 0 },
-  '2-1414': { art: '2', point: [0.25, 0.25] },
-  '2-140': { art: '2', point: [0.25, 0] },
-  '2-014': { art: '2', point: [0, 0.25] },
+  'm-x14': { kind: 'm', axis: 'x', c: 0.25 },
+  'm-y14': { kind: 'm', axis: 'y', c: 0.25 },
+  'g-x14': { kind: 'g', axis: 'x', c: 0.25 },
+  'g-y14': { kind: 'g', axis: 'y', c: 0.25 },
+  'g-x0': { kind: 'g', axis: 'x', c: 0 },
+  'g-y0': { kind: 'g', axis: 'y', c: 0 },
+  '2-1414': { kind: '2', point: [0.25, 0.25] },
+  '2-140': { kind: '2', point: [0.25, 0] },
+  '2-014': { kind: '2', point: [0, 0.25] },
 };
-/** Operation { R, t } zum Element. */
+/** operation { R, t } for the element. */
 export function elementOp(e: ElementPosition): Op {
-  if (e.art === '2') return { R: TWO, t: [2 * e.point[0], 2 * e.point[1]] };
-  const gl = e.art === 'g' ? 0.5 : 0;
+  if (e.kind === '2') return { R: TWO, t: [2 * e.point[0], 2 * e.point[1]] };
+  const gl = e.kind === 'g' ? 0.5 : 0;
   return e.axis === 'x' ? { R: MX, t: [2 * e.c, gl] } : { R: MY, t: [gl, 2 * e.c] };
 }
-/** Das Element in Worten, wie es in der Zelle liegt. */
+/** the element in words, as it lies in the cell. */
 export function elementText(e: ElementPosition) {
-  if (e.art === '2') return t(`ein 2-zähliger Drehpunkt bei (${br(e.point[0])},&nbsp;${br(e.point[1])})`, `a 2-fold rotation point at (${br(e.point[0])},&nbsp;${br(e.point[1])})`);
+  if (e.kind === '2') return t(`ein 2-zähliger Drehpunkt bei (${br(e.point[0])},&nbsp;${br(e.point[1])})`, `a 2-fold rotation point at (${br(e.point[0])},&nbsp;${br(e.point[1])})`);
   const line = `<i>${e.axis}</i> = ${br(e.c)}`;
-  return e.art === 'm' ? t(`eine Spiegellinie bei ${line}`, `a mirror line at ${line}`) : t(`eine Gleitspiegellinie bei ${line} mit der Gleitkomponente ${e.axis === 'x' ? '<i>b</i>' : '<i>a</i>'}/2`, `a glide line at ${line} with the glide component ${e.axis === 'x' ? '<i>b</i>' : '<i>a</i>'}/2`);
+  return e.kind === 'm' ? t(`eine Spiegellinie bei ${line}`, `a mirror line at ${line}`) : t(`eine Gleitspiegellinie bei ${line} mit der Gleitkomponente ${e.axis === 'x' ? '<i>b</i>' : '<i>a</i>'}/2`, `a glide line at ${line} with the glide component ${e.axis === 'x' ? '<i>b</i>' : '<i>a</i>'}/2`);
 }
-/** Koordinaten des Bildpunkts in der Schreibweise des Skripts, etwa x̄ + ½, y. */
+/** coordinates of the image point in the notation of the notes, e.g. x̄ + ½, y. */
 export function coordHTML(op: Op) {
   const line_ = (r: Vec2, t: number) => {
     const v = r[0] !== 0 ? 'x' : 'y'; const c = r[0] !== 0 ? r[0] : r[1];
@@ -484,32 +488,33 @@ export function coordHTML(op: Op) {
   return `${line_(op.R[0], op.t[0])}, ${line_(op.R[1], op.t[1])}`;
 }
 const ov = (v: string) => `<i><span class="ov">${v}</span></i>`;
-/** Das Element einer Operation in Worten (nur Spiegelung, Gleitspiegelung mit halber Translation und Drehung um 180°). */
+/** the element of an operation in words (only reflection, glide reflection with half a translation and rotation by
+ * 180°). */
 export function elementWord(op: Op) {
-  const a = art(op);
-  if (a.art === 'rot' && a.n === 2) return t(`die Drehung um 180° um den Punkt (${br(a.point[0])},&nbsp;${br(a.point[1])})`, `the rotation by 180° about the point (${br(a.point[0])},&nbsp;${br(a.point[1])})`);
-  if (a.art !== 'mirror' && a.art !== 'glide') return null;
+  const a = kind(op);
+  if (a.kind === 'rot' && a.n === 2) return t(`die Drehung um 180° um den Punkt (${br(a.point[0])},&nbsp;${br(a.point[1])})`, `the rotation by 180° about the point (${br(a.point[0])},&nbsp;${br(a.point[1])})`);
+  if (a.kind !== 'mirror' && a.kind !== 'glide') return null;
   const line = a.direction[0] === 0 ? `<i>x</i> = ${br(a.point[0])}` : `<i>y</i> = ${br(a.point[1])}`;
-  if (a.art === 'mirror') return t(`die Spiegelung an der Linie ${line}`, `the reflection in the line ${line}`);
+  if (a.kind === 'mirror') return t(`die Spiegelung an der Linie ${line}`, `the reflection in the line ${line}`);
   const w = a.direction[0] === 0 ? a.glide[1] : a.glide[0];
   if (Math.abs(Math.abs(w) - 0.5) > 1e-9) return null;
   return t(`die Gleitspiegelung an der Linie ${line} mit der Gleitkomponente ${a.direction[0] === 0 ? '<i>b</i>' : '<i>a</i>'}/2`, `the glide reflection in the line ${line} with the glide component ${a.direction[0] === 0 ? '<i>b</i>' : '<i>a</i>'}/2`);
 }
-/** Drei falsche Bildkoordinaten: Verschiebung nur einfach statt doppelt, Gleitanteil vertauscht, andere Operation. */
+/** three wrong image coordinates: shift only once instead of twice, glide part swapped, other operation. */
 export function coordDistractors(e: ElementPosition): Op[] {
   const op = elementOp(e);
   const cand: Op[] = [];
-  if (e.art === '2') {
+  if (e.kind === '2') {
     cand.push({ R: TWO, t: [op.t[0] / 2, op.t[1] / 2] });
     cand.push({ R: MX, t: [...op.t] }, { R: MY, t: [...op.t] });
   } else {
     const perp = e.axis === 'x' ? 0 : 1; const along = 1 - perp;
     const half: Vec2 = [...op.t]; half[perp] /= 2; cand.push({ R: op.R, t: half });
-    const swap: Vec2 = [...op.t]; swap[along] = e.art === 'g' ? 0 : 0.5; cand.push({ R: op.R, t: swap });
+    const swap: Vec2 = [...op.t]; swap[along] = e.kind === 'g' ? 0 : 0.5; cand.push({ R: op.R, t: swap });
     cand.push({ R: TWO, t: [...op.t] });
     const other: Vec2 = [op.t[0], op.t[1]]; other.reverse(); cand.push({ R: e.axis === 'x' ? MY : MX, t: other });
   }
-  // Reserve: alle Spiegelungen, Gleitspiegelungen und Drehungen mit Verschiebungen 0, ¼, ½
+  // reserve: all reflections, glide reflections and rotations with shifts 0, ¼, ½
   for (const R of [op.R, MX, MY, TWO]) for (const t0 of [0, 0.25, 0.5]) for (const t1 of [0, 0.25, 0.5]) cand.push({ R, t: [t0, t1] });
   const out: Op[] = [];
   for (const d of cand) {
@@ -527,29 +532,29 @@ export const COORDINATES = {
     const op = elementOp(e);
     const from = coordDistractors(e);
     let rule;
-    if (e.art === '2') rule = t(`Bei der Drehung um 180° um (<i>p</i>,&nbsp;<i>q</i>) wird <i>x</i> zu −<i>x</i> + 2<i>p</i> und <i>y</i> zu −<i>y</i> + 2<i>q</i>; der Drehpunkt liegt in der Mitte zwischen Punkt und Bild.`, `Under the rotation by 180° about (<i>p</i>,&nbsp;<i>q</i>), <i>x</i> becomes −<i>x</i> + 2<i>p</i> and <i>y</i> becomes −<i>y</i> + 2<i>q</i>; the rotation point lies halfway between point and image.`);
+    if (e.kind === '2') rule = t(`Bei der Drehung um 180° um (<i>p</i>,&nbsp;<i>q</i>) wird <i>x</i> zu −<i>x</i> + 2<i>p</i> und <i>y</i> zu −<i>y</i> + 2<i>q</i>; der Drehpunkt liegt in der Mitte zwischen Punkt und Bild.`, `Under the rotation by 180° about (<i>p</i>,&nbsp;<i>q</i>), <i>x</i> becomes −<i>x</i> + 2<i>p</i> and <i>y</i> becomes −<i>y</i> + 2<i>q</i>; the rotation point lies halfway between point and image.`);
     else {
       const [v, w] = e.axis === 'x' ? ['x', 'y'] : ['y', 'x'];
-      rule = t(`Bei der Spiegelung an der Linie <i>${v}</i> = <i>c</i> wird <i>${v}</i> zu −<i>${v}</i> + 2<i>c</i>; die Linie liegt in der Mitte zwischen Punkt und Bild.${e.art === 'g' ? ` Die Gleitkomponente verschiebt zusätzlich entlang der Linie: <i>${w}</i> wird zu <i>${w}</i> + ½.` : ''}`, `Under the reflection in the line <i>${v}</i> = <i>c</i>, <i>${v}</i> becomes −<i>${v}</i> + 2<i>c</i>; the line lies halfway between point and image.${e.art === 'g' ? ` The glide component additionally shifts along the line: <i>${w}</i> becomes <i>${w}</i> + ½.` : ''}`);
+      rule = t(`Bei der Spiegelung an der Linie <i>${v}</i> = <i>c</i> wird <i>${v}</i> zu −<i>${v}</i> + 2<i>c</i>; die Linie liegt in der Mitte zwischen Punkt und Bild.${e.kind === 'g' ? ` Die Gleitkomponente verschiebt zusätzlich entlang der Linie: <i>${w}</i> wird zu <i>${w}</i> + ½.` : ''}`, `Under the reflection in the line <i>${v}</i> = <i>c</i>, <i>${v}</i> becomes −<i>${v}</i> + 2<i>c</i>; the line lies halfway between point and image.${e.kind === 'g' ? ` The glide component additionally shifts along the line: <i>${w}</i> becomes <i>${w}</i> + ½.` : ''}`);
     }
     return {
       type: 'simple',
       learningGoal: t('eine Symmetrieoperation in der Schreibweise der International Tables lesen, etwa <i><span class="ov">x</span></i>&nbsp;+&nbsp;½, <i>y</i>', 'to read a symmetry operation in the notation of the International Tables, for example <i><span class="ov">x</span></i>&nbsp;+&nbsp;½, <i>y</i>'),
-      question: t(`In einer rechteckigen Zelle liegt ${elementText(e)}. Welche Koordinaten hat das Bild des Punktes (<i>x</i>,&nbsp;<i>y</i>) bei ${e.art === '2' ? 'der Drehung um 180° um diesen Punkt' : e.art === 'm' ? 'der Spiegelung an dieser Linie' : 'der Gleitspiegelung an dieser Linie'}?`, `In a rectangular cell there is ${elementText(e)}. What are the coordinates of the image of the point (<i>x</i>,&nbsp;<i>y</i>) under ${e.art === '2' ? 'the rotation by 180° about this point' : e.art === 'm' ? 'the reflection in this line' : 'the glide reflection in this line'}?`),
+      question: t(`In einer rechteckigen Zelle liegt ${elementText(e)}. Welche Koordinaten hat das Bild des Punktes (<i>x</i>,&nbsp;<i>y</i>) bei ${e.kind === '2' ? 'der Drehung um 180° um diesen Punkt' : e.kind === 'm' ? 'der Spiegelung an dieser Linie' : 'der Gleitspiegelung an dieser Linie'}?`, `In a rectangular cell there is ${elementText(e)}. What are the coordinates of the image of the point (<i>x</i>,&nbsp;<i>y</i>) under ${e.kind === '2' ? 'the rotation by 180° about this point' : e.kind === 'm' ? 'the reflection in this line' : 'the glide reflection in this line'}?`),
       answers: [op, ...from].map(coordHTML),
       correct: [0],
       notes_: [null, ...from.map((d) => t(`Das wäre ${elementWord(d)}.`, `That would be ${elementWord(d)}.`))],
       explanation: t(`${rule} Hier: ${coordHTML(op)}.`, `${rule} Here: ${coordHTML(op)}.`),
       notes: 'operations',
       source: t('Borchardt-Ott & Sowa (2018), Aufg. 10.2; Skript Abschn. 4.2', 'Borchardt-Ott & Sowa (2018), Exercise 10.2; Notes, sec. 4.2'),
-      checkRun: { art: 'coordinates', element: id },
+      checkRun: { kind: 'coordinates', element: id },
     };
   },
 } satisfies Generator;
 
-// ------------------------------------------------------------------ Gleitspiegellinien, die das Symbol nicht nennt (Kap. 4)
-// Borchardt-Ott S. 206; Skript Abschn. 4.5. Aus den Symmetrieelementen der App.
-const lineKinds = (g: string) => { const l = elements(group(g)).lines; return { m: l.some((x) => x.art === 'mirror'), g: l.some((x) => x.art === 'glide') }; };
+// ------------------------------------------------------------------ glide lines that the symbol does not name (ch. 4)
+// Borchardt-Ott p. 206; notes section 4.5. From the symmetry elements of the app.
+const lineKinds = (g: string) => { const l = elements(group(g)).lines; return { m: l.some((x) => x.kind === 'mirror'), g: l.some((x) => x.kind === 'glide') }; };
 export const WITH_GLIDES = ALL.filter((g) => !g.includes('g') && lineKinds(g).g);
 export const WITHOUT_GLIDES = ALL.filter((g) => !lineKinds(g).g);
 const PROXIMITY: Record<string, string[]> = { cm: ['pm', 'p2mm', 'p1'], c2mm: ['p2mm', 'pm', 'p2'], p4mm: ['p4', 'p2mm', 'pm'], p3m1: ['p3', 'p6', 'pm'], p31m: ['p3', 'p6', 'p2mm'], p6mm: ['p6', 'p3', 'p2mm'] };
@@ -572,10 +577,10 @@ export const UNNAMED_GLIDES = {
   },
 } satisfies Generator;
 
-// ------------------------------------------------------------------ Kommt es auf die Reihenfolge an? (Kap. 4)
-// Borchardt-Ott S. 264 ff. (abelsche Gruppen). Aus point-operations.ts.
+// ------------------------------------------------------------------ does the order matter? (ch. 4)
+// Borchardt-Ott p. 264 ff. (abelian groups). From point-operations.ts.
 const PG_ALL: PG[] = ['2mm', '4', '6', '3m', '4mm', '6mm'];
-/** Erstes Paar (A, B) mit A ∘ B ≠ B ∘ A oder null. */
+/** first pair (A, B) with A ∘ B ≠ B ∘ A, or null. */
 export function notCommuting(pg: PG): [number, number] | null {
   const n = OPERATIONS[pg].length;
   for (let a = 1; a < n; a++) for (let b = a + 1; b < n; b++) if (composeWith(pg, a, b) !== composeWith(pg, b, a)) return [a, b];
@@ -583,7 +588,7 @@ export function notCommuting(pg: PG): [number, number] | null {
 }
 const ABELIAN = PG_ALL.filter((pg) => !notCommuting(pg));
 const NON_ABELIAN = PG_ALL.filter((pg) => notCommuting(pg));
-/** @param pg nicht abelsch */
+/** @param pg not abelian */
 const counterexample = (pg: PG) => {
   const o = OPERATIONS[pg]; const [a, b] = (notCommuting(pg) as [number, number]);
   return t(`${o[b].html} ∘ ${o[a].html} = ${o[composeWith(pg, b, a)].html}, aber ${o[a].html} ∘ ${o[b].html} = ${o[composeWith(pg, a, b)].html}`, `${o[b].html} ∘ ${o[a].html} = ${o[composeWith(pg, b, a)].html}, but ${o[a].html} ∘ ${o[b].html} = ${o[composeWith(pg, a, b)].html}`);
@@ -594,7 +599,7 @@ export const SEQUENCE = {
   params: () => [...NON_ABELIAN.map((pg) => `yes:${pg}`), ...ABELIAN.map((pg) => `no:${pg}`)],
   make(param) {
     const [yes, pgText] = param.split(':');
-    const pg = (pgText as PG); // aus params()
+    const pg = (pgText as PG); // from params()
     const comes = yes === 'yes';
     const from = comes ? ABELIAN : NON_ABELIAN;
     return {
@@ -611,32 +616,31 @@ export const SEQUENCE = {
         : t(`${pgHTML(pg)} ist abelsch: ${reasonAbelian(pg)}. Die Gruppentafel ist symmetrisch zur Diagonalen.`, `${pgHTML(pg)} is Abelian: ${reasonAbelian(pg)}. The multiplication table is symmetric about the diagonal.`),
       notes: 'composition',
       source: t('Skript, Abschn. 4.4; Borchardt-Ott & Sowa (2018), Abschn. 11.4', 'Notes, sec. 4.4; Borchardt-Ott & Sowa (2018), sec. 11.4'),
-      checkRun: { art: 'order', pg, comes },
+      checkRun: { kind: 'order', pg, comes },
     };
   },
 } satisfies Generator;
 
-// ------------------------------------------------------------------ Antworten auf die Leitfragen → Ebenengruppe (Kap. 8)
-// Ein Muster ist nur durch die Antworten auf die Leitfragen beschrieben, die das Flussdiagramm (src/determine.ts)
-// auf dem Weg zu seiner Gruppe stellt; gesucht ist die Gruppe. Die Antworten jeder Gruppe kommen aus ihren
-// Symmetrieelementen (src/symmetry.ts), wie in tests/determine.test.ts. Ablenker: die Gruppen, deren eigene
-// Antworten auf diese Fragen am wenigsten abweichen, zuerst die mit gleicher höchster Zähligkeit, dann aus demselben
-// Kristallsystem, dann die mit bzw. ohne Drehpunkte wie die Gruppe; der Hinweis nennt
-// die erste Leitfrage, die sie anders beantworten.
-/** Antworten der Ebenengruppe auf die Leitfragen. */
+// ------------------------------------------------------------------ answers to the key questions → plane group (ch. 8)
+// A pattern is described only by the answers to the key questions that the flowchart (src/determine.ts) asks on the way
+// to its group; sought is the group. The answers of each group come from its symmetry elements (src/symmetry.ts), as in
+// tests/determine.test.ts. Distractors: the groups whose own answers to these questions deviate least, first those with
+// the same highest order, then of the same crystal system, then those with or without rotation points like the group;
+// the hint names the first key question that they answer differently.
+/** answers of the plane group to the key questions. */
 export function keyAnswers(symbol: string): { n: string, m: boolean, g: boolean, notOn: boolean, on: boolean } {
   const e = elements(group(symbol));
-  const mirror = e.lines.filter((l) => l.art === 'mirror');
+  const mirror = e.lines.filter((l) => l.kind === 'mirror');
   const onMirror = (p: Vec2) => mirror.some((l) => Math.abs((p[0] - l.point[0]) * l.direction[1] - (p[1] - l.point[1]) * l.direction[0]) < 1e-6);
   return {
     n: String(Math.max(1, ...e.rotationPoints.map((d) => d.n))),
     m: mirror.length > 0,
-    g: e.lines.some((l) => l.art === 'glide'), // eine Gleitung auf einer Spiegellinie führt elemente() als Spiegellinie
+    g: e.lines.some((l) => l.kind === 'glide'), // elements() lists a glide on a mirror line as a mirror line
     notOn: e.rotationPoints.some((d) => !onMirror(d.point)),
     on: e.rotationPoints.some((d) => onMirror(d.point)),
   };
 }
-/** Weg einer Gruppe durch das Diagramm: die gestellten Fragen in Reihenfolge. */
+/** way of a group through the diagram: the questions asked in order. */
 export function keyPath(symbol: string): KeyQuestion[] {
   const a = keyAnswers(symbol);
   const way: KeyQuestion[] = [];
@@ -647,7 +651,7 @@ export function keyPath(symbol: string): KeyQuestion[] {
   }
   return way;
 }
-/** Beobachtung als Satz. */
+/** Observation as a sentence. */
 function observation(f: KeyQuestion, w: string | boolean) {
   switch (f) {
     case 'n': return w === '1' ? t('Es gibt keinen Drehpunkt.', 'There is no rotation point.') : t(`Der Drehpunkt höchster Zähligkeit ist ${w}-zählig.`, `The rotation point of highest order is ${w}-fold.`);
@@ -667,7 +671,7 @@ export const KEY_QUESTIONS_GEN = {
     const from = ALL.filter((x) => x !== g)
       .map((x) => {
         const b = keyAnswers(x);
-        // Rang: gleiche höchste Zähligkeit, gleiches Kristallsystem, Drehpunkte ja/nein wie die Gruppe
+        // rank: same highest order, same crystal system, rotation points yes/no like the group
         const r = (b.n === a.n ? 0 : 4) + (planeGroup(x).system === planeGroup(g).system ? 0 : 2) + ((b.n === '1') === (a.n === '1') ? 0 : 1);
         return { x, r, d: differing(x).length, i: ALL.indexOf(x) };
       })

@@ -1,9 +1,9 @@
-// Steuerung der App: Zustand, Bedienelemente, Zeichnen der Tafeln, Kenndaten.
+// Control of the app: state, controls, drawing of the panels, key data.
 
-// Schriften für den Bildexport: Der Build setzt die Adresse der gebauten Datei ein
+// Fonts for the image export: the build inserts the address of the built file
 import { initLanguage, searchWithoutLanguage, t } from 'crystallography-shared/js/language.ts';
 import sans400 from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
-import sans400kursiv from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
+import sans400italic from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import sans600 from 'crystallography-shared/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
 import serif500 from 'crystallography-shared/fonts/source-serif-4-latin-500-normal.woff2?url';
 import { initHelp, setTip } from 'crystallography-shared/js/help.ts';
@@ -35,39 +35,39 @@ import type { Group } from './symmetry.ts';
 import type { ToggleField } from './state.ts';
 import type { ElementSpec } from './derivation-text.ts';
 
-initLanguage(); // vor allem, was Texte der Seite liest oder setzt
+initLanguage(); // before everything that reads or sets texts of the page
 
-// Elemente der Seite (index.html) über die geprüften Helfer aus packages/shared/js/page.ts
-// ($, eingabe, knopf, element, elemente, grafik)
+// Elements of the page (index.html) through the checked helpers from packages/shared/js/page.ts ($, input_, button,
+// element, elements, graphic)
 const REPO = 'https://github.com/symcrys/plane-groups';
-// Touch nach dem zuletzt benutzten Gerät (`data-zeiger` aus help.ts, Leitfaden 5.2), vor der ersten Eingabe nach der Media Query
+// Touch by the device used last (`data-pointer` from help.ts, guide 5.2), before the first input by the media query
 const coarseMq = window.matchMedia('(pointer: coarse)');
 const coarse = { get matches() { const g = document.documentElement.dataset.pointer; return g ? g === 'touch' : coarseMq.matches; } };
 
-// ------------------------------------------------------------------ Zustand
+// ------------------------------------------------------------------ state
 const STORAGE = 'plane-groups-appState';
 let stored: unknown = null;
-try { stored = JSON.parse(localStorage.getItem(STORAGE) || 'null'); } catch { /* ohne Speicher weiter */ }
-// Speicher und Link durch dieselben Prüfungen (state.ts, Leitfaden Abschn. 5.2)
+try { stored = JSON.parse(localStorage.getItem(STORAGE) || 'null'); } catch { /* go on without storage */ }
+// Storage and link through the same checks (state.ts, shared guide §5.2)
 const z = fromStorage(stored);
-if (location.hash.length > 1) applyHash(z, location.hash); // Link hat Vorrang
+if (location.hash.length > 1) applyHash(z, location.hash); // the link takes precedence
 
 let lastHash = '';
 let hashActive = location.hash.length > 1;
 let basisHash: string | null = null;
 function store_() {
-  try { localStorage.setItem(STORAGE, JSON.stringify(storageState(z))); } catch { /* ignorieren */ }
+  try { localStorage.setItem(STORAGE, JSON.stringify(storageState(z))); } catch { /* ignore */ }
   try {
     const h = hashOf(z);
     if (basisHash === null) basisHash = h;
-    if (!hashActive && h === basisHash) return; // ohne Hash geöffnet: erst eine Änderung schreibt ihn
+    if (!hashActive && h === basisHash) return; // opened without hash: only a change writes it
     hashActive = true;
     if (h !== lastHash) { lastHash = h; history.replaceState(null, '', location.pathname + location.search + h); }
-  } catch { /* z. B. in eingebetteten Vorschauen */ }
+  } catch { /* e.g. in embedded previews */ }
 }
 window.addEventListener('hashchange', () => { if (location.hash !== lastHash) location.reload(); });
 
-// ------------------------------------------------------------------ Farben
+// ------------------------------------------------------------------ colours
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 const colors = (): Colors => ({
   paper: css('paper'), ink: css('ink'), muted: css('muted'), line: css('line'), accent: css('accent'), accent2: css('accent2'),
@@ -75,9 +75,9 @@ const colors = (): Colors => ({
   fc3: css('fc3'), fc4: css('fc4'),
 });
 
-// ------------------------------------------------------------------ Bildexport (immer hell)
+// ------------------------------------------------------------------ image export (always light)
 let lightEl: HTMLSpanElement | null = null;
-/** Farben des hellen Modus, auch wenn die Seite dunkel ist (Bildexport immer hell, wie in der Stereo-App). */
+/** Colours of light mode even if the page is dark (image export always light, as in the stereo app). */
 function lightColors(): Colors {
   if (!lightEl || !lightEl.isConnected) {
     lightEl = document.createElement('span');
@@ -92,7 +92,7 @@ function lightColors(): Colors {
     upper: g('upper'), crystal: g('crystal'), dir: [g('dir1'), g('dir2'), g('dir3')], fc3: g('fc3'), fc4: g('fc4'),
   };
 }
-/** Tafel A oder B als eigenständiges SVG in den hellen Farben. */
+/** Panel A or B as a standalone SVG in the light colours. */
 function imageSVG(panel: string) {
   const f = lightColors();
   let content;
@@ -100,17 +100,17 @@ function imageSVG(panel: string) {
   else content = panel === 'a' ? panelA(z.group, z, f, { phase }).svg : panelB(z.group, z, f).svg;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520" width="520" height="520">${content}</svg>`;
 }
-/** Dateiname ohne Endung, z. B. p4gm-symmetriegeruest oder struktur-graphen-muster. */
+/** File name without extension, e.g. p4gm-symmetriegeruest or struktur-graphen-muster. */
 function imageName(panel: string) {
   const was = z.mode === 'structure' ? `structure-${z.structure.preset && likePreset(z.structure) ? z.structure.preset : 'custom'}` : z.mode === 'design' ? `design-${z.design.group}` : z.group;
   const part = panel === 'b' ? 'pattern' : z.mode === 'structure' ? 'structure' : z.mode === 'design' ? 'design' : 'symmetryFramework';
   return `${was}-${part}`;
 }
-/** Schriften als data:-URLs, damit sie im gerasterten SVG wirken (ein Bild lädt keine fremden Dateien). */
+/** Fonts as data: URLs, so that they take effect in the rasterised SVG (an image loads no foreign files). */
 let fontCss: Promise<string> | null = null;
 function embeddedFonts(): Promise<string> {
   if (!fontCss) {
-    const files = [['IBM Plex Sans', '400', 'normal', sans400], ['IBM Plex Sans', '400', 'italic', sans400kursiv],
+    const files = [['IBM Plex Sans', '400', 'normal', sans400], ['IBM Plex Sans', '400', 'italic', sans400italic],
       ['IBM Plex Sans', '600', 'normal', sans600], ['Source Serif 4', '500', 'normal', serif500]];
     fontCss = Promise.all(files.map(async ([fam, w, st, file]) => {
       const answer = await fetch(file);
@@ -119,7 +119,7 @@ function embeddedFonts(): Promise<string> {
       const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
       return `@font-face{font-family:'${fam}';font-style:${st};font-weight:${w};src:url(${url}) format('woff2');}`;
     })).then((x) => x.join('')).catch(() => {
-      // ohne Schriften weiter (Ersatzschriften), beim nächsten Export neuer Versuch
+      // continue without fonts (fallback fonts), a new attempt at the next export
       fontCss = null;
       return '';
     });
@@ -127,7 +127,7 @@ function embeddedFonts(): Promise<string> {
   return fontCss;
 }
 /**
- * SVG-Text als PNG (2048 px). Den Text vor dem ersten await erzeugen, damit das Bild die Ansicht beim Klick zeigt.
+ * SVG text as PNG (2048 px). Create the text before the first await, so that the image shows the view at the click.
  */
 async function imagePNG(svgText: string): Promise<Blob> {
   const px = 2048;
@@ -140,7 +140,8 @@ async function imagePNG(svgText: string): Promise<Blob> {
   (cv.getContext('2d') as CanvasRenderingContext2D).drawImage(img, 0, 0, px, px);
   return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error(t('PNG fehlgeschlagen', 'PNG failed')))), 'image/png'));
 }
-/** Export je Tafel als ein Knopf mit Menü (packages/shared/js/page.ts, Leitfaden Abschn. 4). Das Bild entsteht beim Klick, damit es die Ansicht dann zeigt. */
+/** Export per panel as one button with a menu (packages/shared/js/page.ts, shared guide §4). The image is made on the
+ * click, so that it shows the view at that moment. */
 function exportButtons() {
   for (const panel of ['a', 'b']) {
     exportMenu(button(`export-${panel}`), [
@@ -151,7 +152,7 @@ function exportButtons() {
   }
 }
 
-// ------------------------------------------------------------------ Gruppenwahl
+// ------------------------------------------------------------------ choice of group
 function buildSelection() {
   const systems = [...new Set(PLANE_GROUPS.map((g) => g.system))];
   $('picker').innerHTML = systems.map((sys) => t(`<div class="sysrow"><span class="sys">${SYSTEMS[sys].name}</span><div class="btns">${
@@ -164,22 +165,22 @@ function syncSelection() {
   elements('#picker .pgb').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === z.group)));
 }
 
-// ------------------------------------------------------------------ Bedienelemente abgleichen
+// ------------------------------------------------------------------ synchronise the controls
 const systemNow = () => planeGroup(z.group).system;
-/** „Herkunft der Elemente“ wirkt: gewählt und mit Symmetrieelementen (ohne diese ruht es, bleibt aber gewählt). */
+/** “Origin of the elements” is in effect: chosen and with symmetry elements (without them it rests but stays chosen). */
 const derivationActive = () => z.derivation && z.elements;
-/** Grund, wenn Füllen und Zoom ruhen (erklaerend in drawing.ts). */
+/** Reason if fill and zoom rest (calm in drawing.ts). */
 const WHILE_EXPLAINING = t('solange „Schritt für Schritt“, der Aufbau oder „Herkunft der Elemente“ aktiv ist', 'while “Step by step”, the build-up or “Origin of the elements” is active');
 /**
- * Erklärungen in Tafel A (#162, Leitfaden Abschn. 5.1): Auswahl „Schritt für Schritt“, „Aufbau aus Erzeugenden“ oder
- * „Herkunft der Elemente“ im Kopf, höchstens eine (Thomas, 13.11.2026), die Leiste unter der Zeichnung. Eine gewählte
- * Erklärung, die gerade nicht wirken kann, bleibt gewählt und ruht; die Leiste nennt den Grund (Leitfaden Abschn. 5.2).
+ * Explanations in panel A (#162, shared guide §5.1): choice of “step by step”, “build-up from generators” or “origin
+ * of the elements” in the header, at most one (Thomas, 13.11.2026), the bar below the drawing. A chosen explanation
+ * that cannot take effect at the moment stays chosen and rests; the bar names the reason (shared guide §5.2).
  */
 function syncExplanation() {
   const g = groupOf(z.group);
   const maxS = derivation(g).maxDepth;
   if (z.buildUp > maxS) z.buildUp = maxS;
-  const nSteps = g.ordering + 1; // N Operationen der ITA-Liste, dann die Gittertranslationen
+  const nSteps = g.order + 1; // N operations of the ITA list, then the lattice translations
   if (z.step > nSteps) z.step = nSteps;
   const stepReason = !z.object ? t('nur mit „Objekt in allgemeiner Lage“', 'only with “Object in general position”') : '';
   const buildUpReason = !z.elements ? t('nur mit „Symmetrieelemente“', 'only with “Symmetry elements”') : maxS === 0 ? t('p1 hat ausser den Translationen keine Symmetrieelemente', 'p1 has no symmetry elements other than the translations') : '';
@@ -188,11 +189,11 @@ function syncExplanation() {
   ks.setAttribute('aria-pressed', String(z.step > 0));
   ka.setAttribute('aria-pressed', String(z.buildUp > 0));
   kh.setAttribute('aria-pressed', String(z.derivation));
-  // gesperrt, solange nicht wählbar; eine gewählte bleibt frei, damit man sie abwählen kann
+  // locked while not selectable; a chosen one stays free so that it can be deselected
   ks.disabled = !z.object && z.step === 0;
   ka.disabled = buildUpReason !== '' && z.buildUp === 0;
   kh.disabled = derivationReason !== '' && !z.derivation;
-  // Leiste: Stand der gewählten Erklärung oder der Grund, warum sie ruht
+  // bar: state of the chosen explanation or the reason why it rests
   const bar_ = $('explain-bar');
   const active = z.mode === 'group' && (z.step > 0 || z.buildUp > 0 || z.derivation);
   bar_.hidden = !active;
@@ -201,7 +202,7 @@ function syncExplanation() {
   const isDerivation = z.derivation;
   const reason = isDerivation ? derivationReason : isStep ? stepReason : buildUpReason;
   const name = isDerivation ? t('Herkunft der Elemente', 'Origin of the elements') : isStep ? t('Schritt für Schritt', 'Step by step') : t('Aufbau aus Erzeugenden', 'Build from generators');
-  // „Herkunft der Elemente“: Hinweis bzw. das gewählte Element, Abspielen wiederholt seinen Ablauf (Wahl Thomas)
+  // “Origin of the elements”: note or the chosen element, play repeats its sequence (choice of Thomas)
   button('explain-back').hidden = isDerivation;
   button('explain-forward').hidden = isDerivation;
   button('explain-play').hidden = !isStep && !isDerivation;
@@ -218,10 +219,10 @@ function syncExplanation() {
   } else snapshot = t(`Schritt <b>${z.buildUp}</b> von ${maxS}<span class="explain-was">: ${z.buildUp === 1 ? 'die Erzeugenden' : 'neue Elemente hervorgehoben'}</span>`, `Step <b>${z.buildUp}</b> of ${maxS}<span class="explain-was">: ${z.buildUp === 1 ? 'the generators' : 'new elements highlighted'}</span>`);
   $('explain-snapshot').innerHTML = snapshot;
   if (isDerivation) { button('explain-play').disabled = !!reason || !z.explain; return; }
-  const ende = isStep ? nSteps : maxS;
+  const end = isStep ? nSteps : maxS;
   const level = isStep ? z.step : z.buildUp;
   button('explain-back').disabled = !!reason || level <= 1;
-  button('explain-forward').disabled = !!reason || level >= ende;
+  button('explain-forward').disabled = !!reason || level >= end;
   button('explain-play').disabled = !!reason;
 }
 
@@ -230,7 +231,7 @@ function syncControls() {
   input_('opt-object').checked = z.object;
   input_('opt-au').checked = z.au;
   input_('opt-cells').checked = z.cells === 2;
-  // Einrasten: Schalter in Tafel A für alle Modi (#130); in „Ebenengruppen“ ruht er ohne Objekt (Grund in der Legende)
+  // Snapping: switch in panel A for all modes (#130); in “plane groups” it rests without object (reason in the legend)
   $('tool-snap').setAttribute('aria-pressed', String(z.snap));
   button('tool-snap').disabled = z.mode === 'group' && !z.object;
   input_('opt-orbit').checked = z.orbit;
@@ -240,11 +241,11 @@ function syncControls() {
   input_('v-colors').checked = z.colors;
   syncExplanation();
   document.body.classList.toggle('derivation', derivationActive());
-  // Erklärungen (Schritt für Schritt, Aufbau, Herkunft der Elemente): der Zoom von Tafel A ruht und kommt beim
-  // Verlassen zurück
+  // Explanations (step by step, build-up, origin of the elements): the zoom of panel A rests and comes back on leaving
   const calm = zoomIdle();
   zoom?.reconcile();
-  // Füllen: wirkt, wo es eine Gruppe gibt; in „Gitter und Basis“ die bestimmte, ohne Basis also keine, im Entwurf die gewählte
+  // Fill: takes effect where there is a group; in “lattice and basis” the determined one, thus none without basis, in
+  // the design the chosen one
   const determined = z.mode !== 'group' ? sUI.determined() : null;
   const fillReason = z.mode !== 'group' ? (determined ? '' : t('nur mit bestimmter Ebenengruppe (die Basis ist leer)', 'only with a determined plane group (the basis is empty)')) : calm ? t(`ruht, ${WHILE_EXPLAINING}`, `paused ${WHILE_EXPLAINING}`) : '';
   input_('opt-fill').checked = z.aeFill;
@@ -253,7 +254,7 @@ function syncControls() {
   input_('v-pattern-el').checked = z.patternElements;
   input_('v-wallpaper').checked = z.wallpaper;
   input_('v-pattern-el').disabled = z.wallpaper;
-  // Objekt
+  // object
   const p = z.point.map(mod1);
   for (const [k, i] of ([['x', 0], ['y', 1]] as [string, number][])) {
     input_(`obj-${k}`).value = String(p[i]);
@@ -265,7 +266,7 @@ function syncControls() {
   $('obj-size-out').textContent = `${decimal(z.objectSize, 2)} ×`;
   $('obj-why').textContent = z.object ? '' : t('Nur mit „Objekt in allgemeiner Lage“.', 'Only with “Object in general position”.');
   button('reset-object').disabled = !z.object;
-  // Gitter: die freien Parameter des Systems, im Bereich GITTER_BEREICH
+  // Lattice: the free parameters of the system, in the range LATTICE_RANGE
   const sys = systemNow();
   const latticeP = z.lattice[sys];
   for (const k of (['ba', 'gamma'] as ('ba' | 'gamma')[])) {
@@ -275,30 +276,30 @@ function syncControls() {
     input_(`lat-${k}`).disabled = !FREE[sys].includes(k);
     $(`lat-${k}-out`).textContent = k === 'ba' ? decimal(latticeP.ba, 2) : `${decimal(latticeP.gamma, 1)}°`;
   }
-  // unter gesperrten Reglern nur der Grund in einem Halbsatz, die Erklärung im ⓘ (Leitfaden Abschn. 5.2, #162)
+  // below locked sliders only the reason in a half sentence, the explanation in the ⓘ (shared guide §5.2, #162)
   $('lat-why').innerHTML = LATTICE_FIXED[sys];
   button('reset-lattice').disabled = FREE[sys].length === 0;
 }
 
-// ------------------------------------------------------------------ Zeichnen
+// ------------------------------------------------------------------ drawing
 let viewA: View | null = null;
-/** Massstab des Objekts in Tafel A (tafelA, objektMassstab), für den Treffer beim Ziehen. */
+/** Scale of the object in panel A (panelA, objectScale), for the hit when dragging. */
 let scaleObjectA = 1;
-/** Zoom von Tafel A ruht: in „Ebenengruppen“ während einer Erklärung (erklaerend in drawing.ts). */
+/** Zoom of panel A rests: in “plane groups” during an explanation (calm in drawing.ts). */
 const zoomIdle = () => z.mode === 'group' && explaining(z);
-/** Ansicht von Tafel A, die beim Ziehen des Objekts stehen bleibt, bis man loslässt. */
+/** View of panel A that stays put while dragging the object until you let go. */
 let fixedA: View | null = null;
-/** Tafel A der Gruppe; Mitte des Ausschnitts aus z.ausschnitt, sonst das Objekt. */
+/** Panel A of the group; centre of the section from z.viewport, otherwise the object. */
 function panelANow(f: Colors) {
   const a = panelA(z.group, z, f, { phase, centre: z.viewport.group, fixed: drag ? fixedA : null });
   scaleObjectA = a.scaleObject;
   return a;
 }
-/** Zoom und Verschieben der Tafeln (zoom.ts), eingerichtet in init(). */
+/** Zoom and pan of the panels (zoom.ts), set up in init(). */
 let zoom: ReturnType<typeof setUpZoom> | null = null;
-/** Breite / Höhe des Felds von Tafel B: im Vollbild und vergrössert nicht quadratisch, das Muster füllt es. */
+/** Width / height of the field of panel B: not square in full screen and enlarged, the pattern fills it. */
 let fieldB = 1;
-const sUI = structureUI({ z, colors: colors, update: () => update(), svgPunkt: (e) => svgPunkt(e), coarse, fieldB: () => fieldB });
+const sUI = structureUI({ z, colors: colors, update: () => update(), svgPoint: (e) => svgPoint(e), coarse, fieldB: () => fieldB });
 new ResizeObserver(([entry]) => {
   const { width, height } = entry.contentRect;
   if (!width || !height) return;
@@ -307,7 +308,7 @@ new ResizeObserver(([entry]) => {
 }).observe(graphic('image-b'));
 let explanation: Explanation | null = null;
 let phase = 3;
-/** Name von Tafel A je Modus, mit der Bedienung über die Tastatur (zoom.ts). */
+/** Name of panel A per mode, with the operation by keyboard (zoom.ts). */
 const NAME_A = { group: t('Symmetriegerüst der Elementarzelle', 'Symmetry diagram of the unit cell'), structure: t('Struktur: gegebene und konventionelle Zelle', 'Structure: given and conventional cell'), design: t('Entwurf in der Elementarzelle', 'Design in the unit cell') };
 function draw() {
   graphic('image-a').setAttribute('aria-label', t(`${NAME_A[z.mode]}; mit Zoom verschieben die Pfeiltasten den Ausschnitt, + und − zoomen`, `${NAME_A[z.mode]}; when zoomed, the arrow keys move the view, + and − zoom`));
@@ -316,8 +317,8 @@ function draw() {
   const a = panelANow(f);
   viewA = a.view;
   explanation = a.explanation;
-  // unbekanntes Element (z. B. aus einem alten Link): verwerfen und die Bedienung neu abgleichen, die es
-  // sonst noch als laufende Erklärung zählt (Füllen und Zoom ruhen)
+  // unknown element (e.g. from an old link): discard and synchronise the controls again, which would otherwise still
+  // count it as a running explanation (fill and zoom rest)
   if (z.explain && derivationActive() && !explanation) { z.explain = null; update(); }
   graphic('image-a').innerHTML = a.svg;
   const b = panelB(z.group, z, f, { field: fieldB });
@@ -337,7 +338,7 @@ function legend(f: Colors) {
   if (z.elements) {
     const orders = [...new Set(el.rotationPoints.map((d) => d.n))].sort();
     for (const n of orders) items.push(t(`<span class="lg"><svg class="sym-icon" width="22" height="22" viewBox="0 0 22 22">${rotSymbol(n, [11, 11], color(1), f.paper)}</svg>${n}-zähliger Drehpunkt</span>`, `<span class="lg"><svg class="sym-icon" width="22" height="22" viewBox="0 0 22 22">${rotSymbol(n, [11, 11], color(1), f.paper)}</svg>${n}-fold rotation point</span>`));
-    const kinds = new Set(el.lines.map((l) => l.art));
+    const kinds = new Set(el.lines.map((l) => l.kind));
     const line = (dash: boolean) => `<svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.ink}" stroke-width="${dash ? 2 : 2.8}" ${dash ? 'stroke-dasharray="6 4"' : 'stroke-linecap="round"'}/></svg>`;
     if (kinds.has('mirror')) items.push(t(`<span class="lg">${line(false)}Spiegellinie</span>`, `<span class="lg">${line(false)}mirror line</span>`));
     if (kinds.has('glide')) items.push(t(`<span class="lg">${line(true)}Gleitspiegellinie</span>`, `<span class="lg">${line(true)}glide line</span>`));
@@ -358,7 +359,7 @@ function legend(f: Colors) {
   if (stepActs(z)) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>aktuelle Operation; (n): Nummer in der Liste der Symmetrieoperationen</span>`, `<span class="lg"><i class="sw" style="background:${f.accent}"></i>current operation; (n): number in the list of symmetry operations</span>`));
   if (z.aeParts?.length) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.45"></i>gewählte Bedingungen erfüllt</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.45"></i>selected conditions fulfilled</span>`));
   if (z.elements && z.buildUp > 0) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.5"></i>neu in Schritt ${z.buildUp}</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.5"></i>new in step ${z.buildUp}</span>`));
-  if (explanation?.art === 'copy') {
+  if (explanation?.kind === 'copy') {
     items.push(t(`<span class="lg"><i class="sw" style="background:${f.fc3}"></i>V, Vorbild</span>`, `<span class="lg"><i class="sw" style="background:${f.fc3}"></i>V, model</span>`));
     items.push(t(`<span class="lg"><i class="sw" style="background:${f.fc4}"></i>t, Gittertranslation</span>`, `<span class="lg"><i class="sw" style="background:${f.fc4}"></i>t, lattice translation</span>`));
     items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>Element von C</span>`, `<span class="lg"><i class="sw" style="background:${f.accent}"></i>element of C</span>`));
@@ -367,24 +368,25 @@ function legend(f: Colors) {
     items.push(`<span class="lg"><i class="sw" style="background:${f.fc4}"></i>${explanation.generators ? 'C' : t('A, dann', 'A, then')}</span>`);
     items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>Element von C</span>`, `<span class="lg"><i class="sw" style="background:${f.accent}"></i>element of C</span>`));
   }
-  // dass Füllen und Zoom ruhen, zeigen die gesperrten Knöpfe; den Grund für „Füllen“ nennt die Seitenleiste
+  // the locked buttons show that fill and zoom rest; the side bar names the reason for “fill”
   if (!z.object) items.push(t(`<span class="lg hint">Einrasten${z.step > 0 ? '' : ' und „Schritt für Schritt“'} nur mit „Objekt in allgemeiner Lage“</span>`, `<span class="lg hint">Snapping${z.step > 0 ? '' : ' and “Step by step”'} only with “Object in general position”</span>`));
-  // Grund gesperrter Erklärungen, die nicht gewählt sind (gewählte nennen ihn in der Leiste; Leitfaden Abschn. 5.2)
+  // reason of locked explanations that are not chosen (chosen ones name it in the bar; shared guide §5.2)
   if (!z.elements) {
     const locked = [z.buildUp > 0 ? '' : t('„Aufbau aus Erzeugenden“', '“Build from generators”'), z.derivation ? '' : t('„Herkunft der Elemente“', '“Origin of the elements”')].filter(Boolean);
     if (locked.length) items.push(t(`<span class="lg hint">${locked.join(' und ')} nur mit „Symmetrieelemente“</span>`, `<span class="lg hint">${locked.join(' and ')} only with “Symmetry elements”</span>`));
   }
   else if (derivation(groupOf(z.group)).maxDepth === 0 && z.buildUp === 0) items.push(t('<span class="lg hint">„Aufbau aus Erzeugenden“: p1 hat ausser den Translationen keine Symmetrieelemente</span>', '<span class="lg hint">“Build from generators”: p1 has no symmetry elements other than the translations</span>'));
-  // bei „Herkunft der Elemente“ sagt die Leiste unter der Zeichnung, was ein Klick tut
+  // with “origin of the elements” the bar below the drawing says what a click does
   if (!derivationActive() && z.object) items.push(t(`<span class="lg hint"><span class="only-fine">Objekt ziehen oder Stelle anklicken</span><span class="only-coarse">Objekt ziehen oder Stelle antippen</span></span>`, `<span class="lg hint"><span class="only-fine">Drag the object or click a position</span><span class="only-coarse">Drag the object or tap a position</span></span>`));
   $('legend').innerHTML = items.join('');
 }
 
-// ------------------------------------------------------------------ Kenndaten
+// ------------------------------------------------------------------ key data
 
-/** Ursprung als HTML: Text aus URSPRUNG (die Symbole m und g nach einem Leerzeichen kursiv, nicht das g in „beliebig“) oder Lage. */
+/** Origin as HTML: text from ORIGIN (the symbols m and g italic after a space, not the g in an ordinary word) or
+ * position. */
 const originHTML = (u: string) => (ORIGIN[u] ? ORIGIN[u].replace(/ ([mg])\b/g, ' <i>$1</i>') : `${t('auf', 'on')} ${posHTML(u)}`);
-/** Bedingungen der asymmetrischen Einheit als Knöpfe: Tafel A zeigt, wo sie erfüllt sind. */
+/** Conditions of the asymmetric unit as buttons: panel A shows where they are fulfilled. */
 function aeConditions(g: Group) {
   const parts = g.aeConditions.map((b) => b.text);
   const choice = z.aeParts ?? [];
@@ -397,15 +399,15 @@ function aeConditions(g: Group) {
   return `<span class="auParts">${buttons}</span><span class="note auNote">${note_}${choice.length ? t(' <button type="button" class="linkbtn" data-au-part-clear data-tip="Auswahl der Bedingungen aufheben.">keine</button>', ' <button type="button" class="linkbtn" data-au-part-clear data-tip="Clear the selected conditions.">none</button>') : ''}</span>`;
 }
 
-/** Wohin der Fokus in den Kenndaten geht, wenn der gemerkte Knopf nach dem Neuzeichnen fehlt. */
+/** Where the focus goes in the key data if the remembered button is missing after redrawing. */
 const FOCUS_FALLBACK: Record<string, string[]> = {
   'data-au-part-clear': ['#content [data-au-part]'], 'data-explain': ['#content [data-explain-close]'],
-  // am Telefon kann Tafel A mit dem Menü „Erklärung“ verborgen sein
+  // on the phone panel A can be hidden with the menu “Explanation”
   'data-explain-close': ['#explain-derivation', '#m-explanation > summary', '#content [data-explain]'],
 };
 /**
- * Fokus in den Kenndaten merken (über die Daten-Attribute des Knopfs), damit er ein Neuzeichnen übersteht: Selektoren
- * des Knopfs und seines Ersatzes.
+ * Remember the focus in the key data (via the data attributes of the button) so that it survives a redraw: selectors
+ * of the button and of its replacement.
  */
 function rememberFocus(): string[] {
   const a = document.activeElement;
@@ -422,7 +424,7 @@ function keyData() {
   const pg = pointGroup(g);
   const l = pos(g, z.point);
   const centred = g.centr.length > 1;
-  // Lage des Objekts
+  // position of the object
   const p = l.point;
   const coord = coordText(p);
   const fg = ['keiner', 'einer', 'zwei'][l.degreesOfFreedom];
@@ -431,32 +433,32 @@ function keyData() {
       <p>Keine Operation ausser der Identität hält das Objekt fest (Lagesymmetrie 1). Deshalb erscheint es ${l.multiplicity}-mal je Elementarzelle, so oft wie die Gruppe Operationen je Zelle hat.</p></div>`, `<div class="posBox"><strong>General position ${g.wyckoff[0].n}<span class="wy">${l.letter}</span></strong>, object at ${coord}
       <p>No operation other than the identity leaves the object in place (site symmetry 1). That is why it appears ${l.multiplicity} times per unit cell, as often as the group has operations per cell.</p></div>`)
     : t(`<div class="posBox"><strong>Spezielle Lage ${l.multiplicity}<span class="wy">${l.letter}</span>, Lagesymmetrie ${posHTML(l.symbol)}</strong>, Objekt bei ${coord}
-      <p>Das Objekt liegt auf einem Symmetrieelement. ${g.ordering / l.multiplicity} der ${g.ordering} Operationen je Zelle halten es fest; deshalb fallen je ${g.ordering / l.multiplicity} Bilder zusammen, und es bleiben ${g.ordering}/${g.ordering / l.multiplicity} = ${l.multiplicity} Stellen je Zelle. Freie Parameter: ${fg}. Ein Objekt, das hier sitzen soll, muss selbst mindestens die Symmetrie ${posHTML(l.symbol)} haben; das Fähnchen hat keine, darum überlagert es sich mit seinen Bildern.</p></div>`, `<div class="posBox"><strong>Special position ${l.multiplicity}<span class="wy">${l.letter}</span>, site symmetry ${posHTML(l.symbol)}</strong>, object at ${coord}
-      <p>The object lies on a symmetry element. ${g.ordering / l.multiplicity} of the ${g.ordering} operations per cell leave it in place; so ${g.ordering / l.multiplicity} images coincide at a time, and ${g.ordering}/${g.ordering / l.multiplicity} = ${l.multiplicity} sites per cell remain. Free parameters: ${fg}. An object that is to sit here must itself have at least the symmetry ${posHTML(l.symbol)}; the flag has none, so it overlaps with its images.</p></div>`);
-  // Operationen
-  // Schritt für Schritt: Kasten und die Zeile der aktuellen Operation
+      <p>Das Objekt liegt auf einem Symmetrieelement. ${g.order / l.multiplicity} der ${g.order} Operationen je Zelle halten es fest; deshalb fallen je ${g.order / l.multiplicity} Bilder zusammen, und es bleiben ${g.order}/${g.order / l.multiplicity} = ${l.multiplicity} Stellen je Zelle. Freie Parameter: ${fg}. Ein Objekt, das hier sitzen soll, muss selbst mindestens die Symmetrie ${posHTML(l.symbol)} haben; das Fähnchen hat keine, darum überlagert es sich mit seinen Bildern.</p></div>`, `<div class="posBox"><strong>Special position ${l.multiplicity}<span class="wy">${l.letter}</span>, site symmetry ${posHTML(l.symbol)}</strong>, object at ${coord}
+      <p>The object lies on a symmetry element. ${g.order / l.multiplicity} of the ${g.order} operations per cell leave it in place; so ${g.order / l.multiplicity} images coincide at a time, and ${g.order}/${g.order / l.multiplicity} = ${l.multiplicity} sites per cell remain. Free parameters: ${fg}. An object that is to sit here must itself have at least the symmetry ${posHTML(l.symbol)}; the flag has none, so it overlaps with its images.</p></div>`);
+  // operations
+  // step by step: box and the line of the current operation
   const stepOn = stepActs(z);
   const sd = stepOn ? stepData(g, startPlace(z.point, z.cells), z.step) : null;
   const current = sd && !sd.translations ? sd.k - 1 : -1;
   const stepBox = sd ? `<div class="explainBox stepBox" id="stepBox">${stepHTML(g, sd, l)}</div>` : '';
-  // Aufbau aus Erzeugenden: Erklärung des Schritts (die Leiste unter Tafel A schaltet durch, #162)
+  // build-up from generators: explanation of the step (the bar below panel A steps through, #162)
   const maxBuildUp = derivation(g).maxDepth;
   const buildUpBox = z.buildUp > 0 && z.elements && maxBuildUp > 0 ? t(`<div class="explainBox" id="buildUpBox"><h3>Aufbau aus Erzeugenden, Schritt ${z.buildUp} von ${maxBuildUp}</h3><p>${z.buildUp === 1
     ? `Die Erzeugenden nach den International Tables (${g.generatorNo.map((i) => `(${i})`).join(', ')}) mit ihren Kopien durch das Gitter.`
     : 'Neu hinzugekommen sind die hervorgehobenen Elemente. Sie folgen aus Verknüpfungen mit den Elementen der früheren Schritte; „Herkunft der Elemente“ zeigt, aus welchen.'}</p></div>`, `<div class="explainBox" id="buildUpBox"><h3>Build from generators, step ${z.buildUp} of ${maxBuildUp}</h3><p>${z.buildUp === 1
     ? `The generators as in the International Tables (${g.generatorNo.map((i) => `(${i})`).join(', ')}) with their copies by the lattice.`
     : 'The highlighted elements are new. They follow from combinations with the elements of the earlier steps; “Origin of the elements” shows from which ones.'}</p></div>`) : '';
-  const coordinates = g.wyckoff[0].coord; // allgemeine Lage: die Operationen in Koordinatenschreibweise
+  const coordinates = g.wyckoff[0].coord; // general position: the operations in coordinate notation
   const opsRows = (texts: string[], z0?: string, offset_: number = 0) => coordinates.map((k, i) => `<tr${i + offset_ === current ? ' class="active"' : ''}><td class="num">(${i + 1})</td><td>${coordHTML(k)}${z0 ? ` + (${z0})` : ''}</td><td>${opHTML(texts[i])}</td></tr>`).join('');
   const opsTable = (rows: string) => t(`<div class="tabwrap"><table class="itatab"><thead><tr><th>Nr.</th><th>Koordinaten</th><th>Operation</th></tr></thead><tbody>${rows}</tbody></table></div>`, `<div class="tabwrap"><table class="itatab"><thead><tr><th>No.</th><th>Coordinates</th><th>Operation</th></tr></thead><tbody>${rows}</tbody></table></div>`);
   const ops = opsRows(g.opsText);
-  // lange Listen stehen in zwei Spalten: bei zentrierter Zelle je Block eine, sonst je die Hälfte
+  // long lists are in two columns: with a centred cell one per block, otherwise half each
   const rows = ops.split('</tr>').filter(Boolean).map((r) => `${r}</tr>`);
   const columns = centred
     ? [t(`<tr class="centering"><td colspan="3">für (0, 0)+</td></tr>${ops}`, `<tr class="centering"><td colspan="3">for (0, 0)+</td></tr>${ops}`), t(`<tr class="centering"><td colspan="3">für (½, ½)+</td></tr>${opsRows((g.centrText as string[]), '½, ½', coordinates.length)}`, `<tr class="centering"><td colspan="3">for (½, ½)+</td></tr>${opsRows((g.centrText as string[]), '½, ½', coordinates.length)}`)]
     : rows.length > 4 ? [rows.slice(0, Math.ceil(rows.length / 2)).join(''), rows.slice(Math.ceil(rows.length / 2)).join('')] : [ops];
   const opsTab = columns.length > 1 ? `<div class="pair">${columns.map(opsTable).join('')}</div>` : opsTable(columns[0]);
-  // Wyckoff-Lagen
+  // Wyckoff positions
   const wyRows = g.wyckoff.map((w) => {
     return `<tr${w.b === l.letter && z.object ? ' class="active"' : ''}><td class="num">${w.n} <span class="wy">${w.b}</span></td><td>${posHTML(w.sym)}</td>
       <td><div class="coords">${w.coord.map(coordHTML).join('')}</div></td>
@@ -480,13 +482,13 @@ function keyData() {
       <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Punktgruppe</dt><dd>${pgLink} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
       <div><dt><a class="notes-term" href="notes.html#conway">Signatur nach Conway</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
-      <div><dt>Operationen je Zelle</dt><dd class="num">${g.ordering}</dd></div>
+      <div><dt>Operationen je Zelle</dt><dd class="num">${g.order}</dd></div>
       <div><dt>Ursprung</dt><dd>${originHTML(d.origin)}</dd></div>
       <div class="wide"><dt>Asymmetrische Einheit</dt><dd>${aeConditions(g)}</dd></div>
     </dl>
     <details class="explain"><summary>Erläuterungen</summary>
       <p class="note">Aufbau wie eine Seite in den International Tables for Crystallography, Vol. A, Part 6. Koordinaten in Bruchteilen von <i>a</i> und <i>b</i>; <span class="ov"><i>x</i></span> steht für −<i>x</i>. Die Lagesymmetrie ist orientiert: Die erste Stelle nennt die Drehung, die zweite und dritte die Spiegellinien, deren Normale in der jeweiligen Blickrichtung liegt; ein Punkt heisst „keine“.</p>
-      <p class="note">Punktgruppe ${pgLink} (${pg.ordering} Operationen): die Operationen ohne ihren Translationsanteil. Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen im Raum: Drehachsen stehen senkrecht auf der Ebene, Spiegelebenen enthalten ihre Normale. ${['1', 'm'].includes(d.pointGroup) ? 'Der Link öffnet in der App „Stereographische Projektion“ das Symmetriegerüst dieser Punktgruppe mit Blick entlang c.' : 'Der Link öffnet in der App „Stereographische Projektion“ das Pedion, eine einzelne Kristallfläche, mit Blick senkrecht auf die Fläche: Ihr Muster hat genau die Punktgruppe der Ebene.'}</p>
+      <p class="note">Punktgruppe ${pgLink} (${pg.order} Operationen): die Operationen ohne ihren Translationsanteil. Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen im Raum: Drehachsen stehen senkrecht auf der Ebene, Spiegelebenen enthalten ihre Normale. ${['1', 'm'].includes(d.pointGroup) ? 'Der Link öffnet in der App „Stereographische Projektion“ das Symmetriegerüst dieser Punktgruppe mit Blick entlang c.' : 'Der Link öffnet in der App „Stereographische Projektion“ das Pedion, eine einzelne Kristallfläche, mit Blick senkrecht auf die Fläche: Ihr Muster hat genau die Punktgruppe der Ebene.'}</p>
       <p class="note">In Klammern hinter der Punktgruppe steht ihr Symbol nach Schoenflies (für die Ebenengruppen selbst geben die International Tables keines an). Die Signatur nach Conway (Orbifold-Symbol, Conway, Burgiel und Goodman-Strauss, <i>The Symmetries of Things</i>) beschreibt dieselbe Symmetrie mit vier Merkmalen: * steht für Spiegellinien, Ziffern vor dem * für Drehpunkte, die auf keiner Spiegellinie liegen, Ziffern nach einem * für Schnittpunkte von Spiegellinien (Zahl der Linien), × dafür, dass man eine spiegelbildliche Kopie erreicht, ohne eine Spiegellinie zu überqueren, und o dafür, dass es nur Translationen gibt.</p>
     </details>`, `
     <div class="info-head">
@@ -503,13 +505,13 @@ function keyData() {
       <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Point group</dt><dd>${pgLink} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
       <div><dt><a class="notes-term" href="notes.html#conway">Conway signature</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
-      <div><dt>Operations per cell</dt><dd class="num">${g.ordering}</dd></div>
+      <div><dt>Operations per cell</dt><dd class="num">${g.order}</dd></div>
       <div><dt>Origin</dt><dd>${originHTML(d.origin)}</dd></div>
       <div class="wide"><dt>Asymmetric unit</dt><dd>${aeConditions(g)}</dd></div>
     </dl>
     <details class="explain"><summary>Explanations</summary>
       <p class="note">Laid out like a page of the International Tables for Crystallography, Vol. A, Part 6. Coordinates in fractions of <i>a</i> and <i>b</i>; <span class="ov"><i>x</i></span> stands for −<i>x</i>. The site symmetry is oriented: the first position gives the rotation, the second and third the mirror lines whose normal lies along the respective viewing direction; a dot means “none”.</p>
-      <p class="note">Point group ${pgLink} (${pg.ordering} operations): the operations without their translation parts. The 10 point groups of the plane correspond to the 10 polar point groups in space: rotation axes are perpendicular to the plane, mirror planes contain its normal. ${['1', 'm'].includes(d.pointGroup) ? 'In the app “Stereographic Projection” the link opens the symmetry diagram of this point group, viewed along c.' : 'In the app “Stereographic Projection” the link opens the pedion, a single crystal face, viewed perpendicular to the face: its pattern has exactly the point group of the plane.'}</p>
+      <p class="note">Point group ${pgLink} (${pg.order} operations): the operations without their translation parts. The 10 point groups of the plane correspond to the 10 polar point groups in space: rotation axes are perpendicular to the plane, mirror planes contain its normal. ${['1', 'm'].includes(d.pointGroup) ? 'In the app “Stereographic Projection” the link opens the symmetry diagram of this point group, viewed along c.' : 'In the app “Stereographic Projection” the link opens the pedion, a single crystal face, viewed perpendicular to the face: its pattern has exactly the point group of the plane.'}</p>
       <p class="note">The symbol in brackets after the point group is its Schoenflies symbol (for the plane groups themselves the International Tables give none). The Conway signature (orbifold symbol; Conway, Burgiel and Goodman-Strauss, <i>The Symmetries of Things</i>) describes the same symmetry with four features: * stands for mirror lines, digits before the * for rotation points that lie on no mirror line, digits after a * for intersections of mirror lines (number of lines), × for the fact that a mirror-image copy is reached without crossing a mirror line, and o for the fact that there are only translations.</p>
     </details>`);
   $('card-ops').innerHTML = t(`<h2>Symmetrieoperationen</h2>${opsTab}
@@ -519,7 +521,7 @@ function keyData() {
   focusOn(focusEl.map((sel) => document.querySelector(sel)));
 }
 
-// ------------------------------------------------------------------ Objekt setzen und ziehen
+// ------------------------------------------------------------------ set and drag object
 function setPoint(p: Vec2, { snapping = z.snap && z.object, tolerancePx = coarse.matches ? 14 : 9 }: { snapping?: boolean, tolerancePx?: number } = {}) {
   let q = p;
   if (snapping && viewA) {
@@ -527,7 +529,7 @@ function setPoint(p: Vec2, { snapping = z.snap && z.object, tolerancePx = coarse
     const shorter = Math.min(Math.hypot(...M.a), Math.hypot(...M.b));
     const tol = tolerancePx / (viewA.s * shorter);
     const l = pos(groupOf(z.group), p, tol);
-    // eingerasteter Punkt in derselben Zelle wie p
+    // snapped point in the same cell as p
     q = [l.point[0] + Math.round(p[0] - l.point[0]), l.point[1] + Math.round(p[1] - l.point[1])];
   }
   const n = z.cells;
@@ -536,9 +538,9 @@ function setPoint(p: Vec2, { snapping = z.snap && z.object, tolerancePx = coarse
 }
 
 /**
- * Bildpunkt (viewBox einer Tafel, ohne Angabe Tafel A) unter dem Zeiger.
+ * Image point (viewBox of a panel, without specification panel A) below the pointer.
  */
-function svgPunkt(e: { clientX: number, clientY: number }, svg: SVGSVGElement = graphic('image-a')): Vec2 {
+function svgPoint(e: { clientX: number, clientY: number }, svg: SVGSVGElement = graphic('image-a')): Vec2 {
   const pt = svg.createSVGPoint();
   pt.x = e.clientX; pt.y = e.clientY;
   const q = pt.matrixTransform((svg.getScreenCTM() as DOMMatrix).inverse());
@@ -548,20 +550,20 @@ function nearObject(e: TouchEvent | MouseEvent) {
   if (!z.object || !viewA) return false;
   const q = viewA.toImage(startPlace(z.point, z.cells));
   const t = (e as TouchEvent).touches;
-  const s = svgPunkt(t ? t[0] : (e as MouseEvent));
+  const s = svgPoint(t ? t[0] : (e as MouseEvent));
   const w = graphic('image-a').getBoundingClientRect().width;
   const r = coarse.matches ? Math.max(24, 26 * (520 / (w || 520))) : 22;
-  // nahe am Fuss oder auf dem Objekt (im Gitter festgelegt, oft viel grösser als der Kreis um den Fuss)
+  // near the foot or on the object (fixed in the lattice, often much larger than the circle around the foot)
   const [x0, y0, x1, y1] = OBJECT_OUTLINE; const dx = (s[0] - q[0]) / scaleObjectA; const dy = (s[1] - q[1]) / scaleObjectA;
   return Math.hypot(s[0] - q[0], s[1] - q[1]) < r || (dx >= x0 && dx <= x1 && dy >= y0 && dy <= y1);
 }
-/** Die in Tafel A sichtbaren Elemente (drawing.ts), mit dem aktuellen Schritt im Aufbau. */
+/** The elements visible in panel A (drawing.ts), with the current step in the build-up. */
 const visibleElements = (g: Group, n: number = z.cells) => visible(g, n, z.buildUp);
 
-/** Element unter dem Zeiger wählen (Drehpunkte vor Linien), sonst die Auswahl aufheben. */
+/** Choose the element below the pointer (rotation points before lines), otherwise cancel the selection. */
 function selectElement(e: PointerEvent) {
   if (!viewA) return;
-  const s = svgPunkt(e);
+  const s = svgPoint(e);
   const g = groupOf(z.group);
   const el = visibleElements(g);
   const w = graphic('image-a').getBoundingClientRect().width || 520;
@@ -585,35 +587,35 @@ function selectElement(e: PointerEvent) {
   if (z.explain) { stopSteps(); play(); } else update();
 }
 
-/** Knöpfe für die sichtbaren Elemente der Zelle, eines je Klasse modulo Gitter (auch für die Tastatur). */
+/** Buttons for the visible elements of the cell, one per class modulo lattice (also for the keyboard). */
 function elementList(g: Group) {
   const el = visibleElements(g, 1);
   const seen = new Set();
   const buttons = [];
-  // an einem Drehpunkt jede sichtbare Zähligkeit (im Aufbau z. B. 3 und 2 am selben Punkt)
+  // at a rotation point every visible order (in the build-up e.g. 3 and 2 at the same point)
   const single = el.rotationPoints.flatMap((d) => (d.orders ?? [d.n]).map((n) => ({ ...d, n })));
   for (const e of [...single, ...el.lines]) {
     const k = classKeys(g, e);
     if (seen.has(k)) continue;
     seen.add(k);
-    const d: ElementSpec = 'direction' in e ? { type: e.art, point: e.point, direction: e.direction } : { type: 'rot', n: e.n, point: e.point };
+    const d: ElementSpec = 'direction' in e ? { type: e.kind, point: e.point, direction: e.direction } : { type: 'rot', n: e.n, point: e.point };
     buttons.push(`<li><button class="linkbtn" type="button" data-explain="${elementKey(e)}">${elementName(d)}</button></li>`);
   }
   return `<ul class="elemList">${buttons.join('')}</ul>`;
 }
 
-/** Schritte der Erklärung nacheinander zeigen (0 → 3). */
+/** Show the steps of the explanation one after another (0 → 3). */
 let walkthrough: ReturnType<typeof setTimeout> | undefined;
-/** Schritt für Schritt abspielen: alle Operationen nacheinander, zuletzt die Gittertranslationen. */
+/** Play step by step: all operations one after another, the lattice translations last. */
 let stepWalkthrough: ReturnType<typeof setTimeout> | undefined;
 function stopSteps() { clearTimeout(stepWalkthrough); stepWalkthrough = undefined; }
 function playSteps() {
   stopSteps();
   z.step = 1;
   update();
-  const ende = groupOf(z.group).ordering + 1;
+  const ende = groupOf(z.group).order + 1;
   const next_ = () => {
-    // ruht „Schritt für Schritt“ inzwischen (Objekt aus) oder ist es abgewählt, nicht unsichtbar weiterzählen
+    // if “step by step” rests in the meantime (object off) or is deselected, do not go on counting invisibly
     if (z.step === 0 || z.step >= ende || !stepActs(z)) { stepWalkthrough = undefined; return; }
     z.step += 1;
     update();
@@ -636,7 +638,7 @@ function play() {
 }
 
 let drag = false, moved = false;
-/** Beim Ziehen: Fuss des Objekts minus Zeiger (Bildpunkte), damit das Objekt nicht zum Zeiger springt. */
+/** While dragging: foot of the object minus pointer (image points), so that the object does not jump to the pointer. */
 let offset_: Vec2 = [0, 0];
 let start: Vec2 | null = null;
 
@@ -648,7 +650,7 @@ function setUpPointer() {
   }, { passive: false });
   svg.addEventListener('pointerdown', (e) => {
     moved = false;
-    // zweiter Finger: Zoom (zoom.ts); Leertaste + Ziehen: verschieben
+    // second finger: zoom (zoom.ts); space + drag: pan
     if (!e.isPrimary || zoom?.gesture()) return;
     if (zoom?.spaceKey() && zoom.beginMove(e)) return;
     if (z.mode !== 'group') { if (sUI.down(e) === 'empty') zoom?.beginMove(e); return; }
@@ -658,7 +660,7 @@ function setUpPointer() {
     if (e.pointerType === 'mouse' || nearObject(e)) {
       drag = true; fixedA = viewA;
       svg.setPointerCapture(e.pointerId);
-      const sp = svgPunkt(e); const foot = (viewA as View).toImage(startPlace(z.point, z.cells));
+      const sp = svgPoint(e); const foot = (viewA as View).toImage(startPlace(z.point, z.cells));
       const nearby = nearObject(e);
       offset_ = nearby ? [foot[0] - sp[0], foot[1] - sp[1]] : [0, 0];
       if (!nearby) setPoint((viewA as View).fromImage(sp));
@@ -669,13 +671,13 @@ function setUpPointer() {
     if (zoom?.gesture()) return;
     if (sUI.move(e)) return;
     if (!drag) return;
-    const s0 = (start as Vec2); // beim Ziehen gesetzt
+    const s0 = (start as Vec2); // set while dragging
     if (!moved && Math.hypot(e.clientX - s0[0], e.clientY - s0[1]) < 3) return;
     moved = true;
-    const sp = svgPunkt(e);
+    const sp = svgPoint(e);
     setPoint((viewA as View).fromImage([sp[0] + offset_[0], sp[1] + offset_[1]]));
   });
-  // nach dem Ziehen neu zeichnen: Mit Zoom folgt der Ausschnitt dem losgelassenen Objekt (ohne eigene Mitte)
+  // redraw after dragging: with zoom the section follows the released object (without own centre)
   const releaseAll = (e: PointerEvent) => {
     if (zoom?.endMove(e)) return;
     const was = drag; drag = false; fixedA = null; sUI.up();
@@ -683,24 +685,24 @@ function setUpPointer() {
   };
   svg.addEventListener('pointerup', releaseAll);
   svg.addEventListener('pointercancel', releaseAll);
-  // Touch: Antippen setzt das Objekt an die Stelle
+  // touch: a tap puts the object at the place
   svg.addEventListener('click', (e) => {
     if (z.mode !== 'group' || (derivationActive()) || !z.object || (e as PointerEvent).pointerType === 'mouse' || moved || drag) return;
-    const p = (viewA as View).fromImage(svgPunkt(e));
+    const p = (viewA as View).fromImage(svgPoint(e));
     if (p.every((v) => v >= -0.02 && v <= z.cells + 0.02)) setPoint(p);
   });
 }
 
-// ------------------------------------------------------------------ Ablauf
+// ------------------------------------------------------------------ procedure
 let planned = false;
-/** Erste Schritte des aktiven Modus zeigen, wenn er neu ist (gesetzt in init). */
+/** Show the first steps of the active mode if it is new (set in init). */
 let syncIntro = () => {};
-/** Ansicht der Einheiten (nach dem Start eingerichtet). */
+/** view of the units (set up after the start). */
 let unit: ReturnType<typeof setUpUnit> | null = null;
 
 /**
- * Knöpfe, die sich mit ihrer eigenen Handlung sperren können, und wohin der Fokus dann geht: auf den ersten freien,
- * sichtbaren der Liste (Leitfaden Abschn. 5.4). Ausdrücklich gewählt, damit nie „alles löschen“ den Fokus erbt.
+ * Buttons that can lock themselves with their own action, and where the focus then goes: to the first free, visible
+ * one of the list (shared guide §5.4). Chosen explicitly so that “delete all” never inherits the focus.
  */
 const FOCUS_NEXT: Record<string, string[]> = {
   'zoom-a-in': ['zoom-a-out'], 'zoom-a-out': ['zoom-a-in'], 'zoom-a-fit': ['zoom-a-in'],
@@ -711,20 +713,20 @@ const FOCUS_NEXT: Record<string, string[]> = {
   undo: ['s-tool-shift'], 's-tool-erase': ['s-tool-shift'], 's-reset': ['s-preset'],
 };
 
-/** Fokus auf das erste freie, sichtbare Element der Liste. */
+/** focus on the first free, visible element of the list. */
 function focusOn(goals: (Element | null)[]) {
   for (const target_ of goals) {
     if (!(target_ instanceof HTMLElement || target_ instanceof SVGElement) || target_.matches(':disabled') || !target_.getClientRects().length) continue;
     target_.focus({ preventScroll: true });
-    // In einem zugeklappten Menü hat ein Element Masse, nimmt den Fokus aber nicht: dann das nächste
+    // in a closed menu an element has dimensions but does not take the focus: then the next one
     if (document.activeElement === target_) return;
   }
 }
 
-/** Ziele zu einem Knopf aus FOKUS_WEITER. */
+/** targets for a button from FOCUS_NEXT. */
 const continueFrom = (id: string) => (FOCUS_NEXT[id] ?? []).map((i) => document.getElementById(i));
 
-/** Hat f den Knopf mit dem Fokus gesperrt, geht der Fokus weiter (FOKUS_WEITER), statt auf <body> zu fallen. */
+/** if f has locked the button with the focus, the focus moves on (FOCUS_NEXT) instead of falling to <body> */
 function withFocus(f: () => void) {
   const a = document.activeElement;
   f();
@@ -760,8 +762,8 @@ function init() {
   $('picker').addEventListener('click', (e) => {
     const b = ((e.target as Element).closest('.pgb') as HTMLElement | null);
     if (!b) return;
-    if (z.group !== b.dataset.g) { z.explain = null; z.aeParts = []; stopSteps(); if (z.step > 0) z.step = 1; } // Abspielen rechnet mit der Zahl der Schritte der alten Gruppe
-    z.group = (b.dataset.g as string); // jeder Knopf trägt data-g
+    if (z.group !== b.dataset.g) { z.explain = null; z.aeParts = []; stopSteps(); if (z.step > 0) z.step = 1; } // play counts with the number of steps of the old group
+    z.group = (b.dataset.g as string); // every button carries data-g
     update();
   });
   bindToggle('opt-elements', 'elements');
@@ -788,25 +790,25 @@ function init() {
   for (const k of (['ba', 'gamma'] as ('ba' | 'gamma')[])) {
     $(`lat-${k}`).addEventListener('input', () => {
       const v = Number(input_(`lat-${k}`).value);
-      z.lattice[systemNow()][k] = degrees(v); // grad() kennzeichnet nur
+      z.lattice[systemNow()][k] = degrees(v); // degrees() only marks
       update();
     });
   }
-  // zurücksetzen: Startmetrik des Systems
+  // reset: start metric of the system
   $('reset-lattice').addEventListener('click', () => { const s = systemNow(); z.lattice[s] = { ...LATTICE_START[s] }; update(); });
-  // Alle Einträge „ebenen-…“ im Speicher ausser denen des Quiz löschen, ohne Hash neu laden (Leitfaden Abschn. 5.2)
+  // Delete all entries “plane-groups-…” in storage except those of the quiz, reload without hash (shared guide §5.2)
   $('reset-all').addEventListener('click', () => resetAllSettings('plane-groups'));
-  // Kenndaten und die Karten darunter
+  // key data and the cards below
   $('content').addEventListener('click', (e) => {
     const target_ = (e.target as Element);
-    /** Knopf oder Link der Kenndaten, in dem der Klick lag. */
+    /** button or link of the key data in which the click was. */
     const nextEntry = (sel: string) => (target_.closest(sel) as HTMLElement | null);
-    // Kenndaten „Gitter und Basis“: die gefundene Gruppe im Modus „Ebenengruppen“ öffnen
+    // key data “lattice and basis”: open the found group in mode “plane groups”
     const eg = nextEntry('[data-to-group]');
     if (eg) {
       z.mode = 'group'; z.group = (eg.dataset.toGroup as string); z.explain = null; z.aeParts = []; z.step = 0;
       update(); window.scrollTo({ top: 0 });
-      focusOn([$('tab-group'), document.getElementById('image-a')]); // der Knopf ist mit den Kenndaten verschwunden
+      focusOn([$('tab-group'), document.getElementById('image-a')]); // the button has disappeared with the key data
       return;
     }
     const b = nextEntry('.place');
@@ -827,61 +829,61 @@ function init() {
     if (choice) { z.explain = (choice.dataset.explain as string); stopSteps(); play(); }
   });
   $('opt-fill').addEventListener('change', () => { z.aeFill = input_('opt-fill').checked; update(); });
-  // Erklärungen in Tafel A (#162): höchstens eine, ein zweiter Klick wählt ab
-  /** Alle Erklärungen aus, auch das gewählte Element und laufende Abläufe. */
+  // explanations in panel A (#162): at most one, a second click deselects
+  /** All explanations off, also the chosen element and running sequences. */
   const explanationsOff = () => { stopSteps(); clearTimeout(walkthrough); phase = 3; z.step = 0; z.buildUp = 0; z.derivation = false; z.explain = null; };
   $('explain-step').addEventListener('click', () => { const an = z.step === 0; explanationsOff(); if (an) z.step = 1; update(); });
   $('explain-buildUp').addEventListener('click', () => { const an = z.buildUp === 0; explanationsOff(); if (an) z.buildUp = 1; update(); });
   $('explain-derivation').addEventListener('click', () => { const an = !z.derivation; explanationsOff(); z.derivation = an; update(); });
-  /** @param d Schritt der gewählten Erklärung um d ändern */
+  /** @param d change the step of the chosen explanation by d */
   const explainStep = (d: number) => {
     stopSteps();
-    if (z.step > 0) z.step = Math.min(groupOf(z.group).ordering + 1, Math.max(1, z.step + d));
+    if (z.step > 0) z.step = Math.min(groupOf(z.group).order + 1, Math.max(1, z.step + d));
     else if (z.buildUp > 0) z.buildUp = Math.min(derivation(groupOf(z.group)).maxDepth, Math.max(1, z.buildUp + d));
     update();
   };
   $('explain-back').addEventListener('click', () => explainStep(-1));
   $('explain-forward').addEventListener('click', () => explainStep(1));
   $('explain-play').addEventListener('click', () => { if (z.derivation) play(); else playSteps(); });
-  // ×: die Leiste verschwindet, der Fokus geht an das Menü „Erklärung“ (die Auswahl darin ist zugeklappt)
+  // ×: the bar disappears, the focus goes to the menu “Explanation” (the choice in it is closed)
   $('explain-close').addEventListener('click', () => {
     explanationsOff(); update();
     focusOn([document.querySelector('#m-explanation > summary'), document.getElementById('image-a')]);
   });
   setUpPointer();
-  zoom = setUpZoom({ z, viewA: () => (z.mode === 'group' ? viewA : sUI.viewA()), paused: zoomIdle, update, svgPunkt });
-  // Telefon: eine Tafel oben, Umschalter
+  zoom = setUpZoom({ z, viewA: () => (z.mode === 'group' ? viewA : sUI.viewA()), paused: zoomIdle, update, svgPoint });
+  // phone: one panel at the top, switch
   const showPanel = (fig: string) => {
     document.body.dataset.fig = fig;
     elements('.figswitch button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.fig === fig)));
   };
   elements('.figswitch button').forEach((b) => b.addEventListener('click', () => showPanel(b.dataset.fig ?? 'a')));
-  // Erste Schritte je Modus: beim ersten Aufruf eines Modus, wegklickbar; nicht für den Modus, in dem ein Link die
-  // App öffnet (für die Sitzung, nicht gespeichert). Gespeichert: die gesehenen Modi (introGesehen in state.ts).
-  // „?“ führt zur Hilfeseite (help.html), dort stehen sie als Anleitung.
+  // First steps per mode: at the first visit of a mode, can be clicked away; not for the mode in which a link opens the
+  // app (for the session, not stored). Stored: the modes seen (introSeen in state.ts). “?” leads to the help page
+  // (help.html), where they are a guide.
   const INTRO = 'plane-groups-intro';
   let seen: Set<string> = new Set();
-  try { seen = introSeen(localStorage.getItem(INTRO)); } catch { /* ohne Speicher weiter */ }
+  try { seen = introSeen(localStorage.getItem(INTRO)); } catch { /* go on without storage */ }
   const viaLink: Set<string> = new Set(location.hash.length > 1 ? [z.mode] : []);
-  /** Gibt es Erste Schritte für den Modus? („Muster entwerfen“ bekommt sie mit 4c.) */
+  /** Are there first steps for the mode? (“Design a pattern” gets them with 4c.) */
   const hasIntro = () => FIRST_STEPS.some((a) => a.mode === z.mode);
   const intro = (an: boolean) => {
-    const show = an && !z.unit; // in einer Einheit führt die Einheit selbst
+    const show = an && !z.unit; // in a unit the unit itself guides
     $('intro').hidden = !show; if (!show) firstSteps.list(); else if (window.matchMedia('(min-width: 720px)').matches) section('m-practise').open = true;
   };
   const closeIntro = () => {
     const withFocusInside = $('intro').contains(document.activeElement);
     intro(false);
-    // die Karte ist weg, darunter beginnen die Experimente
+    // the card is gone, below it the experiments begin
     if (withFocusInside) focusOn([document.querySelector('#sec-experiments > summary'), document.querySelector('#m-practise > summary')]);
     seen.add(z.mode);
-    try { localStorage.setItem(INTRO, [...seen].join(',')); } catch { /* ohne Speicher weiter */ }
+    try { localStorage.setItem(INTRO, [...seen].join(',')); } catch { /* go on without storage */ }
   };
   let introMode: string | null = location.hash.length > 1 ? z.mode : null;
-  // Erste Schritte (kurz, zur Bedienung) und Experimente (eigener Abschnitt) mit derselben Mechanik
-  // (packages/shared/js/walkthrough.ts): Handlungen setzen den Zustand über die Link-Adresse; am Telefon zeigt die App
-  // danach die Tafel mit dem Symmetriegerüst bzw. der Struktur
-  // Handlungen aus Experimenten, Skript und Fragen: Die gezeigte Einheit bleibt.
+  // First steps (short, on the operation) and experiments (own section) with the same mechanics
+  // (packages/shared/js/walkthrough.ts): actions set the state via the link address; on the phone the app then shows
+  // the panel with the symmetry framework or the structure
+  // Actions from experiments, notes and questions: the shown unit stays.
   const applyTo = (h: string) => { const e = z.unit; applyHash(z, h); z.unit = e; showPanel('a'); update(); };
   const urlState = () => hashOf(z);
   const notesUrl = (anchor: string) => `notes.html#${anchor}`;
@@ -890,7 +892,8 @@ function init() {
     experiments: () => { section('m-practise').open = true; const d = section('sec-experiments'); d.open = true; d.scrollIntoView({ block: 'nearest' }); },
   };
   const firstSteps = walkthroughCard($('walkthrough'), FIRST_STEPS, { applyTo, urlState, acts, notesUrl, list: false, onCompletion: () => closeIntro() });
-  // Reihenfolge nach den Kapiteln des Skripts (EXPERIMENTE in src/help-data.ts, gleich auf der Hilfeseite), gegliedert nach KAPITEL
+  // order according to the chapters of the notes (EXPERIMENTS in src/help-data.ts, the same on the help page), grouped
+  // by CHAPTERS
   const experiments = walkthroughCard($('experiments'), EXPERIMENTS, { applyTo, urlState, acts, notesUrl, storage: 'plane-groups-experiments', chapter: CHAPTERS });
   firstSteps.mode(z.mode); experiments.mode(z.mode);
   syncIntro = () => {
@@ -900,8 +903,9 @@ function init() {
     intro(hasIntro() && !seen.has(z.mode) && !viaLink.has(z.mode));
   };
   $('intro-close').addEventListener('click', closeIntro);
-  // Von der Hilfeseite: „In der App ausprobieren“ startet ein Experiment (index.html?experiment=<id>#…)
-  // (in den Modus des Experiments wechseln und die Erste Schritte schliessen, die ohne Hash sonst zugleich erschienen)
+  // From the help page: “Try in the app” starts an experiment (index.html?experiment=<id>#…)
+  // (switch to the mode of the experiment and close the first steps, which would otherwise appear at the same time
+  // without a hash)
   experimentFromUrl(experiments, EXPERIMENTS, {
     selectMode: (m) => { if (m === 'group' || m === 'structure' || m === 'design') { z.mode = m; update(); } },
     closeFirstSteps: () => intro(false),

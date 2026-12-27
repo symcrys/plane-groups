@@ -1,17 +1,17 @@
-// Texte der Hilfeseite (Leitfaden Abschn. 5.3, crystallography-common#114): Zweck, Modi, Bedienkonzepte der App,
-// Bereiche zum Nachschlagen, weitere Anleitungen, typische Fragen und Ergänzungen der gemeinsamen Texte. Datendatei
-// (Leitfaden Abschn. 9). Zusammengestellt in src/help-data.ts; gemeinsame Texte in packages/shared/js/help-shared.ts.
-// Die Hilfeseite erklärt die Bedienung; für die Fachbegriffe verweist sie ins Skript.
+// Texts of the help page (shared guide §5.3, crystallography-common#114): purpose, modes, operating concepts of the
+// app, areas for reference, further guides, typical questions and additions to the shared texts. Data file (shared
+// guide §9). Put together in src/help-data.ts; shared texts in packages/shared/js/help-shared.ts. The help page
+// explains the operation; for the technical terms it refers to the notes.
 //
-// Bereiche: Die Einträge mit `zeige` bekommen im Bild eine Nummer (Reihenfolge der Liste); `id` ist der Anker
-// `<Modus>-<id>`, Ziel der Verweise aus dem ⓘ (`hilfe` in SECTIONS, src/help-texts.ts). Was in mehreren Modi gleich ist,
-// steht einmal als Konstante und als Bereich je Modus (Reihenfolge der Seite).
+// Areas: the entries with `showIt` get a number in the image (order of the list); `id` is the anchor `<mode>-<id>`,
+// target of the references from the ⓘ (`help` in SECTIONS, src/help-texts.ts). What is the same in several modes is
+// written once as a constant and as an area per mode (order of the page).
 
 import { t } from 'crystallography-shared/js/language.ts';
 import type { HelpArea, HelpEntry, HelpQuestion, HelpText } from 'crystallography-shared/js/help-page.ts';
 import type { Walkthrough, ImageAction } from 'crystallography-shared/js/walkthrough.ts';
 
-/** Zweck der App (Überblick). */
+/** Purpose of the app (overview). */
 export const PURPOSE = t(`<p>Die App zeigt, wie sich ein ebenes Muster aus Gitter und Motiv aufbaut und welche Symmetrie es hat. Man kann
   damit die 17 Ebenengruppen mit ihren Symmetrieelementen, Lagen und Operationen erkunden, die Gruppe einer selbst
   gebauten Struktur bestimmen lassen und Muster in einer gewählten Gruppe entwerfen. Neben jeder Zelle steht ein
@@ -20,14 +20,14 @@ export const PURPOSE = t(`<p>Die App zeigt, wie sich ein ebenes Muster aus Gitte
   you built determined, and to design patterns in a chosen group. Next to each cell there is a part of the infinite
   pattern.</p>`);
 
-/** Wozu die Modi dienen (Kennung wie in help-data.ts). */
+/** What the modes are for (id as in help-data.ts). */
 export const MODE_PURPOSE = {
   group: t('Verstehen: eine Ebenengruppe wählen und ihr Symmetriegerüst, ihre Lagen und Operationen erkunden, auch Schritt für Schritt.', 'Understand: choose a plane group and explore its symmetry diagram, its positions and operations, also step by step.'),
   structure: t('Analysieren: eine Struktur aus Gitter und Motiven aufbauen; die App bestimmt ihre Ebenengruppe.', 'Analyse: build a structure from a lattice and motifs; the app determines its plane group.'),
   design: t('Gestalten: in einer gewählten Gruppe Motive setzen und Striche zeichnen; jedes erscheint mit allen Operationen der Gruppe.', 'Design: place motifs and draw strokes in a chosen group; each appears with all operations of the group.'),
 };
 
-/** Bedienkonzepte der App (nach den gemeinsamen). */
+/** Operating concepts of the app (after the shared ones). */
 export const CONCEPTS: HelpText[] = [
   {
     id: 'panels',
@@ -98,7 +98,7 @@ export const CONCEPTS: HelpText[] = [
   },
 ];
 
-/** Einträge, die in mehreren Modi gleich sind. */
+/** Entries that are the same in several modes. */
 const EXPERIMENTS_E = { id: 'experiments', showIt: '#sec-experiments > summary', name: t('Experimente', 'Experiments'), text: t('Kleine Versuche zum Modus: erst vermuten, dann ausprobieren. Das Blatt bleibt offen, während man die Zeichnung bedient.', 'Small trials for this mode: guess first, then try it out. The sheet stays open while you work with the drawing.') };
 const DISPLAY_E = { id: 'display', showIt: '#sec-view > summary', name: t('Darstellung', 'Display'), text: t('Gleich in allen Modi: nach Blickrichtung färben, Symmetrieelemente im Muster, Muster als Tapete, asymmetrische Einheit füllen.', 'The same in all modes: colour by viewing direction, symmetry elements in the pattern, pattern as wallpaper, fill the asymmetric unit.') };
 const RESET_E = { showIt: '#reset-all', name: t('Alle Einstellungen zurücksetzen', 'Reset all settings'), text: t('Startzustand der App; Quiz und Experimente bleiben.', 'Start state of the app; quiz and experiments are kept.') };
@@ -108,10 +108,10 @@ const FULLSCREEN_E = { showIt: '#fullscreen-on', name: t('Vollbild', 'Full scree
 const LARGE_A = { showIt: '.p-a [data-large]', name: t('Allein zeigen', 'Show alone'), text: t('⤢ zeigt diese Zeichnung allein und gross, ein zweiter Klick wieder beide.', '⤢ shows this drawing alone and large, a second click both again.') };
 const ZOOM = { name: t('Zoom', 'Zoom'), text: t('Mit zwei Fingern oder dem Mausrad. Mit Zoom verschieben zwei Finger, Leertaste + Ziehen oder die Pfeiltasten den Ausschnitt; „Ganze Zeichnung“ bzw. „Startgrösse“ erscheint dann unten rechts. Für die Tastatur erscheinen dort auch + und −, sobald einer den Fokus hat.', 'With two fingers or the mouse wheel. When zoomed, two fingers, space + drag or the arrow keys move the view; “Fit” or “Initial size” then appears at the bottom right. For the keyboard, + and − also appear there as soon as one of them has the focus.') };
 const SNAP = { showIt: '#tool-snap', name: t('Einrasten', 'Snap'), text: t('Schalter: beim Ziehen auf besondere Stellen springen (siehe Bedienkonzepte).', 'Switch: jump to special places while dragging (see “How the controls work”).') };
-const LEGEND = { showIt: '#legend', name: t('Legende', 'Legend'), text: t('Zeichen und Farben der Zeichnung und was ein Klick oder Tippen tut; was die Zeichen fachlich bedeuten, erklärt das <a href="notes.html#diagramme">Skript, Abschn. 5.3</a>.', 'Symbols and colours of the drawing and what a click or tap does; what the symbols mean is explained in the <a href="notes.html#diagramme">notes, sec. 5.3</a>.') };
+const LEGEND = { showIt: '#legend', name: t('Legende', 'Legend'), text: t('Zeichen und Farben der Zeichnung und was ein Klick oder Tippen tut; was die Zeichen fachlich bedeuten, erklärt das <a href="notes.html#diagrams">Skript, Abschn. 5.3</a>.', 'Symbols and colours of the drawing and what a click or tap does; what the symbols mean is explained in the <a href="notes.html#diagrams">notes, sec. 5.3</a>.') };
 const DESIGN = '#m=design&g=p4mm&basis=flag,0,1/10,1/5,0';
 
-/** Blätter und Menüs, je Modus ein Bereich. */
+/** Sheets and menus, one area per mode. */
 const menus = (mode: 'group' | 'structure' | 'design'): HelpArea[] => [
   { id: 'practise', mode: mode, title: t('Blatt „Üben“', '“Practise” sheet'), viewport: '#m-practise > .menu', entryList: [EXPERIMENTS_E] },
   {
@@ -134,16 +134,16 @@ const menus = (mode: 'group' | 'structure' | 'design'): HelpArea[] => [
     ],
   },
 ];
-/** Das Muster ist in allen Modi gleich; je Modus ein Bereich, damit er nach der Zeichnung steht. */
+/** The pattern is the same in all modes; one area per mode, so that it comes after the drawing. */
 const PANEL_B: HelpEntry[] = [
   { showIt: '.p-b [data-large]', name: t('Allein zeigen', 'Show alone'), text: t('⤢ zeigt das Muster allein und gross, ein zweiter Klick wieder beide.', '⤢ shows the pattern alone and large, a second click both again.') },
   { showIt: '#image-b', name: t('Muster', 'Pattern'), text: t('Ausschnitt des unendlichen Musters; hervorgehoben ist die Elementarzelle bzw. in „Gitter und Basis“ die konventionelle Zelle.', 'Part of the infinite pattern; the unit cell is highlighted, or in “Lattice and basis” the conventional cell.') },
   ZOOM,
 ];
 
-/** Bereiche zum Nachschlagen (je Modus). */
+/** Areas for reference (per mode). */
 export const AREAS: HelpArea[] = [
-  // Ebenengruppen
+  // plane groups
   {
     id: 'bars', mode: 'group', title: t('Leisten oben', 'Bars at the top'), viewport: '.bars',
     entryList: [
@@ -189,7 +189,7 @@ export const AREAS: HelpArea[] = [
       { showIt: '#card-positions', name: t('Lagen', 'Positions'), text: t('Die Wyckoff-Lagen; „setzen“ legt das Objekt auf eine Lage.', 'The Wyckoff positions; “set” puts the object at a position.') },
     ],
   },
-  // Gitter und Basis
+  // Lattice and basis
   {
     id: 'bars', mode: 'structure', title: t('Leisten oben', 'Bars at the top'), viewport: '.bars',
     entryList: [
@@ -232,7 +232,7 @@ export const AREAS: HelpArea[] = [
       { showIt: '#info > .tabwrap', name: t('Basis', 'Basis'), text: t('Je Motiv seine Lage in beiden Zellen, Wyckoff-Lage und Lagesymmetrie; nach einer Änderung auch, wie sich die Gruppe geändert hat.', 'For each motif its position in both cells, Wyckoff position and site symmetry; after a change also how the group has changed.') },
     ],
   },
-  // Muster entwerfen
+  // design a pattern
   {
     id: 'bars', mode: 'design', title: t('Leisten oben', 'Bars at the top'), viewport: '.bars', urlState: DESIGN,
     entryList: [
@@ -276,10 +276,10 @@ export const AREAS: HelpArea[] = [
   },
 ];
 
-/** Ein Strich in der Zelle für die Bilder der Anleitung „zeichnen“ (Werkzeug und Striche stehen nicht in der Adresse). */
+/** A stroke in the cell for the images of the guide “draw” (tool and strokes are not in the address). */
 const STROKE: ImageAction[] = [{ click: '#s-tool-draw' }, { drag: '#image-a', points: [[0.42, 0.3], [0.5, 0.36], [0.56, 0.46], [0.58, 0.56]] }];
 
-/** Weitere Anleitungen (nur auf der Hilfeseite). */
+/** Further guides (only on the help page). */
 export const GUIDES: Walkthrough[] = [
   {
     id: 'explain', mode: 'group', title: t('Eine Gruppe Schritt für Schritt erklären lassen', 'Have a group explained step by step'),
@@ -318,7 +318,7 @@ export const GUIDES: Walkthrough[] = [
   },
 ];
 
-/** Typische Fragen. */
+/** Typical questions. */
 export const QUESTIONS: HelpQuestion[] = [
   {
     id: 'less-images', question: t('Warum sehe ich weniger Bilder des Objekts als erwartet?', 'Why do I see fewer images of the object than expected?'),
@@ -338,7 +338,7 @@ export const QUESTIONS: HelpQuestion[] = [
   {
     id: 'group-switches', question: t('Warum wechselt die bestimmte Ebenengruppe, wenn ich ein Motiv verschiebe?', 'Why does the determined plane group change when I move a motif?'),
     answer: t('<p>Die Gruppe folgt aus Gitter und Basis zusammen. Ein verschobenes, gedrehtes oder anders gefärbtes Motiv kann Symmetrie brechen oder schaffen. Die Kenndaten sagen nach der Änderung, wie sich die Gruppe geändert hat.</p>', '<p>The group follows from lattice and basis together. A moved, turned or differently coloured motif can break symmetry or create it. After the change the key data say how the group has changed.</p>'),
-    app: '#m=structure&p=triangle1', notes: 'lattice-und-motif',
+    app: '#m=structure&p=triangle1', notes: 'lattice-and-motif',
   },
   {
     id: 'stacked', question: t('Warum liegen im Entwurf mehrere Bilder übereinander?', 'Why are several images on top of one another in the design?'),
@@ -359,7 +359,7 @@ export const QUESTIONS: HelpQuestion[] = [
   },
 ];
 
-/** Ergänzungen der gemeinsamen Texte (nach Kennung in help-shared.ts). */
+/** Additions to the shared texts (by id in help-shared.ts). */
 export const ADDENDA = {
   export: t('<p>Hier: beide Tafeln als Kopie, SVG oder PNG.</p>', '<p>Here: both panels as a copy, SVG or PNG.</p>'),
   keyboard: t('<p>Tafel A nimmt den Fokus an: Dann verschieben die Pfeiltasten bei Zoom den Ausschnitt, + und − zoomen, 0 zeigt wieder die ganze Zeichnung. Das Objekt in „Ebenengruppen“ stellen statt des Ziehens die Regler x und y im Abschnitt „Objekt“ ein.</p>', '<p>Panel A takes the focus: then, when zoomed, the arrow keys move the view, + and − zoom, 0 shows the whole drawing again. The object in “Plane groups” can be set with the sliders x and y in the section “Object” instead of dragging.</p>'),

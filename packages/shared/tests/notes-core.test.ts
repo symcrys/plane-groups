@@ -1,5 +1,5 @@
-// Skript: Abschnittsnummern und Verweise (js/notes-core.ts, #85), ohne Browser. Das Verlinken im Browser prüft
-// tests/browser/notes.test.ts.
+// Notes: section numbers and references (js/notes-core.ts, #85), without a browser. The linking in the browser is
+// checked by tests/browser/notes.test.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sectionLinks, notesOutline, checkSectionLinks } from '../js/notes-core.ts';
@@ -7,10 +7,10 @@ import { sectionLinks, notesOutline, checkSectionLinks } from '../js/notes-core.
 const numbers = (t: string) => sectionLinks(t).map((x) => x.number_);
 const texts = (t: string) => sectionLinks(t).map((x) => t.slice(x.start, x.end));
 
-test('abschnittsverweise: Formen eines Verweises', () => {
+test('section references: forms of a reference', () => {
   assert.deepEqual(texts('wie in Abschnitt 4.2 gezeigt'), ['Abschnitt 4.2']);
   assert.deepEqual(texts('(Abschn. 4.2)'), ['Abschn. 4.2']);
-  assert.deepEqual(texts('Abschnitt 1.2.'), ['Abschnitt 1.2'], 'Punkt am Satzende gehört nicht dazu');
+  assert.deepEqual(texts('Abschnitt 1.2.'), ['Abschnitt 1.2'], 'the full stop at the end of the sentence does not belong to it');
   assert.deepEqual(texts('Abschnitte 3.3–3.4'), ['Abschnitte 3.3', '3.4']);
   assert.deepEqual(texts('Abschnitte 2.5 und 3.4, Kapitel 5'), ['Abschnitte 2.5', '3.4']);
   assert.deepEqual(texts('Abschnitte 2.5, 3.1 und 10.12'), ['Abschnitte 2.5', '3.1', '10.12']);
@@ -18,12 +18,12 @@ test('abschnittsverweise: Formen eines Verweises', () => {
   assert.deepEqual(texts('des Abschnitts 3.1 und in den Abschnitten 3.1 und 3.2'), ['Abschnitts 3.1', 'Abschnitten 3.1', '3.2']);
 });
 
-test('abschnittsverweise: keine Verweise auf andere Werke', () => {
-  assert.deepEqual(numbers('Borchardt-Ott & Sowa, Abschn. 7.1, Abb. 7.12'), [], 'Zitierform mit Komma');
-  assert.deepEqual(numbers('Hoffmann (2016),\n        Abschn. 4.2'), [], 'Komma vor einem Zeilenumbruch mit Einrückung');
-  assert.deepEqual(numbers('umgekehrt (Abschn. 7.2, S. 104, Fussnote 6)'), [], 'Seitenangabe');
-  assert.deepEqual(numbers('Schraubenachse (Abschn. 2.2.7)'), [], 'drei Stufen');
-  assert.deepEqual(numbers('Abschnitt 4'), [], 'Kapitel ohne Abschnitt');
+test('section references: no references to other works', () => {
+  assert.deepEqual(numbers('Borchardt-Ott & Sowa, Abschn. 7.1, Abb. 7.12'), [], 'citation form with comma');
+  assert.deepEqual(numbers('Hoffmann (2016),\n        Abschn. 4.2'), [], 'comma before a line break with indentation');
+  assert.deepEqual(numbers('umgekehrt (Abschn. 7.2, S. 104, Fussnote 6)'), [], 'page number');
+  assert.deepEqual(numbers('Schraubenachse (Abschn. 2.2.7)'), [], 'three levels');
+  assert.deepEqual(numbers('Abschnitt 4'), [], 'chapter without section');
   assert.deepEqual(numbers('Abb. 4.2 und Kap. 3.1'), []);
 });
 
@@ -45,24 +45,24 @@ const HTML = `<!doctype html><html><body>
 </section>
 </article></main></body></html>`;
 
-test('skriptGliederung: Nummern je Kapitel, Vertiefungen zählen mit', () => {
+test('notesOutline: numbers per chapter, advanced sections count', () => {
   const { numbers: n, text } = notesOutline(HTML);
   assert.deepEqual([...n].map(([k, v]) => `${k} ${v.id} ${v.title}`), ['1.1 a Erster & bester', '1.2 b Zweiter', '2.1 c Dritter', '2.2  Ohne id']);
-  assert.ok(!text.includes('7.7') && !text.includes('4.2') && !text.includes('5.5'), 'Links und Quellen sind gesperrt');
-  assert.equal(text.match(/Abschnitt 1\.1/g)?.length, 1, 'Text in SVG ist gesperrt (nur der Verweis in Abschnitt 2.1 zählt)');
+  assert.ok(!text.includes('7.7') && !text.includes('4.2') && !text.includes('5.5'), 'links and sources are excluded');
+  assert.equal(text.match(/Abschnitt 1\.1/g)?.length, 1, 'text in SVG is excluded (only the reference in section 2.1 counts)');
 });
 
-test('pruefeAbschnittsverweise: fehlender Abschnitt und Verweis im Satz eines Werks', () => {
+test('checkSectionLinks: missing section and reference in the sentence of a work', () => {
   const { findings, links_ } = checkSectionLinks(HTML);
   assert.equal(links_, 6);
   assert.deepEqual(findings.map((b) => b.replace(/:.*/, '')), [
-    'Abschnitt 2.2 „Ohne id“ hat keine id; Verweise darauf werden kein Link',
-    'Verweis auf Abschnitt 1.1 über eine Elementgrenze (Wort und Nummer im selben Text schreiben)',
-    'Abschnitt 9.9 gibt es nicht',
-    'Abschnitt 1.3 gibt es nicht',
-    'Abschnitt 2.1 im Satz eines zitierten Werks (Zitierform „Werk, Abschn. x.y“?)',
-    'Abschnitt 1.1',
+    'Section 2.2 “Ohne id” has no id; references to it do not become a link',
+    'Reference to section 1.1 across an element boundary (write word and number in the same text)',
+    'Section 9.9 does not exist',
+    'Section 1.3 does not exist',
+    'Section 2.1 in the sentence of a cited work (citation form “work, sec. x.y”?)',
+    'Section 1.1',
   ]);
-  assert.match(findings[5], /Titel steht schon im Text/);
-  assert.ok(findings.every((b) => !b.includes('\u0000') && !b.includes('\u0001')), 'keine Steuerzeichen in den Befunden');
+  assert.match(findings[5], /title is already in the text/);
+  assert.ok(findings.every((b) => !b.includes('\u0000') && !b.includes('\u0001')), 'no control characters in the findings');
 });

@@ -1,6 +1,6 @@
-// Link-Adressen in Skript, Quiz und Hilfen, die eine Erklärung zeigen (step, build, derivation, explain): Nach der
-// Prüfung von Link und Speicher (zustandPruefen) muss die Erklärung erhalten bleiben. Sonst zeigt eine Abbildung oder
-// „In der App öffnen“ nur das Gerüst (Review zu „Herkunft der Elemente“ als dritte Erklärung, 13.11.2026).
+// Link addresses in notes, quiz and helps that show an explanation (step, build, derivation, explain): after the check
+// of link and storage (checkState) the explanation must be kept. Otherwise a figure or “Open in the app” shows only the
+// framework (review on “origin of the elements” as third explanation, 13.11.2026).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { BANK } from '../src/quiz-bank.ts';
 import { FIRST_STEPS, WALKTHROUGHS } from '../src/help-texts.ts';
 import { startState, applyHash } from '../src/state.ts';
 
-/** Alle Link-Adressen mit einer Erklärung, mit ihrer Herkunft für die Meldung. */
+/** all link addresses with an explanation, with their origin for the message. */
 function urlStates(): [string, string][] {
   const list: [string, string][] = [];
   const notes = readFileSync(new URL('../notes.html', import.meta.url), 'utf8');
@@ -24,9 +24,9 @@ function urlStates(): [string, string][] {
   return list.filter(([, h]) => h.startsWith('#') && /[#&](step|build|derivation|explain)=/.test(h));
 }
 
-test('Link-Adressen mit Erklärung: Erklärung bleibt nach der Prüfung erhalten', () => {
+test('link addresses with explanation: the explanation is kept after the check', () => {
   const list = urlStates();
-  assert.ok(list.length >= 10, `zu wenige Adressen gefunden (${list.length})`);
+  assert.ok(list.length >= 10, `too few addresses found (${list.length})`);
   for (const [where_, h] of list) {
     const q = new URLSearchParams(h.slice(1));
     const z = startState();

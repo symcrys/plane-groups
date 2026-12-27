@@ -1,55 +1,53 @@
-// Herkunft der Symmetrieelemente: Welche Elemente folgen aus den Erzeugenden, und aus welchen
-// zwei Operationen entsteht jedes? Grundlage für „Aufbau aus Erzeugenden“ und „Herkunft der Elemente“.
+// Origin of the symmetry elements: which elements follow from the generators, and from which two operations does each
+// arise? Basis for “Build-up from generators” and “Origin of the elements”.
 //
-// Gesucht wird in Schritten (Breitensuche): Schritt 0 ist die Identität; in jedem Schritt wird
-// jede bisher gefundene Operation B mit einer Erzeugenden A verknüpft, C = A ∘ B (zuerst B, dann
-// A). Erzeugende sind die „Generators selected“ der ITA (ohne Identität) und die
-// Gittertranslationen; eine Translation um einen beliebigen Gittervektor (bei c-Gruppen mit
-// Zentrierung) zählt als ein Schritt. In jedem Schritt kommen die Translationen vor den übrigen
-// Erzeugenden. So lautet eine Zerlegung, wo möglich, „Translation ∘ Element“, wie in den Regeln
-// der Lehrbücher (Spiegelung + Translation = Gleitspiegelung, Drehung + Translation = Drehung
-// um einen verschobenen Punkt).
+// The search proceeds in steps (breadth-first search): step 0 is the identity; in every step each operation B found so
+// far is composed with a generator A, C = A ∘ B (first B, then A). Generators are the “Generators selected” of ITA
+// (without the identity) and the lattice translations; a translation by an arbitrary lattice vector (for c groups with
+// centring) counts as one step. In every step the translations come before the other generators. This way a
+// decomposition reads, where possible, “translation ∘ element”, as in the rules of the textbooks (reflection +
+// translation = glide reflection, rotation + translation = rotation about a shifted point).
 //
-// Für den schrittweisen Aufbau zählen Elemente, die durch eine Gittertranslation ineinander
-// übergehen, als eine Klasse; ihr Schritt ist der kleinste in der Klasse.
+// For the stepwise build-up, elements that map into one another by a lattice translation count as one class; its step
+// is the smallest in the class.
 
 import {
-  art, compose, translation, generators, fraction, mod1, clipLine,
+  kind, compose, translation, generators, fraction, mod1, clipLine,
 } from './symmetry.ts';
 import { coreLine } from './core.ts';
 
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
 import type { Op, Group, RotationPoint, Line } from './symmetry.ts';
-/** Drehpunkt als Element einer Operation. */
+/** Rotation point as element of an operation. */
 export type RotationElement = { type: 'rot', n: number, point: Vec2, sense: '+' | '-' | '' };
 /**
- * Spiegel- oder Gleitspiegellinie als Element einer Operation: punkt kanonisch, gleit reduziert,
- * gleitRoh die Gleitkomponente der Operation.
+ * Mirror or glide line as the element of an operation: point canonical, glide reduced, glideRaw the glide component of
+ * the operation.
  */
 export type LineElement = { type: 'mirror' | 'glide', point: Vec2, direction: Vec2, normal: Vec2, glide: Vec2, glideRaw: Vec2 };
-/** Element einer Operation (elementVonOp()). */
+/** Element of an operation (elementOfOp()). */
 export type Element = RotationElement | LineElement;
-/** Element aus elementVonOp() oder gezeichnet (elemente(), elementeImBereich()). */
+/** Element from elementOfOp() or drawn (elements(), elementsInRange()). */
 export type ElementShape = Element | RotationPoint | Line;
-/** Knoten der Suche: Operation, Schritt, Erzeugende a und Schlüssel des Vorgängers b. */
+/** Node of the search: operation, step, generator a and key of the predecessor b. */
 export type Node = { op: Op, depth: number, a: Op | null, b: string | null };
-/** Erste Herkunft eines Elements. */
+/** First derivation of an element. */
 export type Derivation = { op: Op, depth: number, key_: string, element: Element, rest: number };
 export type DerivationData = { node: Map<string, Node>, elements: Map<string, Derivation>, classes: Map<string, number>, maxDepth: number };
 
-/** Bereich der Translationsanteile, in dem gesucht wird (deckt 2 × 2 Zellen mit Rand ab). */
+/** Range of the translation parts in which is searched (covers 2 × 2 cells with a margin). */
 const BOUND = [-4, 5];
 const EPS = 1e-9;
 const nearby = (a: number, b: number) => Math.abs(a - b) < 1e-7;
 const b0 = (v: number) => fraction(Math.abs(v) < EPS ? 0 : v);
 
 /**
- * Schlüssel einer Operation (exakt, ohne Reduktion modulo Gitter). Translationsanteile der
- * Ebenengruppen sind Vielfache von 1/2 (Erzeugende, Zentrierung), also ganzzahlig in 1/12.
+ * Key of an operation (exact, without reduction modulo lattice). The translation parts of the plane groups are
+ * multiples of 1/2 (generators, centring), thus integral in 1/12.
  */
 const opKey_ = (op: Op) => `${op.R[0][0]},${op.R[0][1]},${op.R[1][0]},${op.R[1][1]},${Math.round(op.t[0] * 12)},${Math.round(op.t[1] * 12)}`;
 
-/** Kanonischer Punkt einer Linie: Schnitt mit y = 0, bei Linien ∥ a (d = [1, 0]) der mit x = 0. */
+/** Canonical point of a line: intersection with y = 0, for lines ∥ a (d = [1, 0]) the one with x = 0. */
 function canonical(point: Vec2, d: Vec2): Vec2 {
   if (d[1] !== 0) { const s = -point[1] / d[1]; return [point[0] + s * d[0] + 0, 0]; }
   return [0, point[1] + 0];
@@ -58,34 +56,34 @@ function canonical(point: Vec2, d: Vec2): Vec2 {
 const isTranslation = (op: Op) => op.R[0][0] === 1 && op.R[1][1] === 1 && op.R[0][1] === 0 && op.R[1][0] === 0;
 
 /**
- * Element einer Operation (null für Identität und Translation):
- *   { typ: 'dreh', n, punkt, sinn } oder
- *   { typ: 'spiegel'|'gleit', punkt (kanonisch), richtung, normale, gleit (reduziert), gleitRoh }
+ * Element of an operation (null for identity and translation):
+ *   { type: 'rot', n, point, sense } or
+ *   { type: 'mirror'|'glide', point (canonical), direction, normal, glide (reduced), glideRaw }
  */
 export function elementOfOp(g: Group, op: Op): Element | null {
-  const a = art(op);
-  if (a.art === 'rot') return { type: 'rot', n: a.n, point: a.point, sense: a.sense };
-  if (a.art !== 'mirror' && a.art !== 'glide') return null;
+  const a = kind(op);
+  if (a.kind === 'rot') return { type: 'rot', n: a.n, point: a.point, sense: a.sense };
+  if (a.kind !== 'mirror' && a.kind !== 'glide') return null;
   const l = coreLine(g.data.symbol, a.point, a.direction, a.normal);
   return {
-    type: l.art, point: canonical(a.point, a.direction), direction: a.direction, normal: a.normal,
+    type: l.kind, point: canonical(a.point, a.direction), direction: a.direction, normal: a.normal,
     glide: [l.glide[0], l.glide[1]], glideRaw: a.glide,
   };
 }
 
 /**
- * Drehpunkt (aus elementVonOp() mit typ, gezeichnet mit n und ohne richtung)?
+ * Rotation point (from elementOfOp() with type, drawn with n and without direction)?
  */
 const isRotation = (el: ElementShape): el is RotationElement | RotationPoint => {
   const e = (el as { type?: string, n?: number, direction?: Vec2 });
   return e.type === 'rot' || (e.n !== undefined && !e.direction);
 };
 const lineKind = (el: ElementShape) => {
-  const e = (el as { type?: string, art?: string });
-  return (e.type ?? e.art) === 'mirror' ? 'm' : 'g';
+  const e = (el as { type?: string, kind?: string });
+  return (e.type ?? e.kind) === 'mirror' ? 'm' : 'g';
 };
 
-/** Schlüssel eines Elements, auch für die Link-Adresse: „4;1/2,1/2“ oder „m;1/4,0;0,1“. */
+/** Key of an element, also for the link address: “4;1/2,1/2” or “m;1/4,0;0,1”. */
 export function elementKey(el: ElementShape) {
   if (isRotation(el)) return `${el.n};${b0(el.point[0])},${b0(el.point[1])}`;
   const p = canonical(el.point, el.direction);
@@ -93,8 +91,8 @@ export function elementKey(el: ElementShape) {
 }
 
 /**
- * Schlüssel der Klasse eines Elements modulo Gittertranslationen (mit Zentrierung):
- * Drehpunkte modulo Gitter, Linien über ihren Abstand e·p modulo der Periode der Schar.
+ * Key of the class of an element modulo lattice translations (with centring): rotation points modulo lattice, lines by
+ * their distance e·p modulo the period of the family.
  */
 export function classKeys(g: Group, el: ElementShape) {
   if (isRotation(el)) {
@@ -103,7 +101,7 @@ export function classKeys(g: Group, el: ElementShape) {
     return `${el.n};${b0(cand[0][0])},${b0(cand[0][1])}`;
   }
   const d = el.direction; const e = [-d[1], d[0]];
-  // Verschiebungen von e·p durch Gittervektoren: ganze Zahlen, mit Zentrierung evtl. Halbe
+  // shifts of e·p by lattice vectors: integers, with centring possibly halves
   let per = 1;
   for (const z of g.centr) { const s = mod1(e[0] * z[0] + e[1] * z[1]); if (s > EPS) per = Math.min(per, s); }
   const c = e[0] * el.point[0] + e[1] * el.point[1];
@@ -114,19 +112,19 @@ export function classKeys(g: Group, el: ElementShape) {
 const cache: Map<number, DerivationData> = new Map();
 
 /**
- * Herkunft aller Operationen und Elemente der Gruppe g.
- * Ergebnis: {
- *   knoten:   Map Operationsschlüssel → { op, tiefe, a, b (Schlüssel) },
- *   elemente: Map Elementschlüssel → { op, tiefe, schluessel, element },
- *   klassen:  Map Klassenschlüssel → kleinste Tiefe,
- *   maxTiefe: grösste Tiefe einer Klasse
+ * Origin of all operations and elements of the group g.
+ * Result: {
+ *   node:     Map operation key → { op, depth, a, b (key) },
+ *   elements: Map element key → { op, depth, key_, element },
+ *   classes:  Map class key → smallest depth,
+ *   maxDepth: largest depth of a class
  * }
  */
 export function derivation(g: Group): DerivationData {
   const there = cache.get(g.data.no);
   if (there) return there;
   const pointGen = generators(g).filter((op) => !isTranslation(op));
-  // Gittertranslationen als eine Erzeugende je Vektor, kurze zuerst
+  // lattice translations as one generator per vector, short ones first
   const transGen: Op[] = [];
   const r = BOUND[1] - BOUND[0];
   for (const z of g.centr) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
@@ -143,8 +141,9 @@ export function derivation(g: Group): DerivationData {
     const fresh_: string[] = [];
     for (const gen_ of [transGen, pointGen]) {
       for (const k of front) {
-        const B = (node.get(k) as Node).op; // front enthält nur Schlüssel aus knoten
-        // Translation nach einer Translation bringt nichts Neues (eine Translation genügt)
+        const B = (node.get(k) as Node).op; // front contains only keys from node
+                                            // a translation after a translation brings nothing new (one translation is
+                                            // enough)
         if (gen_ === transGen && isTranslation(B) && depth > 1) continue;
         for (const A of gen_) {
           const C = compose(A, B);
@@ -159,8 +158,8 @@ export function derivation(g: Group): DerivationData {
     front = fresh_;
   }
 
-  // Elemente: je Element die Operation mit der kleinsten Tiefe; bei gleicher Tiefe die ohne
-  // zusätzliche Translation entlang der Linie (kleinste Gleitkomponente)
+  // Elements: for each element the operation with the smallest depth; at equal depth the one without an additional
+  // translation along the line (smallest glide component)
   const elements: Map<string, Derivation> = new Map();
   const classes: Map<string, number> = new Map();
   for (const [k, kn] of node) {
@@ -181,8 +180,8 @@ export function derivation(g: Group): DerivationData {
 }
 
 /**
- * Herleitung einer Operation aus den Erzeugenden: Liste der Schritte { c, a, b }, beginnend mit
- * der gesuchten Operation c = a ∘ b, dann b = a' ∘ b' usw. bis zu einer Erzeugenden (b = 1).
+ * Derivation of an operation from the generators: list of steps { c, a, b }, starting with the sought operation c = a
+ * ∘ b, then b = a' ∘ b' and so on up to a generator (b = 1).
  */
 export function reasoning(g: Group, opKey: string): { c: Op, a: Op, b: Op, aTranslation: boolean }[] {
   const { node } = derivation(g);
@@ -191,7 +190,7 @@ export function reasoning(g: Group, opKey: string): { c: Op, a: Op, b: Op, aTran
   while (k) {
     const kn = node.get(k);
     if (!kn || kn.depth === 0) break;
-    // ab Tiefe 1 hat jeder Knoten eine Erzeugende a und einen Vorgänger b
+    // from depth 1 on every node has a generator a and a predecessor b
     const a = (kn.a as Op);
     const b = (node.get((kn.b as string)) as Node);
     out.push({ c: kn.op, a, b: b.op, aTranslation: isTranslation(a) });
@@ -200,23 +199,22 @@ export function reasoning(g: Group, opKey: string): { c: Op, a: Op, b: Op, aTran
   return out;
 }
 
-/** Herkunft eines gezeichneten Elements (aus elemente() bzw. elementeImBereich()). */
+/** Origin of a drawn element (from elements() or elementsInRange()). */
 export function derivationOf(g: Group, el: ElementShape) {
   return derivation(g).elements.get(elementKey(el));
 }
 
-/** Schritt eines gezeichneten Elements im Aufbau (Klasse modulo Gitter). */
+/** Step of a drawn element in the build-up (class modulo lattice). */
 export function stepOf(g: Group, el: ElementShape) {
   return derivation(g).classes.get(classKeys(g, el));
 }
 
 /**
- * Vorbild eines Elements, das nur eine Gitterkopie ist: unter den Elementen derselben Klasse
- * (modulo Gittertranslationen, mit Zentrierung), die die Elementarzelle [0, 1]² berühren, das
- * dem Ursprung nächste. Drehpunkte: Lage in [0, 1)², zuerst kleines x; Linien: kleinster
- * Abstand vom Ursprung. Dazu der Gittervektor t, um den das Element gegenüber dem
- * Vorbild verschoben ist. null, wenn das Element selbst das Vorbild ist.
- * Rückgabe { schluessel, element, op: Operation des Vorbilds, t }.
+ * Model of an element that is only a lattice copy: among the elements of the same class (modulo lattice translations,
+ * with centring) that touch the unit cell [0, 1]², the one nearest to the origin. Rotation points: position in [0,
+ * 1)², smallest x first; lines: smallest distance from the origin. Together with it the lattice vector t by which the
+ * element is shifted against the model. null if the element is itself the model.
+ * Returns { key_, element, op: operation of the model, t }.
  */
 export function model_(g: Group, el: ElementShape): { key_: string, element: Element, op: Op, t: Vec2 } | null {
   const h = derivation(g);
@@ -231,8 +229,8 @@ export function model_(g: Group, el: ElementShape): { key_: string, element: Ele
       if (v.point.some((x) => x < -EPS || x > 1 - EPS)) continue;
       rank = [v.point[0], v.point[1]];
     } else {
-      // nur Linien, die die Zelle wenigstens berühren (z. B. x, −x in der Ecke); davon die mit
-      // dem kleinsten Abstand vom Ursprung, dann die mit grösserem x des kanonischen Punkts
+      // only lines that at least touch the cell (e.g. x, −x in the corner); of these the ones with the smallest
+      // distance from the origin, then the one with the larger x of the canonical point
       if (!clipLine(v.point, v.direction, [0, 0, 1, 1])) continue;
       const d = v.direction; const n = [-d[1], d[0]];
       const c = (n[0] * v.point[0] + n[1] * v.point[1]) / Math.hypot(...n);
@@ -247,15 +245,15 @@ export function model_(g: Group, el: ElementShape): { key_: string, element: Ele
   let t: Vec2;
   if (isRotation(el)) t = [el.point[0] - v.point[0], el.point[1] - v.point[1]];
   else {
-    // kürzester Gittervektor (mit Zentrierung), der die Linie des Vorbilds auf die des Elements
-    // schiebt; bei gleicher Länge zuerst entlang a, dann b
+    // shortest lattice vector (with centring) that moves the line of the model onto that of the element; at equal
+    // length first along a, then b
     const d = el.direction; const n = [-d[1], d[0]];
     const delta = n[0] * (el.point[0] - v.point[0]) + n[1] * (el.point[1] - v.point[1]);
     let short: { w: Vec2, r: number[] } | null = null;
     for (const z of g.centr) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
       const w: Vec2 = [i + z[0], j + z[1]];
       if (!nearby(n[0] * w[0] + n[1] * w[1], delta)) continue;
-      // Rang: Länge, Zahl der Komponenten, negative Komponenten, entlang b statt a
+      // rank: length, number of components, negative components, along b instead of a
       const r = [w[0] * w[0] + w[1] * w[1], Number(w[0] !== 0) + Number(w[1] !== 0), Number(w[0] < 0) + Number(w[1] < 0), w[1] !== 0 ? 1 : 0];
       const kz = short;
       const m = kz ? r.findIndex((x, k) => Math.abs(x - kz.r[k]) > EPS) : -1;

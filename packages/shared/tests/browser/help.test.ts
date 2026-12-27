@@ -1,7 +1,7 @@
-// Tooltips und ⓘ im Browser (js/help.ts, #114, #140): Maus, Tastatur, Touchscreen und der Wechsel zwischen ihnen, auch auf
-// einem Gerät, dessen Browser den Touchscreen als primäres Zeigegerät meldet (pointer: coarse, z. B. Laptop mit
-// Touchscreen unter Windows); das ⓘ auf allen Geräten, ohne allein umzubrechen. Läuft in der CI im Job „browser“; lokal: node --test tests/browser/*.test.ts (Playwright mit Chromium, mit
-// CHROMIUM_PATH=<Pfad> ein vorhandener Chrome).
+// Tooltips and ⓘ in the browser (js/help.ts, #114, #140): mouse, keyboard, touchscreen and switching between them, also
+// on a device whose browser reports the touchscreen as primary pointing device (pointer: coarse, e.g. a laptop with a
+// touchscreen under Windows); the ⓘ on all devices, without wrapping alone. Runs in CI in the job “browser”; locally:
+// node --test tests/browser/*.test.ts (Playwright with Chromium, with CHROMIUM_PATH=<path> an existing Chrome).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
@@ -20,18 +20,18 @@ before(async () => {
   srv = await server(ROOT);
   url = `http://127.0.0.1:${(srv.address() as import('node:net').AddressInfo).port}/tests/browser/help.html`;
   const chrome = process.env.CHROMIUM_PATH;
-  // volles Chromium im neuen Headless-Modus: chromium-headless-shell (Vorgabe) übernimmt die Emulation von pointer:
-  // coarse nicht, die Voraussetzung des dritten Tests (in der CI festgestellt)
+  // full Chromium in the new headless mode: chromium-headless-shell (default) does not apply the emulation of pointer:
+  // coarse, the precondition of the third test (found in CI)
   browser = await chromium.launch(chrome ? { executablePath: chrome } : { channel: 'chromium' });
 });
 after(async () => { await browser?.close(); srv?.close(); });
 
-/** Fehler der Seite je Seite, geprüft in schliessen(). */
+/** errors of the page per page, checked in close_(). */
 const ERRORS: WeakMap<Page, string[]> = new WeakMap();
-/** Neue Seite mit den Testdaten. */
+/** new page with the test data. */
 async function page(o: BrowserContextOptions = {}): Promise<Page> {
   const ctx = await browser.newContext({ viewport: { width: 900, height: 600 }, ...o });
-  // die Prüfungen erwarten die deutschen Texte
+  // the checks expect the German texts
   await ctx.addInitScript(() => { (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = 'de'; });
   const p = await ctx.newPage();
   const error: string[] = [];
@@ -41,48 +41,48 @@ async function page(o: BrowserContextOptions = {}): Promise<Page> {
   await p.waitForSelector('body[data-ready]');
   return p;
 }
-/** Seite schliessen; Fehler der Seite lassen den Test scheitern. */
+/** Close the page; errors of the page make the test fail. */
 async function close_(p: Page) {
   const error = ERRORS.get(p) ?? [];
   await p.context().close();
-  assert.deepEqual(error, [], 'Fehler auf der Seite');
+  assert.deepEqual(error, [], 'errors on the page');
 }
-/** Ist der Tooltip sichtbar, und mit welchem Text? */
+/** Is the tooltip visible, and with which text? */
 const tip = (p: Page) => p.evaluate(() => { const t = document.getElementById('tip'); return t && !t.hidden ? t.textContent : null; });
-/** Sichtbar? */
+/** Visible? */
 const visible = (p: Page, sel: string) => p.locator(sel).isVisible();
-/** Mitte eines Elements. */
+/** Centre of an element. */
 const centre = async (p: Page, sel: string) => { const b = await p.locator(sel).boundingBox(); if (!b) throw new Error(sel); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
-/** Maus über ein Element. */
+/** Mouse over an element. */
 const hover_ = async (p: Page, sel: string) => { const m = await centre(p, sel); await p.mouse.move(m.x - 30, m.y - 40); await p.mouse.move(m.x, m.y, { steps: 3 }); };
-/** Warten, bis der Tooltip erscheint (Verzögerung 450 ms). */
+/** Wait until the tooltip appears (delay 450 ms). */
 const awaitTip = (p: Page) => p.waitForFunction(() => document.getElementById('tip')?.hidden === false, null, { timeout: 3000 });
 
-/** Höhe eines Touch-Ziels (#135). */
+/** Height of a touch target (#135). */
 const targetHeight = async (p: Page) => Math.round((await p.locator('#link-button').boundingBox())?.height ?? 0);
-/** Breite des ersten ⓘ. */
+/** Width of the first ⓘ. */
 const infoWidth = async (p: Page) => Math.round((await p.locator('.infobtn').first().boundingBox())?.width ?? 0);
 
-test('Laptop mit Maus: Tooltip beim Überfahren, Texte für die Maus, ⓘ mit kleiner Trefferfläche (#140)', async () => {
+test('laptop with mouse: tooltip on hover, texts for the mouse, ⓘ with a small hit area (#140)', async () => {
   const p = await page();
   assert.equal(await visible(p, '#fine'), true);
   assert.equal(await visible(p, '#coarse'), false);
   assert.equal(await visible(p, '#h-a .infobtn'), true);
   assert.equal(await infoWidth(p), 28);
-  // das ⓘ hat selbst einen Tooltip (Leitfaden 5.3)
+  // the ⓘ has a tooltip of its own (shared guide §5.3)
   await hover_(p, '#sect-lang .infobtn');
   await awaitTip(p);
   assert.match(String(await tip(p)), /Erklärungen zu diesem Abschnitt/);
-  // mit der Maus aufklappen: Einleitung und Tooltips des Abschnitts
+  // open with the mouse: introduction and tooltips of the section
   await p.click('#sect-lang .infobtn');
   assert.match(await p.locator('#sect-lang .helpbox').innerText(), /Einleitung des Abschnitts\.[\s\S]*Tooltip 2\.[\s\S]*Mehr in der Hilfe/);
-  // Verweis auf die Hilfeseite mit dem Modus beim Aufklappen (#114); ohne `hilfe` kein Verweis
+  // reference to the help page with the mode when opening (#114); without `help` no reference
   assert.equal(await p.locator('#sect-lang .helpbox .help-reference a').getAttribute('href'), 'help.html#a-lang');
   await p.click('#sect-lang .infobtn');
   await p.evaluate(() => { document.body.dataset.mode = 'b'; });
   await p.click('#sect-lang .infobtn');
   assert.equal(await p.locator('#sect-lang .helpbox .help-reference a').getAttribute('href'), 'help.html#b-lang');
-  // ohne Modus auf den Anfang der Hilfeseite statt auf einen Anker „-lang“, den es nicht gibt
+  // without a mode to the start of the help page instead of an anchor “-lang” that does not exist
   await p.click('#sect-lang .infobtn');
   await p.evaluate(() => { document.body.dataset.mode = ''; });
   await p.click('#sect-lang .infobtn');
@@ -96,55 +96,55 @@ test('Laptop mit Maus: Tooltip beim Überfahren, Texte für die Maus, ⓘ mit kl
   await close_(p);
 });
 
-test('Tastatur: Tooltip beim Fokus, auch nach Tippen auf den Touchscreen', async () => {
+test('keyboard: tooltip on focus, also after tapping on the touchscreen', async () => {
   const p = await page({ hasTouch: true });
-  // das ⓘ kommt in der Reihenfolge vor dem Knopf
+  // in the order, the ⓘ comes before the button
   for (let i = 0; i < 4 && await p.evaluate(() => document.activeElement?.id) !== 'button'; i++) await p.keyboard.press('Tab');
   assert.equal(await p.evaluate(() => document.activeElement?.id), 'button');
   assert.equal(await tip(p), 'Tooltip des Knopfs.');
   await p.tap('#field');
-  assert.equal(await tip(p), null, 'Tippen in ein Feld: kein Tooltip');
+  assert.equal(await tip(p), null, 'typing into a field: no tooltip');
   await p.keyboard.press('Shift+Tab');
-  assert.equal(await tip(p), 'Tooltip des Knopfs.', 'danach wieder die Tastatur');
+  assert.equal(await tip(p), 'Tooltip des Knopfs.', 'then the keyboard again');
   await close_(p);
 });
 
-test('Touchscreen als primäres Zeigegerät (pointer: coarse): Tippen ohne, Maus mit Tooltip (#114)', async () => {
+test('touchscreen as primary pointing device (pointer: coarse): tapping without, mouse with tooltip (#114)', async () => {
   const p = await page({ hasTouch: true, isMobile: true });
-  assert.equal(await p.evaluate(() => matchMedia('(pointer: coarse)').matches), true, 'Voraussetzung des Tests');
-  // vor jeder Eingabe entscheidet die Media Query
+  assert.equal(await p.evaluate(() => matchMedia('(pointer: coarse)').matches), true, 'precondition of the test');
+  // before any input the media query decides
   assert.equal(await visible(p, '#coarse'), true);
   assert.equal(await visible(p, '#fine'), false);
   await p.tap('#button');
-  await p.waitForTimeout(700); // länger als die Verzögerung von 450 ms: es darf keiner erscheinen
+  await p.waitForTimeout(700); // longer than the delay of 450 ms: none may appear
   assert.equal(await tip(p), null);
   assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'touch');
-  // dieselbe Seite mit einer Maus: Tooltip und Texte für die Maus, obwohl der Browser pointer: coarse meldet
+  // the same page with a mouse: tooltip and texts for the mouse, although the browser reports pointer: coarse
   assert.equal(await infoWidth(p), 40);
-  assert.ok(await targetHeight(p) >= 40, 'Touch-Ziel 40 px');
+  assert.ok(await targetHeight(p) >= 40, 'touch target 40 px');
   await hover_(p, '#field');
   await awaitTip(p);
   assert.equal(await tip(p), 'Tooltip des Felds.');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'mouse');
   assert.equal(await visible(p, '#fine'), true);
   assert.equal(await visible(p, '#coarse'), false);
-  assert.equal(await infoWidth(p), 28, 'mit der Maus kleines ⓘ, obwohl pointer: coarse');
-  assert.ok(await targetHeight(p) < 40, 'mit der Maus kleine Ziele, obwohl pointer: coarse (#135)');
+  assert.equal(await infoWidth(p), 28, 'small ⓘ with the mouse although pointer: coarse');
+  assert.ok(await targetHeight(p) < 40, 'small targets with the mouse although pointer: coarse (#135)');
   await close_(p);
 });
 
-test('Laptop mit Touchscreen, der hover: hover meldet: nach dem Tippen Texte für Touch und grosses ⓘ', async () => {
-  // Die Emulation von Chromium meldet mit Touchscreen immer hover: none; deshalb eine Seite ohne Touchscreen und ein
-  // Zeigerereignis vom Typ touch, wie es ein solcher Laptop beim Tippen auslöst.
+test('laptop with touchscreen that reports hover: hover: after tapping texts for touch and large ⓘ', async () => {
+  // The emulation of Chromium always reports hover: none with a touchscreen; therefore a page without a touchscreen and
+  // a pointer event of type touch, as such a laptop triggers it when tapped.
   const p = await page();
-  assert.equal(await p.evaluate(() => matchMedia('(hover: hover)').matches), true, 'Voraussetzung des Tests');
-  assert.ok(await targetHeight(p) < 40, 'vor dem Tippen Ziele für die Maus');
+  assert.equal(await p.evaluate(() => matchMedia('(hover: hover)').matches), true, 'precondition of the test');
+  assert.ok(await targetHeight(p) < 40, 'targets for the mouse before tapping');
   await p.dispatchEvent('#h-a', 'pointerdown', { pointerType: 'touch', bubbles: true });
   assert.equal(await infoWidth(p), 40);
-  assert.ok(await targetHeight(p) >= 40, 'nach dem Tippen Touch-Ziele, obwohl pointer: fine (#135)');
+  assert.ok(await targetHeight(p) >= 40, 'touch targets after tapping although pointer: fine (#135)');
   assert.equal(await visible(p, '#coarse'), true);
   assert.equal(await visible(p, '#fine'), false);
-  // mit der Maus danach: Texte für die Maus, das ⓘ wieder klein, es klappt die Erklärungen auf
+  // with the mouse afterwards: texts for the mouse, the ⓘ small again, it opens the explanations
   await p.click('#h-a .infobtn');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'mouse');
   assert.equal(await visible(p, '#fine'), true);
@@ -154,9 +154,9 @@ test('Laptop mit Touchscreen, der hover: hover meldet: nach dem Tippen Texte fü
   await close_(p);
 });
 
-test('Tippen bei ruhender Maus: Touch bleibt, auch wenn das Layout unter dem Zeiger wechselt (Review #152)', async () => {
-  // Nach dem Tippen werden die Ziele grösser und das Layout verschiebt sich; Chromium meldet dann unter dem ruhenden
-  // Mauszeiger ein pointerover vom Typ mouse. Das darf nicht auf „maus“ zurückschalten.
+test('tapping with a resting mouse: touch stays, also if the layout changes under the pointer (review #152)', async () => {
+  // After a tap the targets get larger and the layout shifts; Chromium then reports a pointerover of type mouse under
+  // the resting mouse pointer. That must not switch back to “mouse”.
   for (const o of [{}, { hasTouch: true }]) {
     const p = await page(o);
     const r = ((await p.locator('#sect-lang > summary').boundingBox()) as { x: number, y: number, width: number });
@@ -168,12 +168,12 @@ test('Tippen bei ruhender Maus: Touch bleibt, auch wenn das Layout unter dem Zei
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await p.waitForTimeout(300);
     const later_ = await p.evaluate(() => document.querySelector('#sect-lang > summary')?.getBoundingClientRect().top);
-    assert.ok((later_ ?? 0) > (previous ?? 0), 'Voraussetzung: das Layout hat sich unter dem Zeiger verschoben');
+    assert.ok((later_ ?? 0) > (previous ?? 0), 'precondition: the layout has moved under the pointer');
     assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'touch', JSON.stringify(o));
     assert.ok(await targetHeight(p) >= 40);
     await p.waitForTimeout(600);
-    assert.equal(await tip(p), null, 'kein Tooltip ohne Bewegung der Maus');
-    // bewegt sich die Maus wieder, gilt sie
+    assert.equal(await tip(p), null, 'no tooltip without movement of the mouse');
+    // once the mouse moves again, it counts
     await hover_(p, '#button');
     await awaitTip(p);
     assert.equal(await p.evaluate(() => document.documentElement.dataset.pointer), 'mouse');
@@ -181,13 +181,13 @@ test('Tippen bei ruhender Maus: Touch bleibt, auch wenn das Layout unter dem Zei
   }
 });
 
-test('ⓘ bricht nie allein in eine neue Zeile, mit Maus und Touch (#140)', async () => {
+test('ⓘ never breaks alone into a new line, with mouse and touch (#140)', async () => {
   for (const o of [{}, { hasTouch: true, isMobile: true }]) {
     const p = await page(o);
     const r = await p.evaluate(() => [...document.querySelectorAll('details.sect > summary')].map((s) => {
       const btn = (s.querySelector('.infobtn') as Element);
       const b = btn.getBoundingClientRect();
-      // Zeile des letzten Zeichens vor dem ⓘ
+      // line of the last character before the ⓘ
       const word = (btn.previousSibling as Node);
       const rg = document.createRange();
       rg.selectNodeContents(word);
@@ -205,14 +205,14 @@ test('ⓘ bricht nie allein in eine neue Zeile, mit Maus und Touch (#140)', asyn
       };
     }));
     assert.equal(r.length, 2);
-    for (const x of r) assert.equal(x.sameRow, true, `ⓘ in eigener Zeile: ${x.title}`);
-    // Titel unverändert (das ⓘ hat keinen Text ausser „i“), Hinweis ausserhalb des Titels
+    for (const x of r) assert.equal(x.sameRow, true, `ⓘ on a line of its own: ${x.title}`);
+    // title unchanged (the ⓘ has no text except “i”), note outside the title
     assert.equal(r[0].title, 'Symmetrie und allgemeine Lagei');
     assert.equal(r[0].note_, 'Gerüst, Objekt');
-    assert.ok(r[0].rows >= 2, 'Voraussetzung: der Titel bricht um');
-    // endet der Titel mit einem Element, bleibt es beim ⓘ
+    assert.ok(r[0].rows >= 2, 'precondition: the title wraps');
+    // if the title ends with an element, it stays with the ⓘ
     assert.equal(r[1].symbol, 'symbol');
-    assert.ok(r[1].rows >= 2, 'Voraussetzung: auch dieser Titel bricht um');
+    assert.ok(r[1].rows >= 2, 'precondition: this title wraps too');
     await close_(p);
   }
 });

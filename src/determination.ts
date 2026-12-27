@@ -1,21 +1,18 @@
-// Symmetrie einer 2D-Struktur bestimmen (Konzept §8): Gitter und Basis → Ebenengruppe in der
-// Standardaufstellung der ITA, konventionelle Zelle und Ursprung.
+// Determine the symmetry of a 2D structure (concept §8): lattice and basis → plane group in the standard setting of
+// ITA, conventional cell and origin.
 //
-// Eine Struktur ist { a, b, punkte }: Gittervektoren a, b kartesisch, Punkte { p: [x, y] in
-// Bruchkoordinaten von a, b; art: beliebiger Schlüssel }. Punkte gleicher Art sind gleichwertig,
-// Punkte sind isotrop. Ein Motiv mit eigener (geringerer) Symmetrie wird als mehrere Punkte
-// verschiedener Art beschrieben.
+// A structure is { a, b, points }: lattice vectors a, b Cartesian, points { p: [x, y] in fractional coordinates of a,
+// b; kind: any key }. Points of the same kind are equivalent, points are isotropic. A motif with its own (lower)
+// symmetry is described as several points of different kinds.
 //
-// Verfahren:
-// 1. Translationen: alle Vektoren, die die Struktur auf sich abbilden; daraus die kleinste
-//    (primitive) Zelle als die zwei kürzesten unabhängigen Gittervektoren (in 2D eine Basis).
-// 2. Punktsymmetrie: Kandidaten sind die Matrizen der Holoedrie des Gitters (ganzzahlig in der
-//    reduzierten Basis, Einträge −1, 0, 1, metrikerhaltend); zu jeder die Translationen, mit
-//    denen sie die Struktur auf sich abbildet.
-// 3. Standardaufstellung: Für jede der 17 Ebenengruppen gleicher Ordnung und jede Wahl der
-//    konventionellen Zelle (Achsen vertauscht oder umgekehrt, bei rechteckigen Gruppen entlang
-//    der Spiegel- und Gleitspiegellinien, auch zentriert) wird ein Ursprung gesucht, mit dem die
-//    Operationen genau die der ITA-Liste sind (modulo Gitter).
+// Method:
+// 1. 1. Translations: all vectors that map the structure onto itself; from them the smallest (primitive) cell as the
+//    two shortest independent lattice vectors (in 2D a basis).
+// 2. 2. Point symmetry: candidates are the matrices of the holohedry of the lattice (integral in the reduced basis,
+//    entries −1, 0, 1, metric preserving); for each the translations with which it maps the structure onto itself.
+// 3. 3. Standard setting: for every one of the 17 plane groups of the same order and every choice of the conventional
+//    cell (axes swapped or reversed, for rectangular groups along the mirror and glide lines, also centred) an origin
+//    is sought with which the operations are exactly those of the ITA list (modulo lattice).
 
 import { PLANE_GROUPS } from './plane-groups.ts';
 import { group, mod1 } from './symmetry.ts';
@@ -23,23 +20,23 @@ import { group, mod1 } from './symmetry.ts';
 import type { Vec2, Mat2, Cartesian } from 'crystallography-shared/js/types.ts';
 import type { PlaneGroup, System } from './plane-groups.ts';
 import type { Op } from './symmetry.ts';
-/** Punkt der Struktur: Lage p in Bruchkoordinaten, art beliebiger Schlüssel. */
-export type StructurePoint = { p: Vec2, art: string };
-/** Struktur für bestimme(): Gittervektoren a, b kartesisch, Punkte. */
+/** Point of the structure: position p in fractional coordinates, kind any key. */
+export type StructurePoint = { p: Vec2, kind: string };
+/** Structure for determine(): lattice vectors a, b Cartesian, points. */
 export type StructureData = { a: Cartesian<Vec2>, b: Cartesian<Vec2>, points: readonly StructurePoint[] };
-/** Punkte nach Art: [Art, Lagen in [0, 1)²]. */
+/** Points by kind: [kind, positions in [0, 1)²]. */
 export type Kinds = [string, Vec2[]][];
 /**
- * Ergebnis von bestimme() (siehe dort).
+ * Result of determine() (see there).
  */
-export type Determination = { symbol: string, group: PlaneGroup, ordering: number, system: System, a: Cartesian<Vec2>, b: Cartesian<Vec2>, cell: Mat2, origin: Vec2, points: StructurePoint[], primitive: number };
+export type Determination = { symbol: string, group: PlaneGroup, order: number, system: System, a: Cartesian<Vec2>, b: Cartesian<Vec2>, cell: Mat2, origin: Vec2, points: StructurePoint[], primitive: number };
 
-/** Toleranz für Lagen in Bruchteilen der Zelle (auch beim Zusammenfassen zu Vertretern, orbits.ts). */
+/** Tolerance for positions in fractions of the cell (also when collecting into representatives, orbits.ts). */
 export const TOL = 1e-4;
-// Toleranz der Metrik, relativ zum Quadrat der längeren Achse. Sie fängt nur Rundungsfehler auf (gemessen höchstens
-// 6·10⁻¹⁶; die Translationen sind gerundet, siehe bestimme()) und liegt unter jeder Abweichung, die Regler und Link
-// ergeben, auch wo diese nur quadratisch wirkt: Die kleinste im Raster des Links hat b/a = 1,732 bei γ = 150°, 2,6·10⁻⁹
-// neben einem rhombischen Gitter (#126), die nächsten liegen bei 9·10⁻⁸ (tests/tolerances.test.ts).
+// Tolerance of the metric, relative to the square of the longer axis. It only absorbs rounding errors (measured at most
+// 6·10⁻¹⁶; the translations are rounded, see determine()) and lies below every deviation that sliders and link produce,
+// also where this acts only quadratically: the smallest one in the grid of the link has b/a = 1.732 at γ = 150°,
+// 2.6·10⁻⁹ next to a rhombic lattice (#126), the next ones are at 9·10⁻⁸ (tests/tolerances.test.ts).
 const TOL_METRIC = 1e-9;
 
 const mat: (a: Mat2, b: Mat2) => Mat2 = (a, b) => [[a[0][0] * b[0][0] + a[0][1] * b[1][0], a[0][0] * b[0][1] + a[0][1] * b[1][1]], [a[1][0] * b[0][0] + a[1][1] * b[1][0], a[1][0] * b[0][1] + a[1][1] * b[1][1]]];
@@ -53,18 +50,18 @@ const equalMod1 = (u: Vec2, v: Vec2, tol = TOL) => whole(u[0] - v[0], tol) && wh
 const gcd: (x: number, y: number) => number = (x, y) => (y === 0 ? Math.abs(x) : gcd(y, x % y));
 const r = (x: number) => Math.round(x);
 
-/** Punkte nach Art gruppiert; die Art mit den wenigsten Punkten zuerst. */
+/** Points grouped by kind; the kind with the fewest points first. */
 function byKind(points: readonly StructurePoint[]): Kinds {
   const m: Map<string, Vec2[]> = new Map();
   for (const q of points) {
-    let list = m.get(q.art);
-    if (!list) { list = []; m.set(q.art, list); }
+    let list = m.get(q.kind);
+    if (!list) { list = []; m.set(q.kind, list); }
     list.push((q.p.map(mod1) as Vec2));
   }
   return [...m.entries()].sort((u, v) => u[1].length - v[1].length);
 }
 
-/** Bildet {R, t} die Punkte (nach Art) auf sich ab (modulo Gitter)? */
+/** Does {R, t} map the points (by kind) onto themselves (modulo lattice)? */
 function mapsOnto(kinds: Kinds, R: Mat2, t: Vec2) {
   for (const [, ps] of kinds) {
     for (const p of ps) {
@@ -75,7 +72,7 @@ function mapsOnto(kinds: Kinds, R: Mat2, t: Vec2) {
   return true;
 }
 
-/** Alle Operationen mit Matrix R, die die Struktur auf sich abbilden (t modulo 1). */
+/** All operations with matrix R that map the structure onto itself (t modulo 1). */
 function translationsFor(kinds: Kinds, R: Mat2) {
   const [, ref] = kinds[0];
   const p0 = ref[0];
@@ -90,10 +87,10 @@ function translationsFor(kinds: Kinds, R: Mat2) {
 }
 
 /**
- * Kleinste Zelle: die zwei kürzesten unabhängigen Gittervektoren (kartesische Metrik G der
- * gegebenen Zelle). Rückgabe: Matrix P (Spalten in Bruchkoordinaten der gegebenen Zelle).
- * @param T Translationen (aus translationenZu())
- * @param G Metrik
+ * Smallest cell: the two shortest independent lattice vectors (Cartesian metric G of the given cell). Returns: matrix
+ * P (columns in fractional coordinates of the given cell).
+ * @param T translations (from translationsFor())
+ * @param G metric
  */
 function primitiveCell(T: readonly Vec2[], G: Mat2) {
   const lang = (v: Vec2) => Math.sqrt(vec(G, v)[0] * v[0] + vec(G, v)[1] * v[1]);
@@ -106,12 +103,12 @@ function primitiveCell(T: readonly Vec2[], G: Mat2) {
   cand.sort((u, v) => lang(u) - lang(v));
   const v1 = cand[0];
   const area = 1 / T.length;
-  // Die Translationen bilden ein Gitter mit T.length Punkten je Zelle; v2 ergänzt v1 zu einer Basis
+  // The translations form a lattice with T.length points per cell; v2 completes v1 to a basis
   const v2 = (cand.find((v) => Math.abs(Math.abs(det(columns(v1, v))) - area) < TOL) as Vec2);
   return columns(v1, v2);
 }
 
-/** Lagrange-Reduktion einer Basis (Spalten in Bruchkoordinaten) bezüglich der Metrik G. */
+/** Lagrange reduction of a basis (columns in fractional coordinates) with respect to the metric G. */
 function reduce_(P: Mat2, G: Mat2) {
   let u: Vec2 = [P[0][0], P[1][0]];
   let v: Vec2 = [P[0][1], P[1][1]];
@@ -126,7 +123,7 @@ function reduce_(P: Mat2, G: Mat2) {
   return columns(u, v);
 }
 
-/** Holoedrie: ganzzahlige Matrizen mit Einträgen −1, 0, 1, die die Metrik G erhalten. */
+/** Holohedry: integral matrices with entries −1, 0, 1 that preserve the metric G. */
 function holohedry(G: Mat2) {
   const out: Mat2[] = [];
   const s = Math.max(Math.abs(G[0][0]), Math.abs(G[1][1]));
@@ -139,7 +136,7 @@ function holohedry(G: Mat2) {
   return out;
 }
 
-/** Kristallsystem aus der Punktgruppe (Drehungen und Spiegelungen der Matrizen). */
+/** Crystal system from the point group (rotations and reflections of the matrices). */
 function system(mats: readonly Mat2[]): System {
   const ord = (R: Mat2) => ({ 2: 1, '-2': 2, '-1': 3, 0: 4, 1: 6 } as Record<number, number>)[r(R[0][0] + R[1][1])];
   const n = Math.max(...mats.filter((R) => det(R) > 0).map(ord));
@@ -149,17 +146,17 @@ function system(mats: readonly Mat2[]): System {
   return mirror ? 'rectangular' : 'oblique';
 }
 
-/** Kleinster ganzzahliger Vektor in Richtung v. */
+/** Smallest integral vector in direction v. */
 function primitiveVector(v: Vec2): Vec2 {
   const a = r(v[0]); const b = r(v[1]); const g = gcd(a, b) || 1;
   return [a / g, b / g];
 }
 
-/** Kandidaten für die konventionelle Zelle (Spalten in Koordinaten der primitiven Zelle). */
+/** Candidates for the conventional cell (columns in coordinates of the primitive cell). */
 function cellCandidates(sys: System, mats: readonly Mat2[], G: Mat2) {
   const bases: Mat2[] = [];
   if (sys === 'rectangular') {
-    // Achsen entlang der Normalen und der Richtung einer Spiegel- oder Gleitspiegellinie
+    // axes along the normal and the direction of a mirror or glide line
     for (const R of mats.filter((M) => det(M) < 0)) {
       const RmI: Mat2 = [[R[0][0] - 1, R[0][1]], [R[1][0], R[1][1] - 1]];
       const RpI: Mat2 = [[R[0][0] + 1, R[0][1]], [R[1][0], R[1][1] + 1]];
@@ -173,7 +170,7 @@ function cellCandidates(sys: System, mats: readonly Mat2[], G: Mat2) {
   } else {
     bases.push([[1, 0], [0, 1]]);
   }
-  // alle Vorzeichen und Vertauschungen
+  // all signs and swaps
   const out: Mat2[] = [];
   for (const B of bases) {
     const u: Vec2 = [B[0][0], B[1][0]];
@@ -186,7 +183,7 @@ function cellCandidates(sys: System, mats: readonly Mat2[], G: Mat2) {
   return out;
 }
 
-/** Ursprung s mit (R − I)·s ≡ v (mod 1): Kandidaten für einen Vergleich mit der ITA-Liste. */
+/** Origin s with (R − I)·s ≡ v (mod 1): candidates for a comparison with the ITA list. */
 function originCandidates(R: Mat2, v: Vec2) {
   const M: Mat2 = [[R[0][0] - 1, R[0][1]], [R[1][0], R[1][1] - 1]];
   const out: Vec2[] = [];
@@ -197,36 +194,37 @@ function originCandidates(R: Mat2, v: Vec2) {
     else {
       const n = M[0][0] ** 2 + M[0][1] ** 2 + M[1][0] ** 2 + M[1][1] ** 2;
       if (n < 1e-9) { out.push([0, 0]); continue; }
-      const s = (vec(trans(M), w).map((x) => x / n) as Vec2); // kleinste Lösung (Pseudoinverse, Rang 1)
+      const s = (vec(trans(M), w).map((x) => x / n) as Vec2); // smallest solution (pseudoinverse, rank 1)
       const pr = vec(M, s);
-      // lösbar bis auf die Toleranz der Lagen: Translationen tragen deren Abweichung (aus dem Link 10⁻⁶ je Lage)
+      // solvable up to the tolerance of the positions: translations carry their deviation (from the link 10⁻⁶ per
+      // position)
       if (Math.abs(pr[0] - w[0]) < TOL && Math.abs(pr[1] - w[1]) < TOL) out.push(s);
     }
   }
   return out;
 }
 
-/** Stimmen zwei Operationsmengen modulo Gitter überein? */
+/** Do two sets of operations agree modulo lattice? */
 function equalSets(a: readonly Op[], b: readonly Op[]) {
   if (a.length !== b.length) return false;
   return a.every((x) => b.some((y) => x.R.every((z, i) => z.every((w, j) => w === y.R[i][j])) && equalMod1(x.t, y.t)));
 }
 
 /**
- * Symmetrie der Struktur. Ergebnis: {
- *   symbol, gruppe (Daten nach ITA), ordnung: Operationen je konventioneller Zelle,
- *   a, b: konventionelle Gittervektoren (kartesisch),
- *   zelle: Matrix (Spalten: konventionelle a, b in Bruchkoordinaten der gegebenen Zelle),
- *   ursprung: Ursprung nach ITA in Bruchkoordinaten der gegebenen Zelle,
- *   punkte: die Punkte in Bruchkoordinaten der konventionellen Zelle (in [0, 1)),
- *   primitiv: Zahl der Gitterpunkte je gegebener Zelle
- * } oder null, wenn keine Ebenengruppe passt (sollte nicht vorkommen).
+ * Symmetry of the structure. Result: {
+ *   symbol, group (data according to ITA), order: operations per conventional cell,
+ *   a, b: conventional lattice vectors (Cartesian),
+ *   cell: matrix (columns: conventional a, b in fractional coordinates of the given cell),
+ *   origin: origin according to ITA in fractional coordinates of the given cell,
+ *   points: the points in fractional coordinates of the conventional cell (in [0, 1)),
+ *   primitive: number of lattice points per given cell
+ * } or null if no plane group fits (should not occur).
  */
 export function determine(st: StructureData): Determination | null {
-  const A0 = columns(st.a, st.b); // kartesisch
+  const A0 = columns(st.a, st.b); // Cartesian
   const G0 = mat(trans(A0), A0);
-  // kleinster Abstand eines Punkts (Bruchkoordinaten der gegebenen Zelle) zu einem Gitterpunkt;
-  // in der reduzierten Basis genügen die Nachbarn der nächsten Gitterpunkte, auch in schiefen Zellen
+  // smallest distance of a point (fractional coordinates of the given cell) to a lattice point; in the reduced basis
+  // the neighbours of the nearest lattice points are sufficient, also in oblique cells
   const R0 = reduce_([[1, 0], [0, 1]], G0);
   const R0i = inv(R0);
   const distanceToLattice = (u: Vec2) => {
@@ -241,10 +239,11 @@ export function determine(st: StructureData): Determination | null {
   };
   const kinds0 = byKind(st.points);
   if (!kinds0.length) return null;
-  // 1. Translationen und kleinste Zelle
-  // Die N Translationen bilden eine Gruppe der Ordnung N modulo Gitter; jede ist deshalb ein Vielfaches von 1/N. Gerundet
-  // tragen sie die Abweichung der Lagen (bis TOL, aus dem Link 10⁻⁶) nicht in die Metrik der kleinsten Zelle (#126). Die
-  // Rundung trifft, solange N · TOL < ½ (N ist höchstens die Zahl der Punkte der seltensten Art, in der App einige Dutzend).
+  // 1. Translations and smallest cell
+  // The N translations form a group of order N modulo lattice; each is therefore a multiple of 1/N. Rounded, they do
+  // not carry the deviation of the positions (up to TOL, from the link 10⁻⁶) into the metric of the smallest cell
+  // (#126). The rounding is right as long as N · TOL < ½ (N is at most the number of points of the rarest kind, in the
+  // app a few dozen).
   const T1 = translationsFor(kinds0, [[1, 0], [0, 1]]);
   const T = T1.map((t) => (t.map((x) => mod1(Math.round(x * T1.length) / T1.length)) as Vec2));
   const P = reduce_(primitiveCell(T, G0), G0);
@@ -253,24 +252,24 @@ export function determine(st: StructureData): Determination | null {
   const pointsP: StructurePoint[] = [];
   for (const q of st.points) {
     const x = inPrimitive(q.p);
-    if (!pointsP.some((u) => u.art === q.art && equalMod1(u.p, x))) pointsP.push({ p: x, art: q.art });
+    if (!pointsP.some((u) => u.kind === q.kind && equalMod1(u.p, x))) pointsP.push({ p: x, kind: q.kind });
   }
   const kinds = byKind(pointsP);
   const G = mat(trans(P), mat(G0, P));
-  // 2. Punktsymmetrie
+  // 2. point symmetry
   const ops: Op[] = [];
   for (const R of holohedry(G)) for (const t of translationsFor(kinds, R)) ops.push({ R, t });
   const mats: Mat2[] = [];
   for (const o of ops) if (!mats.some((M) => M.every((z, i) => z.every((w, j) => w === o.R[i][j])))) mats.push(o.R);
   const sys = system(mats);
-  // 3. Standardaufstellung
-  // die der gegebenen Zelle nächsten Kandidaten zuerst, damit die konventionelle Zelle ohne Not
-  // nicht vertauscht oder umgekehrt wird
+  // 3. Standard setting
+  // the candidates nearest to the given cell first, so that the conventional cell is not swapped or reversed without
+  // need
   const distance = (C: Mat2) => { const Z = mat(P, C); return Math.abs(Z[0][0] - 1) + Math.abs(Z[0][1]) + Math.abs(Z[1][0]) + Math.abs(Z[1][1] - 1); };
   for (const C of cellCandidates(sys, mats, G).sort((u, v) => distance(u) - distance(v))) {
     const n = Math.round(Math.abs(det(C)));
     const Ci = inv(C);
-    // Gitter der primitiven Zelle in der konventionellen: Zentrierungsvektoren
+    // lattice of the primitive cell in the conventional one: centring vectors
     const centr: Vec2[] = [[0, 0]];
     for (const v of ([[1, 0], [0, 1], [1, 1]] as Vec2[])) {
       const z = (vec(Ci, v).map(mod1) as Vec2);
@@ -289,23 +288,23 @@ export function determine(st: StructureData): Determination | null {
     for (const d of PLANE_GROUPS) {
       if (d.system !== sys) continue;
       const g = group(d.symbol);
-      if (g.ordering !== conv.length || g.centr.length !== n) continue;
-      // Ursprung aus einer Drehung (legt ihn fest); ohne Drehung aus einer Spiegelung (entlang
-      // der Linie ist der Ursprung dann frei, ITA: „auf m“ bzw. „auf g“); geprüft an allen
+      if (g.order !== conv.length || g.centr.length !== n) continue;
+      // origin from a rotation (fixes it); without rotation from a reflection (along the line the origin is then free,
+      // ITA: “on m” or “on g”); checked against all
       const rotation = (o: Op) => det(o.R) > 0 && !(o.R[0][0] === 1 && o.R[1][1] === 1 && !o.R[0][1] && !o.R[1][0]);
       const probeIt = conv.find(rotation) ?? conv.find((o) => det(o.R) < 0) ?? conv[0];
-      // Unter den erlaubten Ursprüngen (etwa den drei Punkten 3m in p3m1) den nächsten zum
-      // gegebenen Ursprung, damit er ohne Not nicht wandert
+      // among the allowed origins (such as the three points 3m in p3m1) the one nearest to the given origin, so that it
+      // does not move without need
       const cell = mat(P, C);
-      const cart = (v: Vec2) => (vec(A0, v) as Cartesian<Vec2>); // A0 hat die kartesischen a, b als Spalten
+      const cart = (v: Vec2) => (vec(A0, v) as Cartesian<Vec2>); // A0 has the Cartesian a, b as columns
       let best: { origin: Vec2, dist: number } | null = null;
       for (const target_ of g.all.filter((o) => o.R.every((z, i) => z.every((w, j) => w === probeIt.R[i][j])))) {
         for (const s of originCandidates(probeIt.R, [target_.t[0] - probeIt.t[0], target_.t[1] - probeIt.t[1]])) {
-          // Operation im neuen Ursprung s: x'' = x' − s → {R | t + R·s − s}
+          // operation in the new origin s: x'' = x' − s → {R | t + R·s − s}
           const shifted = conv.map((o) => { const Rs = vec(o.R, s); return ({ R: o.R, t: [o.t[0] + Rs[0] - s[0], o.t[1] + Rs[1] - s[1]] } as Op); });
           if (!equalSets(shifted, g.all)) continue;
-          // Werte knapp unter 1 (innerhalb der Toleranz der Erkennung) als 0, aber nur, wenn die
-          // Operationen auch mit dem gerundeten Ursprung noch stimmen
+          // values just below 1 (within the tolerance of the recognition) as 0, but only if the operations still agree
+          // with the rounded origin
           const u0 = (vec(cell, s).map(mod1) as Vec2);
           let u = (u0.map((x) => (1 - x < TOL ? 0 : x)) as Vec2);
           if (u.some((x, i) => x !== u0[i])) {
@@ -314,21 +313,21 @@ export function determine(st: StructureData): Determination | null {
             if (!equalSets(vr, g.all)) u = u0;
           }
           const dist = distanceToLattice(u);
-          // bei gleichem Abstand: kleinere Koordinaten zuerst, damit die Wahl eindeutig ist
+          // at equal distance: smaller coordinates first, so that the choice is unique
           const front = (x: Vec2, y: Vec2) => (Math.abs(x[0] - y[0]) > 1e-9 ? x[0] < y[0] : x[1] < y[1] - 1e-9);
           if (!best || dist < best.dist - 1e-9 || (Math.abs(dist - best.dist) <= 1e-9 && front(u, best.origin))) best = { origin: u, dist };
         }
       }
       if (best) {
-        // Ergebnis in der gegebenen Zelle
+        // result in the given cell
         const { origin } = best;
         const Zi = inv(cell);
         const points = st.points.map((q) => {
           const x = vec(Zi, [q.p[0] - origin[0], q.p[1] - origin[1]]);
-          return { p: (x.map(mod1) as Vec2), art: q.art };
+          return { p: (x.map(mod1) as Vec2), kind: q.kind };
         });
         return {
-          symbol: d.symbol, group: d, ordering: g.ordering, system: sys,
+          symbol: d.symbol, group: d, order: g.order, system: sys,
           a: cart([cell[0][0], cell[1][0]]), b: cart([cell[0][1], cell[1][1]]),
           cell: cell, origin, points, primitive: T.length,
         };

@@ -1,9 +1,9 @@
-// Kapitel des Skripts für das Quiz (Auswahl, Stand, Links ins Skript) und Name des Speichers im Browser.
-// Die Logik des Quiz steht in packages/shared/js/quiz-core.ts, die Seite in packages/shared/js/quiz-page.ts.
+// Chapters of the notes for the quiz (selection, state, links into the notes) and name of the storage in the browser.
+// The logic of the quiz is in packages/shared/js/quiz-core.ts, the page in packages/shared/js/quiz-page.ts.
 
 import { t } from 'crystallography-shared/js/language.ts';
 
-/** Kapitel des Skripts mit Anker (notes.html#…); kurz: Name auf den Auswahlknöpfen des Quiz. */
+/** Chapters of the notes with anchor (notes.html#…); short: name on the selection buttons of the quiz. */
 export const CHAPTERS = [
   { no: 1, title: t('Gitter, Elementarzelle und Basis', 'Lattice, unit cell and basis'), short: t('Gitter und Basis', 'Lattice and basis'), anchor: 'lattice-basis' },
   { no: 2, title: t('Symmetrie des Gitters', 'Symmetry of the lattice'), short: t('Gittersymmetrie', 'Lattice symmetry'), anchor: 'latticeSymmetry' },
@@ -16,6 +16,6 @@ export const CHAPTERS = [
   { no: 9, title: t('Die Signatur nach Conway', 'The signature after Conway'), short: t('Signatur nach Conway', 'Conway signature'), anchor: 'conway' },
 ];
 
-/** Präfix der Einträge im Browser: <Präfix>-v1 (Fortschritt), -entwurf (Schalter), -lauf (laufendes Quiz).
- *  Einmal festlegen, nicht ohne Grund ändern (Leitfaden Abschn. 7, 8). */
+/** Prefix of the entries in the browser: <prefix>-v1 (progress), -draft (switch), -run (running quiz). Set once, do not
+ * change without reason (shared guide §7, §8). */
 export const STORAGE = 'plane-groups-quiz';

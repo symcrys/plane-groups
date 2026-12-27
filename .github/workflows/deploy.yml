@@ -1,7 +1,6 @@
 name: Deploy to GitHub Pages
 
-# Die Live-Seite wird nur bei einem Release-Tag aktualisiert: main kann geprüfte
-# Änderungen sammeln, das Veröffentlichen ist ein bewusster Schritt.
+# The live site is only updated on a release tag: main can collect checked changes, publishing is a deliberate step.
 on:
   push:
     tags:
@@ -22,22 +21,22 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    # Ubuntu 24.04: Bibliotheken für Chromium (Skript-PDF); ubuntu-latest wechselt auf Ubuntu 26
+    # Ubuntu 24.04: libraries for Chromium (notes PDF); ubuntu-latest moves to Ubuntu 26
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      # Auch bei manuellem Start nur von einem Release-Tag, der zu src/version.ts passt
-      # (sonst trüge unveröffentlichter Stand dieselbe Offline-Cache-Version).
+      # Also on a manual start only from a release tag that matches src/version.ts (otherwise an unpublished state would
+      # carry the same offline cache version).
       - name: Validate tag against src/version.ts
         run: |
           if [[ "${GITHUB_REF_TYPE}" != "tag" || ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Veröffentlichung nur von einem Tag vX.Y.Z (hier: ${GITHUB_REF_TYPE} ${GITHUB_REF_NAME})."
+            echo "::error::Publishing only from a tag vX.Y.Z (here: ${GITHUB_REF_TYPE} ${GITHUB_REF_NAME})."
             exit 1
           fi
           APP=$(sed -n "s/^export const VERSION = '\(.*\)';/\1/p" src/version.ts)
           if [ "v${APP}" != "${GITHUB_REF_NAME}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} passt nicht zu src/version.ts (${APP})."
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match src/version.ts (${APP})."
             exit 1
           fi
       - name: Set up Node
@@ -51,12 +50,13 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build && node tools/check-build.ts
-      # PDF-Fassung des Skripts (tools/notes-pdf.ts), verlinkt im Kopf des Skripts
+      # PDF version of the notes (tools/notes-pdf.ts), linked in the header of the notes
       - name: Chromium
         continue-on-error: true
-        # ohne --with-deps: kein apt (Ausfall der Ubuntu-Paketquellen 11.11.2026, crystallography-common#128); die Bibliotheken sind auf dem Runner
+        # without --with-deps: no apt (outage of the Ubuntu package sources on 11.11.2026, crystallography-common#128);
+        # the libraries are on the runner
         run: npx playwright install chromium
-      - name: Skript als PDF
+      - name: Notes as PDF
         continue-on-error: true
         run: npm run pdf
       - name: Setup Pages

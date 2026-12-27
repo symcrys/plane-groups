@@ -1,5 +1,5 @@
-// Hilfeseite: Inhalt aus src/help-data.ts, Aufbau aus packages/shared/js/help-page.ts, Inhaltsverzeichnis
-// und Querstriche wie im Skript (packages/shared/js/notes-core.ts).
+// Help page: content from src/help-data.ts, structure from packages/shared/js/help-page.ts, table of contents and
+// overbars as in the notes (packages/shared/js/notes-core.ts).
 
 import { initLanguage } from 'crystallography-shared/js/language.ts';
 import { helpPage } from 'crystallography-shared/js/help-page.ts';

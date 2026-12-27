@@ -1,37 +1,38 @@
-// Quiz: Auswahl, Ziehen, Auswerten und Fortschritt, ohne Zugriff auf die Seite (testbar mit Node).
-// Die Seite (quiz-page.ts) zeigt die Fragen an. Fragen, Generatoren und Kapitel liefert die App.
+// Quiz: selection, drawing, checking and progress, without access to the page (testable with Node). The page
+// (quiz-page.ts) shows the questions. The app provides questions, generators and chapters.
 //
-// Frage (handgeschrieben, in der Fragenbank der App):
-//   id, stufe (1–3), kapitel (Nummer im Skript), lernziel (wörtlich aus dem Skript), status ('entwurf' | 'geprüft'),
-//   typ: 'einfach' | 'mehrfach' | 'bild-text' (Frage mit Bild) | 'text-bild' (Antworten sind Bilder)
-//   | 'bild-bild' (Frage mit Bild, Antworten sind Bilder),
-//   frage (HTML), bild (Bildangabe), bildAlt, bildOpt (an die Bildfunktion der App weitergereicht),
-//   antworten (HTML bzw. bei 'text-bild' und 'bild-bild' { app: Bildangabe, alt }),
-//   richtig (Indizes), hinweise (je Antwort: warum falsch; null bei richtigen),
-//   erklaerung, skript (Anker im Skript), app (Link-Adresse einer Ansicht der App), quelle.
-//   Bildangabe: was die Bildfunktion der App versteht, üblich eine Link-Adresse der App.
-// Generator (erzeugte Fragen): { id, kapitel, status, stufen: [s], params(s) → [p], make(p, s) → Frage ohne
-//   id, stufe, kapitel, status }; je Parameter entsteht eine Kandidatin.
+// Question (written by hand, in the question bank of the app):
+//   id, level (1–3), chapter (number in the notes), learningGoal (verbatim from the notes), status ('draft' |
+//   'reviewed'),
+//   type: 'simple' | 'multiple' | 'image-text' (question with an image) | 'text-image' (answers are images)
+//   | 'image-image' (question with an image, answers are images),
+//   question (HTML), image (image spec), imageAlt, imageOpt (passed on to the image function of the app),
+//   answers (HTML, or for 'text-image' and 'image-image' { app: image spec, alt }),
+//   correct (indices), notes_ (per answer: why it is wrong; null for correct ones),
+//   explanation, notes (anchor in the notes), app (link address of a view of the app), source.
+//   Image spec: whatever the image function of the app understands, usually a link address of the app.
+// Generator (generated questions): { id, chapter, status, levels: [s], params(s) → [p], make(p, s) → question without
+//   id, level, chapter, status }; one candidate is created per parameter.
 //
-// Die Typen dazu (Frage, Generator, Kapitel usw.) stehen unten; eine App bindet sie ein mit
-//   import type { Frage, Generator, Kapitel } from 'crystallography-shared/js/quiz-core.ts';
+// The types for this (Question, Generator, Chapter etc.) are below; an app imports them with
+//   import type { Question, Generator, Chapter } from 'crystallography-shared/js/quiz-core.ts';
 
 import { t } from './language.ts';
 
 export type Level = 1 | 2 | 3;
-export type Status = 'design' | 'reviewed';
+export type Status = 'draft' | 'reviewed';
 export type QuestionType = 'simple' | 'multiple' | 'image-text' | 'text-image' | 'image-image';
-/** Was die Bildfunktion der App versteht, üblich eine Link-Adresse der App. */
+/** Whatever the image function of the app understands, usually a link address of the app. */
 export type ImageSpec = string;
-/** An die Bildfunktion der App weitergereicht; klein für Antwortbilder. */
+/** Passed on to the image function of the app; small for answer images. */
 export type ImageOptions = { small?: boolean, [name: string]: unknown };
-/** Antwort als Bild (Fragetypen 'text-bild' und 'bild-bild'). */
+/** Answer as an image (question types 'text-image' and 'image-image'). */
 export type ImageAnswer = { app: ImageSpec, alt: string };
 /**
- * Inhalt einer Frage, ohne Einordnung (so liefert ihn ein Generator).
- * antworten: HTML bzw. bei 'text-bild' und 'bild-bild' Bilder; richtig: Indizes der richtigen Antworten;
- * hinweise: je Antwort, warum falsch (null bei richtigen); pruefung: Angaben für eine Nachrechnung in den Tests der
- * App (Aufbau legt die App fest; art, falls angegeben, nennt die Fragenliste als Art der Nachrechnung).
+ * Content of a question, without classification (this is what a generator returns). answers: HTML, or images for
+ * 'text-image' and 'image-image'; correct: indices of the correct answers; notes_: per answer why it is wrong (null
+ * for correct ones); checkRun: data for a recalculation in the tests of the app (the app defines the structure; kind,
+ * if given, is named by the question list as the kind of recalculation).
  */
 export type QuestionContent = {
   type: QuestionType;
@@ -47,14 +48,14 @@ export type QuestionContent = {
   notes?: string;
   app?: string;
   source: string;
-  checkRun?: { art?: string, [name: string]: unknown };
+  checkRun?: { kind?: string, [name: string]: unknown };
 };
-/** Frage mit Einordnung. */
+/** Question with classification. */
 export type Question = QuestionContent & { id: string, level: Level, chapter: number, status: Status };
-/** Gestellte Frage: Antworten gemischt, key wie beim Kandidaten. */
+/** Posed question: answers shuffled, key as for the candidate. */
 export type PosedQuestion = Question & { key: string };
 /**
- * Erzeugte Fragen: je Stufe Parameter, je Parameter eine Frage.
+ * Generated questions: parameters per level, one question per parameter.
  */
 export type Generator = {
   id: string;
@@ -64,32 +65,34 @@ export type Generator = {
   params: (s: Level) => string[];
   make: (p: string, s: Level) => QuestionContent;
 };
-/** Kapitel des Skripts. */
+/** Chapter of the notes. */
 export type Chapter = { no: number, title: string, short: string, anchor: string };
-/** Kandidat für ein Quiz: eine handgeschriebene Frage oder ein Parameter eines Generators. */
+/** Candidate for a quiz: a question written by hand or a parameter of a generator. */
 export type Candidate = { key: string, level: Level, chapter: number, question?: Question, gen?: Generator, param?: string };
-/** Antworten auf eine Frage: Versuche n, davon richtig r, letzte richtig (1) oder falsch (0), Zeitpunkt t. */
+/** Answers to a question: attempts n, of which correct r, last one correct (1) or wrong (0), time t. */
 export type AnswerState = { n: number, r: number, lastOne: 0 | 1, t: number };
-/** Fortschritt im Browser. */
+/** Progress in the browser. */
 export type Progress = { v: 1, questions: Record<string, AnswerState> };
 
-/** Die drei Stufen (Konzept „Quiz“, Abschnitt 2). */
+/** The three levels (concept “Quiz”, section 2). */
 export const LEVELS: Record<Level, { name: string, text: string }> = {
   1: { name: t('Grundlagen', 'Basics'), text: t('Hauptthemen des Grundstoffs: ein Begriff, ein Schritt, ein Bild.', 'Main topics of the core material: one term, one step, one picture.') },
   2: { name: t('Anwendung', 'Application'), text: t('Nur Grundstoff, aber mehrschrittig; auch Randthemen.', 'Core material only, but with several steps; side topics too.') },
   3: { name: t('Vertiefung', 'In depth'), text: t('Zusätzlich die Vertiefungen des Skripts.', 'Also the in-depth parts of the notes.') },
 };
 
-/** Anteile der Stufen in einem Quiz der gewählten Stufe (höchste Stufe zuerst). */
+/** Shares of the levels in a quiz of the chosen level (highest level first). */
 export const SHARES: Record<Level, Partial<Record<Level, number>>> = { 1: { 1: 1 }, 2: { 2: 0.7, 1: 0.3 }, 3: { 3: 0.5, 2: 0.3, 1: 0.2 } };
-/** Höchstens dieser Anteil eines Quiz stammt aus demselben Generator, solange die gewählte Länge so erreichbar ist (ziehen()). */
+/** At most this share of a quiz comes from the same generator, as long as the chosen length can be reached that way
+ * (draw()). */
 export const GEN_SHARE = 0.3;
-/** Höchstens dieser Anteil eines Quiz sind erzeugte Fragen, alle Generatoren zusammen (Vorgabe 25.10.2026). Reichen die
- *  handgeschriebenen Fragen dafür nicht, gilt nur „nie mehr erzeugte als handgeschriebene“ (ziehen(), LEITFADEN.md Abschn. 7). */
+/** At most this share of a quiz are generated questions, all generators together (rule of 25.10.2026). If the questions
+ * written by hand are not enough for that, only “never more generated than written by hand” applies (draw(), shared
+ * guide §7). */
 export const GEN_TOTAL = 0.5;
 
 /**
- * Reproduzierbarer Zufall (mulberry32), für Tests mit festem Startwert.
+ * Reproducible randomness (mulberry32), for tests with a fixed seed.
  */
 export function rng(seed: number = Date.now()): () => number {
   let a = seed >>> 0;
@@ -102,10 +105,10 @@ export function rng(seed: number = Date.now()): () => number {
   };
 }
 
-export function shuffle<T>(arr: readonly T[], edge: () => number): T[] {
+export function shuffle<T>(arr: readonly T[], rand: () => number): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(edge() * (i + 1));
+    const j = Math.floor(rand() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
@@ -114,25 +117,25 @@ export function shuffle<T>(arr: readonly T[], edge: () => number): T[] {
 const visible = (status: Status, drafts: boolean) => status === 'reviewed' || drafts;
 
 /**
- * Alle Kandidaten für ein Quiz: handgeschriebene Fragen und je Generator eine Kandidatin je Parameter.
- * Kandidat: { key, stufe, kapitel, frage?: Frage, gen?: Generator, param? }.
+ * All candidates for a quiz: questions written by hand and, per generator, one candidate per parameter. Candidate: {
+ * key, level, chapter, question?: Question, gen?: Generator, param? }.
  */
-export function candidates(bank: readonly Question[], gens: readonly Generator[], { design: drafts = false }: { design?: boolean } = {}): Candidate[] {
+export function candidates(bank: readonly Question[], gens: readonly Generator[], { drafts = false }: { drafts?: boolean } = {}): Candidate[] {
   const out: Candidate[] = [];
   for (const q of bank) if (visible(q.status, drafts)) out.push({ key: q.id, level: q.level, chapter: q.chapter, question: q });
   for (const g of gens) {
     if (!visible(g.status, drafts)) continue;
     for (const s of g.levels) for (const param of g.params(s)) out.push({ key: `${g.id}:${param}`, level: s, chapter: g.chapter, gen: g, param });
   }
-  // Der Schlüssel trägt den Fortschritt und enthält keine Stufe: Ein Parameter darf nur auf einer Stufe vorkommen.
-  // Geprüft werden nur sichtbare Kandidaten; die Tests der Apps rufen kandidaten() deshalb mit { entwurf: true } auf.
+  // The key carries the progress and contains no level: a parameter may only occur on one level. Only visible
+  // candidates are checked; the tests of the apps therefore call candidates() with { drafts: true }.
   const seen: Map<string, Candidate> = new Map();
   for (const k of out) {
     const previous = seen.get(k.key);
     if (previous) {
       throw new Error(k.gen
-        ? `Quiz: Generator ${k.gen.id} hat den Parameter ${k.param} auf Stufe ${previous.level} und ${k.level}; Parameter müssen über alle Stufen eindeutig sein`
-        : `Quiz: Schlüssel ${k.key} doppelt (Frage-ID oder Generator-Schlüssel); jeder Schlüssel nur einmal`);
+        ? `Quiz: generator ${k.gen.id} has the parameter ${k.param} at level ${previous.level} and ${k.level}; parameters have to be unique across all levels`
+        : `Quiz: key ${k.key} twice (question ID or generator key); every key only once`);
     }
     seen.set(k.key, k);
   }
@@ -140,11 +143,11 @@ export function candidates(bank: readonly Question[], gens: readonly Generator[]
 }
 
 /**
- * Wie viele Kandidaten je Kapitel und Stufe (für die Startseite).
+ * How many candidates per chapter and level (for the start page).
  */
-export function count_(kands: readonly Candidate[]): Record<number, Record<Level, number>> {
+export function count_(cands: readonly Candidate[]): Record<number, Record<Level, number>> {
   const n: Record<number, Record<Level, number>> = {};
-  for (const k of kands) {
+  for (const k of cands) {
     n[k.chapter] ??= { 1: 0, 2: 0, 3: 0 };
     n[k.chapter][k.level] += 1;
   }
@@ -152,15 +155,15 @@ export function count_(kands: readonly Candidate[]): Record<number, Record<Level
 }
 
 /**
- * Vorrang beim Ziehen: nie beantwortet, zuletzt falsch, dann der Rest (je Gruppe zufällig).
+ * Priority when drawing: never answered, last wrong, then the rest (random within each group).
  */
-function byPriority(list: readonly Candidate[], progress: Progress | null, edge: () => number) {
-  return shuffle(list, edge).sort((a, b) => priority(progress, a.key) - priority(progress, b.key));
+function byPriority(list: readonly Candidate[], progress: Progress | null, rand: () => number) {
+  return shuffle(list, rand).sort((a, b) => priority(progress, a.key) - priority(progress, b.key));
 }
 
 /**
- * Vorrang eines Schlüssels beim Ziehen: 0 nie beantwortet, 1 zuletzt falsch, 2 zuletzt richtig (auch für die
- * erzeugten Experimente in walkthrough.ts, damit beide gleich wählen).
+ * Priority of a key when drawing: 0 never answered, 1 last wrong, 2 last correct (also for the generated experiments
+ * in walkthrough.ts, so that both choose alike).
  */
 export function priority(progress: Progress | null | undefined, key: string) {
   const p = progress?.questions?.[key];
@@ -168,17 +171,18 @@ export function priority(progress: Progress | null | undefined, key: string) {
 }
 
 /**
- * Zieht n Kandidaten für ein Quiz der Stufe `stufe` aus den gewählten Kapiteln.
- * Stufe s enthält auch Fragen der niedrigeren Stufen (ANTEILE); fehlt Nachschub, füllen die anderen Stufen auf.
- * `nur`: nur diese Schlüssel (Wiederholen der falsch beantworteten Fragen).
+ * Draws n candidates for a quiz of level `level` from the chosen chapters. Level s also contains questions of the
+ * lower levels (SHARES); if there are not enough, the other levels fill up. `only`: only these keys (repeating the
+ * questions answered wrongly).
  */
-export function drag(kands: readonly Candidate[], { level: level, chapter: chapter = null, n = 10, progress = null, edge = Math.random, only: only = null }: { level: Level, chapter?: number[] | null, n?: number, progress?: Progress | null, edge?: () => number, only?: string[] | null }): Candidate[] {
-  let pool = kands.filter((k) => k.level <= level && (!chapter || chapter.includes(k.chapter)));
+export function draw(cands: readonly Candidate[], { level: level, chapter: chapter = null, n = 10, progress = null, rand = Math.random, only: only = null }: { level: Level, chapter?: number[] | null, n?: number, progress?: Progress | null, rand?: () => number, only?: string[] | null }): Candidate[] {
+  let pool = cands.filter((k) => k.level <= level && (!chapter || chapter.includes(k.chapter)));
   if (only) pool = pool.filter((k) => only.includes(k.key));
-  // auch wenn das Quiz mangels handgeschriebener Fragen kürzer wird: g ≤ (h + g) · GEN_GESAMT, also g ≤ h · GEN_GESAMT / (1 − GEN_GESAMT)
+  // even if the quiz gets shorter for lack of questions written by hand: g ≤ (h + g) · GEN_TOTAL, so g ≤ h · GEN_TOTAL
+  // / (1 − GEN_TOTAL)
   const hand = pool.filter((k) => !k.gen).length;
   const genTotal = Math.min(Math.floor(n * GEN_TOTAL), Math.floor((hand * GEN_TOTAL) / (1 - GEN_TOTAL)));
-  // zuerst streng, bezogen auf die tatsächliche Länge (LEITFADEN.md Abschn. 7): abgerundet, ohne Mindestwert
+  // strict first, relative to the actual length (shared guide §7): rounded down, without a minimum
   const genMax = Math.floor(Math.min(n, hand + genTotal) * GEN_SHARE);
   const genCount: Record<string, number> = {};
   let genSum = 0;
@@ -197,37 +201,37 @@ export function drag(kands: readonly Candidate[], { level: level, chapter: chapt
   for (const s of (Object.keys(shares).map(Number) as Level[]).sort((a, b) => b - a)) {
     const expected_ = Math.round(n * (shares[s] as number));
     let taken = 0;
-    for (const k of byPriority(pool.filter((x) => x.level === s), progress, edge)) {
+    for (const k of byPriority(pool.filter((x) => x.level === s), progress, rand)) {
       if (taken >= expected_) break;
       if (take(k)) taken += 1;
     }
   }
-  // auffüllen, wenn eine Stufe zu wenige Fragen hat
-  for (const k of byPriority(pool, progress, edge)) { if (selected.length >= n) break; take(k); }
-  // Fiel das Quiz kürzer aus als erwartet, zuletzt gewählte erzeugte Fragen streichen, bis beide Grenzen gelten
-  /** Index der zuletzt gewählten erzeugten Frage (eines Generators oder irgendeines). */
-  const lastly = (id?: string) => { for (let i = selected.length - 1; i >= 0; i--) { const g = selected[i].gen; if (g && (!id || g.id === id)) return i; } return -1; };
+  // fill up if a level has too few questions
+  for (const k of byPriority(pool, progress, rand)) { if (selected.length >= n) break; take(k); }
+  // If the quiz turned out shorter than expected, remove the generated questions chosen last until both limits hold
+  /** Index of the generated question chosen last (of one generator or of any). */
+  const lastIndex = (id?: string) => { for (let i = selected.length - 1; i >= 0; i--) { const g = selected[i].gen; if (g && (!id || g.id === id)) return i; } return -1; };
   while (!only) {
     const length_ = selected.length;
     const id = Object.keys(genCount).find((x) => genCount[x] > Math.floor(length_ * GEN_SHARE));
-    const i = id !== undefined ? lastly(id) : genSum > Math.floor(length_ * GEN_TOTAL) ? lastly() : -1;
+    const i = id !== undefined ? lastIndex(id) : genSum > Math.floor(length_ * GEN_TOTAL) ? lastIndex() : -1;
     if (i < 0) break;
-    const way = (selected.splice(i, 1)[0].gen as Generator);
-    genCount[way.id] -= 1;
+    const removed = (selected.splice(i, 1)[0].gen as Generator);
+    genCount[removed.id] -= 1;
     genSum -= 1;
   }
-  // Reichen die handgeschriebenen Fragen mit den strengen Grenzen nicht für die gewählte Länge, gilt nur noch:
-  // nie mehr erzeugte als handgeschriebene Fragen (LEITFADEN.md Abschn. 7). Aufgefüllt wird gleichmässig
-  // über die Generatoren: jeweils aus dem Generator mit den wenigsten Fragen, innerhalb davon nach Vorrang.
+  // If the questions written by hand are not enough for the chosen length with the strict limits, only this applies:
+  // never more generated questions than questions written by hand (shared guide §7). The filling is spread evenly over
+  // the generators: each time from the generator with the fewest questions, within it by priority.
   if (!only && selected.length < n) {
-    // erzeugte Fragen neu verteilen (die strenge Runde hat sie nach Vorrang, nicht gleichmässig gewählt)
+    // redistribute the generated questions (the strict round chose them by priority, not evenly)
     const handOnly = selected.filter((k) => !k.gen);
     selected.length = 0;
     selected.push(...handOnly);
     for (const id of Object.keys(genCount)) delete genCount[id];
     genSum = 0;
     const handInQuiz = handOnly.length;
-    const rest = byPriority(pool.filter((k) => k.gen), progress, edge);
+    const rest = byPriority(pool.filter((k) => k.gen), progress, rand);
     while (selected.length < n && genSum < handInQuiz) {
       let choice: Candidate | null = null;
       for (const k of rest) {
@@ -241,17 +245,17 @@ export function drag(kands: readonly Candidate[], { level: level, chapter: chapt
       genSum += 1;
     }
   }
-  return shuffle(selected, edge);
+  return shuffle(selected, rand);
 }
 
 /**
- * Konkrete Frage zu einem Kandidaten, mit gemischten Antworten (richtig und hinweise umnummeriert).
+ * Concrete question for a candidate, with shuffled answers (correct and notes_ renumbered).
  */
-export function spots(cand: Candidate, edge: () => number = Math.random): PosedQuestion {
-  // ohne Frage stammt der Kandidat von einem Generator (kandidaten())
+export function pose(cand: Candidate, rand: () => number = Math.random): PosedQuestion {
+  // without a question the candidate comes from a generator (candidates())
   const gen = (cand.gen as Generator);
   const q0 = cand.question || { ...gen.make((cand.param as string), cand.level), id: cand.key, level: cand.level, chapter: gen.chapter, status: gen.status };
-  const order = shuffle(q0.answers.map((_, i) => i), edge);
+  const order = shuffle(q0.answers.map((_, i) => i), rand);
   const h = q0.notes_;
   return {
     ...q0,
@@ -263,42 +267,42 @@ export function spots(cand: Candidate, edge: () => number = Math.random): PosedQ
 }
 
 /**
- * Richtig nur, wenn genau die richtigen Antworten gewählt sind.
+ * Correct only if exactly the correct answers are selected.
  */
 export function check(q: { correct: readonly number[] }, selected: readonly number[]) {
   const a = [...new Set(selected)].sort((x, y) => x - y);
   return a.length === q.correct.length && a.every((x, i) => x === q.correct[i]);
 }
 
-// ------------------------------------------------------------------ Fortschritt (lokal im Browser)
+// ------------------------------------------------------------------ Progress (locally in the browser)
 export const emptyProgress = (): Progress => ({ v: 1, questions: {} });
 
 /**
- * Gespeicherten Fortschritt lesen; Unbrauchbares ergibt einen leeren Fortschritt.
+ * Read the stored progress; unusable data gives an empty progress.
  */
 export function progressFrom(text: string | null): Progress {
   try {
-    const p = JSON.parse((text as string)); // null (nichts gespeichert) ergibt null
+    const p = JSON.parse((text as string)); // null (nothing stored) gives null
     if (p && p.v === 1 && p.questions && typeof p.questions === 'object' && !Array.isArray(p.questions)) return p;
-  } catch { /* leer weiter */ }
+  } catch { /* go on empty */ }
   return emptyProgress();
 }
 
 /**
- * Antwort vermerken: Zahl der Versuche n, davon richtig r, letzte Antwort richtig (1) oder falsch (0).
+ * Record an answer: number of attempts n, of which correct r, last answer correct (1) or wrong (0).
  */
-export function noteDown(progress: Progress, key: string, ok: boolean, t: number = Date.now()) {
+export function record(progress: Progress, key: string, ok: boolean, t: number = Date.now()) {
   const p = progress.questions[key] || { n: 0, r: 0, lastOne: 0, t: 0 };
   progress.questions[key] = { n: p.n + 1, r: p.r + (ok ? 1 : 0), lastOne: ok ? 1 : 0, t };
   return progress;
 }
 
 /**
- * Je Kapitel: Zahl der Kandidaten und davon zuletzt richtig beantwortet.
+ * Per chapter: number of candidates and of those last answered correctly.
  */
-export function snapshot(kands: readonly Candidate[], progress: Progress): Record<number, { total: number, correct: number }> {
+export function tally(cands: readonly Candidate[], progress: Progress): Record<number, { total: number, correct: number }> {
   const out: Record<number, { total: number, correct: number }> = {};
-  for (const k of kands) {
+  for (const k of cands) {
     out[k.chapter] ??= { total: 0, correct: 0 };
     out[k.chapter].total += 1;
     if (progress.questions[k.key]?.lastOne) out[k.chapter].correct += 1;

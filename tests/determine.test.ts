@@ -1,42 +1,42 @@
-// Flussdiagramm zur Bestimmung (src/determine.ts, Skript Kap. 8): Jede der 17 Ebenengruppen beantwortet die
-// Leitfragen mit ihren eigenen Symmetrieelementen (berechnet von src/symmetry.ts aus den Operationen der ITA)
-// und kommt so genau bei sich selbst an; jede Gruppe ist genau ein Blatt.
+// Flowchart for the determination (src/determine.ts, notes ch. 8): each of the 17 plane groups answers the key
+// questions with its own symmetry elements (calculated by src/symmetry.ts from the operations of ITA) and thus arrives
+// exactly at itself; every group is exactly one leaf.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FLOWCHART, KEY_QUESTIONS } from '../src/determine.ts';
-import { group, elements, art } from '../src/symmetry.ts';
+import { group, elements, kind } from '../src/symmetry.ts';
 import { PLANE_GROUPS } from '../src/plane-groups.ts';
 import { latticePeriod } from './helpers.ts';
 
 import type { Node } from '../src/determine.ts';
 
-/** Punkt p auf der Linie durch q mit Richtung r (Bruchkoordinaten). */
+/** Point p on the line through q with direction r (fractional coordinates). */
 const onLine = (p: number[], l: { point: number[], direction: number[] }) => Math.abs((p[0] - l.point[0]) * l.direction[1] - (p[1] - l.point[1]) * l.direction[0]) < 1e-6;
 
-/** Antworten einer Gruppe auf die Leitfragen, aus ihren Symmetrieelementen in einer Zelle. */
+/** Answers of a group to the key questions, from its symmetry elements in one cell. */
 function answers(symbol: string) {
   const e = elements(group(symbol));
-  const mirror = e.lines.filter((l) => l.art === 'mirror');
+  const mirror = e.lines.filter((l) => l.kind === 'mirror');
   return {
     n: String(Math.max(1, ...e.rotationPoints.map((d) => d.n))),
     m: mirror.length > 0,
-    // Gleitspiegellinien, die auf einer Spiegellinie liegen, führt elemente() als Spiegellinie
-    g: e.lines.some((l) => l.art === 'glide'),
+    // elements() lists glide lines that lie on a mirror line as mirror lines
+    g: e.lines.some((l) => l.kind === 'glide'),
     notOn: e.rotationPoints.some((d) => !mirror.some((l) => onLine(d.point, l))),
     on: e.rotationPoints.some((d) => mirror.some((l) => onLine(d.point, l))),
   };
 }
 
-/** Blätter des Diagramms. */
+/** leaves of the diagram. */
 const leaves = (k: Node): string[] => (typeof k === 'string' ? [k] : 'branches' in k ? Object.values(k.branches).flatMap(leaves) : [...leaves(k.yes), ...leaves(k.no)]);
 
-test('Flussdiagramm: jede der 17 Ebenengruppen genau einmal', () => {
+test('flowchart: each of the 17 plane groups exactly once', () => {
   const b = leaves(FLOWCHART);
   assert.equal(b.length, 17);
   assert.deepEqual([...b].sort(), PLANE_GROUPS.map((d) => d.symbol).sort());
 });
 
-test('Flussdiagramm: jede Gruppe kommt mit ihren eigenen Elementen bei sich an', () => {
+test('flowchart: every group arrives at itself with its own elements', () => {
   for (const d of PLANE_GROUPS) {
     const a = answers(d.symbol);
     let k: Node = FLOWCHART;
@@ -48,21 +48,21 @@ test('Flussdiagramm: jede Gruppe kommt mit ihren eigenen Elementen bei sich an',
   }
 });
 
-test('Flussdiagramm: höchste Zähligkeit wie im Symbol; jede Frage hat Text', () => {
-  // unabhängig: die Ziffer nach p oder c im Symbol (p1, pm, pg, cm: 1)
+test('flowchart: highest multiplicity as in the symbol; every question has text', () => {
+  // independent: the digit after p or c in the symbol (p1, pm, pg, cm: 1)
   for (const d of PLANE_GROUPS) assert.equal(answers(d.symbol).n, /^[pc](\d)/.exec(d.symbol)?.[1] ?? '1', d.symbol);
   for (const f of Object.values(KEY_QUESTIONS)) assert.ok(f.lang.endsWith('?') && f.short.endsWith('?'));
 });
 
-test('Keine Gleitspiegellinie liegt auf einer Spiegellinie (Skript Abschn. 8.2), aus den Operationen selbst', () => {
-  // unabhängig von elemente(), das Spiegelung und Gleitung auf derselben Linie zu einer Spiegellinie zusammenfasst
+test('no glide line lies on a mirror line (notes section 8.2), from the operations themselves', () => {
+  // independent of elements(), which combines reflection and glide on the same line into a mirror line
   for (const d of PLANE_GROUPS) {
     const g = group(d.symbol);
     const lines: Map<string, { mirror: boolean, glide: boolean }> = new Map();
     for (const op of g.all) for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
-      const a = art({ R: op.R, t: [op.t[0] + i, op.t[1] + j] });
-      if (a.art !== 'mirror' && a.art !== 'glide') continue;
-      // Richtung mit festem Vorzeichen, Linie durch ihren Abstand n·p
+      const a = kind({ R: op.R, t: [op.t[0] + i, op.t[1] + j] });
+      if (a.kind !== 'mirror' && a.kind !== 'glide') continue;
+      // direction with fixed sign, line by its distance n·p
       const r: import('crystallography-shared/js/types.ts').Vec2 = a.direction[0] < -1e-9 || (Math.abs(a.direction[0]) < 1e-9 && a.direction[1] < 0) ? [-a.direction[0], -a.direction[1]] : a.direction;
       const c = -r[1] * a.point[0] + r[0] * a.point[1];
       const mu = (Math.abs(r[0]) > Math.abs(r[1]) ? a.glide[0] / a.direction[0] : a.glide[1] / a.direction[1]) / latticePeriod(g, r);
@@ -78,10 +78,10 @@ test('Keine Gleitspiegellinie liegt auf einer Spiegellinie (Skript Abschn. 8.2),
   }
 });
 
-// Generator „leitfragen“ (Quiz Kap. 8): Die Sätze der Frage beschreiben die Antworten auf die Leitfragen; mit
-// ihnen führt das Diagramm genau zur richtigen Antwort. Jeder Hinweis nennt eine Antwort, die der Ablenker mit
-// seinen eigenen Elementen gibt und die der Beschreibung widerspricht. Die Sätze werden hier unabhängig gelesen.
-test('Quiz-Generator „leitfragen“: Beschreibung führt zur richtigen Gruppe, Hinweise widersprechen ihr', async () => {
+// Generator KEY_QUESTIONS_GEN (quiz ch. 8): the sentences of the question describe the answers to the key questions;
+// with them the diagram leads exactly to the right answer. Every hint names an answer that the distractor gives with
+// its own elements and that contradicts the description. The sentences are read independently here.
+test('quiz generator “leitfragen”: the description leads to the right group, hints contradict it', async () => {
   const { KEY_QUESTIONS_GEN } = await import('../src/quiz-gen.ts');
   const SENTENCES: [RegExp, string, string | boolean][] = [
     [/^Es gibt keinen Drehpunkt\.$/i, 'n', '1'],
@@ -109,53 +109,54 @@ test('Quiz-Generator „leitfragen“: Beschreibung führt zur richtigen Gruppe,
     q.answers.slice(1).forEach((a, i) => {
       const x = withoutTags((a as string));
       const [f, w] = read(((q.notes_ as string[])[i + 1] as string).replace(/^.*gilt dagegen: /, '').replace(/^./, (c) => c.toUpperCase()));
-      assert.equal(answers(x)[(f as 'n')], w, `${d.symbol}/${x}: Hinweis stimmt nicht für ${x}`);
-      assert.notEqual(descr[f], w, `${d.symbol}/${x}: Hinweis widerspricht der Beschreibung nicht`);
+      assert.equal(answers(x)[(f as 'n')], w, `${d.symbol}/${x}: hint is not true for ${x}`);
+      assert.notEqual(descr[f], w, `${d.symbol}/${x}: hint does not contradict the description`);
     });
   }
 });
 
-// Aussagen der handgeschriebenen Quizfragen zu Kap. 8 (src/quiz-bank.ts, bs-…), aus den Elementen der Gruppen
-test('Quiz Kap. 8: Aussagen der Fragen bs-… stimmen mit den Elementen', () => {
-  /** Weg durch das Diagramm mit gegebenen Antworten. */
+// statements of the handwritten quiz questions on ch. 8 (src/quiz-bank.ts, bs-…), from the elements of the groups
+test('quiz ch. 8: statements of the questions bs-… agree with the elements', () => {
+  /** way through the diagram with given answers. */
   const sheet = (a: Record<string, string | boolean>) => {
     let k: Node = FLOWCHART;
     while (typeof k !== 'string') k = 'branches' in k ? k.branches[(a.n as '1')] : (a[k.question] ? k.yes : k.no);
     return k;
   };
-  // bs-2-03: c2mm (Läuferverband) mit übersehenen Drehpunkten führt zu cm
+  // bs-2-03: c2mm (running bond) with overlooked rotation points leads to cm
   assert.equal(sheet({ ...answers('c2mm'), n: '1' }), 'cm');
-  // bs-2-02: c2mm und p2mg beantworten alle Leitfragen gleich ausser „Drehpunkt auf m?“
+  // bs-2-02: c2mm and p2mg answer all key questions the same except “rotation point on m?”
   const [c, p] = [answers('c2mm'), answers('p2mg')];
   assert.deepEqual(Object.keys(c).filter((f) => c[(f as 'n')] !== p[(f as 'n')]), ['on']);
-  // bs-1-02, bs-1-03: „Drehpunkt nicht auf m?“ trennt p3m1/p31m und p4mm/p4gm
+  // bs-1-02, bs-1-03: “rotation point not on m?” separates p3m1/p31m and p4mm/p4gm
   assert.equal(answers('p31m').notOn, true); assert.equal(answers('p3m1').notOn, false);
   assert.equal(answers('p4gm').notOn, true); assert.equal(answers('p4mm').notOn, false);
-  // bs-1-03: in p4gm liegt der 4-zählige Drehpunkt auf keiner Spiegellinie, die 2-zähligen liegen auf Spiegellinien
+  // bs-1-03: in p4gm the 4-fold rotation point lies on no mirror line, the 2-fold ones lie on mirror lines
   {
     const e = elements(group('p4gm'));
-    const sp = e.lines.filter((l) => l.art === 'mirror');
+    const sp = e.lines.filter((l) => l.kind === 'mirror');
     for (const d of e.rotationPoints) assert.equal(sp.some((l) => onLine(d.point, l)), d.n === 2, `p4gm ${d.n}@${d.point}`);
   }
-  // bs-2-05: p4mm hat diagonale Gleitspiegellinien und 2-zählige Drehpunkte in den Kantenmitten; jede Spiegellinie geht durch einen 4-zähligen Drehpunkt
+  // bs-2-05: p4mm has diagonal glide lines and 2-fold rotation points at the edge midpoints; every mirror line passes
+  // through a 4-fold rotation point
   {
     const e = elements(group('p4mm'));
-    assert.ok(e.lines.some((l) => l.art === 'glide' && Math.abs(Math.abs(l.direction[0]) - Math.abs(l.direction[1])) < 1e-9 && l.direction[0] !== 0));
+    assert.ok(e.lines.some((l) => l.kind === 'glide' && Math.abs(Math.abs(l.direction[0]) - Math.abs(l.direction[1])) < 1e-9 && l.direction[0] !== 0));
     assert.equal(e.rotationPoints.find((d) => Math.hypot(d.point[0], d.point[1] - 0.5) < 1e-9)?.n, 2);
-    for (const l of e.lines.filter((x) => x.art === 'mirror')) assert.ok(e.rotationPoints.some((d) => d.n === 4 && onLine(d.point, l)));
+    for (const l of e.lines.filter((x) => x.kind === 'mirror')) assert.ok(e.rotationPoints.some((d) => d.n === 4 && onLine(d.point, l)));
   }
-  // bs-2-04: p2mg mit Ursprung auf einem 2-zähligen Drehpunkt, Spiegellinien bei x = ¼, ¾ (parallel), Gleitspiegellinien bei y = 0, ½
+  // bs-2-04: p2mg with origin on a 2-fold rotation point, mirror lines at x = ¼, ¾ (parallel), glide lines at y = 0, ½
   {
     const e = elements(group('p2mg'));
     assert.equal(e.rotationPoints.find((d) => d.point[0] === 0 && d.point[1] === 0)?.n, 2);
-    assert.deepEqual([...new Set(e.lines.filter((l) => l.art === 'mirror').map((l) => l.point[0]))].sort(), [0.25, 0.75]);
-    assert.ok(e.lines.filter((l) => l.art === 'mirror').every((l) => l.direction[0] === 0));
-    assert.deepEqual([...new Set(e.lines.filter((l) => l.art === 'glide').map((l) => l.point[1]))].sort(), [0, 0.5, 1]);
+    assert.deepEqual([...new Set(e.lines.filter((l) => l.kind === 'mirror').map((l) => l.point[0]))].sort(), [0.25, 0.75]);
+    assert.ok(e.lines.filter((l) => l.kind === 'mirror').every((l) => l.direction[0] === 0));
+    assert.deepEqual([...new Set(e.lines.filter((l) => l.kind === 'glide').map((l) => l.point[1]))].sort(), [0, 0.5, 1]);
   }
 });
 
-// Quiz Kap. 8 und Experimente: Jede zitierte Leitfrage („…?“) steht im Wortlaut der Daten (LEITFRAGEN).
-test('Zitierte Leitfragen in Quiz und Experimenten im Wortlaut der Daten', async () => {
+// quiz ch. 8 and experiments: every quoted key question (“…?”) stands in the wording of the data (KEY_QUESTIONS).
+test('key questions cited in quiz and experiments in the wording of the data', async () => {
   const { BANK } = await import('../src/quiz-bank.ts');
   const { WALKTHROUGHS } = await import('../src/help-texts.ts');
   const lang = new Set(Object.values(KEY_QUESTIONS).map((l) => l.lang));
@@ -165,7 +166,7 @@ test('Zitierte Leitfragen in Quiz und Experimenten im Wortlaut der Daten', async
   ];
   let n = 0;
   for (const t of texts) {
-    for (const [, z] of t.matchAll(/„([^“]*\?)“/g)) { assert.ok(lang.has(z), `nicht im Wortlaut: „${z}“`); n++; }
+    for (const [, z] of t.matchAll(/„([^“]*\?)“/g)) { assert.ok(lang.has(z), `not in the wording: “${z}”`); n++; }
   }
-  assert.ok(n >= 6, `${n} Zitate geprüft`);
+  assert.ok(n >= 6, `${n} citations checked`);
 });

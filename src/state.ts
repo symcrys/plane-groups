@@ -1,7 +1,7 @@
-// Zustand der App und seine Link-Adresse (#m=eg&g=p4gm&x=0.12&y=0.31 …).
-// Die Link-Adressen sind eine Schnittstelle (Skript, Quiz, andere Apps): Format im README, durch
-// tests/state.test.ts abgesichert; in der Entwicklung darf es sich ändern (Leitfaden Abschn. 8). Geschrieben wird nur, was vom Startzustand
-// abweicht; ein Link stellt genau diese Ansicht her.
+// State of the app and its link address (#m=group&g=p4gm&x=0.12&y=0.31 …).
+// The link addresses are an interface (notes, quiz, other apps): format in the README, secured by tests/state.test.ts;
+// during development it may change (shared guide §8). Only what differs from the start state is written; a link restores
+// exactly this view.
 
 import { UNITS } from './units.ts';
 import { PLANE_GROUPS } from './plane-groups.ts';
@@ -15,17 +15,17 @@ import type { LatticeParams } from './drawing.ts';
 import type { BasisEntry, Stroke } from './motifs.ts';
 import type { System } from './plane-groups.ts';
 /**
- * Struktur im Modus „Gitter und Basis“ mit den Schaltern ihrer Tafeln: alle Motive der Basis.
+ * Structure in the mode “lattice and basis” with the switches of its panels: all motifs of the basis.
  */
 export type StructureState = LatticeParams & { preset: string, basis: BasisEntry[], elements: boolean, cell: boolean, au: boolean, bonds: boolean };
 /**
- * Entwurf im Modus „Muster entwerfen“ (#136): die Ebenengruppe (immer fest; ein eigenes Feld, nicht `gruppe` von
- * „Ebenengruppen“), das Gitter im System der Gruppe und je Bahn ein Vertreter (orbits.ts); elemente und ae sind
- * die Anzeigen von Tafel A.
+ * Design in the mode “design a pattern” (#136): the plane group (always fixed; a field of its own, not the `group` of
+ * “plane groups”), the lattice in the system of the group and one representative per orbit (orbits.ts); elements and
+ * au are the displays of panel A.
  */
 export type DesignState = LatticeParams & { group: string, basis: BasisEntry[], strokes: Stroke[], elements: boolean, au: boolean, bonds: boolean };
 /**
- * Zustand der App (Felder siehe startzustand()).
+ * State of the app (fields see startState()).
  */
 export type AppState = {
   mode: 'group' | 'structure' | 'design';
@@ -35,7 +35,7 @@ export type AppState = {
   object: boolean;
   au: boolean;
   cells: number;
-  /** 0: freie App, sonst Nummer der gezeigten Einheit */
+  /** 0: free app, otherwise number of the unit shown */
   unit: number;
   form: string;
   wallpaper: boolean;
@@ -57,20 +57,20 @@ export type AppState = {
   structure: StructureState;
   design: DesignState;
 };
-/** Schalter des Zustands (Wahrheitswerte in der Adresse). */
+/** Switches of the state (truth values in the address). */
 export type ToggleField = 'elements' | 'object' | 'au' | 'colors' | 'snap' | 'patternElements' | 'orbit' | 'aeFill' | 'wallpaper';
 /**
- * Mitte des Ausschnitts von Tafel A je Modus (Bruchkoordinaten der Zelle des Modus), nur im Speicher, nicht im Link
- * (Thomas, 13.11.2026, #162); null: um das Objekt bzw. das gewählte Motiv, sonst die Mitte der Zelle.
+ * Centre of the section of panel A per mode (fractional coordinates of the cell of the mode), only in storage, not in
+ * the link (Thomas, 13.11.2026, #162); null: around the object or the chosen motif, otherwise the middle of the cell.
  */
 export type Viewport = { group: Vec2 | null, structure: Vec2 | null, design: Vec2 | null };
 export type StructureToggleField = 'elements' | 'cell' | 'au' | 'bonds';
 
 
-/** Formen des Objekts (wie FORMEN in drawing.ts; tests/state.test.ts prüft die Übereinstimmung). */
+/** Forms of the object (like SHAPES in drawing.ts; tests/state.test.ts checks the agreement). */
 export const SHAPES = ['flag', 'comma'];
 
-/** Gittermetrik je Kristallsystem: b/a und γ (Grad). Frei nur, wo das System es erlaubt. */
+/** Lattice metric per crystal system: b/a and γ (degrees). Free only where the system allows it. */
 export const LATTICE_START: Record<System, LatticeParams> = ({
   oblique: { ba: 1.25, gamma: 105 },
   rectangular: { ba: 1.35, gamma: 90 },
@@ -78,15 +78,15 @@ export const LATTICE_START: Record<System, LatticeParams> = ({
   hexagonal: { ba: 1, gamma: 120 },
 } as Record<System, LatticeParams>);
 /**
- * Bereich der Gitterregler in allen Modi (eigene Festlegung der App, Konzept „Muster entwerfen“, Entscheidung 12):
- * alle Metriken ausser fast entarteten. Er schliesst höhere Metrik nicht aus (b/a = 1 oder γ = 90° sind einstellbar);
- * zufällige Zusatzsymmetrie ist hier gewollt und zeigt sich in den Kenndaten.
+ * Range of the lattice sliders in all modes (own definition of the app, concept “design a pattern”, decision 12): all
+ * metrics except nearly degenerate ones. It does not exclude higher metric (b/a = 1 or γ = 90° can be set); accidental
+ * additional symmetry is wanted here and shows in the key data.
  */
 export const LATTICE_RANGE: Record<'ba' | 'gamma', [number, number]> = {
   ba: [0.5, 2],
   gamma: [60, 150],
 };
-/** Freie Gitterparameter je System. */
+/** Free lattice parameters per system. */
 export const FREE: Record<System, ('ba' | 'gamma')[]> = {
   oblique: ['ba', 'gamma'],
   rectangular: ['ba'],
@@ -94,55 +94,58 @@ export const FREE: Record<System, ('ba' | 'gamma')[]> = {
   hexagonal: [],
 };
 
-/** Bereiche der Regler im Modus „Gitter und Basis“: die Gitterbereiche (GITTER_BEREICH) und die Grösse der Motive. */
+/** Ranges of the sliders in the mode “lattice and basis”: the lattice ranges (LATTICE_RANGE) and the size of the
+ * motifs. */
 export const STRUCTURE_RANGE: Record<'ba' | 'gamma' | 'size', [number, number]> = { ...LATTICE_RANGE, size: [0.02, 1] };
 
-/** Schritte des Reglers für die Grösse der Motive: logarithmisch von STRUKTUR_BEREICH.groesse (Atome liegen meist zwischen 0,05 und 0,2); ein Schritt ändert die Grösse um 1,6 %, mehr als die Rundung auf drei Ziffern (höchstens 0,25 %), so läuft die Grösse im Zustand immer auf dieselbe Stellung zurück. */
+/** Steps of the slider for the size of the motifs: logarithmic over STRUCTURE_RANGE.size (atoms mostly lie between 0.05
+ * and 0.2); one step changes the size by 1.6 %, more than the rounding to three digits (at most 0.25 %), so the size
+ * in the state always runs back to the same position. */
 export const SIZE_STEPS = 250;
-/** Grösse zur Reglerstellung 0 … GROESSE_SCHRITTE, auf drei gültige Ziffern gerundet (kurze Adresse, Rücklauf stabil). */
+/** Size for the slider position 0 … SIZE_STEPS, rounded to three significant digits (short address, stable round trip). */
 export function sizeFromSlider(notch: number) {
   const [lo, hi] = STRUCTURE_RANGE.size;
   return Number((lo * (hi / lo) ** (Math.min(Math.max(notch, 0), SIZE_STEPS) / SIZE_STEPS)).toPrecision(3));
 }
-/** Reglerstellung (ganzzahlig) zur Grösse. */
+/** Slider position (integral) for the size. */
 export function sliderFromSize(size: number) {
   const [lo, hi] = STRUCTURE_RANGE.size;
   return Math.round(SIZE_STEPS * Math.log(Math.min(Math.max(size, lo), hi) / lo) / Math.log(hi / lo));
 }
-/** Höchste Nummer im Ablauf „Schritt für Schritt“ in Link und Speicher (die Anzeige begrenzt auf die Gruppe). */
+/** Highest number in the sequence “step by step” in link and storage (the display limits to the group). */
 export const STEP_LIMIT = 25;
-/** Höchstzahl der Motive in der Basis. */
+/** Maximum number of motifs in the basis. */
 export const BASIS_LIMIT = 48;
-/** Bereiche des Zooms von Muster (Tafel B) und Tafel A und der Grösse des Objekts (#162). */
+/** Ranges of the zoom of pattern (panel B) and panel A and of the size of the object (#162). */
 export const ZOOM_RANGE: [number, number] = [0.5, 3];
 export const ZOOM_A_RANGE: [number, number] = [1, 8];
 export const OBJECT_RANGE: [number, number] = [0.5, 3];
 export const STRUCTURE_START = 'triangle1';
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
-/** Struktur im Modus „Gitter und Basis“ aus einer Vorgabe (presets.ts). */
+/** Structure in the mode “lattice and basis” from a preset (presets.ts). */
 export function structureStart(id: string = STRUCTURE_START): StructureState {
-  const v = ((preset(id) ?? preset(STRUCTURE_START)) as import('./presets.ts').Preset); // STRUKTUR_START gibt es
+  const v = ((preset(id) ?? preset(STRUCTURE_START)) as import('./presets.ts').Preset); // STRUCTURE_START exists
   return { preset: v.id, ba: v.lattice.ba, gamma: v.lattice.gamma, basis: copy(v.basis), elements: true, cell: true, au: false, bonds: true };
 }
 
-/** Gruppe des leeren Entwurfs. */
+/** Group of the empty design. */
 export const DESIGN_START = 'p4mm';
-/** Entwurf im Modus „Muster entwerfen“: leer, in der Gruppe ENTWURF_START mit dem Startgitter ihres Systems. */
+/** Design in the mode “design a pattern”: empty, in the group DESIGN_START with the start lattice of its system. */
 export function designStart(sym: string = DESIGN_START): DesignState {
   const latticeP = LATTICE_START[systemOf(sym)];
   return { group: sym, ba: latticeP.ba, gamma: latticeP.gamma, basis: [], strokes: [], elements: true, au: false, bonds: true };
 }
 
 /**
- * Gewicht eines Vertreters im Entwurf für BASIS_GRENZE: die Zähligkeit der allgemeinen Lage der Gruppe, wo der Vertreter
- * auch liegt (GUIDE.md, „Muster entwerfen“, Grenze).
+ * Weight of a representative in the design for BASIS_LIMIT: the multiplicity of the general position of the group,
+ * wherever the representative lies (GUIDE.md, “Design a pattern”, limit).
  */
-export const orbitWeight = (sym: string) => group(sym).ordering;
+export const orbitWeight = (sym: string) => group(sym).order;
 
 /**
- * Gitter passend zum System einer Gruppe: mit den exakten Werten des Systems, oder null, wenn es
- * nicht passt. „Passt“ heisst innerhalb der Genauigkeit des Links (b/a auf 0,0005, γ auf 0,005°).
+ * Lattice fitting the system of a group: with the exact values of the system, or null if it does not fit. “Fits” means
+ * within the accuracy of the link (b/a to 0.0005, γ to 0.005°).
  */
 export function latticeForGroup(ba: number, gamma: number, symbol: string): LatticeParams | null {
   const sys = systemOf(symbol);
@@ -153,7 +156,7 @@ export function latticeForGroup(ba: number, gamma: number, symbol: string): Latt
   if (!near(ba, 1, 0.0005)) return null;
   return { ba: 1, gamma: degrees(sys === 'hexagonal' ? 120 : 90) };
 }
-/** Gleicht die Struktur (Gitter und Basis) noch ihrer Vorgabe? */
+/** Is the structure (lattice and basis) still the same as its preset? */
 export function likePreset(st: StructureState) {
   const v = preset(st.preset);
   if (!v || Math.abs(v.lattice.ba - st.ba) > 1e-9 || Math.abs(v.lattice.gamma - st.gamma) > 1e-9 || v.basis.length !== st.basis.length) return false;
@@ -166,49 +169,49 @@ export function likePreset(st: StructureState) {
 }
 
 /**
- * Gesehene Erste Schritte aus dem gespeicherten Wert von `ebenen-intro`: Modi, durch Komma getrennt.
+ * First steps seen, from the stored value of `plane-groups-intro`: modes, separated by commas.
  */
 export const introSeen = (value_: string | null | undefined): Set<string> => new Set(String(value_ ?? '').split(',').filter(Boolean));
 
-/** Startzustand. */
+/** Start state. */
 export function startState(): AppState {
   return {
     mode: 'group',
-    unit: 0, // 0: freie App; 1 … EINHEITEN.length: Einheit mit Skript, Experimenten und Fragen (unit.ts)
+    unit: 0, // 0: free app; 1 … UNITS.length: unit with notes, experiments and questions (unit.ts)
     group: 'p2mg',
-    point: [0.12, 0.31], // Objekt in allgemeiner Lage, Bruchkoordinaten
-    elements: true, // Symmetrieelemente in Tafel A
-    object: true, // Objekt mit allen Bildern
-    au: false, // asymmetrische Einheit
-    cells: 1, // 1 oder 2 (2 × 2 Zellen) in Tafel A
-    form: 'flag', // eine der FORMEN: Fähnchen oder Kreis mit Komma (ITA)
-    wallpaper: false, // Muster (Tafel B) als Tapete: ohne Zelle und Elemente, einfarbig
-    zoomB: 1, // Vergrösserung des Musters (Tafel B): kleinerer Ausschnitt, alles grösser (ZOOM_BEREICH)
-    objectSize: 1, // Grösse des Objekts (Fähnchen, Komma) in beiden Tafeln (OBJ_BEREICH)
-    colors: true, // nach Blickrichtung färben
+    point: [0.12, 0.31], // object in general position, fractional coordinates
+    elements: true, // symmetry elements in panel A
+    object: true, // object with all images
+    au: false, // asymmetric unit
+    cells: 1, // 1 or 2 (2 × 2 cells) in panel A
+    form: 'flag', // one of SHAPES: flag or circle with comma (ITA)
+    wallpaper: false, // pattern (panel B) as wallpaper: without cell and elements, single colour
+    zoomB: 1, // magnification of the pattern (panel B): smaller section, everything larger (ZOOM_RANGE)
+    objectSize: 1, // size of the object (flag, comma) in both panels (OBJECT_RANGE)
+    colors: true, // colour by viewing direction
     snap: true,
-    zoomA: 1, // Zoom von Tafel A in allen Modi (ZOOM_A_BEREICH, zoomAusschnitt in drawing.ts; vorher die Lupe)
-    viewport: { group: null, structure: null, design: null }, // Mitte des Ausschnitts von Tafel A je Modus, nur im Speicher
-    orbit: false, // Bilder rund um die Zelle (wie in ITA), Rand ORBIT_RAND in drawing.ts
-    patternElements: false, // Symmetrieelemente in Tafel B
-    derivation: false, // „Herkunft der Elemente“: ein gewähltes Element zeigt, woher es kommt
-    explain: null, // gewähltes Element (Schlüssel aus derivation.ts, z. B. „m;1/4,0;0,1“)
-    buildUp: 0, // Aufbau aus Erzeugenden: 0 aus, sonst Schritt 1, 2, …
-    aeFill: false, // asymmetrische Einheit gefüllt und vervielfältigt
-    step: 0, // Schritt für Schritt: 0 aus, sonst Operation 1 … N der ITA-Liste, N + 1 Gittertranslationen
-    aeParts: [], // angetippte Bedingungen der asymmetrischen Einheit (Nummern ab 0, aufsteigend)
+    zoomA: 1, // zoom of panel A in all modes (ZOOM_A_RANGE, zoomViewport in drawing.ts; before it the magnifier)
+    viewport: { group: null, structure: null, design: null }, // centre of the section of panel A per mode, only in storage
+    orbit: false, // images around the cell (as in ITA), margin NEIGHBOUR_MARGIN in drawing.ts
+    patternElements: false, // symmetry elements in panel B
+    derivation: false, // “Origin of the elements”: a chosen element shows where it comes from
+    explain: null, // chosen element (key from derivation.ts, e.g. “m;1/4,0;0,1”)
+    buildUp: 0, // build-up from generators: 0 off, otherwise step 1, 2, …
+    aeFill: false, // asymmetric unit filled and multiplied
+    step: 0, // step by step: 0 off, otherwise operation 1 … N of the ITA list, N + 1 lattice translations
+    aeParts: [], // tapped conditions of the asymmetric unit (numbers from 0, ascending)
     lattice: JSON.parse(JSON.stringify(LATTICE_START)),
-    structure: structureStart(), // Modus „Gitter und Basis“
-    design: designStart(), // Modus „Muster entwerfen“
+    structure: structureStart(), // mode “lattice and basis”
+    design: designStart(), // mode “design a pattern”
   };
 }
 
 const SYMBOL_SET = new Set(PLANE_GROUPS.map((g) => g.symbol));
 const B = (v: boolean) => (v ? '1' : '0');
-const an = (s: string | null) => s === '1' || s === 'yes' || s === 'true';
+const isOn = (s: string | null) => s === '1' || s === 'yes' || s === 'true';
 /**
- * Zahl aus der Adresse („0.25“ oder Bruch „1/3“); fehlend, leer oder ausserhalb [lo, hi]: null. Für
- * Auswahlen (schritt, aufbau, Farbe) und Schutzgrenzen (Koordinaten); Regler: zahlBegrenzt.
+ * Number from the address (“0.25” or fraction “1/3”); missing, empty or outside [lo, hi]: null. For choices (step,
+ * build, colour) and protective limits (coordinates); sliders: clampedNumber.
  */
 function num_(s: string | null | undefined, lo: number, hi: number): number | null {
   if (s === null || s === undefined || String(s).trim() === '') return null;
@@ -217,8 +220,8 @@ function num_(s: string | null | undefined, lo: number, hi: number): number | nu
   return Number.isFinite(v) && v >= lo && v <= hi ? v : null;
 }
 /**
- * Zahl aus der Adresse wie zahl(), aber ausserhalb [lo, hi] auf den nächsten gültigen Wert gesetzt (Leitfaden
- * Abschn. 5.2); fehlend, leer oder keine Zahl: null. Für Werte auf einer stetigen Skala (Regler).
+ * Number from the address like num_(), but outside [lo, hi] set to the nearest valid value (shared guide §5.2);
+ * missing, empty or not a number: null. For values on a continuous scale (sliders).
  */
 function clampedNumber(s: string | null | undefined, lo: number, hi: number): number | null {
   const v = num_(s, -Infinity, Infinity);
@@ -226,8 +229,8 @@ function clampedNumber(s: string | null | undefined, lo: number, hi: number): nu
 }
 const short = (v: number, n: number = 4) => String(Number(v.toFixed(n)));
 /**
- * Koordinate für die Adresse: exakt als Bruch, wenn sie einer mit kleinem Nenner ist (spezielle
- * Lagen wie 1/3 bleiben so beim Neuladen speziell), sonst mit sechs Stellen.
+ * Coordinate for the address: exact as a fraction if it is one with a small denominator (special positions such as 1/3
+ * thus stay special on reloading), otherwise with six places.
  */
 export function coordText(v: number) {
   for (let n = 1; n <= 12; n++) {
@@ -236,22 +239,22 @@ export function coordText(v: number) {
   }
   return short(v, 6);
 }
-/** System einer Ebenengruppe (id ist eines der 17 Symbole). */
+/** System of a plane group (id is one of the 17 symbols). */
 const systemOf = (id: string) => (PLANE_GROUPS.find((g) => g.symbol === id) as import('./plane-groups.ts').PlaneGroup).system;
 
-/** Schlüssel eines erklärten Elements (derivation.ts), z. B. „4;1/2,1/2“ oder „m;1/4,0;0,1“. */
+/** Key of an explained element (derivation.ts), e.g. “4;1/2,1/2” or “m;1/4,0;0,1”. */
 export const EXPLAIN_PATTERN = /^([2346];-?[\d/]+,-?[\d/]+|[mg];-?[\d/]+,-?[\d/]+;-?\d+,-?\d+)$/;
 
-/** Grenze für Koordinaten des Objekts und gezeichneter Striche (wie in der Link-Adresse). */
+/** Limit for coordinates of the object and of drawn strokes (as in the link address). */
 const COORD_LIMIT = 1e6;
 const inBounds = (p: unknown) => numberPair(p) && (p as number[]).every((v) => Math.abs(v) <= COORD_LIMIT);
 
 /**
- * Die eine Prüfung für Link und Speicher (Leitfaden Abschn. 5.2, crystallography-common#63): alle Felder
- * mit ihren Abhängigkeiten. Zahlen auf einer stetigen Skala (Regler) ausserhalb ihres Bereichs werden auf den
- * nächsten gültigen Wert gesetzt; alles andere Ungültige wird zum Startwert, auch ganzzahlige Auswahlen
- * (schritt, aufbau) und Koordinaten jenseits der Schutzgrenze. ausSpeicher ruft sie für den
- * Speicher des Browsers, hashAnwenden nach dem Lesen der Link-Adresse. Ändert z und gibt es zurück.
+ * The one check for link and storage (shared guide §5.2, crystallography-common#63): all fields with their
+ * dependencies. Numbers on a continuous scale (sliders) outside their range are set to the nearest valid value;
+ * everything else invalid becomes the start value, also integral choices (step, build-up) and coordinates beyond the
+ * protective limit. fromStorage calls it for the storage of the browser, applyHash after reading the link address.
+ * Changes z and returns it.
  */
 export function checkState(z: AppState) {
   const s = startState();
@@ -266,10 +269,10 @@ export function checkState(z: AppState) {
   if (!(typeof z.explain === 'string' && EXPLAIN_PATTERN.test(z.explain))) z.explain = null;
   if (!Number.isInteger(z.buildUp) || z.buildUp < 0 || z.buildUp > 20) z.buildUp = s.buildUp;
   if (!Number.isInteger(z.step) || z.step < 0 || z.step > STEP_LIMIT) z.step = s.step;
-  // Ein gewähltes Element gibt es nur in „Herkunft der Elemente“ (Startwert, nicht umgedeutet)
+  // A chosen element exists only in “origin of the elements” (start value, not reinterpreted)
   if (!z.derivation) z.explain = null;
-  // „Schritt für Schritt“, Aufbau und „Herkunft der Elemente“ schliessen sich aus (eine Erklärung, Auswahl über Tafel A,
-  // #162): zu zweit oder dritt ungültig, alle zum Startwert (Leitfaden Abschn. 5.2)
+  // “Step by step”, build-up and “origin of the elements” exclude each other (one explanation, choice via panel A,
+  // #162): two or three of them are invalid, all go to the start value (shared guide §5.2)
   if (Number(z.step > 0) + Number(z.buildUp > 0) + Number(z.derivation) > 1) {
     z.step = s.step; z.buildUp = s.buildUp; z.derivation = s.derivation; z.explain = s.explain;
   }
@@ -282,7 +285,7 @@ export function checkState(z: AppState) {
     if (inBounds(p)) z.viewport[m] = (p as Vec2);
   }
   z.objectSize = clamped(z.objectSize, OBJECT_RANGE) ?? s.objectSize;
-  // Bedingungen der asymmetrischen Einheit: Nummern der Gruppe, ohne Doppelte, aufsteigend
+  // conditions of the asymmetric unit: numbers of the group, without duplicates, ascending
   const partCount = group(z.group).aeConditions.length;
   z.aeParts = Array.isArray(z.aeParts) ? [...new Set(z.aeParts.filter((i) => Number.isInteger(i) && i >= 0 && i < partCount))].sort((x, y) => x - y) : [];
   z.lattice = checkLattice(z.lattice);
@@ -292,10 +295,9 @@ export function checkState(z: AppState) {
 }
 
 /**
- * Gitter je System wie in der Link-Adresse: Die freien Parameter des Systems (FREI) in GITTER_BEREICH,
- * die übrigen auf den Startwert des Systems (Abhängigkeiten zwischen den Feldern, z. B. γ = 90° im
- * rechteckigen System). Werte ausserhalb des Bereichs: nächster gültiger Wert; keine Zahl oder fehlend:
- * Startwert (#96, Leitfaden Abschn. 5.2).
+ * Lattice per system as in the link address: the free parameters of the system (FREE) in LATTICE_RANGE, the others on
+ * the start value of the system (dependencies between the fields, e.g. γ = 90° in the rectangular system). Values
+ * outside the range: nearest valid value; not a number or missing: start value (#96, shared guide §5.2).
  */
 export function checkLattice(g: unknown): Record<System, LatticeParams> {
   const raw = isObject(g) ? g : {};
@@ -311,13 +313,13 @@ export function checkLattice(g: unknown): Record<System, LatticeParams> {
 }
 
 /**
- * Zustand aus dem Speicher des Browsers (JSON.parse von { v: 3, z }), geprüft mit zustandPruefen wie die
- * Link-Adresse. Ohne gültigen Stand der Startzustand. Gegenstück: speicherStand.
+ * State from the storage of the browser (JSON.parse of { v: STORAGE_VERSION, z }), checked with checkState like the
+ * link address. Without a valid state the start state. Counterpart: storageState.
  */
 export function fromStorage(stored: unknown): AppState {
   const z = startState();
   if (!isObject(stored) || stored.v !== STORAGE_VERSION || !isObject(stored.z)) return z;
-  // nur die Felder des Zustands (keine fremden Schlüssel, kein __proto__)
+  // only the fields of the state (no foreign keys, no __proto__)
   const g = stored.z;
   const target_ = ((z as unknown) as Record<string, unknown>);
   for (const k of Object.keys(z)) if (Object.hasOwn(g, k)) target_[k] = g[k];
@@ -325,28 +327,29 @@ export function fromStorage(stored: unknown): AppState {
 }
 
 /**
- * Version des Speicherformats (Leitfaden Abschn. 8): steigt, wenn sich das Format ändert; ein Stand mit anderer
- * Version wird verworfen (Startzustand). 2: Feld `warum` heisst `herkunft`, `brechen` und `frei` entfallen
- * (v1.x hatte 1; Entscheidung dazu in docs/entscheidungen-bis-2026-12.md). 3: neuer Modus „Muster entwerfen“ (Feld `entwurf`), die
- * Struktur hat kein `festeGruppe` mehr („Symmetrie festhalten“ zog in den neuen Modus). 4: Zoom statt Lupe in Tafel A
- * (`zoomA`, `ausschnitt` statt `lupe`; #162).
+ * Version of the storage format (shared guide §8): rises when the format changes; a state with another version is
+ * discarded (start state). 2: field `warum` renamed to `herkunft`, `brechen` and `frei` dropped (v1.x had 1; decision
+ * in docs/entscheidungen-bis-2026-12.md). 3: new mode “design a pattern” (field `entwurf`), the structure no longer
+ * has `festeGruppe` (“keep symmetry” moved into the new mode). 4: zoom instead of magnifier in panel A (`zoomA`,
+ * `ausschnitt` instead of `lupe`; #162). 5: English names of fields and values.
  */
 export const STORAGE_VERSION = 5;
 
-/** Stand für den Speicher des Browsers (Gegenstück zu ausSpeicher). */
+/** State for the storage of the browser (counterpart of fromStorage). */
 export const storageState = (z: AppState) => ({ v: STORAGE_VERSION, z });
 
-/** Schalter in der Adresse: Schlüssel → Feld im Zustand. */
+/** Switches in the address: key → field in the state. */
 const TOGGLES: [string, ToggleField][] = [['el', 'elements'], ['obj', 'object'], ['au', 'au'], ['col', 'colors'], ['snap', 'snap'], ['pe', 'patternElements'], ['orbit', 'orbit'], ['fill', 'aeFill'], ['wall', 'wallpaper']];
 /**
- * „Darstellung“ und Einrasten gelten in allen Modi (Konzept „Muster entwerfen“, Schritt 3): dieselben Felder des
- * Zustands und dieselben Schlüssel im Link; die übrigen Schalter von SCHALTER gehören nur zu „Ebenengruppen“.
+ * “Display” and snapping apply in all modes (concept “design a pattern”, step 3): the same fields of the state and the
+ * same keys in the link; the other switches of TOGGLES belong only to “plane groups”.
  */
 const COMMON_TOGGLES: [string, ToggleField][] = TOGGLES.filter(([k]) => ['col', 'pe', 'wall', 'fill', 'snap'].includes(k));
 
 /**
- * Zoom beider Tafeln im Link, in allen Modi gleich (#162): `zoomA` (Tafel A), `zoomB` (Muster; vorher `zoom`, mit neuem
- * Namen, weil Tafel A jetzt auch einen Zoom hat). Die Mitte des Ausschnitts von Tafel A steht nur im Speicher.
+ * Zoom of both panels in the link, the same in all modes (#162): `zoomA` (panel A), `zoomB` (pattern; before it
+ * `zoom`, with a new name because panel A now has a zoom too). The centre of the section of panel A is only in
+ * storage.
  */
 function zoomHash(z: AppState, q: URLSearchParams) {
   const s = startState();
@@ -354,9 +357,9 @@ function zoomHash(z: AppState, q: URLSearchParams) {
   if (z.zoomB !== s.zoomB) q.set('zoomB', short(z.zoomB, 3));
 }
 /**
- * Zoom aus dem Link (Gegenstück zu zoomHash). Die Mitte des Ausschnitts bleibt die gespeicherte: Die App kann das
- * Öffnen eines Links nicht vom Neuladen unterscheiden, und beim Neuladen soll der Ausschnitt bleiben; zoomAusschnitt
- * hält sie in der ganzen Ansicht.
+ * Zoom from the link (counterpart of zoomHash). The centre of the section stays the stored one: the app cannot tell
+ * opening a link from reloading, and on reloading the section should stay; zoomViewport keeps it within the whole
+ * view.
  */
 function readZoom(z: AppState, q: URLSearchParams) {
   const s = startState();
@@ -365,8 +368,8 @@ function readZoom(z: AppState, q: URLSearchParams) {
 }
 
 /**
- * Basis als Text: Motive durch „;“ getrennt, je motiv,farbe,x,y,winkel[,grösse][,m][,f]; „m“: gespiegelt (nur bei
- * chiralen Motiven, sonst ohne Wirkung und weggelassen), „f“: mit Fuge (nur beim Ziegel).
+ * Basis as text: motifs separated by “;”, each motif,colour,x,y,angle[,size][,m][,f]; “m”: mirrored (only for chiral
+ * motifs, otherwise without effect and omitted), “f”: with joint (only for the brick).
  */
 export function basisText(basis: BasisEntry[]) {
   return basis.map((e) => {
@@ -377,12 +380,12 @@ export function basisText(basis: BasisEntry[]) {
     return parts.join(',');
   }).join(';');
 }
-/** Umkehrung von basisText; ungültige Einträge fallen weg. */
+/** Inverse of basisText; invalid entries are dropped. */
 export function readBasis(text: string) {
   const out: BasisEntry[] = [];
   for (const part of String(text).split(';')) {
     const fields = part.split(',');
-    // letzte Felder „m“ (gespiegelt) und „f“ (mit Fuge); ohne sie nicht gespiegelt und ohne Fuge
+    // last fields “m” (mirrored) and “f” (with joint); without them not mirrored and without joint
     let mirrored = false; let joint = false;
     while (fields.length > 5 && (fields[fields.length - 1] === 'm' || fields[fields.length - 1] === 'f')) {
       if (fields.pop() === 'm') mirrored = true; else joint = true;
@@ -402,20 +405,20 @@ export function readBasis(text: string) {
   return out;
 }
 
-/** Objekt mit beliebigen Feldern (Eingabe von aussen, Felder noch ungeprüft). */
+/** Object with arbitrary fields (input from outside, fields not yet checked). */
 export const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
-/** Endliche Zahl im Bereich. */
+/** Finite number in the range. */
 export const inRange = (v: unknown, [lo, hi]: [number, number]): v is number => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
-/** Endliche Zahl auf den Bereich gesetzt (nächster gültiger Wert, Leitfaden Abschn. 5.2), sonst null. */
+/** Finite number set to the range (nearest valid value, shared guide §5.2), otherwise null. */
 export const clamped = (v: unknown, [lo, hi]: [number, number]) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null);
-/** Umlaufender Winkel in 0° bis unter 360° (Leitfaden Abschn. 5.2). */
+/** Circular angle in 0° to below 360° (shared guide §5.2). */
 export const wrapAngle = (w: number) => { const r = ((w % 360) + 360) % 360; return r >= 360 ? 0 : r; };
-/** Paar endlicher Zahlen. */
+/** Pair of finite numbers. */
 export const numberPair = (p: unknown): p is Vec2 => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 
 /**
- * Basis aus dem Speicher des Browsers prüfen: gültige Kopien, höchstens BASIS_GRENZE (ein Eintrag zählt mit gewicht).
- * Anders als liesBasis() bleiben die Zahlen unverändert (keine Rundung).
+ * Check the basis from the storage of the browser: valid copies, at most BASIS_LIMIT (an entry counts with weight).
+ * Unlike readBasis() the numbers stay unchanged (no rounding).
  */
 function checkBasis(list: unknown[], weight: number): BasisEntry[] {
   const basis: BasisEntry[] = [];
@@ -427,7 +430,7 @@ function checkBasis(list: unknown[], weight: number): BasisEntry[] {
     if (typeof motif !== 'string' || !Object.hasOwn(MOTIFS, motif) || !numberPair(p)) continue;
     if (typeof color !== 'number' || ![0, 1, 2, 3].includes(color) || typeof angle !== 'number' || !Number.isFinite(angle)) continue;
     if (size === null) continue;
-    // gespiegelt nur, wenn ausdrücklich true und das Motiv chiral ist (sonst ohne Wirkung)
+    // mirrored only if explicitly true and the motif is chiral (otherwise without effect)
     const mirror = e.mirror === true && chiral(motif);
     const joint = e.joint === true && hasJoint(motif);
     basis.push({ motif: motif, color: color, p: [p[0], p[1]], angle: degrees(wrapAngle(angle)), ...(size === undefined ? {} : { size: size }), ...(mirror ? { mirror: true } : {}), ...(joint ? { joint: true } : {}) });
@@ -436,12 +439,12 @@ function checkBasis(list: unknown[], weight: number): BasisEntry[] {
 }
 
 /**
- * Struktur aus dem Speicher des Browsers prüfen: gültige Kopie oder null.
- * @param st Eingabe aus dem Speicher des Browsers, unbekannten Aufbaus
+ * Check the structure from the storage of the browser: valid copy or null.
+ * @param st input from the storage of the browser, of unknown structure
  */
 export function checkStructure(st: unknown): StructureState | null {
   if (!isObject(st) || !Array.isArray(st.basis)) return null;
-  // wie im Link (hashLesen): fehlt ba oder γ oder ist keine Zahl, gilt 1 bzw. 90°
+  // as in the link (readHash): if ba or gamma is missing or not a number, 1 or 90° applies
   const ba = clamped(st.ba, STRUCTURE_RANGE.ba) ?? 1; const gamma = clamped(st.gamma, STRUCTURE_RANGE.gamma) ?? 90;
   const { preset } = st;
   const display = { elements: st.elements !== false, cell: st.cell !== false, au: st.au === true, bonds: st.bonds !== false };
@@ -450,8 +453,8 @@ export function checkStructure(st: unknown): StructureState | null {
 }
 
 /**
- * Striche aus dem Speicher prüfen (nicht im Link): Punktfolgen ab zwei Punkten, alle im Feld, Farbe eine der vier
- * Atomsorten (sonst die erste); höchstens STRICH_GRENZE Punkte, die ältesten Striche fallen zuerst weg.
+ * Check strokes from storage (not in the link): sequences of at least two points, all in the field, colour one of the
+ * four atom types (otherwise the first); at most STROKE_LIMIT points, the oldest strokes are dropped first.
  */
 export function checkStrokes(strokes: unknown): Stroke[] {
   if (!Array.isArray(strokes)) return [];
@@ -467,10 +470,10 @@ export function checkStrokes(strokes: unknown): Stroke[] {
 }
 
 /**
- * Entwurf aus Speicher oder Link prüfen: gültige Kopie oder null. Unbekannte Gruppe: null (der leere Startentwurf;
- * nicht umdeuten, Leitfaden Abschn. 5.2). Ein Gitter, das nicht zum System der Gruppe passt, wird das Startgitter des
- * Systems (gitterZurGruppe: innerhalb der Genauigkeit des Links gilt der exakte Wert des Systems). Die Vertreter
- * zählen mit der Zähligkeit der allgemeinen Lage; überzählige fallen am Ende weg.
+ * Check a design from storage or link: valid copy or null. Unknown group: null (the empty start design; do not
+ * reinterpret, shared guide §5.2). A lattice that does not fit the system of the group becomes the start lattice of
+ * the system (latticeForGroup: within the accuracy of the link the exact value of the system applies). The
+ * representatives count with the multiplicity of the general position; surplus ones are dropped at the end.
  */
 export function checkDesign(en: unknown): DesignState | null {
   if (!isObject(en) || !Array.isArray(en.basis)) return null;
@@ -485,8 +488,8 @@ export function checkDesign(en: unknown): DesignState | null {
 const STRUCTURE_TOGGLES: [string, StructureToggleField][] = [['sel', 'elements'], ['scell', 'cell'], ['sau', 'au'], ['sbonds', 'bonds']];
 
 /**
- * Link-Adresse im Modus „Gitter und Basis“: immer die Vorgabe (v=…), damit „Zurücksetzen“ nach dem Öffnen des
- * Links zur richtigen Vorgabe führt; weicht die Struktur ab, dazu Gitter und Basis ausgeschrieben.
+ * Link address in the mode “lattice and basis”: always the preset (v=…), so that “Reset” after opening the link leads
+ * to the right preset; if the structure deviates, lattice and basis written out in addition.
  */
 function structureHash(z: AppState, q: URLSearchParams) {
   const st = z.structure; const s0 = structureStart();
@@ -503,8 +506,8 @@ function structureHash(z: AppState, q: URLSearchParams) {
 }
 
 /**
- * Link-Adresse im Modus „Muster entwerfen“: Gruppe (g), Gitter (ba, gamma nur, wo das System sie freigibt und sie vom
- * Startgitter abweichen), Vertreter (basis, wenn es welche gibt), Anzeigen (el, ae, bind) und „Darstellung“.
+ * Link address in the mode “design a pattern”: group (g), lattice (ba, gamma only where the system frees them and they
+ * deviate from the start lattice), representatives (basis if there are any), displays (el, au, bind) and “display”.
  */
 function designHash(z: AppState, q: URLSearchParams) {
   const en = z.design; const s0 = designStart(); const sys = systemOf(en.group); const start = LATTICE_START[sys];
@@ -519,7 +522,7 @@ function designHash(z: AppState, q: URLSearchParams) {
   zoomHash(z, q);
 }
 
-/** Link-Adresse (Hash) zum Zustand. */
+/** Link address (hash) for the state. */
 export function hashOf(z: AppState) {
   const s = startState();
   const q = new URLSearchParams();
@@ -547,24 +550,24 @@ export function hashOf(z: AppState) {
     const v = z.lattice[sys][k];
     if (Math.abs(v - LATTICE_START[sys][k]) > 1e-9) q.set(k, short(v, 3));
   }
-  // lesbar: Brüche (x=1/3) und Elementschlüssel (erkl=m;1/4,0;0,1)
+  // readable: fractions (x=1/3) and element keys (explain=m;1/4,0;0,1)
   return '#' + q.toString().replace(/%2F/g, '/').replace(/%3B/g, ';').replace(/%2C/g, ',');
 }
 
-/** Liest die Link-Adresse in z (ohne die gemeinsame Prüfung). */
+/** Reads the link address into z (without the shared check). */
 function readHash(z: AppState, hash: string): boolean {
   const q = new URLSearchParams(String(hash).replace(/^#/, ''));
   if (!q.has('m')) return false;
   const s = startState();
-  // Struktur und Entwurf bleiben beim Öffnen eines Links erhalten (der Link des anderen Modus ändert sie nicht); die
-  // Striche des Entwurfs stehen nicht im Link und bleiben auch im Entwurf erhalten (unten)
-  // ebenso der Ausschnitt von Tafel A (nicht im Link, zoomLesen)
+  // Structure and design are kept when a link is opened (the link of the other mode does not change them); the strokes
+  // of the design are not in the link and are also kept in the design (below)
+  // likewise the section of panel A (not in the link, readZoom)
   Object.assign(z, s, { lattice: JSON.parse(JSON.stringify(z.lattice ?? s.lattice)), structure: z.structure ?? s.structure, design: z.design ?? s.design, viewport: z.viewport ?? s.viewport });
   const e = num_(q.get('u'), 1, UNITS.length);
   z.unit = e !== null && Number.isInteger(e) ? e : s.unit;
   if (q.get('m') === 'group') z.mode = 'group';
   if (q.get('m') === 'structure') {
-    // Modus „Gitter und Basis“: Vorgabe, darauf Gitter und Basis aus dem Link
+    // mode “lattice and basis”: preset, on it lattice and basis from the link
     z.mode = 'structure';
     const st = structureStart(PRESETS.some((v) => v.id === q.get('p')) ? (q.get('p') as string) : STRUCTURE_START);
     if (q.has('basis')) {
@@ -572,28 +575,28 @@ function readHash(z: AppState, hash: string): boolean {
       st.ba = clampedNumber(q.get('ba'), ...STRUCTURE_RANGE.ba) ?? 1;
       st.gamma = degrees(clampedNumber(q.get('gamma'), ...STRUCTURE_RANGE.gamma) ?? 90);
     }
-    for (const [k, f] of STRUCTURE_TOGGLES) if (q.has(k)) st[f] = an(q.get(k));
-    for (const [k, f] of COMMON_TOGGLES) if (q.has(k)) z[f] = an(q.get(k));
+    for (const [k, f] of STRUCTURE_TOGGLES) if (q.has(k)) st[f] = isOn(q.get(k));
+    for (const [k, f] of COMMON_TOGGLES) if (q.has(k)) z[f] = isOn(q.get(k));
     z.structure = st;
     readZoom(z, q);
     return true;
   }
   if (q.get('m') === 'design') {
-    // Modus „Muster entwerfen“: Gruppe, darauf Gitter und Vertreter aus dem Link; geprüft in pruefeEntwurf (über
-    // zustandPruefen): unbekannte Gruppe oder ein Gitter, das nicht zum System passt, ergeben den Startwert
+    // mode “design a pattern”: group, on it lattice and representatives from the link; checked in checkDesign (via
+    // checkState): an unknown group or a lattice that does not fit the system give the start value
     z.mode = 'design';
     const sym = q.get('g');
     const known = sym !== null && SYMBOL_SET.has(sym);
     const en = designStart(known ? sym : DESIGN_START);
-    if (known) { // unbekannte oder fehlende Gruppe: der leere Startentwurf, wie im Speicher (nicht umdeuten)
+    if (known) { // unknown or missing group: the empty start design, as in storage (do not reinterpret)
       en.ba = clampedNumber(q.get('ba'), ...STRUCTURE_RANGE.ba) ?? en.ba;
       en.gamma = degrees(clampedNumber(q.get('gamma'), ...STRUCTURE_RANGE.gamma) ?? en.gamma);
       if (q.has('basis')) en.basis = readBasis((q.get('basis') as string)).slice(0, Math.floor(BASIS_LIMIT / orbitWeight(en.group)));
-      if (q.has('el')) en.elements = an(q.get('el'));
-      if (q.has('au')) en.au = an(q.get('au'));
-      if (q.has('bonds')) en.bonds = an(q.get('bonds'));
+      if (q.has('el')) en.elements = isOn(q.get('el'));
+      if (q.has('au')) en.au = isOn(q.get('au'));
+      if (q.has('bonds')) en.bonds = isOn(q.get('bonds'));
     }
-    for (const [k, f] of COMMON_TOGGLES) if (q.has(k)) z[f] = an(q.get(k));
+    for (const [k, f] of COMMON_TOGGLES) if (q.has(k)) z[f] = isOn(q.get(k));
     en.strokes = checkStrokes(z.design?.strokes);
     z.design = en;
     readZoom(z, q);
@@ -601,23 +604,23 @@ function readHash(z: AppState, hash: string): boolean {
   }
   const g = q.get('g');
   if (g !== null && SYMBOL_SET.has(g)) z.group = g;
-  // Koordinaten einzeln: eine fehlende behält ihren Startwert
+  // coordinates individually: a missing one keeps its start value
   const x = num_(q.get('x'), -1e6, 1e6); const y = num_(q.get('y'), -1e6, 1e6);
   z.point = [x ?? s.point[0], y ?? s.point[1]];
-  for (const [k, f] of TOGGLES) if (q.has(k)) z[f] = an(q.get(k));
+  for (const [k, f] of TOGGLES) if (q.has(k)) z[f] = isOn(q.get(k));
   if (q.get('cells') === '2') z.cells = 2;
   readZoom(z, q);
   z.objectSize = clampedNumber(q.get('os'), ...OBJECT_RANGE) ?? s.objectSize;
   const form = q.get('form');
   if (form !== null && SHAPES.includes(form)) z.form = form;
-  if (q.has('derivation')) z.derivation = an(q.get('derivation'));
+  if (q.has('derivation')) z.derivation = isOn(q.get('derivation'));
   const explain = q.get('explain');
   if (explain && EXPLAIN_PATTERN.test(explain)) z.explain = explain;
   const buildUp = num_(q.get('build'), 0, 20);
   if (buildUp !== null && Number.isInteger(buildUp)) z.buildUp = buildUp;
   const step = num_(q.get('step'), 0, STEP_LIMIT);
   if (step !== null && Number.isInteger(step)) z.step = step;
-  // Bedingungen der asymmetrischen Einheit: höchstens so viele, wie die Gruppe hat
+  // conditions of the asymmetric unit: at most as many as the group has
   const aet = q.get('aup');
   if (aet && /^\d(,\d)*$/.test(aet)) {
     const partCount = group(z.group).aeConditions.length;
@@ -627,17 +630,17 @@ function readHash(z: AppState, hash: string): boolean {
   z.lattice[sys] = { ...LATTICE_START[sys] };
   for (const k of FREE[sys]) {
     const v = clampedNumber(q.get(k), ...LATTICE_RANGE[k]);
-    if (v !== null) z.lattice[sys][k] = degrees(v); // ba oder gamma; grad() kennzeichnet nur
+    if (v !== null) z.lattice[sys][k] = degrees(v); // ba or gamma; degrees() only marks
   }
   return true;
 }
 
 /**
- * Link-Adresse auf einen Zustand anwenden. Unbekannte oder ungültige Werte werden ignoriert
- * (der Startwert bleibt). Gibt false zurück, wenn der Hash keinen Modus enthält.
+ * Apply a link address to a state. Unknown or invalid values are ignored (the start value stays). Returns false if the
+ * hash contains no mode.
  */
 export function applyHash(z: AppState, hash: string) {
   if (!readHash(z, hash)) return false;
-  checkState(z); // dieselbe Prüfung wie für den Speicher, auch für Abhängigkeiten zwischen Feldern
+  checkState(z); // the same check as for storage, also for dependencies between fields
   return true;
 }

@@ -1,30 +1,30 @@
-// Prüft den Kopf einer Seite auf das, was Suchmaschinen und Vorschauen geteilter Links brauchen
-// (Leitfaden Abschn. 9, „Auffindbarkeit“; crystallography-common#164): Sprache, Titel, Beschreibung,
-// kanonische Adresse, Open Graph und strukturierte Daten (JSON-LD, schema.org). Ohne Browser: liest das
-// HTML als Text. Aufruf im Test der App, je Seite:
+// Checks the head of a page for what search engines and previews of shared links need (shared guide §9,
+// “discoverability”; crystallography-common#164): language, title, description, canonical address, Open Graph and
+// structured data (JSON-LD, schema.org). Without a browser: reads the HTML as text. Call in the test of the app, per
+// page:
 //
-//   assert.deepEqual(pruefeKopf(html, { adresse: 'https://manganite.github.io/<app>/notes.html' }), []);
+//   assert.deepEqual(checkHead(html, { address: 'https://manganite.github.io/<app>/notes.html' }), []);
 //
-// Attribute dürfen in beliebiger Reihenfolge und Schreibweise stehen; Entitäten werden vor dem Vergleich
-// aufgelöst. Nicht geprüft: dass `og:site_name` auf allen Seiten einer App gleich ist, und der Inhalt der
-// übrigen Felder im JSON-LD (nur, dass sie da sind).
+// Attributes may be in any order and spelling; entities are resolved before the comparison. Not checked: that
+// `og:site_name` is the same on all pages of an app, and the content of the other fields in the JSON-LD (only that they
+// are there).
 
-/** Höchstlänge des Titels: Google zeigt etwa 60 Zeichen; was länger ist, wird abgeschnitten, nicht verworfen. */
+/** Maximum length of the title: Google shows about 60 characters; what is longer is cut off, not rejected. */
 export const TITLE_MAX = 80;
-/** Länge der Beschreibung: kürzer sagt zu wenig, länger schneidet Google ab. */
+/** Length of the description: shorter says too little, longer is cut off by Google. */
 export const DESCRIPTION_MIN = 50;
 export const DESCRIPTION_MAX = 160;
-/** Sprache und Region der Seiten (Open Graph) je Sprache der Seite; Deutsch in Schweizer Schreibung (Leitfaden Abschn. 3). */
+/** Language and region of the pages (Open Graph) per language of the page; German in Swiss spelling (shared guide §3). */
 export const OG_LOCALE: Record<string, string> = { de: 'de_CH', en: 'en_GB' };
-/** Das Vorschaubild geteilter Links, relativ zum Ordner der App. */
+/** The preview image of shared links, relative to the folder of the app. */
 export const PREVIEW_IMAGE = 'icons/preview.png';
-/** Felder, die das JSON-LD jeder Seite ausser Name, Beschreibung, Adresse und Sprache haben muss. */
+/** Fields that the JSON-LD of every page must have besides name, description, address and language. */
 export const LD_FIELDS = ['learningResourceType', 'educationalLevel', 'author', 'license', 'isPartOf'];
 
 const NAMED: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', ndash: '–', mdash: '—' };
 
 /**
- * Entitäten als Zeichen: die benannten, die in Köpfen vorkommen, und alle numerischen.
+ * Entities as characters: the named ones that occur in heads, and all numeric ones.
  */
 function entities(s: string) {
   return s.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (whole, e) => {
@@ -37,7 +37,7 @@ function entities(s: string) {
 }
 
 /**
- * Die Attribute eines Tags, Namen klein geschrieben, Werte mit aufgelösten Entitäten.
+ * The attributes of a tag, names in lower case, values with resolved entities.
  */
 function attribute(tag: string): Record<string, string> {
   const a: Record<string, string> = {};
@@ -48,54 +48,54 @@ function attribute(tag: string): Record<string, string> {
 }
 
 /**
- * Befunde zum Kopf einer Seite; leer, wenn alles stimmt.
- * @param html ganze Seite
- * @param optionen `adresse`: kanonische Adresse der Seite auf der Live-Seite
- *   (Startseite der App mit Schrägstrich am Ende, nicht `index.html`); `sprachen`: Sprachen der Seite, zuerst die,
- *   in der das HTML geschrieben ist; weitere lassen sich auf derselben Adresse wählen (Vorgabe: nur Deutsch)
+ * Findings on the head of a page; empty if everything is right.
+ * @param html whole page
+ * @param options `address`: canonical address of the page on the live site (start page of the app with a trailing
+ * slash, not `index.html`); `languages`: languages of the page, first the one in which the HTML is written; further
+ * ones can be chosen at the same address (default: German only)
  */
-export function checkHead(html: string, { urlState, languages = ['de'] }: { urlState: string, languages?: string[] }): string[] {
+export function checkHead(html: string, { address, languages = ['de'] }: { address: string, languages?: string[] }): string[] {
   const language = languages[0];
   const findings: string[] = [];
-  // Kommentare zählen nicht (zuerst entfernt, damit ein Kommentar mit „</head>“ den Kopf nicht abschneidet);
-  // der Kopf endet mit </head> oder, wo es fehlt, mit <body>.
-  // Bis nichts mehr zu entfernen ist, auch ein Kommentar ohne Ende (CodeQL: unvollständige Bereinigung).
+  // Comments do not count (removed first, so that a comment with “</head>” does not cut off the head); the head ends
+  // with </head> or, where it is missing, with <body>. Until there is nothing left to remove, also a comment without an
+  // end (CodeQL: incomplete sanitisation).
   let withoutComments = html;
   for (let previous = ''; previous !== withoutComments; ) {
     previous = withoutComments;
     withoutComments = withoutComments.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
   }
   const header_ = withoutComments.split(/<\/head\s*>|<body\b/i)[0] ?? '';
-  if (!new RegExp(`<html\\b[^>]*\\slang\\s*=\\s*["']?${language}["'\\s>]`, 'i').test(withoutComments)) findings.push(`<html lang="${language}"> fehlt`);
+  if (!new RegExp(`<html\\b[^>]*\\slang\\s*=\\s*["']?${language}["'\\s>]`, 'i').test(withoutComments)) findings.push(`<html lang="${language}"> is missing`);
 
   const titleTags = [...header_.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/gi)];
-  if (titleTags.length > 1) findings.push(`<title> steht ${titleTags.length}-mal im Kopf`);
+  if (titleTags.length > 1) findings.push(`<title> occurs ${titleTags.length} times in the head`);
   const title = entities(titleTags[0]?.[1] ?? '').trim();
-  if (!title) findings.push('<title> fehlt oder ist leer');
-  else if (title.length > TITLE_MAX) findings.push(`Titel länger als ${TITLE_MAX} Zeichen (${title.length}): ${title}`);
+  if (!title) findings.push('<title> is missing or empty');
+  else if (title.length > TITLE_MAX) findings.push(`title longer than ${TITLE_MAX} characters (${title.length}): ${title}`);
 
   const metas = [...header_.matchAll(/<meta\b[^>]*>/gi)].map((m) => attribute(m[0]));
   const links = [...header_.matchAll(/<link\b[^>]*>/gi)].map((m) => attribute(m[0]));
   /**
-   * Der eine Wert eines Elements; mehrere sind ein Befund.
+   * The one value of an element; several are a finding.
  */
-  const oneOf = (list: Record<string, string>[], key_: string, name: string, valueAttribute: string, was: string) => {
-    // rel ist eine Liste von Wörtern (rel="canonical nofollow"), die übrigen Schlüssel ein Wert
+  const oneOf = (list: Record<string, string>[], key_: string, name: string, valueAttribute: string, label: string) => {
+    // rel is a list of words (rel="canonical nofollow"), the other keys a value
     const fits = (w: string | undefined) =>
       key_ === 'rel' ? (w ?? '').toLowerCase().split(/\s+/).includes(name) : w?.toLowerCase() === name;
     const hit = list.filter((a) => fits(a[key_]));
-    if (hit.length > 1) findings.push(`${was} steht ${hit.length}-mal im Kopf`);
+    if (hit.length > 1) findings.push(`${label} occurs ${hit.length} times in the head`);
     return hit[0]?.[valueAttribute];
   };
 
   const description = (oneOf(metas, 'name', 'description', 'content', '<meta name="description">') ?? '').trim();
-  if (!description) findings.push('<meta name="description"> fehlt oder ist leer');
+  if (!description) findings.push('<meta name="description"> is missing or empty');
   else if (description.length < DESCRIPTION_MIN || description.length > DESCRIPTION_MAX) {
-    findings.push(`Beschreibung hat ${description.length} Zeichen, erwartet ${DESCRIPTION_MIN} bis ${DESCRIPTION_MAX}`);
+    findings.push(`description has ${description.length} characters, expected ${DESCRIPTION_MIN} to ${DESCRIPTION_MAX}`);
   }
 
   const canonical = oneOf(links, 'rel', 'canonical', 'href', '<link rel="canonical">');
-  if (canonical !== urlState) findings.push(`<link rel="canonical"> ist ${canonical ?? 'nicht vorhanden'}, erwartet ${urlState}`);
+  if (canonical !== address) findings.push(`<link rel="canonical"> is ${canonical ?? 'not present'}, expected ${address}`);
 
   const og = (name: string) => oneOf(metas, 'property', `og:${name}`, 'content', `og:${name}`);
   const expected: [string, string][] = [
@@ -103,17 +103,17 @@ export function checkHead(html: string, { urlState, languages = ['de'] }: { urlS
     ['locale', OG_LOCALE[language]],
     ['title', title],
     ['description', description],
-    ['url', urlState],
-    ['image', new URL(PREVIEW_IMAGE, urlState).href],
+    ['url', address],
+    ['image', new URL(PREVIEW_IMAGE, address).href],
   ];
   for (const [name, value_] of expected) {
-    const ist = og(name);
-    if (ist !== value_) findings.push(`og:${name} ist ${ist ?? 'nicht vorhanden'}, erwartet ${value_}`);
+    const actual = og(name);
+    if (actual !== value_) findings.push(`og:${name} is ${actual ?? 'not present'}, expected ${value_}`);
   }
-  if (!og('site_name')) findings.push('og:site_name fehlt');
+  if (!og('site_name')) findings.push('og:site_name is missing');
 
   const blocks = [...header_.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)];
-  if (blocks.length !== 1) findings.push(`erwartet genau ein <script type="application/ld+json">, gefunden ${blocks.length}`);
+  if (blocks.length !== 1) findings.push(`expected exactly one <script type="application/ld+json">, found ${blocks.length}`);
   else {
     let data: unknown;
     let valid = true;
@@ -121,26 +121,26 @@ export function checkHead(html: string, { urlState, languages = ['de'] }: { urlS
       data = JSON.parse(blocks[0][1]);
     } catch (e) {
       valid = false;
-      findings.push(`JSON-LD ist kein gültiges JSON: ${(e as Error).message}`);
+      findings.push(`JSON-LD is not valid JSON: ${(e as Error).message}`);
     }
     if (valid && (data === null || typeof data !== 'object' || Array.isArray(data))) {
-      findings.push('JSON-LD ist kein Objekt');
+      findings.push('JSON-LD is not an object');
     } else if (valid) {
       const ld = (data as Record<string, unknown>);
       const types = [ld['@type']].flat();
-      if (ld['@context'] !== 'https://schema.org') findings.push('JSON-LD: @context ist nicht https://schema.org');
-      if (!types.includes('LearningResource')) findings.push(`JSON-LD: @type enthält nicht LearningResource (${types.join(', ')})`);
+      if (ld['@context'] !== 'https://schema.org') findings.push('JSON-LD: @context is not https://schema.org');
+      if (!types.includes('LearningResource')) findings.push(`JSON-LD: @type does not contain LearningResource (${types.join(', ')})`);
       const fields: [string, unknown][] = [
         ['name', title],
         ['description', description],
-        ['url', urlState],
+        ['url', address],
         ['inLanguage', languages.length > 1 ? languages : language],
       ];
       for (const [field, value_] of fields) {
-        if (JSON.stringify(ld[field]) !== JSON.stringify(value_)) findings.push(`JSON-LD: ${field} ist ${JSON.stringify(ld[field])}, erwartet ${JSON.stringify(value_)}`);
+        if (JSON.stringify(ld[field]) !== JSON.stringify(value_)) findings.push(`JSON-LD: ${field} is ${JSON.stringify(ld[field])}, expected ${JSON.stringify(value_)}`);
       }
       for (const field of LD_FIELDS) {
-        if (ld[field] === undefined || ld[field] === '') findings.push(`JSON-LD: ${field} fehlt`);
+        if (ld[field] === undefined || ld[field] === '') findings.push(`JSON-LD: ${field} is missing`);
       }
     }
   }
