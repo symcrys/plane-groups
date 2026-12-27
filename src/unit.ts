@@ -194,7 +194,15 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     }
     d.documentElement.scrollTop = 0;
     const choice = $('e-sections');
-    choice.innerHTML = list2.map((t, i) => `<button type="button" data-part="${i}" aria-pressed="${i === part}">${t.name}</button>`).join('');
+    // the names come from the headings of the notes: set as text, never parsed as HTML
+    choice.replaceChildren(...list2.map((entry, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.part = String(i);
+      button.setAttribute('aria-pressed', String(i === part));
+      button.textContent = entry.name;
+      return button;
+    }));
     $('e-next').textContent = part < list2.length - 1 ? t(`Weiter: ${list2[part + 1].name}`, `Next: ${list2[part + 1].name}`) : t(`Weiter: ${withExperiment() ? 'Ausprobieren' : 'Prüfen'}`, `Next: ${withExperiment() ? 'Try' : 'Test'}`);
   }
 
