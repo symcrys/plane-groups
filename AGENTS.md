@@ -44,14 +44,14 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
 
 | Before | Read |
 |---|---|
-| any change of the app, script or quiz | [`GUIDE.md`](GUIDE.md) and the [family guide](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md) (both German; where the family guide differs from this file, for example on language or build, this file wins) |
+| any change of the app, script or quiz | [`GUIDE.md`](GUIDE.md) and the [family guide](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md) (the family guide is German; where it differs from this file, for example on language or build, this file wins) |
 | a change of features, content or scope | [`PRODUCT.md`](PRODUCT.md) |
 | a change of the interface | [`DESIGN.md`](DESIGN.md) |
 | storage, links, anything loaded at runtime, hosting | [`SECURITY.md`](SECURITY.md) |
 | citing a source, subject questions, known errors in books | [`docs/literatur.md`](docs/literatur.md) and the [general rules on literature](https://github.com/manganite/crystallography-common/blob/main/docs/literatur.md) |
 | handing over a change | [`docs/verification.md`](docs/verification.md) |
 | reviewing | [`REVIEW.md`](REVIEW.md) |
-| a release | [`README.md`](README.md), "Versionen und Releases" |
+| a release | [`README.md`](README.md), "Versions and releases" |
 
 ## Way of working
 
