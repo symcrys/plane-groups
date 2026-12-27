@@ -243,7 +243,7 @@ node tools/bau-pruefen.ts   # Offline-Liste deckt die gebaute App ab
 - Skript als PDF: `npm run pdf` (nach dem Build; braucht Playwright mit Chromium)
 - Bilder der Hilfeseite: `npm run hilfe-bilder`
 - Browser-Tests der gemeinsamen Bausteine: `npm run test:browser`
-- Quiz für Moodle: `node tools/moodle-export.ts quiz.xml` (mit `--entwurf` auch die ungeprüften Fragen)
+- Quiz für Moodle: `node tools/moodle-export.ts quiz.xml` (englisch; deutsch mit `--lang de`; mit `--entwurf` auch die ungeprüften Fragen)
 - Bedienung im Browser prüfen: `npm run build`, dann `npm run pruefen:browser` (Klicks und Ziehen mit der Maus, Link, Kenndaten, Konsole; braucht Playwright mit Chromium). Läuft auch in der CI.
 - Prüfung und Rückmeldungen zum Quiz: in der gemeinsamen Fragenliste der App-Familie (crystallography-common, `fragenliste/`). Eine Frage wird erst „geprüft“, wenn sie dort fachlich freigegeben ist.
 

@@ -15,7 +15,7 @@
     "typen": "tsc -p .",
     "lint": "eslint .",
     "pdf": "node tools/skript-pdf.ts",
-    "hilfe-bilder": "vite build && node pakete/gemeinsam/tools/hilfe-bilder.ts",
+    "hilfe-bilder": "vite build && node pakete/gemeinsam/tools/hilfe-bilder.ts && node pakete/gemeinsam/tools/hilfe-bilder.ts --lang de",
     "pruefen:browser": "node tools/entwurf-pruefen.ts",
     "test:browser": "node --test pakete/gemeinsam/tests/browser/*.test.ts"
   },

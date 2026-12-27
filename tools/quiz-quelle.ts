@@ -2,6 +2,7 @@
 // (crystallography-common, fragenliste/extract.mjs): Fragen, Generatoren, Kapitel und die Bilder,
 // gezeichnet mit demselben Code wie im Quiz und im Moodle-Export.
 import { fileURLToPath } from 'node:url';
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import { BANK } from '../src/quiz-bank.ts';
 import { GENERATOREN } from '../src/quiz-gen.ts';
 import { KAPITEL } from '../src/quiz-kapitel.ts';
@@ -16,7 +17,7 @@ export function quizQuelle() {
     return inhalt ? `<svg viewBox="0 0 520 520">${inhalt}</svg>` : null;
   };
   return {
-    app: 'plane-groups', titel: 'Symmetrie in der Ebene', kurz: 'Ebene',
+    app: 'plane-groups', titel: t('Symmetrie in der Ebene', 'Symmetry in the Plane'), kurz: t('Ebene', 'Plane'),
     kapitel: KAPITEL, bank: BANK, generatoren: GENERATOREN,
     bild, adresse: (angabe: string) => (angabe ? appAdresse(angabe) : null),
   };

@@ -1,7 +1,7 @@
 // Daten der Hilfeseite (Leitfaden Abschn. 5.3): Zweck, Modi, Bedienkonzepte, Bereiche zum Nachschlagen, Anleitungen
 // (Erste Schritte und weitere), Experimente, typische Fragen. Texte in src/hilfe-anleitung.ts und src/hilfetexte.ts,
 // erzeugte Experimente in src/experimente.ts, gemeinsame Texte und Mechanik in pakete/gemeinsam/js/hilfe-gemeinsam.ts und
-// hilfe-seite.ts. Bilder: npm run hilfe-bilder (schreibt public/hilfe/), geprüft in tests/common.test.ts.
+// hilfe-seite.ts. Bilder: npm run hilfe-bilder (schreibt public/hilfe/, deutsch public/hilfe/de/), geprüft in tests/common.test.ts.
 
 import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import { ERSTE_SCHRITTE, ABLAEUFE } from './hilfetexte.ts';
@@ -44,6 +44,7 @@ export const HILFE: HilfeDaten = {
   experimente: EXPERIMENTE,
   fragen: FRAGEN,
   ergaenzungen: ERGAENZUNGEN,
+  bilder: t('hilfe/de/', 'hilfe/'),
   repo: 'manganite/plane-groups',
   kapitel: KAPITEL,
 };

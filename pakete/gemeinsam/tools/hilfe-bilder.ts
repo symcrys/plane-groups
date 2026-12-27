@@ -4,6 +4,8 @@
 //
 //   npm run hilfe-bilder            (im Ordner der App: baut die App und fotografiert dist/)
 //
+// Je Sprache ein Lauf; mit --lang de werden die deutschen Texte der Daten gelesen und die App deutsch geöffnet.
+//
 // Liest die Daten der Hilfeseite aus js/hilfe-daten.ts der App (Export HILFE, Typ HilfeDaten aus
 // pakete/gemeinsam/js/hilfe-seite.ts), öffnet die App je Bild mit seiner Adresse (`hilfeBilder`), klappt geschlossene
 // Abschnitte um die Elemente auf (die Überschrift eines Abschnitts lässt ihn zu), führt `vorher` des Schritts aus
@@ -30,6 +32,9 @@ import type { HilfeDaten } from '../js/hilfe-seite.ts';
 const hier = dirname(fileURLToPath(import.meta.url));
 const kern = [join(hier, '../js/hilfe-seite.ts'), join(hier, '../../pakete/gemeinsam/js/hilfe-seite.ts')].find((p) => existsSync(p));
 if (!kern) throw new Error('hilfe-seite.ts nicht gefunden (weder ../js/ noch ../../pakete/gemeinsam/js/)');
+// Sprache des Laufs; vor jedem Import von Texten, denn diese stehen mit dem Laden fest
+const lang = process.argv[process.argv.indexOf('--lang') + 1] === 'de' ? 'de' : 'en';
+if (process.argv.includes('--lang')) (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = lang;
 const { hilfeBilder }: typeof import('../js/hilfe-seite.ts') = await import(pathToFileURL(kern).href);
 
 /** Bausteine, deren Ausschnitt ein Bild zeigt (der nächste um das Element), wenn der Bereich keinen `ausschnitt` nennt. */
@@ -48,7 +53,7 @@ const BREITE = 1280, HOEHE = 900, HOEHE_MAX = 4000;
  * Hilfeseite; chrome: Pfad zu einem anderen Chromium.
  * Gibt die geschriebenen Dateien und die Fehler zurück (z. B. fehlendes Element).
  */
-export async function hilfeBilderErzeugen({ root, ziel = root, daten, chrome = process.env.CHROMIUM_PFAD }: { root: string, ziel?: string, daten: HilfeDaten, chrome?: string }): Promise<{ dateien: string[], fehler: string[] }> {
+export async function hilfeBilderErzeugen({ root, ziel = root, daten, chrome = process.env.CHROMIUM_PFAD, lang = 'en' }: { root: string, ziel?: string, daten: HilfeDaten, chrome?: string, lang?: 'en' | 'de' }): Promise<{ dateien: string[], fehler: string[] }> {
   const require = createRequire(import.meta.url);
   const { chromium }: typeof import('playwright') = require('playwright');
   const app = daten.app ?? 'index.html';
@@ -66,8 +71,12 @@ export async function hilfeBilderErzeugen({ root, ziel = root, daten, chrome = p
       const konsole: string[] = [];
       page.on('pageerror', (e) => konsole.push(e.message));
       try {
-        await page.goto(basis + app + b.adresse, { waitUntil: 'load' });
+        const adresse = new URL(app + b.adresse, basis);
+        adresse.searchParams.set('lang', lang);
+        await page.goto(adresse.href, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
+        // die App zeichnet erst nach dem Laden des Rechenkerns; fehlt das Element dann noch, meldet es der Schritt unten
+        for (const sel of b.zeige) await page.waitForSelector(sel, { state: 'attached', timeout: 5000 }).catch(() => {});
         // 1. Abschnitte aufklappen, Ausschnitt bestimmen und die nötige Höhe des Fensters messen
         const vorbereitet = await page.evaluate(({ zeige, ausschnitt, baustein, nummern, raum }) => {
           const els: Element[] = [];
@@ -89,7 +98,7 @@ export async function hilfeBilderErzeugen({ root, ziel = root, daten, chrome = p
               || rs.some((o, j) => j !== i && o.right > r.left - raum && o.left < r.left && o.top < r.bottom && o.bottom > r.top)));
             if (eng) {
               const st = document.createElement('style');
-              st.textContent = `html { padding-left: ${raum}px; } .layout { gap: ${raum + 6}px; }`;
+              st.textContent = `html { padding-left: ${raum}px; } .layout { gap: ${raum + 6}px; } .figs { column-gap: ${raum}px; } .werk { row-gap: ${raum - 8}px; }`;
               document.head.append(st);
             }
           }
@@ -223,7 +232,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const app = resolve('.');
   const modul: { HILFE?: HilfeDaten } = await import(pathToFileURL(join(app, 'src/hilfe-daten.ts')).href);
   if (!modul.HILFE) { console.error('src/hilfe-daten.ts exportiert kein HILFE'); process.exit(2); }
-  const { dateien, fehler } = await hilfeBilderErzeugen({ root: join(app, 'dist'), ziel: join(app, 'public'), daten: modul.HILFE });
+  const { dateien, fehler } = await hilfeBilderErzeugen({ root: join(app, 'dist'), ziel: join(app, 'public'), daten: modul.HILFE, lang });
   console.log(`${dateien.length} Bilder in public/${modul.HILFE.bilder ?? 'hilfe/'}`);
   for (const f of fehler) console.error(f);
   process.exit(fehler.length ? 1 : 0);
