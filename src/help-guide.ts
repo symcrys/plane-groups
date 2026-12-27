@@ -367,6 +367,5 @@ export const QUESTIONS: HelpQuestion[] = [
 
 /** Additions to the shared texts (by id in help-shared.ts). */
 export const ADDENDA = {
-  export: t('<p>Hier: beide Tafeln als Kopie, SVG oder PNG.</p>', '<p>Here: both panels as a copy, SVG or PNG.</p>'),
   keyboard: t('<p>Tafel A nimmt den Fokus an: Dann verschieben die Pfeiltasten bei Zoom den Ausschnitt, + und − zoomen, 0 zeigt wieder die ganze Zeichnung. Das Objekt in „Ebenengruppen“ stellen statt des Ziehens die Regler x und y im Abschnitt „Objekt“ ein.</p>', '<p>Panel A takes the focus: then, when zoomed, the arrow keys move the view, + and − zoom, 0 shows the whole drawing again. The object in “Plane groups” can be set with the sliders x and y in the section “Object” instead of dragging.</p>'),
 };

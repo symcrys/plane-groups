@@ -47,7 +47,7 @@ export function structureUI({ z, colors: colors, update, svgPoint, coarse, field
   /**
    * History for “undo” (#130): per mode the state of basis and strokes before every completed action (add, drag,
    * remove, delete, properties of a motif, stroke, erase), at most HISTORY_LIMIT steps, only for the session. Group,
-   * lattice and displays do not belong to it (side bar: “what is there”). A history applies to one state object
+   * lattice and displays do not belong to it (menus and cards: “what is there”). A history applies to one state object
    * (from): preset, “restore preset”, adoption and a link replace it and thereby start a new one. The choice of a
    * group in the design keeps it, without the states that exceed the limit of images under the new group.
  */
