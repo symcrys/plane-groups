@@ -1,6 +1,7 @@
 // Steuerung der App: Zustand, Bedienelemente, Zeichnen der Tafeln, Kenndaten.
 
 // Schriften für den Bildexport: Der Build setzt die Adresse der gebauten Datei ein
+import { initLanguage, t } from 'kristallographie-gemeinsam/js/language.ts';
 import sans400 from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400kursiv from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import sans600 from 'kristallographie-gemeinsam/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
@@ -33,6 +34,8 @@ import type { Farben, Ansicht, Erklaerung, SichtbarerDrehpunkt, SichtbareLinie }
 import type { Gruppe } from './symmetrie.ts';
 import type { Schalterfeld } from './zustand.ts';
 import type { Elementangabe } from './herkunft-text.ts';
+
+initLanguage(); // vor allem, was Texte der Seite liest oder setzt
 
 // Elemente der Seite (index.html) über die geprüften Helfer aus pakete/gemeinsam/js/seite.ts
 // ($, eingabe, knopf, element, elemente, grafik)
@@ -111,7 +114,7 @@ function eingebetteteSchriften(): Promise<string> {
       ['IBM Plex Sans', '600', 'normal', sans600], ['Source Serif 4', '500', 'normal', serif500]];
     schriftCss = Promise.all(dateien.map(async ([fam, w, st, datei]) => {
       const antwort = await fetch(datei);
-      if (!antwort.ok) throw new Error(`Schrift ${fam} ${w} ${st}: ${antwort.status}`);
+      if (!antwort.ok) throw new Error(t(`Schrift ${fam} ${w} ${st}: ${antwort.status}`, `Font ${fam} ${w} ${st}: ${antwort.status}`));
       const blob = await antwort.blob();
       const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
       return `@font-face{font-family:'${fam}';font-style:${st};font-weight:${w};src:url(${url}) format('woff2');}`;
@@ -135,15 +138,15 @@ async function bildPNG(svgText: string): Promise<Blob> {
   const cv = document.createElement('canvas');
   cv.width = cv.height = px;
   (cv.getContext('2d') as CanvasRenderingContext2D).drawImage(img, 0, 0, px, px);
-  return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('PNG fehlgeschlagen'))), 'image/png'));
+  return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error(t('PNG fehlgeschlagen', 'PNG failed')))), 'image/png'));
 }
 /** Export je Tafel als ein Knopf mit Menü (pakete/gemeinsam/js/seite.ts, Leitfaden Abschn. 4). Das Bild entsteht beim Klick, damit es die Ansicht dann zeigt. */
 function exportKnoepfe() {
-  for (const t of ['a', 'b']) {
-    exportMenue(knopf(`export-${t}`), [
-      { text: 'Kopieren (PNG)', tun: () => { const svg = bildSVG(t); return inZwischenablage(() => bildPNG(svg)); }, erfolg: 'Kopiert' },
-      { text: 'SVG-Datei speichern', tun: () => herunterladen(new Blob([bildSVG(t)], { type: 'image/svg+xml' }), `${bildName(t)}.svg`) },
-      { text: 'PNG-Datei speichern', tun: async () => { const svg = bildSVG(t); const name = `${bildName(t)}.png`; herunterladen(await bildPNG(svg), name); } },
+  for (const tafel of ['a', 'b']) {
+    exportMenue(knopf(`export-${tafel}`), [
+      { text: t('Kopieren (PNG)', 'Copy (PNG)'), tun: () => { const svg = bildSVG(tafel); return inZwischenablage(() => bildPNG(svg)); }, erfolg: t('Kopiert', 'Copied') },
+      { text: t('SVG-Datei speichern', 'Save SVG file'), tun: () => herunterladen(new Blob([bildSVG(tafel)], { type: 'image/svg+xml' }), `${bildName(tafel)}.svg`) },
+      { text: t('PNG-Datei speichern', 'Save PNG file'), tun: async () => { const svg = bildSVG(tafel); const name = `${bildName(tafel)}.png`; herunterladen(await bildPNG(svg), name); } },
     ]);
   }
 }
@@ -151,9 +154,11 @@ function exportKnoepfe() {
 // ------------------------------------------------------------------ Gruppenwahl
 function baueAuswahl() {
   const systeme = [...new Set(EBENENGRUPPEN.map((g) => g.system))];
-  $('picker').innerHTML = systeme.map((sys) => `<div class="sysrow"><span class="sys">${SYSTEME[sys].name}</span><div class="btns">${
+  $('picker').innerHTML = systeme.map((sys) => t(`<div class="sysrow"><span class="sys">${SYSTEME[sys].name}</span><div class="btns">${
     EBENENGRUPPEN.filter((g) => g.system === sys).map((g) => `<button class="pgb" type="button" data-g="${g.symbol}" aria-pressed="false" data-tip="Nr. ${g.nr}, Punktgruppe ${g.punktgruppe}">${symbolHTML(g.symbol)}</button>`).join('')
-  }</div></div>`).join('');
+  }</div></div>`, `<div class="sysrow"><span class="sys">${SYSTEME[sys].name}</span><div class="btns">${
+    EBENENGRUPPEN.filter((g) => g.system === sys).map((g) => `<button class="pgb" type="button" data-g="${g.symbol}" aria-pressed="false" data-tip="No. ${g.nr}, point group ${g.punktgruppe}">${symbolHTML(g.symbol)}</button>`).join('')
+  }</div></div>`)).join('');
 }
 function auswahlAbgleichen() {
   elemente('#picker .pgb').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === z.gruppe)));
@@ -164,7 +169,7 @@ const systemJetzt = () => ebenengruppe(z.gruppe).system;
 /** „Herkunft der Elemente“ wirkt: gewählt und mit Symmetrieelementen (ohne diese ruht es, bleibt aber gewählt). */
 const herkunftAktiv = () => z.herkunft && z.elemente;
 /** Grund, wenn Füllen und Zoom ruhen (erklaerend in zeichnung.ts). */
-const SOLANGE_ERKLAERT = 'solange „Schritt für Schritt“, der Aufbau oder „Herkunft der Elemente“ aktiv ist';
+const SOLANGE_ERKLAERT = t('solange „Schritt für Schritt“, der Aufbau oder „Herkunft der Elemente“ aktiv ist', 'while “Step by step”, the build-up or “Origin of the elements” is active');
 /**
  * Erklärungen in Tafel A (#162, Leitfaden Abschn. 5.1): Auswahl „Schritt für Schritt“, „Aufbau aus Erzeugenden“ oder
  * „Herkunft der Elemente“ im Kopf, höchstens eine (Thomas, 13.11.2026), die Leiste unter der Zeichnung. Eine gewählte
@@ -176,9 +181,9 @@ function erklaerungAbgleichen() {
   if (z.aufbau > maxS) z.aufbau = maxS;
   const nSchritte = g.ordnung + 1; // N Operationen der ITA-Liste, dann die Gittertranslationen
   if (z.schritt > nSchritte) z.schritt = nSchritte;
-  const schrittGrund = !z.objekt ? 'nur mit „Objekt in allgemeiner Lage“' : '';
-  const aufbauGrund = !z.elemente ? 'nur mit „Symmetrieelemente“' : maxS === 0 ? 'p1 hat ausser den Translationen keine Symmetrieelemente' : '';
-  const herkunftGrund = !z.elemente ? 'nur mit „Symmetrieelemente“' : '';
+  const schrittGrund = !z.objekt ? t('nur mit „Objekt in allgemeiner Lage“', 'only with “Object in general position”') : '';
+  const aufbauGrund = !z.elemente ? t('nur mit „Symmetrieelemente“', 'only with “Symmetry elements”') : maxS === 0 ? t('p1 hat ausser den Translationen keine Symmetrieelemente', 'p1 has no symmetry elements other than the translations') : '';
+  const herkunftGrund = !z.elemente ? t('nur mit „Symmetrieelemente“', 'only with “Symmetry elements”') : '';
   const ks = knopf('erkl-schritt'); const ka = knopf('erkl-aufbau'); const kh = knopf('erkl-herkunft');
   ks.setAttribute('aria-pressed', String(z.schritt > 0));
   ka.setAttribute('aria-pressed', String(z.aufbau > 0));
@@ -195,7 +200,7 @@ function erklaerungAbgleichen() {
   const istSchritt = z.schritt > 0;
   const istHerkunft = z.herkunft;
   const grund = istHerkunft ? herkunftGrund : istSchritt ? schrittGrund : aufbauGrund;
-  const name = istHerkunft ? 'Herkunft der Elemente' : istSchritt ? 'Schritt für Schritt' : 'Aufbau aus Erzeugenden';
+  const name = istHerkunft ? t('Herkunft der Elemente', 'Origin of the elements') : istSchritt ? t('Schritt für Schritt', 'Step by step') : t('Aufbau aus Erzeugenden', 'Build-up from generators');
   // „Herkunft der Elemente“: Hinweis bzw. das gewählte Element, Abspielen wiederholt seinen Ablauf (Wahl Thomas)
   knopf('erkl-zurueck').hidden = istHerkunft;
   knopf('erkl-vor').hidden = istHerkunft;
@@ -204,13 +209,13 @@ function erklaerungAbgleichen() {
   if (grund) stand = `${name}: ${grund}`;
   else if (istHerkunft) {
     const e = z.erkl ? herkunft(g).elemente.get(z.erkl) : undefined;
-    stand = e ? `Herkunft: ${elementName(e.element)}`
-      : '<span class="only-fine">Element anklicken: woher es kommt</span><span class="only-coarse">Element antippen: woher es kommt</span>';
+    stand = e ? t(`Herkunft: ${elementName(e.element)}`, `Origin: ${elementName(e.element)}`)
+      : t('<span class="only-fine">Element anklicken: woher es kommt</span><span class="only-coarse">Element antippen: woher es kommt</span>', '<span class="only-fine">Click an element: where it comes from</span><span class="only-coarse">Tap an element: where it comes from</span>');
   } else if (istSchritt) {
     const sd = schrittDaten(g, ausgangsstelle(z.punkt, z.zellen), z.schritt);
-    const was = sd.translationen ? 'die Gittertranslationen' : sd.k === 1 ? 'die Identität' : `Operation (${opNummer(sd.bilder[sd.bilder.length - 1])})`;
-    stand = `Schritt <b>${z.schritt}</b> von ${nSchritte}<span class="erkl-was">: ${was}</span>`;
-  } else stand = `Schritt <b>${z.aufbau}</b> von ${maxS}<span class="erkl-was">: ${z.aufbau === 1 ? 'die Erzeugenden' : 'neue Elemente hervorgehoben'}</span>`;
+    const was = sd.translationen ? t('die Gittertranslationen', 'the lattice translations') : sd.k === 1 ? t('die Identität', 'the identity') : t(`Operation (${opNummer(sd.bilder[sd.bilder.length - 1])})`, `operation (${opNummer(sd.bilder[sd.bilder.length - 1])})`);
+    stand = t(`Schritt <b>${z.schritt}</b> von ${nSchritte}<span class="erkl-was">: ${was}</span>`, `Step <b>${z.schritt}</b> of ${nSchritte}<span class="erkl-was">: ${was}</span>`);
+  } else stand = t(`Schritt <b>${z.aufbau}</b> von ${maxS}<span class="erkl-was">: ${z.aufbau === 1 ? 'die Erzeugenden' : 'neue Elemente hervorgehoben'}</span>`, `Step <b>${z.aufbau}</b> of ${maxS}<span class="erkl-was">: ${z.aufbau === 1 ? 'the generators' : 'new elements highlighted'}</span>`);
   $('erkl-stand').innerHTML = stand;
   if (istHerkunft) { knopf('erkl-abspielen').disabled = !!grund || !z.erkl; return; }
   const ende = istSchritt ? nSchritte : maxS;
@@ -230,7 +235,7 @@ function bedienungAbgleichen() {
   knopf('werkzeug-einrasten').disabled = z.modus === 'eg' && !z.objekt;
   eingabe('opt-orbit').checked = z.orbit;
   eingabe('opt-orbit').disabled = !z.objekt;
-  element('#row-orbit .why').textContent = z.objekt ? '' : 'nur mit „Objekt in allgemeiner Lage“';
+  element('#row-orbit .why').textContent = z.objekt ? '' : t('nur mit „Objekt in allgemeiner Lage“', 'only with “Object in general position”');
   elemente('#seg-form button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.form === z.form)));
   eingabe('v-farben').checked = z.farben;
   erklaerungAbgleichen();
@@ -241,7 +246,7 @@ function bedienungAbgleichen() {
   zoom?.abgleichen();
   // Füllen: wirkt, wo es eine Gruppe gibt; in „Gitter und Basis“ die bestimmte, ohne Basis also keine, im Entwurf die gewählte
   const bestimmt = z.modus !== 'eg' ? sUI.bestimmt() : null;
-  const fuellGrund = z.modus !== 'eg' ? (bestimmt ? '' : 'nur mit bestimmter Ebenengruppe (die Basis ist leer)') : ruhig ? `ruht, ${SOLANGE_ERKLAERT}` : '';
+  const fuellGrund = z.modus !== 'eg' ? (bestimmt ? '' : t('nur mit bestimmter Ebenengruppe (die Basis ist leer)', 'only with a determined plane group (the basis is empty)')) : ruhig ? `ruht, ${SOLANGE_ERKLAERT}` : '';
   eingabe('opt-fuell').checked = z.aeFuell;
   eingabe('opt-fuell').disabled = fuellGrund !== '';
   element('#row-fuell .why').textContent = fuellGrund;
@@ -258,7 +263,7 @@ function bedienungAbgleichen() {
   eingabe('obj-groesse').value = String(z.objGroesse);
   eingabe('obj-groesse').disabled = !z.objekt;
   $('obj-groesse-out').textContent = `${dezimal(z.objGroesse, 2)} ×`;
-  $('obj-why').textContent = z.objekt ? '' : 'Nur mit „Objekt in allgemeiner Lage“.';
+  $('obj-why').textContent = z.objekt ? '' : t('Nur mit „Objekt in allgemeiner Lage“.', 'Only with “Object in general position”.');
   knopf('reset-objekt').disabled = !z.objekt;
   // Gitter: die freien Parameter des Systems, im Bereich GITTER_BEREICH
   const sys = systemJetzt();
@@ -303,10 +308,10 @@ new ResizeObserver(([eintrag]) => {
 let erklaerung: Erklaerung | null = null;
 let phase = 3;
 /** Name von Tafel A je Modus, mit der Bedienung über die Tastatur (zoom.ts). */
-const NAME_A = { eg: 'Symmetriegerüst der Elementarzelle', struktur: 'Struktur: gegebene und konventionelle Zelle', entwurf: 'Entwurf in der Elementarzelle' };
+const NAME_A = { eg: t('Symmetriegerüst der Elementarzelle', 'Symmetry diagram of the unit cell'), struktur: t('Struktur: gegebene und konventionelle Zelle', 'Structure: given and conventional cell'), entwurf: t('Entwurf in der Elementarzelle', 'Design in the unit cell') };
 function zeichnen() {
-  grafik('bild-a').setAttribute('aria-label', `${NAME_A[z.modus]}; mit Zoom verschieben die Pfeiltasten den Ausschnitt, + und − zoomen`);
-  if (z.modus !== 'eg') { ansichtA = null; $('sub-a').textContent = z.modus === 'struktur' ? 'gegebene und konventionelle Zelle' : 'Elementarzelle'; sUI.zeichnen(); return; }
+  grafik('bild-a').setAttribute('aria-label', t(`${NAME_A[z.modus]}; mit Zoom verschieben die Pfeiltasten den Ausschnitt, + und − zoomen`, `${NAME_A[z.modus]}; when zoomed, the arrow keys move the view, + and − zoom`));
+  if (z.modus !== 'eg') { ansichtA = null; $('sub-a').textContent = z.modus === 'struktur' ? t('gegebene und konventionelle Zelle', 'given and conventional cell') : t('Elementarzelle', 'unit cell'); sUI.zeichnen(); return; }
   const f = farben();
   const a = tafelAJetzt(f);
   ansichtA = a.ansicht;
@@ -318,7 +323,7 @@ function zeichnen() {
   const b = tafelB(z.gruppe, z, f, { feld: feldB });
   grafik('bild-b').setAttribute('viewBox', b.viewBox);
   grafik('bild-b').innerHTML = b.svg;
-  $('sub-a').textContent = z.zellen === 2 ? '2 × 2 Elementarzellen' : 'Elementarzelle';
+  $('sub-a').textContent = z.zellen === 2 ? t('2 × 2 Elementarzellen', '2 × 2 unit cells') : t('Elementarzelle', 'unit cell');
   legende(f);
   kenndaten();
 }
@@ -331,65 +336,65 @@ function legende(f: Farben) {
   const farbe = (pos: number) => (z.farben ? f.dir[pos - 1] : f.ink);
   if (z.elemente) {
     const ordnungen = [...new Set(el.drehpunkte.map((d) => d.n))].sort();
-    for (const n of ordnungen) items.push(`<span class="lg"><svg class="sym-icon" width="22" height="22" viewBox="0 0 22 22">${drehSymbol(n, [11, 11], farbe(1), f.paper)}</svg>${n}-zähliger Drehpunkt</span>`);
+    for (const n of ordnungen) items.push(t(`<span class="lg"><svg class="sym-icon" width="22" height="22" viewBox="0 0 22 22">${drehSymbol(n, [11, 11], farbe(1), f.paper)}</svg>${n}-zähliger Drehpunkt</span>`, `<span class="lg"><svg class="sym-icon" width="22" height="22" viewBox="0 0 22 22">${drehSymbol(n, [11, 11], farbe(1), f.paper)}</svg>${n}-fold rotation point</span>`));
     const arten = new Set(el.linien.map((l) => l.art));
     const linie = (dash: boolean) => `<svg width="24" height="10" viewBox="0 0 24 10"><line x1="1" y1="5" x2="23" y2="5" stroke="${f.ink}" stroke-width="${dash ? 2 : 2.8}" ${dash ? 'stroke-dasharray="6 4"' : 'stroke-linecap="round"'}/></svg>`;
-    if (arten.has('spiegel')) items.push(`<span class="lg">${linie(false)}Spiegellinie</span>`);
-    if (arten.has('gleit')) items.push(`<span class="lg">${linie(true)}Gleitspiegellinie</span>`);
+    if (arten.has('spiegel')) items.push(t(`<span class="lg">${linie(false)}Spiegellinie</span>`, `<span class="lg">${linie(false)}mirror line</span>`));
+    if (arten.has('gleit')) items.push(t(`<span class="lg">${linie(true)}Gleitspiegellinie</span>`, `<span class="lg">${linie(true)}glide line</span>`));
     if (z.farben) items.push(...richtungenLegende(sys, el.linien, f));
   }
   if (z.objekt) {
-    items.push(`<span class="lg"><i class="sw" style="background:${f.upper}"></i>gleiche Händigkeit</span>`);
-    if (g.alle.some((o) => o.R[0][0] * o.R[1][1] - o.R[0][1] * o.R[1][0] < 0)) items.push(`<span class="lg"><i class="sw" style="background:${f.accent2}"></i>Spiegelbild</span>`);
+    items.push(t(`<span class="lg"><i class="sw" style="background:${f.upper}"></i>gleiche Händigkeit</span>`, `<span class="lg"><i class="sw" style="background:${f.upper}"></i>same handedness</span>`));
+    if (g.alle.some((o) => o.R[0][0] * o.R[1][1] - o.R[0][1] * o.R[1][0] < 0)) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2}"></i>Spiegelbild</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2}"></i>mirror image</span>`));
   }
   if (z.objekt) {
-    items.push(`<span class="lg"><svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="none" stroke="${f.accent}" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></svg>Ausgangsobjekt</span>`);
+    items.push(t(`<span class="lg"><svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="none" stroke="${f.accent}" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></svg>Ausgangsobjekt</span>`, `<span class="lg"><svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="none" stroke="${f.accent}" stroke-width="1.6" stroke-dasharray="2.6 2.2"/></svg>starting object</span>`));
   }
-  if (z.ae) items.push(`<span class="lg"><i class="sw" style="background:${f.crystal}"></i>asymmetrische Einheit</span>`);
+  if (z.ae) items.push(t(`<span class="lg"><i class="sw" style="background:${f.crystal}"></i>asymmetrische Einheit</span>`, `<span class="lg"><i class="sw" style="background:${f.crystal}"></i>asymmetric unit</span>`));
   if (!z.objekt && z.aeFuell) {
-    items.push(`<span class="lg"><i class="sw" style="background:${f.upper}"></i>gleiche Händigkeit</span>`);
-    if (gruppeVon(z.gruppe).alle.some((o) => o.R[0][0] * o.R[1][1] - o.R[0][1] * o.R[1][0] < 0)) items.push(`<span class="lg"><i class="sw" style="background:${f.accent2}"></i>Spiegelbild</span>`);
+    items.push(t(`<span class="lg"><i class="sw" style="background:${f.upper}"></i>gleiche Händigkeit</span>`, `<span class="lg"><i class="sw" style="background:${f.upper}"></i>same handedness</span>`));
+    if (gruppeVon(z.gruppe).alle.some((o) => o.R[0][0] * o.R[1][1] - o.R[0][1] * o.R[1][0] < 0)) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2}"></i>Spiegelbild</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2}"></i>mirror image</span>`));
   }
-  if (schrittWirkt(z)) items.push(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>aktuelle Operation; (n): Nummer in der Liste der Symmetrieoperationen</span>`);
-  if (z.aeTeile?.length) items.push(`<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.45"></i>gewählte Bedingungen erfüllt</span>`);
-  if (z.elemente && z.aufbau > 0) items.push(`<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.5"></i>neu in Schritt ${z.aufbau}</span>`);
+  if (schrittWirkt(z)) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>aktuelle Operation; (n): Nummer in der Liste der Symmetrieoperationen</span>`, `<span class="lg"><i class="sw" style="background:${f.accent}"></i>current operation; (n): number in the list of symmetry operations</span>`));
+  if (z.aeTeile?.length) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.45"></i>gewählte Bedingungen erfüllt</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.45"></i>selected conditions fulfilled</span>`));
+  if (z.elemente && z.aufbau > 0) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.5"></i>neu in Schritt ${z.aufbau}</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2};opacity:0.5"></i>new in step ${z.aufbau}</span>`));
   if (erklaerung?.art === 'kopie') {
-    items.push(`<span class="lg"><i class="sw" style="background:${f.fc3}"></i>V, Vorbild</span>`);
-    items.push(`<span class="lg"><i class="sw" style="background:${f.fc4}"></i>t, Gittertranslation</span>`);
-    items.push(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>Element von C</span>`);
+    items.push(t(`<span class="lg"><i class="sw" style="background:${f.fc3}"></i>V, Vorbild</span>`, `<span class="lg"><i class="sw" style="background:${f.fc3}"></i>V, original</span>`));
+    items.push(t(`<span class="lg"><i class="sw" style="background:${f.fc4}"></i>t, Gittertranslation</span>`, `<span class="lg"><i class="sw" style="background:${f.fc4}"></i>t, lattice translation</span>`));
+    items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>Element von C</span>`, `<span class="lg"><i class="sw" style="background:${f.accent}"></i>element of C</span>`));
   } else if (erklaerung) {
-    if (!erklaerung.erzeugende) items.push(`<span class="lg"><i class="sw" style="background:${f.fc3}"></i>B, zuerst</span>`);
-    items.push(`<span class="lg"><i class="sw" style="background:${f.fc4}"></i>${erklaerung.erzeugende ? 'C' : 'A, dann'}</span>`);
-    items.push(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>Element von C</span>`);
+    if (!erklaerung.erzeugende) items.push(t(`<span class="lg"><i class="sw" style="background:${f.fc3}"></i>B, zuerst</span>`, `<span class="lg"><i class="sw" style="background:${f.fc3}"></i>B, first</span>`));
+    items.push(`<span class="lg"><i class="sw" style="background:${f.fc4}"></i>${erklaerung.erzeugende ? 'C' : t('A, dann', 'A, then')}</span>`);
+    items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>Element von C</span>`, `<span class="lg"><i class="sw" style="background:${f.accent}"></i>element of C</span>`));
   }
   // dass Füllen und Zoom ruhen, zeigen die gesperrten Knöpfe; den Grund für „Füllen“ nennt die Seitenleiste
-  if (!z.objekt) items.push(`<span class="lg hint">Einrasten${z.schritt > 0 ? '' : ' und „Schritt für Schritt“'} nur mit „Objekt in allgemeiner Lage“</span>`);
+  if (!z.objekt) items.push(t(`<span class="lg hint">Einrasten${z.schritt > 0 ? '' : ' und „Schritt für Schritt“'} nur mit „Objekt in allgemeiner Lage“</span>`, `<span class="lg hint">Snapping${z.schritt > 0 ? '' : ' and “Step by step”'} only with “Object in general position”</span>`));
   // Grund gesperrter Erklärungen, die nicht gewählt sind (gewählte nennen ihn in der Leiste; Leitfaden Abschn. 5.2)
   if (!z.elemente) {
-    const gesperrt = [z.aufbau > 0 ? '' : '„Aufbau aus Erzeugenden“', z.herkunft ? '' : '„Herkunft der Elemente“'].filter(Boolean);
-    if (gesperrt.length) items.push(`<span class="lg hint">${gesperrt.join(' und ')} nur mit „Symmetrieelemente“</span>`);
+    const gesperrt = [z.aufbau > 0 ? '' : t('„Aufbau aus Erzeugenden“', '“Build-up from generators”'), z.herkunft ? '' : t('„Herkunft der Elemente“', '“Origin of the elements”')].filter(Boolean);
+    if (gesperrt.length) items.push(t(`<span class="lg hint">${gesperrt.join(' und ')} nur mit „Symmetrieelemente“</span>`, `<span class="lg hint">${gesperrt.join(' and ')} only with “Symmetry elements”</span>`));
   }
-  else if (herkunft(gruppeVon(z.gruppe)).maxTiefe === 0 && z.aufbau === 0) items.push('<span class="lg hint">„Aufbau aus Erzeugenden“: p1 hat ausser den Translationen keine Symmetrieelemente</span>');
+  else if (herkunft(gruppeVon(z.gruppe)).maxTiefe === 0 && z.aufbau === 0) items.push(t('<span class="lg hint">„Aufbau aus Erzeugenden“: p1 hat ausser den Translationen keine Symmetrieelemente</span>', '<span class="lg hint">“Build-up from generators”: p1 has no symmetry elements other than the translations</span>'));
   // bei „Herkunft der Elemente“ sagt die Leiste unter der Zeichnung, was ein Klick tut
-  if (!herkunftAktiv() && z.objekt) items.push(`<span class="lg hint"><span class="only-fine">Objekt ziehen oder Stelle anklicken</span><span class="only-coarse">Objekt ziehen oder Stelle antippen</span></span>`);
+  if (!herkunftAktiv() && z.objekt) items.push(t(`<span class="lg hint"><span class="only-fine">Objekt ziehen oder Stelle anklicken</span><span class="only-coarse">Objekt ziehen oder Stelle antippen</span></span>`, `<span class="lg hint"><span class="only-fine">Drag the object or click a position</span><span class="only-coarse">Drag the object or tap a position</span></span>`));
   $('legend').innerHTML = items.join('');
 }
 
 // ------------------------------------------------------------------ Kenndaten
 
 /** Ursprung als HTML: Text aus URSPRUNG (die Symbole m und g nach einem Leerzeichen kursiv, nicht das g in „beliebig“) oder Lage. */
-const ursprungHTML = (u: string) => (URSPRUNG[u] ? URSPRUNG[u].replace(/ ([mg])\b/g, ' <i>$1</i>') : `auf ${lageHTML(u)}`);
+const ursprungHTML = (u: string) => (URSPRUNG[u] ? URSPRUNG[u].replace(/ ([mg])\b/g, ' <i>$1</i>') : `${t('auf', 'on')} ${lageHTML(u)}`);
 /** Bedingungen der asymmetrischen Einheit als Knöpfe: Tafel A zeigt, wo sie erfüllt sind. */
 function aeBedingungen(g: Gruppe) {
   const teile = g.aeBedingungen.map((b) => b.text);
   const wahl = z.aeTeile ?? [];
-  const knoepfe = teile.map((t, i) => `<button type="button" class="aeteil" data-aeteil="${i}" aria-pressed="${wahl.includes(i)}" data-tip="Zeigen, wo diese Bedingung erfüllt ist.">${aeHTML(t)}</button>`).join('<span class="sep">;</span> ');
+  const knoepfe = teile.map((teil, i) => t(`<button type="button" class="aeteil" data-aeteil="${i}" aria-pressed="${wahl.includes(i)}" data-tip="Zeigen, wo diese Bedingung erfüllt ist.">${aeHTML(teil)}</button>`, `<button type="button" class="aeteil" data-aeteil="${i}" aria-pressed="${wahl.includes(i)}" data-tip="Show where this condition is fulfilled.">${aeHTML(teil)}</button>`)).join('<span class="sep">;</span> ');
   const hinweis = !wahl.length
-    ? 'Bedingung antippen: Das Symmetriegerüst zeigt, wo sie erfüllt ist.'
+    ? t('Bedingung antippen: Das Symmetriegerüst zeigt, wo sie erfüllt ist.', 'Tap a condition: the symmetry diagram shows where it is fulfilled.')
     : wahl.length === teile.length
-      ? 'Alle Bedingungen zusammen: Das ist die asymmetrische Einheit.'
-      : `Schattiert: wo ${wahl.length === 1 ? 'diese Bedingung' : 'diese Bedingungen zusammen'} erfüllt ${wahl.length === 1 ? 'ist' : 'sind'}. Weitere antippen, bis alle gewählt sind.`;
-  return `<span class="aeteile">${knoepfe}</span><span class="note aehinweis">${hinweis}${wahl.length ? ' <button type="button" class="linkbtn" data-aeteil-aus data-tip="Auswahl der Bedingungen aufheben.">keine</button>' : ''}</span>`;
+      ? t('Alle Bedingungen zusammen: Das ist die asymmetrische Einheit.', 'All conditions together: that is the asymmetric unit.')
+      : t(`Schattiert: wo ${wahl.length === 1 ? 'diese Bedingung' : 'diese Bedingungen zusammen'} erfüllt ${wahl.length === 1 ? 'ist' : 'sind'}. Weitere antippen, bis alle gewählt sind.`, `Shaded: where ${wahl.length === 1 ? 'this condition is' : 'these conditions together are'} fulfilled${wahl.length === 1 ? '' : ''}. Tap further ones until all are selected.`);
+  return `<span class="aeteile">${knoepfe}</span><span class="note aehinweis">${hinweis}${wahl.length ? t(' <button type="button" class="linkbtn" data-aeteil-aus data-tip="Auswahl der Bedingungen aufheben.">keine</button>', ' <button type="button" class="linkbtn" data-aeteil-aus data-tip="Clear the selected conditions.">none</button>') : ''}</span>`;
 }
 
 /** Wohin der Fokus in den Kenndaten geht, wenn der gemerkte Knopf nach dem Neuzeichnen fehlt. */
@@ -422,10 +427,12 @@ function kenndaten() {
   const koord = koordText(p);
   const fg = ['keiner', 'einer', 'zwei'][l.freiheitsgrade];
   const lagebox = !z.objekt ? '' : l.allgemein
-    ? `<div class="lagebox"><strong>Allgemeine Lage ${g.wyckoff[0].n}<span class="wy">${l.buchstabe}</span></strong>, Objekt bei ${koord}
-      <p>Keine Operation ausser der Identität hält das Objekt fest (Lagesymmetrie 1). Deshalb erscheint es ${l.zaehligkeit}-mal je Elementarzelle, so oft wie die Gruppe Operationen je Zelle hat.</p></div>`
-    : `<div class="lagebox"><strong>Spezielle Lage ${l.zaehligkeit}<span class="wy">${l.buchstabe}</span>, Lagesymmetrie ${lageHTML(l.symbol)}</strong>, Objekt bei ${koord}
-      <p>Das Objekt liegt auf einem Symmetrieelement. ${g.ordnung / l.zaehligkeit} der ${g.ordnung} Operationen je Zelle halten es fest; deshalb fallen je ${g.ordnung / l.zaehligkeit} Bilder zusammen, und es bleiben ${g.ordnung}/${g.ordnung / l.zaehligkeit} = ${l.zaehligkeit} Stellen je Zelle. Freie Parameter: ${fg}. Ein Objekt, das hier sitzen soll, muss selbst mindestens die Symmetrie ${lageHTML(l.symbol)} haben; das Fähnchen hat keine, darum überlagert es sich mit seinen Bildern.</p></div>`;
+    ? t(`<div class="lagebox"><strong>Allgemeine Lage ${g.wyckoff[0].n}<span class="wy">${l.buchstabe}</span></strong>, Objekt bei ${koord}
+      <p>Keine Operation ausser der Identität hält das Objekt fest (Lagesymmetrie 1). Deshalb erscheint es ${l.zaehligkeit}-mal je Elementarzelle, so oft wie die Gruppe Operationen je Zelle hat.</p></div>`, `<div class="lagebox"><strong>General position ${g.wyckoff[0].n}<span class="wy">${l.buchstabe}</span></strong>, object at ${koord}
+      <p>No operation other than the identity leaves the object in place (site symmetry 1). That is why it appears ${l.zaehligkeit} times per unit cell, as often as the group has operations per cell.</p></div>`)
+    : t(`<div class="lagebox"><strong>Spezielle Lage ${l.zaehligkeit}<span class="wy">${l.buchstabe}</span>, Lagesymmetrie ${lageHTML(l.symbol)}</strong>, Objekt bei ${koord}
+      <p>Das Objekt liegt auf einem Symmetrieelement. ${g.ordnung / l.zaehligkeit} der ${g.ordnung} Operationen je Zelle halten es fest; deshalb fallen je ${g.ordnung / l.zaehligkeit} Bilder zusammen, und es bleiben ${g.ordnung}/${g.ordnung / l.zaehligkeit} = ${l.zaehligkeit} Stellen je Zelle. Freie Parameter: ${fg}. Ein Objekt, das hier sitzen soll, muss selbst mindestens die Symmetrie ${lageHTML(l.symbol)} haben; das Fähnchen hat keine, darum überlagert es sich mit seinen Bildern.</p></div>`, `<div class="lagebox"><strong>Special position ${l.zaehligkeit}<span class="wy">${l.buchstabe}</span>, site symmetry ${lageHTML(l.symbol)}</strong>, object at ${koord}
+      <p>The object lies on a symmetry element. ${g.ordnung / l.zaehligkeit} of the ${g.ordnung} operations per cell leave it in place; so ${g.ordnung / l.zaehligkeit} images coincide at a time, and ${g.ordnung}/${g.ordnung / l.zaehligkeit} = ${l.zaehligkeit} sites per cell remain. Free parameters: ${fg}. An object that is to sit here must itself have at least the symmetry ${lageHTML(l.symbol)}; the flag has none, so it overlaps with its images.</p></div>`);
   // Operationen
   // Schritt für Schritt: Kasten und die Zeile der aktuellen Operation
   const schrittAn = schrittWirkt(z);
@@ -434,17 +441,19 @@ function kenndaten() {
   const schrittbox = sd ? `<div class="erklaerbox schrittbox" id="schrittbox">${schrittHTML(g, sd, l)}</div>` : '';
   // Aufbau aus Erzeugenden: Erklärung des Schritts (die Leiste unter Tafel A schaltet durch, #162)
   const maxAufbau = herkunft(g).maxTiefe;
-  const aufbaubox = z.aufbau > 0 && z.elemente && maxAufbau > 0 ? `<div class="erklaerbox" id="aufbaubox"><h3>Aufbau aus Erzeugenden, Schritt ${z.aufbau} von ${maxAufbau}</h3><p>${z.aufbau === 1
+  const aufbaubox = z.aufbau > 0 && z.elemente && maxAufbau > 0 ? t(`<div class="erklaerbox" id="aufbaubox"><h3>Aufbau aus Erzeugenden, Schritt ${z.aufbau} von ${maxAufbau}</h3><p>${z.aufbau === 1
     ? `Die Erzeugenden nach den International Tables (${g.erzeugendeNr.map((i) => `(${i})`).join(', ')}) mit ihren Kopien durch das Gitter.`
-    : 'Neu hinzugekommen sind die hervorgehobenen Elemente. Sie folgen aus Verknüpfungen mit den Elementen der früheren Schritte; „Herkunft der Elemente“ zeigt, aus welchen.'}</p></div>` : '';
+    : 'Neu hinzugekommen sind die hervorgehobenen Elemente. Sie folgen aus Verknüpfungen mit den Elementen der früheren Schritte; „Herkunft der Elemente“ zeigt, aus welchen.'}</p></div>`, `<div class="erklaerbox" id="aufbaubox"><h3>Build-up from generators, step ${z.aufbau} of ${maxAufbau}</h3><p>${z.aufbau === 1
+    ? `The generators as in the International Tables (${g.erzeugendeNr.map((i) => `(${i})`).join(', ')}) with their copies by the lattice.`
+    : 'The highlighted elements are new. They follow from combinations with the elements of the earlier steps; “Origin of the elements” shows from which ones.'}</p></div>`) : '';
   const koordinaten = g.wyckoff[0].koord; // allgemeine Lage: die Operationen in Koordinatenschreibweise
   const opsZeilen = (texte: string[], z0?: string, versatz: number = 0) => koordinaten.map((k, i) => `<tr${i + versatz === aktuell ? ' class="aktiv"' : ''}><td class="num">(${i + 1})</td><td>${koordHTML(k)}${z0 ? ` + (${z0})` : ''}</td><td>${opHTML(texte[i])}</td></tr>`).join('');
-  const opsTabelle = (zeilen: string) => `<div class="tabwrap"><table class="itatab"><thead><tr><th>Nr.</th><th>Koordinaten</th><th>Operation</th></tr></thead><tbody>${zeilen}</tbody></table></div>`;
+  const opsTabelle = (zeilen: string) => t(`<div class="tabwrap"><table class="itatab"><thead><tr><th>Nr.</th><th>Koordinaten</th><th>Operation</th></tr></thead><tbody>${zeilen}</tbody></table></div>`, `<div class="tabwrap"><table class="itatab"><thead><tr><th>No.</th><th>Coordinates</th><th>Operation</th></tr></thead><tbody>${zeilen}</tbody></table></div>`);
   const ops = opsZeilen(g.opsText);
   // lange Listen stehen in zwei Spalten: bei zentrierter Zelle je Block eine, sonst je die Hälfte
   const zeilen = ops.split('</tr>').filter(Boolean).map((r) => `${r}</tr>`);
   const spalten = zentriert
-    ? [`<tr class="zent"><td colspan="3">für (0, 0)+</td></tr>${ops}`, `<tr class="zent"><td colspan="3">für (½, ½)+</td></tr>${opsZeilen((g.zentrText as string[]), '½, ½', koordinaten.length)}`]
+    ? [t(`<tr class="zent"><td colspan="3">für (0, 0)+</td></tr>${ops}`, `<tr class="zent"><td colspan="3">for (0, 0)+</td></tr>${ops}`), t(`<tr class="zent"><td colspan="3">für (½, ½)+</td></tr>${opsZeilen((g.zentrText as string[]), '½, ½', koordinaten.length)}`, `<tr class="zent"><td colspan="3">for (½, ½)+</td></tr>${opsZeilen((g.zentrText as string[]), '½, ½', koordinaten.length)}`)]
     : zeilen.length > 4 ? [zeilen.slice(0, Math.ceil(zeilen.length / 2)).join(''), zeilen.slice(Math.ceil(zeilen.length / 2)).join('')] : [ops];
   const opsTab = spalten.length > 1 ? `<div class="paar">${spalten.map(opsTabelle).join('')}</div>` : opsTabelle(spalten[0]);
   // Wyckoff-Lagen
@@ -453,10 +462,10 @@ function kenndaten() {
       <td><div class="koords">${w.koord.map(koordHTML).join('')}</div></td>
       <td><button class="setzen" type="button" data-wy="${w.b}" ${z.objekt ? '' : 'disabled'} data-tip="Objekt auf diese Lage setzen.">setzen</button></td></tr>`;
   }).join('');
-  const wyTab = `<div class="tabwrap"><table class="itatab"><thead><tr><th>Lage</th><th>Lagesymmetrie</th><th>Koordinaten${zentriert ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyZeilen}</tbody></table></div>`;
+  const wyTab = t(`<div class="tabwrap"><table class="itatab"><thead><tr><th>Lage</th><th>Lagesymmetrie</th><th>Koordinaten${zentriert ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyZeilen}</tbody></table></div>`, `<div class="tabwrap"><table class="itatab"><thead><tr><th>Position</th><th>Site symmetry</th><th>Coordinates${zentriert ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyZeilen}</tbody></table></div>`);
   const pgLink = `<a href="${stereoLink(d).replace(/&/g, '&amp;')}" target="_blank" rel="noopener" data-tip="${stereoHinweis(d)}">${symbolHTML(d.punktgruppe)}</a>`;
   const fokus = fokusMerken();
-  $('info').innerHTML = `
+  $('info').innerHTML = t(`
     <div class="info-head">
       <div class="hm-big">${symbolHTML(d.symbol)}</div>
       <div class="hm-meta"><span>Ebenengruppe Nr. ${d.nr} · ${SYSTEME[d.system].name}</span><span>International Tables, Vol. A, S. ${d.seite}${d.nr === 17 ? '–109' : ''}</span></div>
@@ -479,10 +488,34 @@ function kenndaten() {
       <p class="note">Aufbau wie eine Seite in den International Tables for Crystallography, Vol. A, Part 6. Koordinaten in Bruchteilen von <i>a</i> und <i>b</i>; <span class="ov"><i>x</i></span> steht für −<i>x</i>. Die Lagesymmetrie ist orientiert: Die erste Stelle nennt die Drehung, die zweite und dritte die Spiegellinien, deren Normale in der jeweiligen Blickrichtung liegt; ein Punkt heisst „keine“.</p>
       <p class="note">Punktgruppe ${pgLink} (${pg.ordnung} Operationen): die Operationen ohne ihren Translationsanteil. Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen im Raum: Drehachsen stehen senkrecht auf der Ebene, Spiegelebenen enthalten ihre Normale. ${['1', 'm'].includes(d.punktgruppe) ? 'Der Link öffnet in der App „Stereographische Projektion“ das Symmetriegerüst dieser Punktgruppe mit Blick entlang c.' : 'Der Link öffnet in der App „Stereographische Projektion“ das Pedion, eine einzelne Kristallfläche, mit Blick senkrecht auf die Fläche: Ihr Muster hat genau die Punktgruppe der Ebene.'}</p>
       <p class="note">In Klammern hinter der Punktgruppe steht ihr Symbol nach Schoenflies (für die Ebenengruppen selbst geben die International Tables keines an). Die Signatur nach Conway (Orbifold-Symbol, Conway, Burgiel und Goodman-Strauss, <i>The Symmetries of Things</i>) beschreibt dieselbe Symmetrie mit vier Merkmalen: * steht für Spiegellinien, Ziffern vor dem * für Drehpunkte, die auf keiner Spiegellinie liegen, Ziffern nach einem * für Schnittpunkte von Spiegellinien (Zahl der Linien), × dafür, dass man eine spiegelbildliche Kopie erreicht, ohne eine Spiegellinie zu überqueren, und o dafür, dass es nur Translationen gibt.</p>
-    </details>`;
-  $('karte-ops').innerHTML = `<h2>Symmetrieoperationen</h2>${opsTab}
-    <p class="note">Erzeugende: ${g.erzeugendeNr.length ? g.erzeugendeNr.map((i) => `(${i})`).join(', ') : 'nur'} ${g.erzeugendeNr.length ? 'und die' : 'die'} Gittertranslationen <i>t</i>(1, 0), <i>t</i>(0, 1)${zentriert ? ' sowie <i>t</i>(½, ½)' : ''}.</p>`;
-  $('karte-lagen').innerHTML = `<h2>Lagen (Wyckoff-Lagen)</h2>${wyTab}`;
+    </details>`, `
+    <div class="info-head">
+      <div class="hm-big">${symbolHTML(d.symbol)}</div>
+      <div class="hm-meta"><span>Plane group No. ${d.nr} · ${SYSTEME[d.system].name}</span><span>International Tables, Vol. A, p. ${d.seite}${d.nr === 17 ? '–109' : ''}</span></div>
+    </div>
+    ${erklaerung ? `<div class="erklaerbox" id="erklaerbox">${erklaerungHTML(g, erklaerung, metrik(z.gitter[d.system]), phase)}</div>`
+    : herkunftAktiv() ? `<div class="erklaerbox" id="erklaerbox"><h3>Origin of the elements</h3><p>Choose a symmetry element in the symmetry diagram or here: it shows from which two operations it follows.</p>${elementListe(g)}</div>` : ''}
+    ${schrittbox}${aufbaubox}
+    ${erklaerung ? '' : lagebox}
+    <dl class="facts">
+      <div><dt>Full symbol</dt><dd>${symbolHTML(d.lang)}</dd></div>
+      <div><dt>Crystal system</dt><dd>${SYSTEME[d.system].name}</dd></div>
+      <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
+      <div><dt>Point group</dt><dd>${pgLink} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.punktgruppe)})</span></dd></div>
+      <div><dt><a class="skript-term" href="skript.html#conway">Conway signature</a></dt><dd title="${CONWAY_HINWEIS}">${CONWAY[d.symbol]}</dd></div>
+      <div><dt>Operations per cell</dt><dd class="num">${g.ordnung}</dd></div>
+      <div><dt>Origin</dt><dd>${ursprungHTML(d.ursprung)}</dd></div>
+      <div class="wide"><dt>Asymmetric unit</dt><dd>${aeBedingungen(g)}</dd></div>
+    </dl>
+    <details class="explain"><summary>Explanations</summary>
+      <p class="note">Laid out like a page of the International Tables for Crystallography, Vol. A, Part 6. Coordinates in fractions of <i>a</i> and <i>b</i>; <span class="ov"><i>x</i></span> stands for −<i>x</i>. The site symmetry is oriented: the first position gives the rotation, the second and third the mirror lines whose normal lies along the respective viewing direction; a dot means “none”.</p>
+      <p class="note">Point group ${pgLink} (${pg.ordnung} operations): the operations without their translation parts. The 10 point groups of the plane correspond to the 10 polar point groups in space: rotation axes are perpendicular to the plane, mirror planes contain its normal. ${['1', 'm'].includes(d.punktgruppe) ? 'In the app “Stereographic Projection” the link opens the symmetry diagram of this point group, viewed along c.' : 'In the app “Stereographic Projection” the link opens the pedion, a single crystal face, viewed perpendicular to the face: its pattern has exactly the point group of the plane.'}</p>
+      <p class="note">The symbol in brackets after the point group is its Schoenflies symbol (for the plane groups themselves the International Tables give none). The Conway signature (orbifold symbol; Conway, Burgiel and Goodman-Strauss, <i>The Symmetries of Things</i>) describes the same symmetry with four features: * stands for mirror lines, digits before the * for rotation points that lie on no mirror line, digits after a * for intersections of mirror lines (number of lines), × for the fact that a mirror-image copy is reached without crossing a mirror line, and o for the fact that there are only translations.</p>
+    </details>`);
+  $('karte-ops').innerHTML = t(`<h2>Symmetrieoperationen</h2>${opsTab}
+    <p class="note">Erzeugende: ${g.erzeugendeNr.length ? g.erzeugendeNr.map((i) => `(${i})`).join(', ') : 'nur'} ${g.erzeugendeNr.length ? 'und die' : 'die'} Gittertranslationen <i>t</i>(1, 0), <i>t</i>(0, 1)${zentriert ? ' sowie <i>t</i>(½, ½)' : ''}.</p>`, `<h2>Symmetry operations</h2>${opsTab}
+    <p class="note">Generators: ${g.erzeugendeNr.length ? g.erzeugendeNr.map((i) => `(${i})`).join(', ') : 'only'} ${g.erzeugendeNr.length ? 'and the' : 'the'} lattice translations <i>t</i>(1, 0), <i>t</i>(0, 1)${zentriert ? ' as well as <i>t</i>(½, ½)' : ''}.</p>`);
+  $('karte-lagen').innerHTML = t(`<h2>Lagen (Wyckoff-Lagen)</h2>${wyTab}`, `<h2>Positions (Wyckoff positions)</h2>${wyTab}`);
   fokusAuf(fokus.map((sel) => document.querySelector(sel)));
 }
 

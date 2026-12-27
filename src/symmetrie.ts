@@ -6,6 +6,7 @@
 // Begriffe und Konventionen nach ITA Vol. A (2006): Symmetrierichtungen Tab. 2.2.4.1, Beschreibung
 // der Operationen Abschn. 11.1.2, orientierte Lagesymmetrie Abschn. 2.2.12.
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import { ebenengruppe } from './ebenengruppen.ts';
 import {
   kernArt, kernAsymmetrischeEinheit, kernBahn, kernBedingungen, kernElemente, kernErzeugende, kernLage, kernLagesymmetrie,
@@ -145,7 +146,7 @@ export function abschluss(erzeugende: readonly Op[]) {
     for (const a of [...ops]) for (const e of erzeugende) {
       const c = reduziert(verknuepfen(e, a));
       if (neu(c)) { ops.push(c); wachstum = true; }
-      if (ops.length > 48) throw new Error('Abschluss ist keine Ebenengruppe');
+      if (ops.length > 48) throw new Error(t('Abschluss ist keine Ebenengruppe', 'closure is not a plane group'));
     }
   }
   return ops;
@@ -344,7 +345,7 @@ export function bahn(g: Gruppe, p: Vec2, tol = TOL_EXAKT) {
 export function lage(g: Gruppe, p: Vec2, tol = TOL_LAGE): Lage {
   const l = kernLage(g.daten.symbol, (p.map(mod1) as Vec2), tol);
   const wyckoff = g.wyckoff.find((w) => w.b === l.buchstabe);
-  if (!wyckoff) throw new Error(`keine Wyckoff-Lage ${l.buchstabe} in ${g.daten.symbol}`);
+  if (!wyckoff) throw new Error(t(`keine Wyckoff-Lage ${l.buchstabe} in ${g.daten.symbol}`, `no Wyckoff position ${l.buchstabe} in ${g.daten.symbol}`));
   return {
     punkt: (l.punkt.map(mod1) as Vec2), wyckoff, buchstabe: l.buchstabe, zaehligkeit: l.zaehligkeit,
     symbol: l.symbol, freiheitsgrade: l.freiheitsgrade, allgemein: l.zaehligkeit === g.ordnung,
@@ -358,11 +359,11 @@ export function lage(g: Gruppe, p: Vec2, tol = TOL_LAGE): Lage {
  * @param b Buchstabe der Wyckoff-Lage
  */
 export function punktAufLage(g: Gruppe, b: string, p: Vec2): Vec2 {
-  if (!g.wyckoff.some((x) => x.b === b)) throw new Error(`keine Wyckoff-Lage ${b} in ${g.daten.symbol}`);
+  if (!g.wyckoff.some((x) => x.b === b)) throw new Error(t(`keine Wyckoff-Lage ${b} in ${g.daten.symbol}`, `no Wyckoff position ${b} in ${g.daten.symbol}`));
   const versuche: Vec2[] = [(p.map(mod1) as Vec2), [0.137, 0.291], [0.213, 0.389], [0.371, 0.173], [0.083, 0.447]];
   for (const q of versuche) {
     const r = (kernPunktAufLage(g.daten.symbol, b, q).map(mod1) as Vec2);
     if (lage(g, r).buchstabe === b) return r;
   }
-  throw new Error(`kein Punkt auf ${b} in ${g.daten.symbol} gefunden`);
+  throw new Error(t(`kein Punkt auf ${b} in ${g.daten.symbol} gefunden`, `no point found on ${b} in ${g.daten.symbol}`));
 }

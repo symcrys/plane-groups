@@ -5,6 +5,7 @@
 // „gitter“, „zellen“, „koord“). Inhaltsverzeichnis, App-Links und Querstriche kommen aus
 // pakete/gemeinsam/js/skript-kern.ts.
 
+import { initLanguage, t } from 'kristallographie-gemeinsam/js/language.ts';
 import { appLink, inhaltsverzeichnis, querstriche, abschnitte } from 'kristallographie-gemeinsam/js/skript-kern.ts';
 import { versionEintragen, offline, elemente } from 'kristallographie-gemeinsam/js/seite.ts';
 import { VERSION } from './version.ts';
@@ -242,25 +243,25 @@ function spurenSkizze(fig: HTMLElement, f: SkriptFarben) {
       .map(([zx, zy, r]) => `<circle cx="${zx}" cy="${zy * s}" r="${r}"/>`).join('');
     return `<g transform="translate(${x} ${y})" fill="${f.ink}" opacity="0.85"><path d="${sohle}"/>${zehen}</g>`;
   };
-  const x0 = 120; const t = 96; const n = 4;
+  const x0 = 120; const schritt = 96; const n = 4;
   const zeilen: { y: number, name: string, sym: string, fuesse: (i: number) => string[] }[] = [
-    { y: 70, name: 'auf einem Bein hüpfen', sym: 't', fuesse: (i) => [fuss(x0 + i * t, 70, true)] },
-    { y: 190, name: 'mit beiden Beinen springen', sym: 'm', fuesse: (i) => [fuss(x0 + i * t, 172, false), fuss(x0 + i * t, 208, true)] },
-    { y: 310, name: 'gehen', sym: 'g', fuesse: (i) => [fuss(x0 + i * t, 292, false), fuss(x0 + i * t + t / 2, 328, true)] },
+    { y: 70, name: t('auf einem Bein hüpfen', 'hop on one leg'), sym: 't', fuesse: (i) => [fuss(x0 + i * schritt, 70, true)] },
+    { y: 190, name: t('mit beiden Beinen springen', 'jump with both legs'), sym: 'm', fuesse: (i) => [fuss(x0 + i * schritt, 172, false), fuss(x0 + i * schritt, 208, true)] },
+    { y: 310, name: t('gehen', 'walk'), sym: 'g', fuesse: (i) => [fuss(x0 + i * schritt, 292, false), fuss(x0 + i * schritt + schritt / 2, 328, true)] },
   ];
   const svg = [`<rect width="520" height="380" fill="${f.paper}"/>`, `<defs>${pfeilspitze('sp-pf', f.accent)}</defs>`];
   for (const z of zeilen) {
     svg.push(text([12, z.y - 36], z.name, `${SANS} font-size="15" fill="${f.muted}"`));
     for (let i = 0; i < n; i++) svg.push(...z.fuesse(i));
-    if (z.sym === 'm') svg.push(linie([x0 - 40, z.y], [x0 + (n - 1) * t + 40, z.y], `stroke="${f.accent}" stroke-width="2.4"`));
-    if (z.sym === 'g') svg.push(linie([x0 - 40, z.y], [x0 + (n - 1) * t + t / 2 + 40, z.y], `stroke="${f.accent}" stroke-width="2.4" stroke-dasharray="9 6"`));
+    if (z.sym === 'm') svg.push(linie([x0 - 40, z.y], [x0 + (n - 1) * schritt + 40, z.y], `stroke="${f.accent}" stroke-width="2.4"`));
+    if (z.sym === 'g') svg.push(linie([x0 - 40, z.y], [x0 + (n - 1) * schritt + schritt / 2 + 40, z.y], `stroke="${f.accent}" stroke-width="2.4" stroke-dasharray="9 6"`));
     svg.push(text([28, z.y + 7], z.sym, `${SERIF} font-size="24" fill="${f.accent}"`));
   }
   // Translation t in der ersten Zeile, Gleitkomponente t/2 in der dritten
   const pfeil = (y: number, x1: number, x2: number, label: string) => linie([x1, y], [x2, y], `stroke="${f.accent}" stroke-width="1.8" marker-end="url(#sp-pf)"`)
     + text([(x1 + x2) / 2, y - 7], label, `${SERIF} font-size="18" fill="${f.accent}" text-anchor="middle"`);
-  svg.push(pfeil(100, x0 - 15, x0 + t - 15, 't'));
-  svg.push(pfeil(358, x0 - 15, x0 + t / 2 - 15, 't/2'));
+  svg.push(pfeil(100, x0 - 15, x0 + schritt - 15, 't'));
+  svg.push(pfeil(358, x0 - 15, x0 + schritt / 2 - 15, 't/2'));
   return svg.join('');
 }
 
@@ -338,7 +339,7 @@ function abbildungen() {
     const art = (fig.querySelector('.fig-art') as HTMLElement);
     const kind = (fig.dataset.kind as string);
     const inhalt = kind === 'app' ? appTafel(fig, f) : SKIZZEN[kind](fig, f);
-    art.innerHTML = `<svg viewBox="${fig.dataset.viewbox || '0 0 520 520'}" role="img" aria-label="${fig.dataset.alt || 'Abbildung'}">${inhalt}</svg>`;
+    art.innerHTML = `<svg viewBox="${fig.dataset.viewbox || '0 0 520 520'}" role="img" aria-label="${fig.dataset.alt || t('Abbildung', 'Figure')}">${inhalt}</svg>`;
     if (kind === 'app' && fig.dataset.tafel !== 'b' && !fig.dataset.viewbox) zuschneiden((art.firstElementChild as SVGSVGElement));
   }
 }
@@ -364,6 +365,7 @@ function zuschneiden(svg: SVGSVGElement) {
   svg.setAttribute('viewBox', `${f2(x0)} ${f2(y0)} ${f2(x1 - x0)} ${f2(y1 - y0)}`);
 }
 
+initLanguage();
 versionEintragen(VERSION);
 abbildungen();
 abschnitte();

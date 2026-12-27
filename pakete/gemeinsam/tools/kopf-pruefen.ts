@@ -14,8 +14,8 @@ export const TITEL_MAX = 80;
 /** Länge der Beschreibung: kürzer sagt zu wenig, länger schneidet Google ab. */
 export const BESCHREIBUNG_MIN = 50;
 export const BESCHREIBUNG_MAX = 160;
-/** Sprache und Region der Seiten (Open Graph; Schweizer Schreibung, Leitfaden Abschn. 3). */
-export const OG_LOCALE = 'de_CH';
+/** Sprache und Region der Seiten (Open Graph) je Sprache der Seite; Deutsch in Schweizer Schreibung (Leitfaden Abschn. 3). */
+export const OG_LOCALE: Record<string, string> = { de: 'de_CH', en: 'en_GB' };
 /** Das Vorschaubild geteilter Links, relativ zum Ordner der App. */
 export const VORSCHAUBILD = 'icons/vorschau.png';
 /** Felder, die das JSON-LD jeder Seite ausser Name, Beschreibung, Adresse und Sprache haben muss. */
@@ -51,9 +51,11 @@ function attribute(tag: string): Record<string, string> {
  * Befunde zum Kopf einer Seite; leer, wenn alles stimmt.
  * @param html ganze Seite
  * @param optionen `adresse`: kanonische Adresse der Seite auf der Live-Seite
- *   (Startseite der App mit Schrägstrich am Ende, nicht `index.html`)
+ *   (Startseite der App mit Schrägstrich am Ende, nicht `index.html`); `sprachen`: Sprachen der Seite, zuerst die,
+ *   in der das HTML geschrieben ist; weitere lassen sich auf derselben Adresse wählen (Vorgabe: nur Deutsch)
  */
-export function pruefeKopf(html: string, { adresse }: { adresse: string }): string[] {
+export function pruefeKopf(html: string, { adresse, sprachen = ['de'] }: { adresse: string, sprachen?: string[] }): string[] {
+  const sprache = sprachen[0];
   const befunde: string[] = [];
   // Kommentare zählen nicht (zuerst entfernt, damit ein Kommentar mit „</head>“ den Kopf nicht abschneidet);
   // der Kopf endet mit </head> oder, wo es fehlt, mit <body>.
@@ -64,7 +66,7 @@ export function pruefeKopf(html: string, { adresse }: { adresse: string }): stri
     ohneKommentare = ohneKommentare.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
   }
   const kopf = ohneKommentare.split(/<\/head\s*>|<body\b/i)[0] ?? '';
-  if (!/<html\b[^>]*\slang\s*=\s*["']?de["'\s>]/i.test(ohneKommentare)) befunde.push('<html lang="de"> fehlt');
+  if (!new RegExp(`<html\\b[^>]*\\slang\\s*=\\s*["']?${sprache}["'\\s>]`, 'i').test(ohneKommentare)) befunde.push(`<html lang="${sprache}"> fehlt`);
 
   const titelTags = [...kopf.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/gi)];
   if (titelTags.length > 1) befunde.push(`<title> steht ${titelTags.length}-mal im Kopf`);
@@ -98,7 +100,7 @@ export function pruefeKopf(html: string, { adresse }: { adresse: string }): stri
   const og = (name: string) => einer(metas, 'property', `og:${name}`, 'content', `og:${name}`);
   const erwartet: [string, string][] = [
     ['type', 'website'],
-    ['locale', OG_LOCALE],
+    ['locale', OG_LOCALE[sprache]],
     ['title', titel],
     ['description', beschreibung],
     ['url', adresse],
@@ -132,10 +134,10 @@ export function pruefeKopf(html: string, { adresse }: { adresse: string }): stri
         ['name', titel],
         ['description', beschreibung],
         ['url', adresse],
-        ['inLanguage', 'de'],
+        ['inLanguage', sprachen.length > 1 ? sprachen : sprache],
       ];
       for (const [feld, wert] of felder) {
-        if (ld[feld] !== wert) befunde.push(`JSON-LD: ${feld} ist ${JSON.stringify(ld[feld])}, erwartet ${JSON.stringify(wert)}`);
+        if (JSON.stringify(ld[feld]) !== JSON.stringify(wert)) befunde.push(`JSON-LD: ${feld} ist ${JSON.stringify(ld[feld])}, erwartet ${JSON.stringify(wert)}`);
       }
       for (const feld of LD_FELDER) {
         if (ld[feld] === undefined || ld[feld] === '') befunde.push(`JSON-LD: ${feld} fehlt`);

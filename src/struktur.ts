@@ -5,6 +5,7 @@
 // Symmetrieelementen und asymmetrischer Einheit der gefundenen Gruppe, Tafel B einen grösseren
 // Ausschnitt.
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import { metrik, kart, bruchVon, ansicht, elementeImBereich, elementeSVG, aeFuellung, kopien, zoomAusschnitt, ornamentSVG, ornamentMitte, ORNAMENT_EINHEIT, f2, pt, feldRahmen } from './zeichnung.ts';
 import { gruppe, lage, mod1 } from './symmetrie.ts';
 import { bestimme } from './bestimmung.ts';
@@ -411,25 +412,36 @@ export function zellText(z: Mat2) {
 export function entwurfHTML(en: import('./zustand.ts').EntwurfZustand, farben: Farben, umstellung: { zelle: Mat2 | null, ursprung: Vec2 | null } | null = null) {
   const g = gruppe(en.gruppe); const d = g.daten; const M = metrik(en);
   const f = motivFarben(farben);
-  const teile = [`
+  const teile = [t(`
     <div class="info-head">
       <div class="hm-big">${symbolHTML(en.gruppe)}</div>
       <div class="hm-meta"><span>Ebenengruppe Nr. ${d.nr} · ${SYSTEME[d.system].name}</span><span>gewählt, nicht bestimmt · <button class="linkbtn" type="button" data-zu-eg="${en.gruppe}" data-tip="Die Gruppe mit Symmetriegerüst, Lagen und Operationen ansehen.">im Modus „Ebenengruppen“ ansehen</button></span></div>
-    </div>`];
+    </div>`, `
+    <div class="info-head">
+      <div class="hm-big">${symbolHTML(en.gruppe)}</div>
+      <div class="hm-meta"><span>Plane group No. ${d.nr} · ${SYSTEME[d.system].name}</span><span>chosen, not determined · <button class="linkbtn" type="button" data-zu-eg="${en.gruppe}" data-tip="See the group with its symmetry diagram, positions and operations.">view in the mode “Plane groups”</button></span></div>
+    </div>`)];
   if (umstellung && (umstellung.zelle || umstellung.ursprung)) {
     const zelle = umstellung.zelle ? zellText(umstellung.zelle) : null;
-    teile.push(`<p class="note">Beim Übergang auf die konventionelle Zelle nach ITA umgestellt: ${[
+    teile.push(t(`<p class="note">Beim Übergang auf die konventionelle Zelle nach ITA umgestellt: ${[
       zelle ? `${zelle} der vorherigen Zelle` : '',
       umstellung.ursprung ? `neuer Ursprung bei ${koordText(umstellung.ursprung)} der vorherigen Zelle` : '',
-    ].filter(Boolean).join(', ')}. ${zelle ? 'Das Bild ist dabei gedreht, weil <i>b</i>′ waagrecht liegt.' : 'Das Bild ist dabei nur verschoben.'}</p>`);
+    ].filter(Boolean).join(', ')}. ${zelle ? 'Das Bild ist dabei gedreht, weil <i>b</i>′ waagrecht liegt.' : 'Das Bild ist dabei nur verschoben.'}</p>`, `<p class="note">Re-set on changing to the conventional cell of ITA: ${[
+      zelle ? `${zelle} of the previous cell` : '',
+      umstellung.ursprung ? `new origin at ${koordText(umstellung.ursprung)} of the previous cell` : '',
+    ].filter(Boolean).join(', ')}. ${zelle ? 'The picture is rotated in the process, because <i>b</i>′ lies horizontally.' : 'The picture is only shifted in the process.'}</p>`));
   }
-  teile.push(`<dl class="facts">
+  teile.push(t(`<dl class="facts">
       <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.punktgruppe)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.punktgruppe)})</span></dd></div>
       <div><dt>Operationen je Zelle</dt><dd class="num">${g.ordnung}</dd></div>
-    </dl>`);
+    </dl>`, `<dl class="facts">
+      <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
+      <div><dt>Point group</dt><dd>${symbolHTML(d.punktgruppe)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.punktgruppe)})</span></dd></div>
+      <div><dt>Operations per cell</dt><dd class="num">${g.ordnung}</dd></div>
+    </dl>`));
   if (!en.basis.length) {
-    teile.push('<p>Der Entwurf ist leer: Mit „Hinzufügen“ ein Motiv in die Zelle setzen. Es erscheint mit allen Operationen der Gruppe.</p>');
+    teile.push(t('<p>Der Entwurf ist leer: Mit „Hinzufügen“ ein Motiv in die Zelle setzen. Es erscheint mit allen Operationen der Gruppe.</p>', '<p>The design is empty: place a motif in the cell with “Add”. It appears with all operations of the group.</p>'));
     return teile.join('');
   }
   const zeilen = en.basis.map((e) => {
@@ -438,16 +450,17 @@ export function entwurfHTML(en: import('./zustand.ts').EntwurfZustand, farben: F
     const mehr = ueberlagerung(g, M, e);
     return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIVE[e.motiv].name}${e.spiegel ? ' (gespiegelt)' : ''}</td><td data-titel="Eigene Symmetrie">${lageHTML(MOTIVE[e.motiv].symmetrie)}</td>
       <td data-titel="Lage (x, y)">${koordText(e.p.map(mod1))}</td><td class="num" data-titel="Wyckoff-Lage">${l.zaehligkeit} <span class="wy">${l.buchstabe}</span></td><td data-titel="Lagesymmetrie">${lageHTML(l.symbol)}</td>
-      <td class="num" data-titel="Bilder je Zelle">${bilder}${mehr > 1 ? `, davon ${mehr} überlagert` : ''}</td></tr>`;
+      <td class="num" data-titel="Bilder je Zelle">${bilder}${mehr > 1 ? t(`, davon ${mehr} überlagert`, `, ${mehr} of them superimposed`) : ''}</td></tr>`;
   }).join('');
-  teile.push(`<h3>Motive</h3>
-    <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>x</i>, <i>y</i>)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th><th>Bilder je Zelle</th></tr></thead><tbody>${zeilen}</tbody></table></div>`);
+  teile.push(t(`<h3>Motive</h3>
+    <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>x</i>, <i>y</i>)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th><th>Bilder je Zelle</th></tr></thead><tbody>${zeilen}</tbody></table></div>`, `<h3>Motifs</h3>
+    <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motif</th><th>Own symmetry</th><th>Position (<i>x</i>, <i>y</i>)</th><th>Wyckoff position</th><th>Site symmetry</th><th>Images per cell</th></tr></thead><tbody>${zeilen}</tbody></table></div>`));
   const unpassend = en.basis.filter((e) => passtNichtZurLage(g, M, e));
   if (unpassend.length) {
-    const liste = unpassend.map((e) => `<li>${MOTIVE[e.motiv].name}${e.spiegel ? ', gespiegelt' : ''}: ${ueberlagerung(g, M, e)} verschiedene Bilder an derselben Stelle</li>`).join('');
-    teile.push(`<div class="erklaerbox"><strong>Überlagerte Bilder.</strong> Diese Motive haben die Lagesymmetrie ihrer Lage nicht in ihrer Ausrichtung:<ul>${liste}</ul>Ihre Bilder fallen auf dieselbe Stelle, aber nicht aufeinander; in einem Kristall wäre das Fehlordnung. Ein Motiv mit mindestens der Lagesymmetrie, passend ausgerichtet, erscheint dort nur einmal.</div>`);
+    const liste = unpassend.map((e) => t(`<li>${MOTIVE[e.motiv].name}${e.spiegel ? ', gespiegelt' : ''}: ${ueberlagerung(g, M, e)} verschiedene Bilder an derselben Stelle</li>`, `<li>${MOTIVE[e.motiv].name}${e.spiegel ? ', mirrored' : ''}: ${ueberlagerung(g, M, e)} different images at the same place</li>`)).join('');
+    teile.push(t(`<div class="erklaerbox"><strong>Überlagerte Bilder.</strong> Diese Motive haben die Lagesymmetrie ihrer Lage nicht in ihrer Ausrichtung:<ul>${liste}</ul>Ihre Bilder fallen auf dieselbe Stelle, aber nicht aufeinander; in einem Kristall wäre das Fehlordnung. Ein Motiv mit mindestens der Lagesymmetrie, passend ausgerichtet, erscheint dort nur einmal.</div>`, `<div class="erklaerbox"><strong>Superimposed images.</strong> These motifs do not have the site symmetry of their position in their orientation:<ul>${liste}</ul>Their images fall on the same place but not onto each other; in a crystal this would be disorder. A motif with at least the site symmetry, suitably oriented, appears there only once.</div>`));
   }
-  teile.push('<p class="note">Gruppe und Zelle bleiben fest, die App bestimmt die Symmetrie des Musters nicht. Was ein Muster tatsächlich für eine Symmetrie hat, zeigt der Modus „Gitter und Basis“.</p>');
+  teile.push(t('<p class="note">Gruppe und Zelle bleiben fest, die App bestimmt die Symmetrie des Musters nicht. Was ein Muster tatsächlich für eine Symmetrie hat, zeigt der Modus „Gitter und Basis“.</p>', '<p class="note">Group and cell stay fixed, the app does not determine the symmetry of the pattern. The mode “Lattice and basis” shows which symmetry a pattern really has.</p>'));
   return teile.join('');
 }
 
@@ -458,20 +471,20 @@ export function entwurfHTML(en: import('./zustand.ts').EntwurfZustand, farben: F
  * (Leitfaden Abschn. 5.1, #162).
  */
 export function strukturHTML(st: Struktur, r: Bestimmung | null, vorher: string | null, farben: Farben, weiter: { knopf: string, hinweis: string } = { knopf: '', hinweis: '' }) {
-  if (!r) return '<p>Die Basis ist leer: Mit „Hinzufügen“ ein Motiv in die Struktur setzen.</p>';
+  if (!r) return t('<p>Die Basis ist leer: Mit „Hinzufügen“ ein Motiv in die Struktur setzen.</p>', '<p>The basis is empty: place a motif in the structure with “Add”.</p>');
   const d = r.gruppe;
   const f = motivFarben(farben);
   const lagen = basisLagen(st, r);
   const zelle = zellText(r.zelle);
   const aenderung = vorher && vorher !== r.symbol
-    ? `<div class="erklaerbox"><strong>Geändert: ${symbolHTML(vorher)} → ${symbolHTML(r.symbol)}</strong> (Operationen je Zelle ${gruppe(vorher).ordnung} → ${r.ordnung})</div>` : '';
+    ? t(`<div class="erklaerbox"><strong>Geändert: ${symbolHTML(vorher)} → ${symbolHTML(r.symbol)}</strong> (Operationen je Zelle ${gruppe(vorher).ordnung} → ${r.ordnung})</div>`, `<div class="erklaerbox"><strong>Changed: ${symbolHTML(vorher)} → ${symbolHTML(r.symbol)}</strong> (operations per cell ${gruppe(vorher).ordnung} → ${r.ordnung})</div>`) : '';
   const zeilen = st.basis.map((e, k) => {
     const l = lagen[k];
     return `<tr><td><i class="sw" style="background:${f[(e.farbe ?? 0) % f.length]}"></i> ${MOTIVE[e.motiv].name}${e.spiegel ? ' (gespiegelt)' : ''}</td><td data-titel="Eigene Symmetrie">${lageHTML(MOTIVE[e.motiv].symmetrie)}</td>
       <td data-titel="Lage (a, b)">${koordText(e.p.map(mod1))}</td><td data-titel="Lage (a′, b′)">${koordText(l.x)}</td>
       <td class="num" data-titel="Wyckoff-Lage">${l.zaehligkeit} <span class="wy">${l.buchstabe}</span></td><td data-titel="Lagesymmetrie">${lageHTML(l.symbol)}</td></tr>`;
   }).join('');
-  return `
+  return t(`
     <div class="info-head">
       <div class="hm-big">${symbolHTML(r.symbol)}</div>
       <div class="hm-meta"><span>Ebenengruppe Nr. ${d.nr} · ${SYSTEME[d.system].name}</span><span>bestimmt aus Gitter und Basis · <button class="linkbtn" type="button" data-zu-eg="${r.symbol}" data-tip="Die Gruppe mit Symmetriegerüst, Lagen und Operationen ansehen.">im Modus „Ebenengruppen“ ansehen</button>${weiter.knopf ? ` · ${weiter.knopf}` : ''}</span></div>
@@ -487,5 +500,21 @@ export function strukturHTML(st: Struktur, r: Bestimmung | null, vorher: string 
     </dl>
     <h3>Basis</h3>
     <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>a</i>, <i>b</i>)</th><th>Lage (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th></tr></thead><tbody>${zeilen}</tbody></table></div>
-    <p class="note">Die Lagesymmetrie einer Motivmitte ist höchstens so hoch wie die eigene Symmetrie des Motivs. Ist sie kleiner, nutzt die Struktur nicht die ganze Symmetrie des Motivs.</p>`;
+    <p class="note">Die Lagesymmetrie einer Motivmitte ist höchstens so hoch wie die eigene Symmetrie des Motivs. Ist sie kleiner, nutzt die Struktur nicht die ganze Symmetrie des Motivs.</p>`, `
+    <div class="info-head">
+      <div class="hm-big">${symbolHTML(r.symbol)}</div>
+      <div class="hm-meta"><span>Plane group No. ${d.nr} · ${SYSTEME[d.system].name}</span><span>determined from lattice and basis · <button class="linkbtn" type="button" data-zu-eg="${r.symbol}" data-tip="See the group with its symmetry diagram, positions and operations.">view in the mode “Plane groups”</button>${weiter.knopf ? ` · ${weiter.knopf}` : ''}</span></div>
+    </div>
+    ${weiter.hinweis}
+    ${aenderung}
+    <dl class="facts">
+      <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
+      <div><dt>Point group</dt><dd>${symbolHTML(d.punktgruppe)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.punktgruppe)})</span></dd></div>
+      <div><dt>Operations per cell</dt><dd class="num">${r.ordnung}</dd></div>
+      <div class="wide"><dt>Conventional cell of ITA</dt><dd>${zelle ?? 'the given cell (<i>a</i>, <i>b</i>)'}${r.primitiv > 1 ? `; the given cell contains ${r.primitiv} lattice points, the smallest cell is ${r.primitiv} times smaller` : ''}</dd></div>
+      <div class="wide"><dt>Origin of ITA</dt><dd>at ${koordText(r.ursprung)} of the given cell</dd></div>
+    </dl>
+    <h3>Basis</h3>
+    <div class="tabwrap"><table class="itatab bloecke"><thead><tr><th>Motif</th><th>Own symmetry</th><th>Position (<i>a</i>, <i>b</i>)</th><th>Position (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff position</th><th>Site symmetry</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+    <p class="note">The site symmetry of a motif centre is at most as high as the motif’s own symmetry. If it is lower, the structure does not use the whole symmetry of the motif.</p>`);
 }

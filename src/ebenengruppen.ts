@@ -4,6 +4,7 @@
 // src/symmetrie.ts); die Abschrift der App dazu liegt als unabhängige Gegenprobe in tests/ita2006.ts. Die „Reflection
 // conditions“ der ITA fehlen: Sie gehören zur Beugung (crystallography-common#73).
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import type { Vec2 } from 'kristallographie-gemeinsam/js/typen.ts';
 export type System = 'schiefwinklig' | 'rechteckig' | 'quadratisch' | 'hexagonal';
 /** Wyckoff-Lage (aus symcrys): Buchstabe, Zähligkeit, orientierte Lagesymmetrie, Koordinaten. */
@@ -24,10 +25,10 @@ export type Ebenengruppe = {
 
 /** Kristallsysteme der Ebene (ITA Tab. 2.2.4.1, Ebene). */
 export const SYSTEME: Record<System, { name: string, ita: string }> = {
-  schiefwinklig: { name: 'schiefwinklig', ita: 'oblique' },
-  rechteckig: { name: 'rechteckig', ita: 'rectangular' },
-  quadratisch: { name: 'quadratisch', ita: 'square' },
-  hexagonal: { name: 'hexagonal', ita: 'hexagonal' },
+  schiefwinklig: { name: t('schiefwinklig', 'oblique'), ita: 'oblique' },
+  rechteckig: { name: t('rechteckig', 'rectangular'), ita: 'rectangular' },
+  quadratisch: { name: t('quadratisch', 'square'), ita: 'square' },
+  hexagonal: { name: t('hexagonal', 'hexagonal'), ita: 'hexagonal' },
 };
 
 /**
@@ -43,10 +44,10 @@ export const SYMMETRIERICHTUNGEN: Record<System, Vec2[][]> = {
 };
 
 /** Bravais-Gitter der Ebene: Symbol wie im Feld bravais (mp, op, …) → Name. */
-export const BRAVAIS: Record<string, string> = { mp: 'schiefwinklig primitiv', op: 'rechteckig primitiv', oc: 'rechteckig zentriert', tp: 'quadratisch primitiv', hp: 'hexagonal primitiv' };
+export const BRAVAIS: Record<string, string> = { mp: t('schiefwinklig primitiv', 'oblique primitive'), op: t('rechteckig primitiv', 'rectangular primitive'), oc: t('rechteckig zentriert', 'rectangular centred'), tp: t('quadratisch primitiv', 'square primitive'), hp: t('hexagonal primitiv', 'hexagonal primitive') };
 
 /** Lage des Ursprungs, soweit sie nicht eine Wyckoff-Lage ist (Feld ursprung; main.ts setzt die Symbole m und g kursiv). */
-export const URSPRUNG: Record<string, string> = { beliebig: 'beliebig', '21g': 'auf 2 1 g', '41g': 'auf 4 1 g' };
+export const URSPRUNG: Record<string, string> = { beliebig: 'beliebig', '21g': t('auf 2 1 g', 'on 2 1 g'), '41g': t('auf 4 1 g', 'on 4 1 g') };
 
 export const EBENENGRUPPEN: Ebenengruppe[] = [
   {
@@ -122,6 +123,6 @@ export const EBENENGRUPPEN: Ebenengruppe[] = [
 /** Ebenengruppe nach Symbol (z. B. 'p2mg') oder Nummer. */
 export function ebenengruppe(id: string | number) {
   const g = EBENENGRUPPEN.find((e) => e.symbol === id || e.nr === id);
-  if (!g) throw new Error(`unbekannte Ebenengruppe: ${id}`);
+  if (!g) throw new Error(t(`unbekannte Ebenengruppe: ${id}`, `unknown plane group: ${id}`));
   return g;
 }

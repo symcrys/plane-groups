@@ -2,6 +2,7 @@
 // Basis als Reiter; rechts Lesen (das Skript, auf die Abschnitte der Einheit beschränkt), Ausprobieren (die
 // Experimente dazu) und Prüfen (die Fragen dazu, mit demselben Lernstand wie im Quiz).
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import { ablaufKarte } from 'kristallographie-gemeinsam/js/ablauf.ts';
 import { kandidaten, stellen, pruefen, fortschrittAus, vermerken, shuffle, vorrang } from 'kristallographie-gemeinsam/js/quiz-core.ts';
 import { $, element } from 'kristallographie-gemeinsam/js/seite.ts';
@@ -55,7 +56,7 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
   liste.innerHTML = KAPITEL.map((k) => {
     const eigene = EINHEITEN.map((e, i) => ({ e, n: i + 1 })).filter(({ e }) => e.kapitel === k.nr);
     return `<div class="e-kap"><b>${k.nr} ${k.kurz}</b>${eigene.map(({ e, n }) => `<button type="button" data-einheit="${n}" data-tip="Zeichnung und Lesetext dieser Einheit öffnen.">${n}. ${e.titel}</button>`).join('')}</div>`;
-  }).join('') + '<button type="button" class="knopf e-frei" data-einheit="0" data-tip="Alle Modi und Werkzeuge ohne Einheit.">Freie App (ohne Einheit)</button>';
+  }).join('') + t('<button type="button" class="knopf e-frei" data-einheit="0" data-tip="Alle Modi und Werkzeuge ohne Einheit.">Freie App (ohne Einheit)</button>', '<button type="button" class="knopf e-frei" data-einheit="0" data-tip="All modes and tools without a unit.">Full app (without a unit)</button>');
 
   /** Einheit öffnen (0: freie App). Zeigt die erste Abbildung der Einheit, sobald das Skript geladen ist. */
   function oeffnen(n: number) {
@@ -115,7 +116,7 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
   function skriptLaden() {
     if (rahmen) return;
     rahmen = document.createElement('iframe');
-    rahmen.title = 'Skript';
+    rahmen.title = t('Skript', 'Notes');
     rahmen.src = 'skript.html';
     rahmen.addEventListener('load', () => {
       const d = rahmen?.contentDocument;
@@ -123,7 +124,7 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
       const stil = d.createElement('style');
       stil.textContent = EINBETTUNG;
       d.head.append(stil);
-      for (const a of d.querySelectorAll('.to-app')) a.textContent = 'In der Zeichnung zeigen';
+      for (const a of d.querySelectorAll('.to-app')) a.textContent = t('In der Zeichnung zeigen', 'Show in the drawing');
       d.addEventListener('click', skriptKlick);
       skriptBereit = true;
       abschnittZeigen();
@@ -166,10 +167,10 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
     const gleiche = EINHEITEN.filter((x) => x.kapitel === e.kapitel);
     const d = rahmen?.contentDocument;
     const aus: { id: string, name: string }[] = e.abschnitte.map((id) => ({ id, name: d?.querySelector(`#${id} > h3`)?.textContent?.replace(/^\s*[\d.]+\s*/, '').trim() || id }));
-    if (gleiche[0] === e) aus.unshift({ id: 'einstieg', name: 'Einstieg' });
+    if (gleiche[0] === e) aus.unshift({ id: 'einstieg', name: t('Einstieg', 'Introduction') });
     const kap = d?.getElementById(KAPITEL[e.kapitel - 1].anker);
     const letzter = [...(kap?.querySelectorAll(':scope > section') ?? [])].at(-1);
-    if (gleiche.at(-1) === e && letzter?.nextElementSibling) aus.push({ id: 'rueckblick', name: 'Rückblick' });
+    if (gleiche.at(-1) === e && letzter?.nextElementSibling) aus.push({ id: 'rueckblick', name: t('Rückblick', 'Review') });
     return aus;
   }
 
@@ -194,7 +195,7 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
     d.documentElement.scrollTop = 0;
     const wahl = $('e-abschnitte');
     wahl.innerHTML = liste2.map((t, i) => `<button type="button" data-teil="${i}" aria-pressed="${i === teil}">${t.name}</button>`).join('');
-    $('e-weiter').textContent = teil < liste2.length - 1 ? `Weiter: ${liste2[teil + 1].name}` : `Weiter: ${mitExperiment() ? 'Ausprobieren' : 'Prüfen'}`;
+    $('e-weiter').textContent = teil < liste2.length - 1 ? t(`Weiter: ${liste2[teil + 1].name}`, `Next: ${liste2[teil + 1].name}`) : t(`Weiter: ${mitExperiment() ? 'Ausprobieren' : 'Prüfen'}`, `Next: ${mitExperiment() ? 'Try' : 'Test'}`);
   }
 
   /** Beim Öffnen einer Einheit die erste Abbildung ihrer Abschnitte in die Zeichnung holen. */
@@ -241,7 +242,7 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
       bild: (angabe, alt, opt) => {
         const st = getComputedStyle(document.documentElement);
         const farben = bild.farbenAus(Object.fromEntries(FARBNAMEN.map((n) => [n, st.getPropertyValue(`--${n}`).trim()])));
-        return `<svg viewBox="0 0 520 520" role="img" aria-label="${alt || 'Abbildung'}">${bild.bildInhalt(angabe, farben, opt) ?? ''}</svg>`;
+        return `<svg viewBox="0 0 520 520" role="img" aria-label="${alt || t('Abbildung', 'Figure')}">${bild.bildInhalt(angabe, farben, opt) ?? ''}</svg>`;
       },
     }));
     return quiz;
@@ -252,11 +253,11 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
 
   async function frage() {
     const n = z.einheit;
-    inhalt.innerHTML = '<p class="e-leer">Fragen werden geladen …</p>';
+    inhalt.innerHTML = t('<p class="e-leer">Fragen werden geladen …</p>', '<p class="e-leer">Loading questions …</p>');
     const { fragen, bild } = await quizLaden();
     if (z.einheit !== n || reiter !== 'pruefen') return;
     const alle = fragen.get(n) ?? [];
-    if (!alle.length) { inhalt.innerHTML = '<p class="e-leer">Zu dieser Einheit gibt es keine Frage.</p>'; return; }
+    if (!alle.length) { inhalt.innerHTML = t('<p class="e-leer">Zu dieser Einheit gibt es keine Frage.</p>', '<p class="e-leer">There is no question for this unit.</p>'); return; }
     let runde = runden.get(n);
     if (!runde) {
       const stand = standLesen();
@@ -270,12 +271,17 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
     const bilder = q.typ === 'text-bild' || q.typ === 'bild-bild';
     const box = document.createElement('div');
     box.className = 'e-frage';
-    box.innerHTML = `<p class="e-zaehler">Frage ${r.i + 1} von ${r.folge.length} · Stufe ${q.stufe}${mehr ? ' · mehrere Antworten möglich' : ''}</p>
+    box.innerHTML = t(`<p class="e-zaehler">Frage ${r.i + 1} von ${r.folge.length} · Stufe ${q.stufe}${mehr ? ' · mehrere Antworten möglich' : ''}</p>
       <div class="e-text">${q.frage}</div>
       ${q.bild ? `<div class="e-bild">${bild(q.bild, q.bildAlt, q.bildOpt ?? {})}</div>` : ''}
       <div class="e-antworten${bilder ? ' bilder' : ''}">${q.antworten.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : bild(a.app, a.alt, { ...q.bildOpt, klein: true })}</button>`).join('')}</div>
       <div class="e-knoepfe"><button type="button" class="knopf" data-tun="pruefen"${mehr ? ' disabled' : ' hidden'}>Prüfen</button><button type="button" class="knopf" data-tun="weiter">${r.i + 1 < r.folge.length ? 'Nächste Frage' : 'Von vorn'}</button></div>
-      <div class="e-rueck" role="status" hidden></div>`;
+      <div class="e-rueck" role="status" hidden></div>`, `<p class="e-zaehler">Question ${r.i + 1} of ${r.folge.length} · level ${q.stufe}${mehr ? ' · several answers possible' : ''}</p>
+      <div class="e-text">${q.frage}</div>
+      ${q.bild ? `<div class="e-bild">${bild(q.bild, q.bildAlt, q.bildOpt ?? {})}</div>` : ''}
+      <div class="e-antworten${bilder ? ' bilder' : ''}">${q.antworten.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : bild(a.app, a.alt, { ...q.bildOpt, klein: true })}</button>`).join('')}</div>
+      <div class="e-knoepfe"><button type="button" class="knopf" data-tun="pruefen"${mehr ? ' disabled' : ' hidden'}>Check</button><button type="button" class="knopf" data-tun="weiter">${r.i + 1 < r.folge.length ? 'Next question' : 'Start over'}</button></div>
+      <div class="e-rueck" role="status" hidden></div>`);
     const wahl: Set<number> = new Set();
     let fertig = false;
     const knoepfe = ([...box.querySelectorAll('.e-antworten button')] as HTMLButtonElement[]);
@@ -289,11 +295,11 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
         else if (wahl.has(i)) b.classList.add('falsch');
       });
       const warum = [...wahl].sort().filter((i) => !q.richtig.includes(i) && q.hinweise?.[i]).map((i) => `<p><b>${BU[i]}:</b> ${q.hinweise?.[i]}</p>`).join('');
-      const richtig = ok ? '' : `<p>Richtig ${q.richtig.length === 1 ? 'ist' : 'sind'} ${q.richtig.map((i) => BU[i]).join(' und ')}.</p>`;
+      const richtig = ok ? '' : t(`<p>Richtig ${q.richtig.length === 1 ? 'ist' : 'sind'} ${q.richtig.map((i) => BU[i]).join(' und ')}.</p>`, `<p>${q.richtig.length === 1 ? 'The correct answer is' : 'The correct answers are'} ${q.richtig.map((i) => BU[i]).join(' and ')}.</p>`);
       const rueck = (box.querySelector('.e-rueck') as HTMLElement);
-      rueck.innerHTML = `<p><b>${ok ? 'Richtig.' : 'Nicht richtig.'}</b></p>${warum}${richtig}<p>${q.erklaerung}</p>
-        <p class="e-links">${q.skript && einheitVonAbschnitt(q.skript) ? `<button type="button" data-lesen="${q.skript}">Im Skript nachlesen</button>` : ''}${q.app ? `<button type="button" data-app="${q.app.replace(/&/g, '&amp;')}">In der Zeichnung zeigen</button>` : ''}</p>
-        ${q.quelle ? `<p class="e-quelle">Quelle: ${q.quelle}</p>` : ''}`;
+      rueck.innerHTML = `<p><b>${ok ? t('Richtig.', 'Correct.') : t('Nicht richtig.', 'Not correct.')}</b></p>${warum}${richtig}<p>${q.erklaerung}</p>
+        <p class="e-links">${q.skript && einheitVonAbschnitt(q.skript) ? t(`<button type="button" data-lesen="${q.skript}">Im Skript nachlesen</button>`, `<button type="button" data-lesen="${q.skript}">Read it up in the notes</button>`) : ''}${q.app ? t(`<button type="button" data-app="${q.app.replace(/&/g, '&amp;')}">In der Zeichnung zeigen</button>`, `<button type="button" data-app="${q.app.replace(/&/g, '&amp;')}">Show in the drawing</button>`) : ''}</p>
+        ${q.quelle ? t(`<p class="e-quelle">Quelle: ${q.quelle}</p>`, `<p class="e-quelle">Source: ${q.quelle}</p>`) : ''}`;
       rueck.hidden = false;
       (box.querySelector('[data-tun="pruefen"]') as HTMLElement).hidden = true;
     };
@@ -354,7 +360,7 @@ export function einheitEinrichten({ z, anwenden, adresse, aktionen, aktualisiere
         gezeigt = n;
         const e = EINHEITEN[n - 1];
         $('e-titel').textContent = e.titel;
-        $('e-meta').textContent = `Einheit ${n} von ${EINHEITEN.length} · Kapitel ${e.kapitel}`;
+        $('e-meta').textContent = t(`Einheit ${n} von ${EINHEITEN.length} · Kapitel ${e.kapitel}`, `Unit ${n} of ${EINHEITEN.length} · chapter ${e.kapitel}`);
         ($('e-zurueck') as HTMLButtonElement).disabled = n === 1;
         ($('e-vor') as HTMLButtonElement).disabled = n === EINHEITEN.length;
         for (const b of liste.querySelectorAll('button[data-einheit]')) b.setAttribute('aria-current', String(Number((b as HTMLElement).dataset.einheit) === n));

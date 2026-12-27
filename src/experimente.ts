@@ -1,6 +1,7 @@
 // Erzeugte Experimente (crystallography-common#92): je Art viele Aufgaben aus den Daten der App, wie die Generatoren
 // im Quiz. Die Aussagen rechnet die App mit denselben Funktionen wie die Darstellung; ein Test prüft sie für jeden
 // Parameter (tests/ablauf.test.ts). Die festen Experimente stehen in src/hilfetexte.ts.
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import { EBENENGRUPPEN } from './ebenengruppen.ts';
 import { kernPunktAufLage } from './kern.ts';
 import { gruppe, lage, bahn, mod1, elemente } from './symmetrie.ts';
@@ -91,13 +92,13 @@ export function lageteile(symbol: string) {
 /** Ort des Objekts in Worten, nach seiner Lagesymmetrie. */
 export function ortText(symbol: string) {
   const { n, linien } = lageteile(symbol);
-  if (n === 1) return linien ? 'auf einer Spiegellinie' : 'in allgemeiner Lage, also auf keinem Symmetrieelement';
-  if (!linien) return `auf einem ${n}-zähligen Drehpunkt`;
-  return `auf einem ${n}-zähligen Drehpunkt, durch den ${ZAHL[linien]} Spiegellinien gehen`;
+  if (n === 1) return linien ? t('auf einer Spiegellinie', 'on a mirror line') : t('in allgemeiner Lage, also auf keinem Symmetrieelement', 'at a general position, i.e. on no symmetry element');
+  if (!linien) return t(`auf einem ${n}-zähligen Drehpunkt`, `on a ${n}-fold rotation point`);
+  return t(`auf einem ${n}-zähligen Drehpunkt, durch den ${ZAHL[linien]} Spiegellinien gehen`, `on a ${n}-fold rotation point through which ${ZAHL[linien]} mirror lines pass`);
 }
 
 /** Zahlwörter wie im Skript („vier Spiegellinien“). */
-const ZAHL = ['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs'];
+const ZAHL = t(['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs'], ['no', 'one', 'two', 'three', 'four', 'five', 'six']);
 
 const PUNKTE: Map<string, { p: Vec2, wert: number } | null> = new Map();
 /**
@@ -146,7 +147,7 @@ export function zaehligkeitDaten(param: string) {
 }
 
 /** Frage zu Gruppe und Lagesymmetrie. */
-const frage = (id: string, symbol: string) => `In ${symbolHTML(id)} liegt das Objekt ${ortText(symbol)}. An wie vielen Stellen je Elementarzelle liegen seine Bilder?`;
+const frage = (id: string, symbol: string) => t(`In ${symbolHTML(id)} liegt das Objekt ${ortText(symbol)}. An wie vielen Stellen je Elementarzelle liegen seine Bilder?`, `In ${symbolHTML(id)} the object lies ${ortText(symbol)}. At how many sites per unit cell do its images lie?`);
 
 /**
  * Parameter: jede Wyckoff-Lage jeder Ebenengruppe ausser p1, deren Bilder im Innern der Zelle liegen können;
@@ -169,10 +170,10 @@ function ablenker(richtig: number, n: number, kand: number[]) {
   return out;
 }
 
-const an = (x: number) => (x === 1 ? 'an einer' : `an ${x}`);
+const an = (x: number) => (x === 1 ? t('an einer', 'at one') : t(`an ${x}`, `at ${x}`));
 
 export const ZAEHLIGKEIT: Erzeugt = {
-  id: 'zaehligkeit', modus: 'eg', kapitel: 6, titel: 'An wie vielen Stellen?',
+  id: 'zaehligkeit', modus: 'eg', kapitel: 6, titel: t('An wie vielen Stellen?', 'At how many sites?'),
   params: ZAEHLIGKEIT_PARAMS,
   make(param) {
     const d = zaehligkeitDaten(param);
@@ -180,15 +181,15 @@ export const ZAEHLIGKEIT: Erzeugt = {
     // typische Fehler: Lage vergessen (alle Operationen), Ordnung der Lagesymmetrie, doppelt bzw. halb so viele
     const falsch = ablenker(d.zaehligkeit, d.ordnung, [d.ordnung, k, d.zaehligkeit * 2, d.zaehligkeit / 2, 1]);
     const zahlen = [d.zaehligkeit, ...falsch].sort((a, b) => b - a);
-    const je = d.zentriert ? ' je Elementarzelle (mit der Zentrierung)' : ' je Elementarzelle';
+    const je = d.zentriert ? t(' je Elementarzelle (mit der Zentrierung)', ' per unit cell (including the centring)') : t(' je Elementarzelle', ' per unit cell');
     const s: Schritt = {
       frage: frage(d.id, d.symbol),
       vermutung: zahlen.map(an), richtig: zahlen.indexOf(d.zaehligkeit),
-      handlung: { text: 'Objekt dorthin setzen', hash: d.hash },
-      beobachtung: `${an(d.zaehligkeit).replace(/^an/, 'An')} Stelle${d.zaehligkeit === 1 ? '' : 'n'}.`,
+      handlung: { text: t('Objekt dorthin setzen', 'Put the object there'), hash: d.hash },
+      beobachtung: t(`${an(d.zaehligkeit).replace(/^an/, 'An')} Stelle${d.zaehligkeit === 1 ? '' : 'n'}.`, `${an(d.zaehligkeit).replace(/^at/, 'At')} site${d.zaehligkeit === 1 ? '' : 's'}.`),
       erklaerung: k === 1
-        ? `Keine Operation ausser der Identität hält das Objekt fest; die ${d.ordnung} Operationen${je} bringen es an ${d.ordnung} verschiedene Stellen.`
-        : `Die Lagesymmetrie ${lageHTML(d.symbol)} hat ${k} Operationen; sie halten das Objekt fest. Zähligkeit mal Ordnung der Lagesymmetrie ergibt die ${d.ordnung} Operationen${je}: ${d.zaehligkeit} · ${k} = ${d.ordnung}.`,
+        ? t(`Keine Operation ausser der Identität hält das Objekt fest; die ${d.ordnung} Operationen${je} bringen es an ${d.ordnung} verschiedene Stellen.`, `No operation other than the identity leaves the object in place; the ${d.ordnung} operations${je} take it to ${d.ordnung} different sites.`)
+        : t(`Die Lagesymmetrie ${lageHTML(d.symbol)} hat ${k} Operationen; sie halten das Objekt fest. Zähligkeit mal Ordnung der Lagesymmetrie ergibt die ${d.ordnung} Operationen${je}: ${d.zaehligkeit} · ${k} = ${d.ordnung}.`, `The site symmetry ${lageHTML(d.symbol)} has ${k} operations; they leave the object in place. Multiplicity times order of the site symmetry gives the ${d.ordnung} operations${je}: ${d.zaehligkeit} · ${k} = ${d.ordnung}.`),
       skript: 'wyckoff',
     };
     return [s];

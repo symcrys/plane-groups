@@ -57,7 +57,11 @@ test('Tooltips: jedes Bedienelement mit id hat einen, kurz (pruefeTooltips, Leit
 
 test('Kopf jeder Seite: Titel, Beschreibung, kanonische Adresse, Open Graph, JSON-LD (Leitfaden Abschn. 9, Auffindbarkeit)', () => {
   const live = 'https://manganite.github.io/plane-groups/';
-  for (const [seite, adresse] of [['index.html', live], ['skript.html', `${live}skript.html`], ['quiz.html', `${live}quiz.html`], ['hilfe.html', `${live}hilfe.html`]]) {
-    assert.deepEqual(pruefeKopf(read(seite), { adresse }), [], seite);
+  const zweisprachig = ['en', 'de'];
+  for (const [seite, adresse, sprachen] of [
+    ['index.html', live, zweisprachig], ['skript.html', `${live}skript.html`, ['de']],
+    ['quiz.html', `${live}quiz.html`, zweisprachig], ['hilfe.html', `${live}hilfe.html`, zweisprachig],
+  ] as [string, string, string[]][]) {
+    assert.deepEqual(pruefeKopf(read(seite), { adresse, sprachen }), [], seite);
   }
 });

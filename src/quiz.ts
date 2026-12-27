@@ -1,6 +1,7 @@
 // Quiz der Symmetrie in der Ebene: Fragen, Kapitel und Bilder. Ablauf, Rückmeldung und Fortschritt kommen aus
 // pakete/gemeinsam/js/quiz-seite.ts (gemeinsam mit den anderen Apps der Familie).
 
+import { initLanguage, t } from 'kristallographie-gemeinsam/js/language.ts';
 import { initQuiz } from 'kristallographie-gemeinsam/js/quiz-seite.ts';
 import { versionEintragen, offline } from 'kristallographie-gemeinsam/js/seite.ts';
 import { VERSION } from './version.ts';
@@ -19,9 +20,10 @@ const farben = () => {
  * Bild zu einer Bildangabe (Link-Adresse der App, „B#…“ für das Muster) als SVG; opt.klein für Antwortbilder.
  */
 function bild(angabe: string, alt: string | undefined, opt: import('kristallographie-gemeinsam/js/quiz-core.ts').BildOptionen = {}) {
-  return `<svg viewBox="0 0 520 520" role="img" aria-label="${alt || 'Abbildung'}">${bildInhalt(angabe, farben(), opt) ?? ''}</svg>`;
+  return `<svg viewBox="0 0 520 520" role="img" aria-label="${alt || t('Abbildung', 'Figure')}">${bildInhalt(angabe, farben(), opt) ?? ''}</svg>`;
 }
 
+initLanguage();
 versionEintragen(VERSION);
 initQuiz({ bank: BANK, generatoren: GENERATOREN, kapitel: KAPITEL, speicher: SPEICHER, bild });
 offline();

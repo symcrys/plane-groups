@@ -1,6 +1,7 @@
 // Schreibweise der Kenndaten wie in ITA: Koordinaten mit Querstrich und Brüchen, Operationen,
 // Lagesymmetrie. Ohne DOM (Tests in Node).
 
+import { t } from 'kristallographie-gemeinsam/js/language.ts';
 import { blickrichtung } from './zeichnung.ts';
 import { SYMMETRIERICHTUNGEN } from './ebenengruppen.ts';
 
@@ -58,14 +59,14 @@ export const lageHTML = (s: string) => `<span class="koord">${s.replace(/m/g, '<
 export const symbolHTML = (s: string) => s.replace(/([a-z])/g, '<i>$1</i>');
 
 /**
- * Dezimalzahl in deutscher Schreibweise: Komma, echtes Minuszeichen, n Nachkommastellen
+ * Dezimalzahl in der Schreibweise der Sprache (deutsch mit Komma): echtes Minuszeichen, n Nachkommastellen
  * (fest; mit kuerzen: true ohne Nullen am Ende). dezimal(-0.5, 2) → „−0,50“.
  */
 export function dezimal(v: number, n: number = 2, { kuerzen = false }: { kuerzen?: boolean } = {}): string {
-  let t = v.toFixed(n);
-  if (kuerzen && t.includes('.')) t = t.replace(/0+$/, '').replace(/\.$/, '');
-  if (/^-0(\.0*)?$/.test(t)) t = t.slice(1); // keine „−0“
-  return t.replace('.', ',').replace(/^-/, '−');
+  let s = v.toFixed(n);
+  if (kuerzen && s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  if (/^-0(\.0*)?$/.test(s)) s = s.slice(1); // keine „−0“
+  return t(s.replace('.', ','), s).replace(/^-/, '−');
 }
 
 /** Zahl als Bruch mit kleinem Nenner, wenn sie einer ist, sonst als Dezimalzahl mit bis zu drei Stellen. */
@@ -95,7 +96,7 @@ export const richtungHTML = (d: readonly number[]) => `[${d.map((x) => (x < 0 ? 
 export function richtungenLegende(system: System, linien: readonly { normale: Vec2 }[], farben: Farben, bezug: string = ''): string[] {
   if (system === 'schiefwinklig') return [];
   const positionen = new Set(linien.map((l) => blickrichtung(system, l.normale)));
-  return [2, 3].filter((pos) => positionen.has(pos)).map((pos) => `<span class="lg"><i class="sw" style="background:${farben.dir[pos - 1]}"></i><span>Normale ∥ ${SYMMETRIERICHTUNGEN[system][pos - 2].map(richtungHTML).join(', ')}${bezug}</span></span>`);
+  return [2, 3].filter((pos) => positionen.has(pos)).map((pos) => t(`<span class="lg"><i class="sw" style="background:${farben.dir[pos - 1]}"></i><span>Normale ∥ ${SYMMETRIERICHTUNGEN[system][pos - 2].map(richtungHTML).join(', ')}${bezug}</span></span>`, `<span class="lg"><i class="sw" style="background:${farben.dir[pos - 1]}"></i><span>normal ∥ ${SYMMETRIERICHTUNGEN[system][pos - 2].map(richtungHTML).join(', ')}${bezug}</span></span>`));
 }
 
 /**
