@@ -22,7 +22,7 @@ import { derivation, elementKey, classKeys } from './derivation.ts';
 import { explanationHTML, elementName } from './derivation-text.ts';
 import { startState, hashOf, applyHash, FREE, LATTICE_START, LATTICE_RANGE, likePreset, fromStorage, storageState, introSeen } from './state.ts';
 import { structureUI } from './structure-ui.ts';
-import { setUpFrame } from './frame.ts';
+import { setUpFrame, confirmTwice } from './frame.ts';
 import { setUpUnit } from './unit.ts';
 import { aeHTML, coordHTML, opHTML, posHTML, symbolHTML, numberText, coordText, decimal, directionsLegend } from './text.ts';
 import { stereoLink, stereoNote } from './references.ts';
@@ -254,6 +254,7 @@ function syncControls() {
   input_('v-pattern-el').checked = z.patternElements;
   input_('v-wallpaper').checked = z.wallpaper;
   input_('v-pattern-el').disabled = z.wallpaper;
+  element('#row-pattern-el .why').textContent = z.wallpaper ? t('nicht bei „Tapete“', 'not with “Wallpaper”') : '';
   // object
   const p = z.point.map(mod1);
   for (const [k, i] of ([['x', 0], ['y', 1]] as [string, number][])) {
@@ -324,7 +325,7 @@ function draw() {
   const b = panelB(z.group, z, f, { field: fieldB });
   graphic('image-b').setAttribute('viewBox', b.viewBox);
   graphic('image-b').innerHTML = b.svg;
-  $('sub-a').textContent = z.cells === 2 ? t('2 × 2 Elementarzellen', '2 × 2 unit cells') : t('Elementarzelle', 'unit cell');
+  $('sub-a').textContent = ''; // “2 × 2” next to it says how many cells are shown
   legend(f);
   keyData();
 }
@@ -797,7 +798,7 @@ function init() {
   // reset: start metric of the system
   $('reset-lattice').addEventListener('click', () => { const s = systemNow(); z.lattice[s] = { ...LATTICE_START[s] }; update(); });
   // Delete all entries “plane-groups-…” in storage except those of the quiz, reload without hash (shared guide §5.2)
-  $('reset-all').addEventListener('click', () => resetAllSettings('plane-groups'));
+  confirmTwice(button('reset-all'), () => t('Alles löschen?', 'Delete all?'), () => resetAllSettings('plane-groups'));
   // key data and the cards below
   $('content').addEventListener('click', (e) => {
     const target_ = (e.target as Element);

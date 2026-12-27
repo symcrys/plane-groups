@@ -106,12 +106,12 @@ export const CONCEPTS: readonly HelpText[] = [
     title: t('Erste Schritte und Experimente', 'First steps and experiments'),
     text: t(`<p>Beim ersten Aufruf eines Modus führt die Karte <b>„Erste Schritte“</b> in wenigen Schritten durch die
       Bedienung; ein Knopf in jedem Schritt bringt die App in den passenden Zustand. Die Karte lässt sich schliessen und
-      erscheint nach „Alle Einstellungen zurücksetzen“ wieder. Der Abschnitt <b>„Experimente“</b> enthält kleine
+      erscheint nach „Zurücksetzen“ in der Werkzeugzeile wieder. Der Abschnitt <b>„Experimente“</b> enthält kleine
       Versuche: erst eine Vermutung wählen, dann per Knopf ausprobieren und die Beobachtung mit der Erklärung
       vergleichen. In der Liste heisst ✓, dass die Vermutungen zuletzt zutrafen, ○, dass das Experiment durchgespielt
       wurde; mit ↻ markierte stellen jedes Mal eine neue Aufgabe.</p>`, `<p>When you first open a mode, the card <b>“First steps”</b> leads through the controls in a few steps; a button
-      in each step brings the app into the matching state. You can close the card, and it appears again after “Reset all
-      settings”. The section <b>“Experiments”</b> contains small trials: choose a guess first, then try it with a button
+      in each step brings the app into the matching state. You can close the card, and it appears again after “Reset” in the
+      toolbar. The section <b>“Experiments”</b> contains small trials: choose a guess first, then try it with a button
       and compare what you see with the explanation. In the list, ✓ means that your guesses were right last time, ○ that
       you have played the experiment through; those marked ↻ set a new task each time.</p>`),
   },
@@ -142,11 +142,13 @@ export const TECHNOLOGY: readonly HelpText[] = [
   {
     id: 'reset',
     title: t('Zurücksetzen', 'Reset'),
-    text: t(`<p>„Zurücksetzen“ in einem Abschnitt stellt nur dessen Einstellungen zurück. „Alle Einstellungen
-      zurücksetzen“ ganz unten in der Seitenleiste löscht alles, was die App gespeichert hat, ausser dem Stand von Quiz
-      und Experimenten, und lädt sie im Startzustand neu; die Erste Schritte erscheinen wieder.</p>`, `<p>“Reset” in a section restores only the settings of that section. “Reset all settings” at the very bottom of
-      the sidebar deletes everything the app has saved, except the progress of quiz and experiments, and loads it anew in
-      its start state; the first steps appear again.</p>`),
+    text: t(`<p>Ein Zurücksetzen in einem Abschnitt („Objekt zurücksetzen“, „Gitter zurücksetzen“) stellt nur dessen Einstellungen
+      zurück. „Zurücksetzen“ in der Werkzeugzeile (auf dem Handy und in einer Einheit in der Kopfzeile bzw. im ☰-Menü)
+      löscht nach einem zweiten Klick alles, was die App gespeichert hat, ausser dem Stand von Quiz und Experimenten, und
+      lädt sie im Startzustand neu; die Erste Schritte erscheinen wieder.</p>`, `<p>A reset in a section (“Reset object”, “Reset lattice”) restores only the settings of that section. “Reset” in the
+      toolbar (on the phone and in a unit in the header or the ☰ menu) deletes, after a second click, everything the app
+      has saved, except the progress of quiz and experiments, and loads it anew in its start state; the first steps appear
+      again.</p>`),
   },
   {
     id: 'offline',

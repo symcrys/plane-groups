@@ -51,8 +51,19 @@
 </head>
 <body data-fig="a">
 <header class="header">
-  <img src="icons/favicon.svg" alt="" width="32" height="32">
-  <h1 data-de="Symmetrie in der Ebene">Symmetry in the Plane</h1>
+  <div class="appName">
+    <img src="icons/favicon.svg" alt="" width="32" height="32">
+    <h1 data-de="Symmetrie in der Ebene">Symmetry in the Plane</h1>
+  </div>
+  <div class="modeSlot" id="mode-slot">
+    <details class="expand" id="m-mode" hidden><summary></summary><div class="menu card"></div></details>
+    <div class="tabs" role="tablist" aria-label="Mode" data-de-aria-label="Modus">
+      <button id="tab-group" role="tab" aria-selected="true" data-de="Ebenengruppen">Plane groups</button>
+      <button id="tab-structure" role="tab" aria-selected="false" data-de="Gitter und Basis">Lattice and basis</button>
+      <button id="tab-design" role="tab" aria-selected="false" data-de="Muster entwerfen">Design a pattern</button>
+    </div>
+  </div>
+  <div class="headerEnd">
   <button type="button" class="button" id="menu-button" aria-expanded="false" data-de="☰ Menü">☰ Menu</button>
   <div class="headtools">
     <a class="linkcopy" href="notes.html" data-de="Skript">Notes</a>
@@ -76,16 +87,9 @@
         </details>
       </div>
     </details>
-    <details class="expand" id="m-share">
-      <summary data-de="Teilen">Share</summary>
-      <div class="menu card free stack">
-        <button class="button" id="copy-link" type="button" data-de="Link kopieren">Copy link</button>
-        <div class="tools export"><button type="button" class="export-button button" id="export-a" data-de="Zeichnung als Bild">Drawing as image</button></div>
-        <div class="tools export"><button type="button" class="export-button button" id="export-b" data-de="Muster als Bild">Pattern as image</button></div>
-      </div>
-    </details>
-    <button type="button" class="linkcopy language" data-lang-switch lang="de" data-de-lang="en" data-de="English" data-tip="Die App auf Deutsch anzeigen." data-de-data-tip="Show the app in English.">Deutsch</button>
+    <button type="button" class="linkcopy language" data-lang-switch lang="de" data-de-lang="en" data-de="EN" data-tip="Die App auf Deutsch anzeigen." data-de-data-tip="Show the app in English." aria-label="Deutsch" data-de-aria-label="English">DE</button>
     <a class="helpbtn" id="help-open" href="help.html" aria-label="Help" data-de-aria-label="Hilfe" title="Help: what you can do with the app, and how" data-de-title="Hilfe: was man mit der App machen kann und wie">?</a>
+  </div>
   </div>
 </header>
 
@@ -93,10 +97,33 @@
 <div class="work" id="content" role="tabpanel">
   <div class="bars card">
   <div class="line modes">
-    <div class="tabs" role="tablist" aria-label="Mode" data-de-aria-label="Modus">
-      <button id="tab-group" role="tab" aria-selected="true" data-de="Ebenengruppen">Plane groups</button>
-      <button id="tab-structure" role="tab" aria-selected="false" data-de="Gitter und Basis">Lattice and basis</button>
-      <button id="tab-design" role="tab" aria-selected="false" data-de="Muster entwerfen">Design a pattern</button>
+    <button type="button" class="button back" id="fullscreen-off" aria-label="Back" data-de-aria-label="Zurück" data-de="‹ Zurück">‹ Back</button>
+    <div class="line choice only-group" id="ctl-group">
+      <button type="button" class="button step" data-step="-1" data-picker="picker" aria-label="Previous group" data-de-aria-label="Vorige Gruppe" data-tip="Previous plane group." data-de-data-tip="Vorige Ebenengruppe.">‹</button>
+      <details class="expand groupChoice" id="m-group">
+        <summary><span class="symbol"></span></summary>
+        <div class="menu card">
+          <h2 data-de="Gruppe">Group</h2>
+          <div id="picker" role="group" aria-label="Choose plane group" data-de-aria-label="Ebenengruppe wählen"></div>
+        </div>
+      </details>
+      <button type="button" class="button step" data-step="1" data-picker="picker" aria-label="Next group" data-de-aria-label="Nächste Gruppe" data-tip="Next plane group." data-de-data-tip="Nächste Ebenengruppe.">›</button>
+    </div>
+    <div class="line choice only-design" id="ctl-design">
+      <button type="button" class="button step" data-step="-1" data-picker="e-picker" aria-label="Previous group" data-de-aria-label="Vorige Gruppe" data-tip="Previous plane group." data-de-data-tip="Vorige Ebenengruppe.">‹</button>
+      <details class="expand groupChoice" id="m-design-group">
+        <summary><span class="symbol"></span></summary>
+        <div class="menu card">
+          <h2 data-de="Gruppe">Group</h2>
+          <div id="e-picker" role="group" aria-label="Choose the plane group of the design" data-de-aria-label="Ebenengruppe des Entwurfs wählen"></div>
+        </div>
+      </details>
+      <button type="button" class="button step" data-step="1" data-picker="e-picker" aria-label="Next group" data-de-aria-label="Nächste Gruppe" data-tip="Next plane group." data-de-data-tip="Nächste Ebenengruppe.">›</button>
+    </div>
+    <div class="line choice only-structure" id="ctl-structure">
+      <h2><span class="srOnly" data-de="Vorgabe">Preset</span></h2>
+      <select id="s-preset" aria-label="Preset" data-de-aria-label="Vorgabe"></select>
+      <button class="button" id="s-reset" type="button" aria-label="Restore preset" data-de-aria-label="Vorgabe wiederherstellen">↺</button>
     </div>
     <div class="e-header">
       <button type="button" class="button" id="e-back" aria-label="Previous unit" data-de-aria-label="Vorige Einheit">‹</button>
@@ -105,62 +132,76 @@
       <button type="button" class="button" id="e-free" data-de="Freie App">Full app</button>
     </div>
     <div class="right">
-      <div class="chips only-group">
-        <label class="chip check"><input type="checkbox" id="opt-elements"><span data-de="Elemente">Elements</span></label>
-        <label class="chip check"><input type="checkbox" id="opt-object"><span data-de="Objekt">Object</span></label>
-        <label class="chip check"><input type="checkbox" id="opt-au"><span data-de="Asym. Einheit">Asym. unit</span></label>
-      </div>
-      <div class="chips only-structure">
-        <label class="chip check"><input type="checkbox" id="s-elements"><span data-de="Elemente">Elements</span></label>
-        <label class="chip check"><input type="checkbox" id="s-cell"><span data-de="Zelle">Cell</span></label>
-        <label class="chip check"><input type="checkbox" id="s-au"><span data-de="Asym. Einheit">Asym. unit</span></label>
-        <label class="chip check"><input type="checkbox" id="s-bonds"><span data-de="Bindungen">Bonds</span></label>
-      </div>
-      <div class="chips only-design">
-        <label class="chip check"><input type="checkbox" id="e-elements"><span data-de="Elemente">Elements</span></label>
-        <label class="chip check"><input type="checkbox" id="e-au"><span data-de="Asym. Einheit">Asym. unit</span></label>
-        <label class="chip check"><input type="checkbox" id="e-bonds"><span data-de="Bindungen">Bonds</span></label>
-      </div>
-      <details class="expand" id="m-display">
-        <summary data-de="Darstellung">Display</summary>
-        <div class="menu card">
-          <details class="sect" id="sec-view" open>
-            <summary><span data-de="Darstellung">Display</span><span class="sumhint" data-de="Farben, Muster, Füllen">Colours, pattern, filling</span></summary>
-            <div class="stack">
-              <label class="check"><input type="checkbox" id="v-colors"><span data-de="Nach Blickrichtung färben">Colour by viewing direction</span></label>
-              <label class="check"><input type="checkbox" id="v-pattern-el"><span data-de="Symmetrieelemente im Muster">Symmetry elements in the pattern</span></label>
-              <label class="check"><input type="checkbox" id="v-wallpaper"><span data-de="Muster als Tapete">Pattern as wallpaper</span></label>
-              <label class="check" id="row-fill"><input type="checkbox" id="opt-fill"><span><span data-de="Asymmetrische Einheit füllen">Fill the asymmetric unit</span><span class="why"></span></span></label>
-              <label class="check only-group"><input type="checkbox" id="opt-cells"><span data-de="2 × 2 Zellen">2 × 2 cells</span></label>
-              <div class="seg seg-text only-group" id="seg-form" role="group" aria-label="Shape of the object" data-de-aria-label="Form des Objekts">
-                <button type="button" data-form="flag" aria-pressed="true" data-de="Fähnchen">Flag</button>
-                <button type="button" data-form="comma" aria-pressed="false" data-de="Kreis mit Komma">Circle with comma</button>
-              </div>
-              <label class="check only-group" id="row-orbit"><input type="checkbox" id="opt-orbit"><span><span data-de="Bilder rund um die Zelle">Images around the cell</span><span class="why"></span></span></label>
+      <div class="chips">
+        <div class="split">
+          <label class="chip check only-group"><input type="checkbox" id="opt-elements"><span data-de="Elemente">Elements</span></label>
+          <label class="chip check only-structure"><input type="checkbox" id="s-elements"><span data-de="Elemente">Elements</span></label>
+          <label class="chip check only-design"><input type="checkbox" id="e-elements"><span data-de="Elemente">Elements</span></label>
+          <details class="expand options" id="m-elements">
+            <summary aria-label="Options: elements" data-de-aria-label="Optionen: Elemente"></summary>
+            <div class="menu card">
+              <details class="sect" id="sec-elements" open>
+                <summary><span data-de="Elemente">Elements</span><span class="sumhint" data-de="Farbe, Muster">Colour, pattern</span></summary>
+                <div class="stack">
+                  <label class="check"><input type="checkbox" id="v-colors"><span data-de="Nach Blickrichtung färben">Colour by viewing direction</span></label>
+                  <label class="check" id="row-pattern-el"><input type="checkbox" id="v-pattern-el"><span><span data-de="Symmetrieelemente im Muster">Symmetry elements in the pattern</span><span class="why"></span></span></label>
+                </div>
+              </details>
             </div>
           </details>
-          <details class="sect only-group" id="sec-object">
-            <summary><span data-de="Objekt">Object</span><span class="sumhint" data-de="Lage x, y, Grösse">Position x, y, size</span></summary>
-            <div class="stack">
-              <div class="range">
-                <label for="obj-x"><i>x</i></label><output id="obj-x-out"></output>
-                <input type="range" id="obj-x" min="0" max="1" step="0.001">
-              </div>
-              <div class="range">
-                <label for="obj-y"><i>y</i></label><output id="obj-y-out"></output>
-                <input type="range" id="obj-y" min="0" max="1" step="0.001">
-              </div>
-              <div class="range">
-                <label for="obj-size" data-de="Grösse">Size</label><output id="obj-size-out"></output>
-                <input type="range" id="obj-size" min="0.5" max="3" step="0.05">
-              </div>
-              <p class="hintline" id="obj-why"></p>
-              <button class="resetbtn" id="reset-object" type="button" data-de="Objekt zurücksetzen">Reset object</button>
-            </div>
-          </details>
-          <button class="resetbtn" id="reset-all" type="button" data-de="Alle Einstellungen zurücksetzen">Reset all settings</button>
         </div>
-      </details>
+        <label class="chip check only-structure"><input type="checkbox" id="s-cell"><span data-de="Zelle">Cell</span></label>
+        <div class="split only-group">
+          <label class="chip check"><input type="checkbox" id="opt-object"><span data-de="Objekt">Object</span></label>
+          <details class="expand options" id="m-object">
+            <summary aria-label="Options: object" data-de-aria-label="Optionen: Objekt"></summary>
+            <div class="menu card">
+              <details class="sect" id="sec-object" open>
+                <summary><span data-de="Objekt">Object</span><span class="sumhint" data-de="Form, Lage, Grösse">Shape, position, size</span></summary>
+                <div class="stack">
+                  <div class="seg seg-text" id="seg-form" role="group" aria-label="Shape of the object" data-de-aria-label="Form des Objekts">
+                    <button type="button" data-form="flag" aria-pressed="true" data-de="Fähnchen">Flag</button>
+                    <button type="button" data-form="comma" aria-pressed="false" data-de="Kreis mit Komma">Circle with comma</button>
+                  </div>
+                  <div class="range">
+                    <label for="obj-x"><i>x</i></label><output id="obj-x-out"></output>
+                    <input type="range" id="obj-x" min="0" max="1" step="0.001">
+                  </div>
+                  <div class="range">
+                    <label for="obj-y"><i>y</i></label><output id="obj-y-out"></output>
+                    <input type="range" id="obj-y" min="0" max="1" step="0.001">
+                  </div>
+                  <div class="range">
+                    <label for="obj-size" data-de="Grösse">Size</label><output id="obj-size-out"></output>
+                    <input type="range" id="obj-size" min="0.5" max="3" step="0.05">
+                  </div>
+                  <label class="check" id="row-orbit"><input type="checkbox" id="opt-orbit"><span><span data-de="Bilder rund um die Zelle">Images around the cell</span><span class="why"></span></span></label>
+                  <p class="hintline" id="obj-why"></p>
+                  <button class="resetbtn" id="reset-object" type="button" data-de="Objekt zurücksetzen">Reset object</button>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <div class="split">
+          <label class="chip check only-group"><input type="checkbox" id="opt-au"><span data-de="Asym. Einheit">Asym. unit</span></label>
+          <label class="chip check only-structure"><input type="checkbox" id="s-au"><span data-de="Asym. Einheit">Asym. unit</span></label>
+          <label class="chip check only-design"><input type="checkbox" id="e-au"><span data-de="Asym. Einheit">Asym. unit</span></label>
+          <details class="expand options" id="m-au">
+            <summary aria-label="Options: asymmetric unit" data-de-aria-label="Optionen: asymmetrische Einheit"></summary>
+            <div class="menu card">
+              <details class="sect" id="sec-au" open>
+                <summary><span data-de="Asym. Einheit">Asym. unit</span><span class="sumhint" data-de="Füllen">Filling</span></summary>
+                <div class="stack">
+                  <label class="check" id="row-fill"><input type="checkbox" id="opt-fill"><span><span data-de="Asymmetrische Einheit füllen">Fill the asymmetric unit</span><span class="why"></span></span></label>
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <label class="chip check only-structure"><input type="checkbox" id="s-bonds"><span data-de="Bindungen">Bonds</span></label>
+        <label class="chip check only-design"><input type="checkbox" id="e-bonds"><span data-de="Bindungen">Bonds</span></label>
+      </div>
       <details class="expand only-group" id="m-lattice">
         <summary data-de="Gitter">Lattice</summary>
         <div class="menu card">
@@ -181,24 +222,20 @@
           </details>
         </div>
       </details>
-      <button type="button" class="button" id="fullscreen-on" aria-label="Full screen: drawings only" data-de-aria-label="Vollbild: nur die Zeichnungen" data-de="Vollbild">Full screen</button>
+      <span class="resetSlot" id="reset-slot"><button type="button" class="button" id="reset-all" data-de="Zurücksetzen">Reset</button></span>
+      <button type="button" class="button only-construction" id="motif-button" aria-expanded="false" data-de="Motiv ▾">Motif ▾</button>
+      <details class="expand" id="m-share">
+        <summary aria-label="Share" data-de-aria-label="Teilen"><span class="wide" data-de="Teilen">Share</span><svg class="narrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1"/></svg></summary>
+        <div class="menu card free stack">
+          <button class="button" id="copy-link" type="button" data-de="Link kopieren">Copy link</button>
+          <div class="tools export"><button type="button" class="export-button button" id="export-a" data-de="Zeichnung als Bild">Drawing as image</button></div>
+          <div class="tools export"><button type="button" class="export-button button" id="export-b" data-de="Muster als Bild">Pattern as image</button></div>
+        </div>
+      </details>
+      <button type="button" class="button" id="fullscreen-on" aria-label="Full screen: drawings only" data-de-aria-label="Vollbild: nur die Zeichnungen"><span class="wide" data-de="Vollbild">Full screen</span><span class="narrow" aria-hidden="true">⛶</span></button>
     </div>
   </div>
 
-  <button type="button" class="button back" id="fullscreen-off" data-de="‹ Zurück">‹ Back</button>
-  <div class="line choice only-group" id="ctl-group">
-    <h2 data-de="Gruppe">Group</h2>
-    <div id="picker" role="group" aria-label="Choose plane group" data-de-aria-label="Ebenengruppe wählen"></div>
-  </div>
-  <div class="line choice only-design" id="ctl-design">
-    <h2 data-de="Gruppe">Group</h2>
-    <div id="e-picker" role="group" aria-label="Choose the plane group of the design" data-de-aria-label="Ebenengruppe des Entwurfs wählen"></div>
-  </div>
-  <div class="line choice only-structure" id="ctl-structure">
-    <h2 data-de="Vorgabe">Preset</h2>
-    <select id="s-preset" aria-label="Preset" data-de-aria-label="Vorgabe"></select>
-    <button class="button" id="s-reset" type="button" data-de="Vorgabe wiederherstellen">Restore preset</button>
-  </div>
   </div>
 
   <div class="workspace">
@@ -207,8 +244,9 @@
         <div class="figswitch" role="group" aria-label="View" data-de-aria-label="Ansicht"><button type="button" data-fig="a" aria-pressed="true"><span class="only-group" data-de="Symmetriegerüst">Symmetry diagram</span><span class="only-structure" data-de="Struktur">Structure</span><span class="only-design" data-de="Entwurf">Design</span></button><button type="button" data-fig="b" aria-pressed="false" data-de="Muster">Pattern</button></div>
         <figure class="panel card p-a" style="padding:0">
           <div class="panel-head">
-            <span class="t"><span class="only-group" data-de="Symmetriegerüst">Symmetry diagram</span><span class="only-structure" data-de="Struktur">Structure</span><span class="only-design" data-de="Entwurf">Design</span><small id="sub-a"></small></span>
+            <span class="t"><span class="only-group" data-de="Symmetrie&shy;gerüst">Symmetry diagram</span><span class="only-structure" data-de="Struktur">Structure</span><span class="only-design" data-de="Entwurf">Design</span><small id="sub-a"></small></span>
             <div class="headerButtons">
+              <label class="chip check headChip only-group"><input type="checkbox" id="opt-cells" aria-label="2 × 2 cells" data-de-aria-label="2 × 2 Zellen"><span>2 × 2<span class="only-menu" data-de=" Zellen"> cells</span></span></label>
               <details class="expand only-group" id="m-explanation">
                 <summary data-de="Erklärung">Explanation</summary>
                 <div class="menu card free explainChoice" role="group" aria-label="Explanation" data-de-aria-label="Erklärung">
@@ -232,7 +270,9 @@
         <figure class="panel card p-b" style="padding:0">
           <div class="panel-head">
             <span class="t"><span data-de="Muster">Pattern</span><small data-de="Ausschnitt">Detail</small></span>
-            <div class="headerButtons"><button type="button" class="button sym large" data-large="b" aria-pressed="false" aria-label="Show the pattern only" data-de-aria-label="Muster allein zeigen" data-tip="Show the pattern only; again for both." data-de-data-tip="Nur das Muster zeigen; nochmals für beide.">⤢</button></div>
+            <div class="headerButtons">
+              <label class="chip check headChip"><input type="checkbox" id="v-wallpaper"><span data-de="Tapete">Wallpaper</span></label>
+              <button type="button" class="button sym large" data-large="b" aria-pressed="false" aria-label="Show the pattern only" data-de-aria-label="Muster allein zeigen" data-tip="Show the pattern only; again for both." data-de-data-tip="Nur das Muster zeigen; nochmals für beide.">⤢</button></div>
           </div>
           <svg class="image" id="image-b" viewBox="0 0 520 520" role="img" aria-label="Pattern of the plane group" data-de-aria-label="Muster der Ebenengruppe"></svg>
           <div class="tools zoomtools" role="group" aria-label="Zoom of the pattern" data-de-aria-label="Zoom des Musters"><button type="button" class="sym" id="zoom-b-out" aria-label="Zoom out" data-de-aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5"/></svg></button><output class="zoomValue" id="zoom-b-value">100 %</output><button type="button" class="sym" id="zoom-b-in" aria-label="Zoom in" data-de-aria-label="Vergrössern"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg></button><button type="button" class="sym" id="zoom-b-fit" aria-label="Initial size" data-de-aria-label="Startgrösse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>

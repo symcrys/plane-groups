@@ -1,6 +1,7 @@
 // Frame of the user interface: menus (details.ausklapp), show one drawing alone, full screen. Without domain logic.
 
-import { elements, button } from 'crystallography-shared/js/page.ts';
+import { $, element, elements, button } from 'crystallography-shared/js/page.ts';
+import { t } from 'crystallography-shared/js/language.ts';
 
 const menus = (): HTMLDetailsElement[] => (elements('details.expand') as HTMLDetailsElement[]);
 
@@ -49,23 +50,30 @@ export function setUpFrame(redraw: () => void) {
   }
 
   // Phone: for the sheets that act on the drawing, the drawing moves up and stays visible next to the sheet
-  for (const m of elements('#m-practise, #m-display, #m-lattice')) {
+  for (const m of elements('#m-practise, #m-elements, #m-object, #m-au, #m-lattice')) {
     m.addEventListener('toggle', () => {
       if ((m as HTMLDetailsElement).open && matchMedia('(max-width: 719px), (max-height: 500px)').matches) document.querySelector('.figs')?.scrollIntoView({ block: 'start' });
     });
   }
 
-  // If the choice of the group is a strip to swipe (phone), the chosen group stays in view
-  for (const strip of elements('#picker, #e-picker')) {
-    const show = () => {
-      const k = (strip.querySelector('[aria-pressed="true"]') as HTMLElement | null);
-      if (!k || strip.scrollWidth <= strip.clientWidth) return;
-      const links = k.getBoundingClientRect().left - strip.getBoundingClientRect().left;
-      if (links < 0 || links + k.offsetWidth > strip.clientWidth - 24) strip.scrollLeft += links - (strip.clientWidth - k.offsetWidth) / 2;
-    };
-    new MutationObserver(show).observe(strip, { subtree: true, childList: true, attributeFilter: ['aria-pressed'] });
-    new ResizeObserver(show).observe(strip);
-  }
+  setUpGroupMenus();
+  setUpPhonePlacement();
+
+  // Full screen, modes with a basis: basis and lattice as a panel over the drawings
+  // the panel lies between the toolbar and the tools below the drawings, both of which stay usable
+  const placeMotifPanel = () => {
+    const root = document.documentElement.style;
+    root.setProperty('--bar-bottom', `${element('.line.modes', HTMLElement).getBoundingClientRect().bottom}px`);
+    const tools = element('.toolbar', HTMLElement).getBoundingClientRect();
+    root.setProperty('--tools-top', tools.height ? `${tools.top}px` : '100dvh');
+  };
+  const motifPanel = (an: boolean) => {
+    if (an) placeMotifPanel();
+    document.body.classList.toggle('motif-open', an);
+    button('motif-button').setAttribute('aria-expanded', String(an));
+  };
+  window.addEventListener('resize', () => { if (document.body.classList.contains('motif-open')) placeMotifPanel(); });
+  button('motif-button').addEventListener('click', () => motifPanel(!document.body.classList.contains('motif-open')));
 
   const largeButtons = elements('[data-large]');
   const large = (panel: string | null) => {
@@ -79,6 +87,7 @@ export function setUpFrame(redraw: () => void) {
 
   const fullscreen = (an: boolean) => {
     close_(null, true);
+    motifPanel(false);
     document.body.classList.toggle('fullscreen', an);
     redraw();
     button(an ? 'fullscreen-off' : 'fullscreen-on').focus();
@@ -92,6 +101,119 @@ export function setUpFrame(redraw: () => void) {
     if (header_.classList.contains('opened')) { mainMenu(false); button('menu-button').focus(); return; }
     const opened = menus().find((m) => m.open);
     if (opened) { opened.open = false; (opened.querySelector('summary') as HTMLElement | null)?.focus(); return; }
+    if (document.body.classList.contains('motif-open')) { motifPanel(false); button('motif-button').focus(); return; }
     if (document.body.classList.contains('fullscreen')) fullscreen(false);
   });
+}
+
+/**
+ * Choice of the plane group as a menu: its button shows the chosen symbol, a choice closes it, ‹ and › step to the
+ * neighbouring group. The buttons in the menu are built and marked by the app (aria-pressed).
+ */
+function setUpGroupMenus() {
+  for (const id of ['picker', 'e-picker']) {
+    const list = $(id);
+    const menu = (list.closest('details') as HTMLDetailsElement);
+    const summary = (menu.querySelector('summary') as HTMLElement);
+    const symbol = (summary.querySelector('.symbol') as HTMLElement);
+    const show = () => {
+      const chosen = list.querySelector('[aria-pressed="true"]');
+      if (!chosen || symbol.innerHTML === chosen.innerHTML) return;
+      symbol.innerHTML = chosen.innerHTML;
+      summary.setAttribute('aria-label', `${t('Ebenengruppe', 'Plane group')} ${chosen.textContent}`);
+    };
+    new MutationObserver(show).observe(list, { subtree: true, childList: true, attributeFilter: ['aria-pressed'] });
+    show();
+    list.addEventListener('click', (e) => {
+      if (!(e.target as Element).closest('.pgb')) return;
+      const inside = menu.contains(document.activeElement);
+      menu.open = false;
+      if (inside) summary.focus();
+    });
+  }
+  for (const step of elements('button[data-step]')) {
+    step.addEventListener('click', () => {
+      const all = [...$(step.dataset.picker ?? '').querySelectorAll<HTMLButtonElement>('.pgb')];
+      let i = all.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+      for (let n = 0; n < all.length; n++) {
+        i = (i + Number(step.dataset.step) + all.length) % all.length;
+        if (!all[i].disabled) { all[i].click(); return; }
+      }
+    });
+  }
+}
+
+/**
+ * Phone: the modes are a menu in the header, “Reset” lies in the main menu and “2 × 2” in the options of the elements.
+ * In a unit “Reset” lies in the header as well: the toolbar is full there.
+ */
+function setUpPhonePlacement() {
+  const phone = matchMedia('(max-width: 719px)');
+  const slot = $('mode-slot');
+  const menu = element('#m-mode', HTMLDetailsElement);
+  const tabs = element('#mode-slot .tabs', HTMLElement);
+  const reset = button('reset-all');
+  const headtools = element('.headtools', HTMLElement);
+  const cells = (element('#opt-cells', HTMLInputElement).closest('label') as HTMLLabelElement);
+  const cellsHome = (cells.parentElement as HTMLElement);
+  const cellsNext = cells.nextSibling;
+  const placeReset = () => {
+    const target = phone.matches || document.body.classList.contains('in-unit') ? headtools : $('reset-slot');
+    if (reset.parentElement !== target) target.append(reset);
+  };
+  new MutationObserver(placeReset).observe(document.body, { attributeFilter: ['class'] });
+  const summary = (menu.querySelector('summary') as HTMLElement);
+  const show = () => { summary.textContent = tabs.querySelector('[aria-selected="true"]')?.textContent ?? ''; };
+  new MutationObserver(show).observe(tabs, { subtree: true, childList: true, attributeFilter: ['aria-selected'] });
+  // a tap or Enter closes the menu; the arrow keys (a scripted click, modeTabs) leave it open and keep the focus
+  tabs.addEventListener('click', (e) => {
+    if (!e.isTrusted || !menu.open) return;
+    const inside = menu.contains(document.activeElement);
+    menu.open = false;
+    if (inside) summary.focus();
+  });
+  const place = () => {
+    if (phone.matches) (menu.querySelector('.menu') as HTMLElement).append(tabs);
+    else slot.append(tabs);
+    menu.hidden = !phone.matches;
+    menu.open = false;
+    placeReset();
+    // next to the drawing there is no room for it on the phone
+    if (phone.matches) element('#sec-elements .stack', HTMLElement).append(cells);
+    else cellsHome.insertBefore(cells, cellsNext);
+    cells.classList.toggle('chip', !phone.matches);
+    cells.classList.toggle('headChip', !phone.matches);
+    show();
+  };
+  phone.addEventListener('change', place);
+  place();
+}
+
+/** A button that acts only on the second tap: the first turns its label into the question. */
+export function confirmTwice(control: HTMLButtonElement, question: () => string, act: () => void) {
+  let label = '', timer = 0;
+  const disarm = () => {
+    if (!timer) return;
+    clearTimeout(timer); timer = 0;
+    control.classList.remove('armed'); control.textContent = label;
+  };
+  let armedAt = 0;
+  control.setAttribute('aria-live', 'polite');
+  control.addEventListener('click', (e) => {
+    if (timer) {
+      // the second click of a double click is no answer
+      if (e.detail > 1 || e.timeStamp - armedAt < 500) return;
+      disarm(); act(); return;
+    }
+    label = control.textContent ?? '';
+    armedAt = e.timeStamp;
+    control.classList.add('armed'); control.textContent = question();
+    timer = window.setTimeout(disarm, 4000);
+  });
+  control.addEventListener('keydown', (e) => {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); // a held key is one press
+    if (e.key === 'Escape' && timer) { e.stopPropagation(); disarm(); }
+  });
+  document.addEventListener('pointerdown', (e) => { if (!control.contains((e.target as Node))) disarm(); });
+  control.addEventListener('blur', disarm);
 }
