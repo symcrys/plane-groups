@@ -15,7 +15,7 @@ Part of a family of learning apps with a shared basis: [crystallography-common](
 
 ## Features
 
-Three modes with one question each: understand (“Plane groups”), analyse (“Lattice and basis”), create (“Design a pattern”). The settings are on the left; on the right the symmetry diagram or the structure and the pattern, with the data below them.
+Three modes with one question each: understand (“Plane groups”), analyse (“Lattice and basis”), create (“Design a pattern”). The settings are on the left; on the right the symmetry diagram or the structure and the pattern, with the key data below them.
 
 ### Plane groups
 
@@ -27,14 +27,14 @@ Three modes with one question each: understand (“Plane groups”), analyse (�
 Choice of the 17 plane groups by crystal system.
 
 - **Symmetry diagram:** unit cell (optionally 2 × 2 cells) with all symmetry elements and the symbols of the International Tables for Crystallography, Vol. A. This includes the glide lines that the symbol does not name (e.g. in c2mm and p4mm). Optionally coloured by viewing direction.
-- **Object in general position** (flag, or circle with comma as in ITA) with all its images, draggable. Near a rotation point or a mirror line it snaps in. The data then name the Wyckoff position, site symmetry and multiplicity.
-- **Images around the cell**, optionally as in the general-position diagrams of ITA: also the images in the margin around the cell, so that the groups around corners and edges are complete.
-- **Asymmetric unit** can be shown. Its conditions in the data (e.g. “0 ≤ x ≤ ½”) can be tapped one by one: the symmetry diagram shades where the chosen conditions hold and highlights their boundary lines; all of them together give the asymmetric unit.
+- **Object in general position** (flag, or circle with comma as in ITA) with all its images, draggable. Near a rotation point or a mirror line it snaps in. The key data then name the Wyckoff position, site symmetry and multiplicity.
+- **Images around the cell**, optionally as in the general-position diagrams of ITA: also the images in the margin around the cell, so that the clusters of images around corners and edges are complete.
+- **Asymmetric unit** can be shown. Its conditions in the key data (e.g. “0 ≤ x ≤ ½”) can be tapped one by one: the symmetry diagram shades where the chosen conditions hold and highlights their boundary lines; all of them together give the asymmetric unit.
 - **Pattern:** part of the infinite pattern with a highlighted unit cell.
-- **Data like an ITA page:** symbols, crystal system, Bravais lattice, point group (with a link into the app “Stereographic Projection”: there the pedion with a face pattern, viewed perpendicular to the face; the pattern shows exactly this point group), origin, asymmetric unit, symmetry operations, Wyckoff positions. Each Wyckoff position can be approached directly with “set”.
+- **Key data like an ITA page:** symbols, crystal system, Bravais lattice, point group (with a link into the app “Stereographic Projection”: there the pedion with a face pattern, viewed perpendicular to the face; the pattern shows exactly this point group), origin, asymmetric unit, symmetry operations, Wyckoff positions. Each Wyckoff position can be approached directly with “set”.
 - **Lattice parameters** free within the crystal system: *b*/*a* (oblique, rectangular), γ (oblique).
 - **Explanations above the symmetry diagram** (chosen in the header of panel A, only one at a time; bar below the drawing):
-  - **Step by step:** the object is mapped by each symmetry operation in turn, in the order of the list in ITA (for centred groups with (½, ½)+ as 1′, 2′, …), finally by the lattice translations. The images first lie where the coordinates of the list point, also outside the cell; the path shows how the operation acts. If an image falls on an earlier one (special position), the explanation names the number of different places so far; at the end the multiplicity of the Wyckoff position remains. The row of the current operation is marked in the data.
+  - **Step by step:** the object is mapped by each symmetry operation in turn, in the order of the list in ITA (for centred groups with (½, ½)+ as 1′, 2′, …), finally by the lattice translations. The images first lie where the coordinates of the list point, also outside the cell; the path shows how the operation acts. If an image falls on an earlier one (special position), the explanation names the number of different places so far; at the end the multiplicity of the Wyckoff position remains. The row of the current operation is marked in the key data.
   - **Build from generators:** the symmetry elements appear step by step. First come the generators of ITA (“Generators selected”), then what follows from their combinations with the lattice translations. New elements are highlighted.
   - **“Origin of the elements”:** choosing an element shows from which two operations it follows (*C* = *A* ∘ *B*). The flag runs through the steps and the matching rule is named (e.g. “Reflection + translation oblique to the mirror line = glide reflection”), together with the derivation from the generators. If the element is only a lattice copy of another one (e.g. the rotation points at the corners of the cell), the explanation shows the original and the shift instead.
 
@@ -47,7 +47,7 @@ Choice of the 17 plane groups by crystal system.
 
 A structure made of a lattice (*b*/*a*, γ free) and a basis of motifs with their own symmetry (atom; without symmetry of their own flag, leaf, drop, tendril; rotational symmetry only pinwheels 2, 3, 4, 6; with mirror symmetry isosceles triangle m, brick and elongated island 2mm, equilateral triangle 3m, square 4mm, hexagon 6mm), chosen in rows by their own symmetry, in four colours (kinds of atom). Motifs can be placed, dragged (snapping to twelfths of the cell), rotated, mirrored (flag, ornaments and pinwheels), resized and removed; “Undo” takes back changes to the motifs, “Delete all motifs” empties the basis. Tools and actions are symbols above the structure, snapping and zoom next to them.
 
-- **Determining the symmetry:** the app determines the plane group in the standard setting of ITA with conventional cell (*a*′, *b*′) and origin, and shows the symmetry elements and the asymmetric unit above it. The data name the position, Wyckoff position and site symmetry of each motif and, after a change, how the group has changed. A button opens the group in the mode “Plane groups”.
+- **Determining the symmetry:** the app determines the plane group in the standard setting of ITA with conventional cell (*a*′, *b*′) and origin, and shows the symmetry elements and the asymmetric unit on top of it. The key data name the position, Wyckoff position and site symmetry of each motif and, after a change, how the group has changed. A button opens the group in the mode “Plane groups”.
 - **Presets:** the five Bravais lattices; a triangle example in three stages (pm → cm → p2mg); 2D materials in top view (graphene, h-BN, MoS₂ 1H, kagome, Lieb lattice); the Archimedean tilings 4.8.8, 3.4.6.4, 3.3.4.3.4 and 3.3.3.3.6 (chiral); brickwork and paving of 2 : 1 bricks (stack bond, running bond, offset by a third, herringbone and basketweave); artificial spin ice (square, kagome, pinwheel). Bonds between nearest neighbours optional.
 
 ### Design a pattern
@@ -57,16 +57,16 @@ A structure made of a lattice (*b*/*a*, γ free) and a basis of motifs with thei
 <tr><td>Drawing in <i>p</i>4<i>gm</i></td><td>the same pattern as wallpaper</td><td>Tendrils and drops in <i>p</i>6</td></tr>
 </table>
 
-Design a pattern of your own in a given plane group. You choose the group (buttons per crystal system); group and cell stay fixed, the app does not determine the symmetry. Motifs as in “Lattice and basis” (same choice, colours, size, rotating, mirroring, snapping to rotation points and mirror lines) appear at once with all their images under the group; dragging, rotating and removing an image act on the motif (the representative of its orbit). Identical images appear once, different ones all remain: a motif without the site symmetry of its position shows several images on top of each other there. The data are listed as for an atom list: per motif Wyckoff position, site symmetry, number of images (and of the superimposed ones). The lattice follows the crystal system of the group. From “Lattice and basis”, “Continue in “Design a pattern”” carries over with the determined group (converted to the conventional cell and origin of ITA if necessary). At most 48 motifs, each representative counted with the multiplicity of the general position. **Drawing:** drag with the tool “Draw” in panel A: every stroke appears with all operations of the group, in panel A and in the pattern, in the colour of the chosen kind of atom (mirror images in the same one). “Erase” removes the parts passed over, on the original and on all copies at once, and a stroke keeps its colour; “Undo” takes back strokes, erasing and changes to the motifs, “Delete all strokes” removes all strokes, “Delete all motifs” all motifs. Strokes and motifs can be combined; the tools “Select and drag”, “Add”, Draw and Erase exclude each other. The strokes stay saved in the browser (also when the group is changed) but are not part of the link address.
+Design a pattern of your own in a given plane group. You choose the group (buttons per crystal system); group and cell stay fixed, the app does not determine the symmetry. Motifs as in “Lattice and basis” (same choice, colours, size, rotating, mirroring, snapping to rotation points and mirror lines) appear at once with all their images under the group; dragging, rotating and removing an image act on the motif (the representative of its orbit). Identical images appear once, different ones all remain: a motif without the site symmetry of its position shows several images on top of each other there. The key data are listed as for an atom list: per motif Wyckoff position, site symmetry, number of images (and of the superimposed ones). The lattice follows the crystal system of the group. From “Lattice and basis”, “Continue in “Design a pattern”” carries over with the determined group (converted to the conventional cell and origin of ITA if necessary). At most 48 motifs, each representative counted with the multiplicity of the general position. **Drawing:** drag with the tool “Draw” in panel A: every stroke appears with all operations of the group, in panel A and in the pattern, in the colour of the chosen kind of atom (mirror images in the same one). “Erase” removes the parts passed over, on the original and on all copies at once, and a stroke keeps its colour; “Undo” takes back strokes, erasing and changes to the motifs, “Delete all strokes” removes all strokes, “Delete all motifs” all motifs. Strokes and motifs can be combined; the tools “Select and drag”, “Add”, Draw and Erase exclude each other. The strokes stay saved in the browser (also when the group is changed) but are not part of the link address.
 
 ### In all modes
 
 - **Pattern as wallpaper:** the pattern without cell and elements; free zoom. Ornaments (leaf, drop, tendril) exist as motifs in “Design a pattern” and “Lattice and basis”.
 - **“Display” in all modes:** colour by viewing direction, symmetry elements in the pattern, pattern as wallpaper (in “Plane groups” in one colour, in “Lattice and basis” in the colours of the motifs), fill the asymmetric unit (in “Lattice and basis” that of the determined group, not possible without motifs).
-- **Zoom and pan** (#162, in all modes): both panels with the mouse wheel, two fingers or −, + and fit in the panel header (on the phone two fingers only). Panel A up to 8 times, without a centre of its own around the object or the chosen motif; the view is moved with space + drag, two fingers, dragging on empty space with “Select and drag”, and the arrow keys (panel A in focus). During an explanation the zoom of panel A is suspended.
-- **Data** with Schoenflies symbol and Conway signature.
+- **Zoom and pan** (#162, in all modes): both panels with the mouse wheel, two fingers or −, + and fit in the panel header (on the phone two fingers only). Panel A up to 8 times, centred on the object or the chosen motif unless the view has been moved; the view is moved with space + drag, two fingers, dragging on empty space with “Select and drag”, and the arrow keys (panel A in focus). During an explanation the zoom of panel A is suspended.
+- **Key data** with Schoenflies symbol and Conway signature.
 - **Copy and save** per panel: image to the clipboard, as SVG or PNG.
-- **Help:** first steps per mode on the first visit, experiments for guessing and trying out, tooltips and ⓘ explanations; “?” leads to the [help page](https://manganite.github.io/plane-groups/help.html), a guide to using the app (overview, concepts of use, per mode sidebar, panels and data with numbered pictures, instructions, experiments, typical questions, link, storage and devices); every ⓘ points to the matching place.
+- **Help:** first steps per mode on the first visit, experiments for guessing and trying out, tooltips and ⓘ explanations; “?” leads to the [help page](https://manganite.github.io/plane-groups/help.html), a guide to using the app (overview, concepts of use, per mode sidebar, panels and key data with numbered pictures, instructions, experiments, typical questions, link, storage and devices); every ⓘ points to the matching place.
 
 ### Notes, quiz and help
 
@@ -75,7 +75,7 @@ Design a pattern of your own in a given plane group. You choose the group (butto
 <tr><td>Notes for reference, with learning goals per chapter</td><td>Quiz in three levels</td><td>Help page: guide to using the app</td></tr>
 </table>
 
-- **[Notes](https://manganite.github.io/plane-groups/notes.html)** in nine chapters: lattice, unit cell and basis; symmetry of the lattice; lattice and motif; glide reflection and combination; the 17 plane groups; point positions; wallpapers, ornaments and art; determining plane groups; the Conway signature (in depth). The figures are drawn by the code of the app, each with a link into the app; in-depth parts are marked. Also as a [PDF](https://manganite.github.io/plane-groups/notes.pdf) and attached to every release.
+- **[Notes](https://manganite.github.io/plane-groups/notes.html)** in nine chapters: lattice, unit cell and basis; symmetry of the lattice; lattice and motif; glide reflection and composition; the 17 plane groups; positions; wallpapers, ornaments and art; determining plane groups; the Conway signature (in depth). The figures are drawn by the code of the app, each with a link into the app; in-depth parts are marked. Also as a [PDF](https://manganite.github.io/plane-groups/notes.pdf) and attached to every release.
 - **[Quiz](https://manganite.github.io/plane-groups/quiz.html)** on all chapters in three levels (1 basics, 2 application, 3 in depth; level 3 means more material, not necessarily harder questions): hand-written questions and question generators, pictures from the code of the app, immediate feedback with a link into the notes and into the matching view of the app. By default only questions whose subject matter has been reviewed appear; “Also show unreviewed questions” (or `quiz.html?draft`) adds the drafts. Progress stays in the browser only.
 
 ## Use
@@ -123,7 +123,8 @@ The state is readable in the address, e.g. `#m=group&g=p4gm&x=0.12&y=0.31`. Only
 
 | Key | Meaning | Values (start value bold) |
 |---|---|---|
-| `m` | mode | **`group`** (plane groups), `structure` (lattice and basis, keys below) |
+| `m` | mode | **`group`** (plane groups), `structure` (lattice and basis) or `design` (design a pattern), keys below |
+| `u` | unit | `1`–`18`; **none** |
 | `g` | plane group | symbol as in ITA, e.g. `p4gm`, `p31m`; **`p2mg`** |
 | `x`, `y` | position of the object in fractional coordinates | number or fraction (e.g. `1/3`; special positions are written as fractions), **`0.12`**, **`0.31`** |
 | `el` | symmetry elements | `0`, **`1`** |
@@ -145,7 +146,7 @@ The state is readable in the address, e.g. `#m=group&g=p4gm&x=0.12&y=0.31`. Only
 | `derivation` | “Origin of the elements” | **`0`**, `1` |
 | `aup` | tapped conditions of the asymmetric unit | numbers from `0` in the order of the ITA page, e.g. `0,2`; **empty** |
 | `explain` | explained element (only with `derivation=1`) | e.g. `4;1/2,1/2` (4-fold rotation point at ½, ½), `m;1/4,0;0,1` (mirror line through ¼, 0 in direction [01]), `g;…` (glide line) |
-| `ba` | *b*/*a* (oblique and rectangular only) | 0.5–2; **1.25** or **1.35** |
+| `ba` | *b*/*a* (oblique and rectangular only) | 0.5–2; **1.25** (oblique) or **1.35** (rectangular) |
 | `gamma` | γ in degrees (oblique only) | 60–150; **105** |
 
 In the mode “Lattice and basis” (`m=structure`):
@@ -154,7 +155,7 @@ In the mode “Lattice and basis” (`m=structure`):
 |---|---|---|
 | `p` | preset the structure starts from (target of “Reset”); always written by the app, `triangle1` if missing | identifier from `src/presets.ts`, e.g. `graphene`, `a33434`, `asi-pinwheel`; **`triangle1`** |
 | `ba`, `gamma` | lattice, if lattice or basis differ from the preset | 0.5–2 and 60–150 |
-| `basis` | basis, if changed: motifs separated by `;`, each `motif,color,x,y,angle[,size][,m][,f]`; `m`: mirrored (before the rotation, flag and pinwheels only; without `m` not mirrored); `f`: with joint (brick only; without `f` it fills its rectangle without gaps) | e.g. `atom,0,1/3,2/3,0;atom,1,2/3,1/3,0` (h-BN), `flag,0,1/5,3/10,30;flag,0,4/5,3/10,150,m` (*pm*); motifs as in `src/motifs.ts`, colour `0`–`3`, angle in degrees |
+| `basis` | basis, if changed: motifs separated by `;`, each `motif,color,x,y,angle[,size][,m][,f]`; `m`: mirrored (before the rotation, chiral motifs only: flag, ornaments, pinwheels; without `m` not mirrored); `f`: with joint (brick only; without `f` it fills its rectangle without gaps) | e.g. `atom,0,1/3,2/3,0;atom,1,2/3,1/3,0` (h-BN), `flag,0,1/5,3/10,30;flag,0,4/5,3/10,150,m` (*pm*); motifs as in `src/motifs.ts`, colour `0`–`3`, angle in degrees |
 | `sel` | symmetry elements | `0`, **`1`** |
 | `scell` | conventional cell | `0`, **`1`** |
 | `sau` | asymmetric unit | **`0`**, `1` |
@@ -180,7 +181,7 @@ In the mode “Design a pattern” (`m=design`; without a valid group `g` the em
 - Plane groups in the standard setting of ITA; determined groups (mode “Lattice and basis”) with conventional cell *a*′, *b*′ and origin.
 - Crystal systems of the plane: oblique, rectangular, square, hexagonal (German term “rechteckig” as in Hoffmann).
 - Decimal comma in German, decimal point in English and in the link address.
-- Choices of the app itself: range of the lattice sliders in all modes (*b*/*a* 0.5–2, γ 60–150°; it does not exclude a higher metric, e.g. *b* = *a* in the rectangular system, the group stays the chosen one); images of the object blue for the same handedness, orange as a mirror image; names of the operations in the point groups (reflections after the normal of the line, notes section 4.4).
+- Choices of the app itself: range of the lattice sliders in all modes (*b*/*a* 0.5–2, γ 60–150°; it does not exclude a higher metric, e.g. *b* = *a* in the rectangular system, the group stays the chosen one); images of the object blue for the same handedness, orange as a mirror image; names of the operations in the point groups (reflections named by the normal of the line, notes section 4.4).
 
 ## Development
 
@@ -188,19 +189,19 @@ In the mode “Design a pattern” (`m=design`; without a valid group `g` the em
 
 | File | Content |
 |---|---|
-| `index.html`, `src/main.ts` | interface and control of the app: state, controls, panels, data |
+| `index.html`, `src/main.ts` | interface and control of the app: state, controls, panels, key data |
 | `src/state.ts` | state and link address (interface, see above) |
 | `src/zoom.ts` | zooming and panning the panels (mouse wheel, two fingers, buttons, space, arrow keys) |
 | `src/plane-groups.ts` | the 17 plane groups after ITA Part 6: what symcrys does not have (number, names, crystal system, lattice, page, origin) |
-| `src/symmetry.ts` | plane groups as the app computes with them: operations and their combination, symmetry elements in the cell, positions; the crystallography behind it comes from symcrys (`src/core.ts`) |
+| `src/symmetry.ts` | plane groups as the app computes with them: operations and their composition, symmetry elements in the cell, positions; the crystallography behind it comes from symcrys (`src/core.ts`) |
 | `src/core.ts` | plane groups from the calculation core [symcrys](https://github.com/manganite/symcrys) (npm package, version in `package.json`) in the form of the app |
 | `src/asymmetric-unit.ts` | asymmetric unit: the region its conditions (from symcrys) allow |
 | `src/drawing.ts` | SVG drawings: symmetry diagram (panel A) and pattern (panel B), without DOM |
-| `src/text.ts`, `src/symbols.ts` | notation of the data as in ITA; Schoenflies symbols and Conway signatures |
+| `src/text.ts`, `src/symbols.ts` | notation of the key data as in ITA; Schoenflies symbols and Conway signatures |
 | `src/steps.ts`, `src/derivation.ts`, `src/derivation-text.ts` | “Step by step”, “Build from generators” and “Origin of the elements” |
 | `src/point-operations.ts` | operations of the plane point groups, named as in the notes |
-| `src/structure.ts`, `src/structure-ui.ts`, `src/determination.ts`, `src/motifs.ts`, `src/presets.ts` | mode “Lattice and basis”: panels and data, controls, determination of the plane group, motifs, presets |
-| `src/determine.ts` | key questions and flowchart after Sanderson (notes ch. 8), checked against the symmetry elements of all 17 groups |
+| `src/structure.ts`, `src/structure-ui.ts`, `src/determination.ts`, `src/motifs.ts`, `src/presets.ts` | mode “Lattice and basis”: panels and key data, controls, determination of the plane group, motifs, presets |
+| `src/determine.ts` | guiding questions and flow chart after Sanderson (notes ch. 8), checked against the symmetry elements of all 17 groups |
 | `src/references.ts` | links into the app “Stereographic Projection” (point group of a plane group) |
 | `src/help-texts.ts` | texts of the tooltips and ⓘ explanations, first steps and experiments |
 | `help.html`, `src/help-main.ts`, `src/help-data.ts`, `public/help/` | help page: first steps as instructions with pictures, experiments as a list (order of `EXPERIMENTS` also for the app); pictures with `npm run help-images` |
@@ -246,7 +247,7 @@ node tools/check-build.ts   # offline list covers the built app
 - Pictures of the help page: `npm run help-images`
 - Browser tests of the shared building blocks: `npm run test:browser`
 - Quiz for Moodle: `node tools/moodle-export.ts quiz.xml` (English; German with `--lang de`; with `--draft` also the unreviewed questions)
-- Checking the operation in the browser: `npm run build`, then `npm run check:browser` (clicking and dragging with the mouse, link, data, console; needs Playwright with Chromium). Also runs in CI.
+- Checking the operation in the browser: `npm run build`, then `npm run check:browser` (clicking and dragging with the mouse, link, key data, console; needs Playwright with Chromium). Also runs in CI.
 - Review and feedback on the quiz: in the shared question list of the app family (crystallography-common, `fragenliste/`). A question only becomes “reviewed” once its subject matter has been approved there.
 
 ### Versions and releases

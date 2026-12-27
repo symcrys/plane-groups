@@ -53,15 +53,15 @@ zoom buttons, subgrid) is outdated: for that, the app is what holds ([#4](https:
 - **Modes** with one question each: understand (“Plane groups”), analyse (“Lattice and basis”), create (“Design a
   pattern”). No training mode of its own for the task type from
   `docs/konzept-2d-app.md`, section 1a; “Lattice and basis” has to show its steps.
-  - **Diffraction** belongs in an app of its own (crystallography-common#73): no extinctions in the data here;
+  - **Diffraction** belongs in an app of its own (crystallography-common#73): no extinctions in the key data here;
     the notes name the “Reflection conditions” of ITA only as part of the description of the page, with a
     reference to diffraction.
   - **Determining** is not a mode of its own but notes and guided determination (#38). The Conway signature is
-    determined only in the notes (#85); it stays in the data.
+    determined only in the notes (#85); it stays in the key data.
   - **Symmetry breaking** only in “Lattice and basis”; the other modes change the lattice only within the
     crystal system.
   - **One lattice range for all modes** (`LATTICE_RANGE` in `src/state.ts`: *b*/*a* 0.5–2, γ 60–150°). In
-    “Plane groups” the group stays the chosen one even if the metric happens to be higher; the note in the section
+    “Plane groups” the group stays the chosen one even if the metric happens to be higher; the hint in the section
     “Lattice” says so.
   - **“Display” the same in all modes:** a card at the bottom of the sidebar, the same switches, fields and
     link keys (`COMMON_TOGGLES` in `src/state.ts`), plus snapping; switches that only “Plane groups” has
@@ -74,19 +74,20 @@ zoom buttons, subgrid) is outdated: for that, the app is what holds ([#4](https:
   - Extensions: Escher #86 and #37, surfaces #39, two-colour patterns #40.
 - **Notes ch. 7:** “Tiles and the Alhambra”, “Escher”, “Colour” are in depth; questions on them and the generator
   `parquet` are level 3.
-- **Notes ch. 8 “Determining plane groups”:** flowchart after the algorithm of Brian Sanderson (version by
+- **Notes ch. 8 “Determining plane groups”:** flow chart after the algorithm of Brian Sanderson (version by
   D. Bar-Natan), own drawing from `src/determine.ts` (`flowchart` in `sketches.ts`), test against the elements
   of all 17 groups (`tests/determine.test.ts`). Worded independently, not as a summary of Hoffmann
   (only in the sources); no table next to the diagram. Examples in three steps: pattern without cell and
   elements (Fig. 8.2), elements found without cell (Fig. 8.3, `structurePanelB` with `cell: false,
-  elemente: true`), cell (Fig. 8.4); the error “colour overlooked” on h-BN (→ *p*6*mm*); sixth example *p*6 as
-  an ornament (preset `tendrils`). Key question 3: “Is there a glide line?”. Where the diagram asks, the
+  elements: true`), cell (Fig. 8.4); the error “colour overlooked” on h-BN (→ *p*6*mm*); sixth example *p*6 as
+  an ornament (preset `tendrils`). Guiding question 3: “Is there a glide line?”. Where the diagram asks, the
   “no” groups have no glide lines at all (test). Preset “Groups of three” (*p*31*m*), name without the group.
-  The generator `leitfragen` and the guided determination (#38) use the same data.
+  The generator `guidingQuestions` and the guided determination (#38) use the same data.
 - **Quiz on ch. 8:** ch. 8 has no in-depth part, links only to levels 1 and 2. No generator of its own
-  “pattern → group”; `leitfragen` (level 2) asks for the group from the answers to the key questions; the
-  answers come from the symmetry elements (`keyAnswers` in `src/quiz-gen.ts`, checked independently in `tests/determine.test.ts`). Questions call the diagram “flowchart for
-  determining the plane group (notes, ch. 8)” (sentence structure free) and the key questions by the wording of `KEY_QUESTIONS` (test), never only by
+  “pattern → group”; `guidingQuestions` (level 2) asks for the group from the answers to the guiding questions; the
+  answers come from the symmetry elements (`keyAnswers` in `src/quiz-gen.ts`, checked independently in `tests/determine.test.ts`). Questions call the diagram “flow chart for
+  determining the plane group (Notes, ch. 8)”, in German „Flussdiagramm zur Bestimmung der Ebenengruppe (Skript, Kap. 8)“
+  (sentence structure free), and the guiding questions by the wording of `KEY_QUESTIONS` (test), never only by
   number; no link to the diagram before answering.
 - **Everything on the Conway signature** is in ch. 9, the in-depth chapter at the end of the notes (`data-level` on the chapter, anchor `#conway`);
   questions sc-3-…. Fig. 9.1: sketch `conway` with `data-variant` 4*2, *x, o; marks in accent2, motifs blue
@@ -124,15 +125,15 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **State:** field `design`, independent of `structure`. One **representative** per orbit, the images are written out by
   `src/orbits.ts` (their orientation too). Changes to an image go to the representative through the
   inverse operation. Start design empty in *p*4*mm*.
-- **Coinciding images:** different images all remain, identical ones appear once; the data name
+- **Coinciding images:** different images all remain, identical ones appear once; the key data name
   superimposed ones.
 - **Change of group:** representatives and strokes remain, the images are rebuilt; the lattice remains if it fits
   the system, otherwise the start lattice applies. No lattice remembered per system.
 - **Transfer from “Lattice and basis”** (“Continue in “Design a pattern””): the determined group is in the
-  design in the standard setting of ITA; if cell or origin differ, it is converted (the data name the
+  design in the standard setting of ITA; if cell or origin differ, it is converted (the key data name the
   change of setting); a left-handed cell is made right-handed first. If metric or motif size are outside the
   sliders or the limit would be exceeded, the button is locked, with the reason. The transfer replaces the design
-  including strokes (note); there is no way back. Place: in the data next to the determined group (`nextHTML` in
+  including strokes (hint); there is no way back. Place: in the key data next to the determined group (`nextHTML` in
   `src/structure-ui.ts`, tooltip through `setTip`).
 - **Limit** of 48 written-out images (`BASIS_LIMIT`); a representative counts with the multiplicity of the
   general position, wherever it lies.
@@ -157,7 +158,7 @@ appears with all operations; the app does not determine the symmetry of the patt
   Snapping to 15° on the rotation slider only with the pointer (arrow keys ±1°).
 - **Delete buttons:** “Delete all motifs” (both modes with a basis) and “Delete all strokes” (design).
 - **Snapping** is one state for all modes; in “Plane groups” it is inactive without an object.
-- **Notes in the sidebar** only about the state, under locked elements only the reason in half a sentence
+- **Hints in the sidebar** only about the state, under locked elements only the reason in half a sentence
   (`LATTICE_FIXED` in `src/help-texts.ts`); explanations in ⓘ. What a tap on the drawing does is said by the legend.
 - **Panel headers:** the subtitle wraps below the title before it runs under switches and export.
   Order in both panels: title, switches, zoom, export far right; in panel A switches, zoom and
@@ -166,7 +167,7 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **Panels of equal height:** side by side (from 1000 px) both share the rows header, drawing, bar or
   footer and legend through a CSS subgrid (`.figs` in the `<style>` of `index.html`). Without an explanation bar the
   legend of panel A extends over the row of the footer of panel B.
-- No note “filling and zoom suspended” in the legend. “Images around the cell” without “(as ITA)”; the tooltip
+- No hint “filling and zoom suspended” in the legend. “Images around the cell” without “(as ITA)”; the tooltip
   names ITA.
 
 ## Drawing, explanations, zoom
@@ -179,7 +180,7 @@ appears with all operations; the app does not determine the symmetry of the patt
   are suspended (`explaining` in `src/drawing.ts`) from the moment they are switched on; both stay set and act again afterwards.
 - **Explanations in panel A:** in the header a choice of three buttons, at most one selected, a second click
   deselects; below the drawing a bar (◀ step *n* of *N* ▶, play, ×). The detailed text of a step
-  is in the data. The number of different places is shown where an image coincides, and in the last step.
+  is in the key data. The number of different places is shown where an image coincides, and in the last step.
   A selected explanation that is suspended stays selected; the bar names the reason, for unselected, locked ones
   the legend does. A link or storage with several explanations gives the start value for all.
 - **“Origin of the elements”:** state and link `derivation`, texts `src/derivation-text.ts`, calculation `src/derivation.ts`,
@@ -257,7 +258,7 @@ issues; what is missing does not become a calculation in the app.
   point groups.
 - **Numbers from link and storage:** slider values (lattice, “Lattice and basis”, zoom, object and motif size) are set to
   the nearest valid value, rotation angles to 0° up to below 360°. `step` and `build` are integer choices:
-  outside 0 … 25 or 0 … 20 the start value. Coordinates beyond ±10⁶ (basis ±10³) likewise. New fields belong
+  outside 0 … 25 and 0 … 20 respectively the start value. Coordinates beyond ±10⁶ (basis ±10³) likewise. New fields belong
   in `checkState` and `tests/roundtrip.test.ts`.
 - **Bonds** from the periodic cell (`bondsBasis`): determined once per pair of the basis and carried over to the
   images.

@@ -9,7 +9,7 @@ Sources per chapter are in `notes.html` (`.sources`). In addition, for concept, 
   2.2.6.4 (orientation, p. 22), 2.2.7 (origin, p. 24), 2.2.8 (asymmetric unit); Part 6,
   pp. 92–109 (all 17 groups, basis of the tests); triangle example nos. 3, 5, 7, pp. 94, 96, 98.
 - **Borchardt-Ott & Sowa (2018):** 7.1–7.2, 10.1–10.2 (Fig. 10.9 lattice + motif; Tab. 10.1,
-  pp. 205–207; glide lines not in the symbol, p. 206), 10.4; reflections after the normals:
+  pp. 205–207; glide lines not in the symbol, p. 206), 10.4; reflections named by the normals:
   4*mm* p. 266, hexagonal Tab. 11.1; abelian pp. 264 ff.; ideas for the quiz: exercises 10.1–10.3, 11.2.
 - **Hoffmann (2016), didactics:** ch. 4, introduction pp. 130–131; footprints Figs. 4.7–4.9, pp. 133–134;
   Tabs. 4.1, 4.2; flowchart after Sanderson Figs. 4.14–4.18; brickwork Fig. 4.19; 4.2.3 Alhambra and
