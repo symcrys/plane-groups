@@ -12,7 +12,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
   derselben Adresse; `?lang=de` wählt die Sprache mit dem Link. Oberfläche, Einheiten, Hilfe, Quiz, Skript und
   Hilfebilder gibt es in beiden Sprachen.
 - **18 Einheiten:** der Stoff in Portionen, je mit Zeichnung, Angaben dazu, den Abschnitten des Skripts, den Experimenten und den Quizfragen.
-- **Testadresse über Cloudflare** vorbereitet (`docs/cloudflare.md`).
+- **Testadresse über Cloudflare:** Jeder geprüfte Stand auf `main` geht samt Skript-PDF auf die Testadresse
+  (`docs/cloudflare.md`).
 
 ### Geändert
 

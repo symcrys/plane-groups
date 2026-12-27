@@ -1,4 +1,5 @@
 // Cloudflare: liefert nur die statischen Dateien aus dist/ aus, ohne eigenen Code (Anleitung: docs/cloudflare.md).
+// Hochgeladen wird von GitHub (Job „testseite“ in .github/workflows/ci.yml).
 {
   "name": "ebenengruppen",
   "compatibility_date": "2026-12-26",

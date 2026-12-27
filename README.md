@@ -219,7 +219,7 @@ Im Modus „Muster entwerfen“ (`m=entwurf`; ohne gültige Gruppe `g` der leere
 | `tests/` | Automatische Tests (Node, ohne Test-Bibliothek); gemeinsame Helfer in `tests/hilfen.ts` |
 | `vite.config.ts`, `tsconfig.json`, `eslint.config.mjs` | Build, Typprüfung (TypeScript, strict), ESLint |
 | `docs/` | Konzepte der App (`konzept-2d-app.md`, `konzept-muster-entwerfen.md`), Bilder für README und GitHub, Testadresse über Cloudflare (`cloudflare.md`) |
-| `wrangler.jsonc` | Ausliefern von `dist/` über Cloudflare |
+| `wrangler.jsonc` | Ausliefern von `dist/` über Cloudflare; hochgeladen wird von GitHub (`.github/workflows/ci.yml`) |
 
 ### Gemeinsame Grundlage
 
