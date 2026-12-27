@@ -34,15 +34,17 @@ test('no references to lecture, exercises or slides', () => {
 });
 
 test('the origin in the lecture is named in app, notes and README', () => {
-  for (const f of ['index.html', 'notes.de.html', 'README.md']) {
+  for (const f of ['index.html', 'notes.de.html']) {
     assert.match(readFileSync(new URL(f, root), 'utf8'), new RegExp(DERIVATION.source), f);
   }
-  for (const f of ['index.html', 'notes.html']) {
+  for (const f of ['index.html', 'notes.html', 'README.md']) {
     assert.match(readFileSync(new URL(f, root), 'utf8'), new RegExp(DERIVATION_EN.source), f);
   }
 });
 
-test('no references to lecture or slides in the English notes', () => {
-  const text = readFileSync(new URL('notes.html', root), 'utf8').replace(DERIVATION_EN, '');
-  assert.doesNotMatch(text, /\blectures?\b|\bslides? \d/i);
+test('no references to lecture or slides in the English notes and README', () => {
+  for (const f of ['notes.html', 'README.md']) {
+    const text = readFileSync(new URL(f, root), 'utf8').replace(DERIVATION_EN, '');
+    assert.doesNotMatch(text, /\blectures?\b|\bslides? \d/i, f);
+  }
 });
