@@ -34,10 +34,16 @@ jobs:
         with:
           name: dist
           path: dist
-      # Installiert ohne Zugang zu den Schlüsseln; nur der Schritt danach bekommt sie
+      # Feste Versionen aus tools/wrangler/package-lock.json, ohne Installationsskripte und ohne Zugang zu den Schlüsseln;
+      # nur der Schritt danach bekommt sie
       - name: Wrangler holen
-        run: npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/wrangler" wrangler@4.176.0
+        run: |
+          mkdir -p "$RUNNER_TEMP/wrangler"
+          cp tools/wrangler/package.json tools/wrangler/package-lock.json "$RUNNER_TEMP/wrangler/"
+          npm ci --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/wrangler"
       - name: Auf test.symcrys.org hochladen
+        # bash mit pipefail: Ein Fehler von git ls-remote bricht den Job ab, statt als «main ist weiter» zu gelten
+        shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -92,8 +98,10 @@ jobs:
         with:
           name: dist
           path: dist
+          overwrite: true
       - name: PDF als Artefakt
         uses: actions/upload-artifact@v4
         with:
           name: skript-pdf
           path: dist/skript*.pdf
+          overwrite: true
