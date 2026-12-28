@@ -385,7 +385,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
     steps: [
       {
         question: t('Graphen besteht nur aus Kohlenstoffatomen. Liegt auf jedem Atom ein Gitterpunkt?', 'Graphene consists only of carbon atoms. Is there a lattice point on every atom?'),
-        guess: ['Ja', t('Nein, die Zelle enthält zwei Atome', 'No, the cell contains two atoms')], correct: 1,
+        guess: [t('Ja', 'Yes'), t('Nein, die Zelle enthält zwei Atome', 'No, the cell contains two atoms')], correct: 1,
         action: { text: t('Graphen laden', 'Load graphene'), hash: '#m=structure&p=graphene' },
         observation: t('Die Zelle enthält zwei Atome. Die Ebenengruppe ist <i>p</i>6<i>mm</i>.', 'The cell contains two atoms. The plane group is <i>p</i>6<i>mm</i>.'),
         explanation: t('Die Wabe ist kein Gitter: Die Verschiebung von einem Atom zu seinem Nachbarn bildet die Struktur nicht auf sich ab. Hexagonales Gitter mit zwei Atomen in der Basis.', 'The honeycomb is not a lattice: the shift from one atom to its neighbour does not map the structure onto itself. Hexagonal lattice with two atoms in the basis.'),
@@ -604,7 +604,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
     steps: [
       {
         question: t('In <i>pm</i> sitzt ein gleichschenkliges Dreieck mit seiner Mitte auf der Spiegellinie bei <i>x</i> = ½, die Spitze quer zur Linie. Das Dreieck ist selbst spiegelsymmetrisch. Wie viele Dreiecke liegen an dieser Stelle?', 'In <i>pm</i> an isosceles triangle sits with its centre on the mirror line at <i>x</i> = ½, its tip across the line. The triangle is itself mirror symmetric. How many triangles lie at this place?'),
-        guess: ['eines', t('zwei übereinander', 'two on top of each other')], correct: 1,
+        guess: [t('eines', 'one'), t('zwei übereinander', 'two on top of each other')], correct: 1,
         action: { text: t('Dreieck quer auf die Spiegellinie setzen', 'Put the triangle across the mirror line'), hash: '#m=design&g=pm&basis=triangle,0,1/2,1/3,0' },
         observation: t('Zwei Dreiecke übereinander, die Spitzen in entgegengesetzte Richtungen. Die Kenndaten nennen sie „überlagert“.', 'Two triangles on top of each other, the tips in opposite directions. The key data call them “superimposed”.'),
         explanation: t('Die Spiegellinie der Gruppe bildet das Dreieck auf sein Spiegelbild ab. Liegt die eigene Spiegellinie des Dreiecks quer zu ihr, ist das Spiegelbild ein zweites Dreieck an derselben Stelle (in einem Kristall wäre das Fehlordnung).', 'The mirror line of the group maps the triangle onto its mirror image. If the triangle’s own mirror line is across it, the mirror image is a second triangle at the same place (in a crystal this would be disorder).'),
@@ -612,7 +612,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       },
       {
         question: t('Nun wird das Dreieck um 90° gedreht; die Spitze zeigt entlang der Linie. Wie viele Dreiecke liegen jetzt dort?', 'Now the triangle is rotated by 90°; the tip points along the line. How many triangles lie there now?'),
-        guess: ['eines', t('zwei übereinander', 'two on top of each other')], correct: 0,
+        guess: [t('eines', 'one'), t('zwei übereinander', 'two on top of each other')], correct: 0,
         action: { text: t('Dreieck um 90° drehen', 'Rotate the triangle by 90°'), hash: '#m=design&g=pm&basis=triangle,0,1/2,1/3,90' },
         observation: t('Ein Dreieck.', 'One triangle.'),
         explanation: t('Jetzt liegt die Spiegellinie des Dreiecks auf der Spiegellinie der Gruppe; sein Spiegelbild fällt auf es selbst. Ein Motiv auf einer speziellen Lage muss mindestens deren Lagesymmetrie haben und passend ausgerichtet sein.', 'Now the mirror line of the triangle lies on the mirror line of the group; its mirror image falls on itself. A motif on a special position must have at least its site symmetry and be oriented accordingly.'),

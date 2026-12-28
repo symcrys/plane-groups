@@ -961,7 +961,8 @@ function init() {
   unit = setUpUnit({ z, applyTo, urlState, acts, update: () => update() });
   initHelp({ tips: TIPS, sections: SECTIONS, labels: LABELS, helpMode: () => z.mode });
   for (const b of elements('.figswitch button')) { const t = FIG_TIPS[(b.dataset.fig as 'a' | 'b')]; if (t) setTip(b, t); }
-  onThemeChange(update);
+  // draw at once, not only in the next frame: the print snapshot does not wait for it
+  onThemeChange(() => { update(); draw(); });
   $('app-version').innerHTML = `<a href="${REPO}">Version ${VERSION}</a>`;
   update();
 }

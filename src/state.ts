@@ -228,6 +228,8 @@ function clampedNumber(s: string | null | undefined, lo: number, hi: number): nu
   return v === null ? null : Math.min(hi, Math.max(lo, v));
 }
 const short = (v: number, n: number = 4) => String(Number(v.toFixed(n)));
+/** b/a for the address. The metric is compared to 1e-9 (determination.ts): a rounded √3 would no longer be hexagonal. */
+const ratio = (v: number) => String(Number(v.toPrecision(12)));
 /**
  * Coordinate for the address: exact as a fraction if it is one with a small denominator (special positions such as 1/3
  * thus stay special on reloading), otherwise with six places.
@@ -495,7 +497,7 @@ function structureHash(z: AppState, q: URLSearchParams) {
   const st = z.structure; const s0 = structureStart();
   q.set('p', st.preset);
   if (!likePreset(st)) {
-    q.set('ba', short(st.ba, 3));
+    q.set('ba', ratio(st.ba));
     q.set('gamma', short(st.gamma, 2));
     q.set('basis', basisText(st.basis));
   }
@@ -512,7 +514,7 @@ function structureHash(z: AppState, q: URLSearchParams) {
 function designHash(z: AppState, q: URLSearchParams) {
   const en = z.design; const s0 = designStart(); const sys = systemOf(en.group); const start = LATTICE_START[sys];
   q.set('g', en.group);
-  for (const k of FREE[sys]) if (Math.abs(en[k] - start[k]) > 1e-9) q.set(k, short(en[k], k === 'ba' ? 3 : 2));
+  for (const k of FREE[sys]) if (Math.abs(en[k] - start[k]) > 1e-9) q.set(k, k === 'ba' ? ratio(en[k]) : short(en[k], 2));
   if (en.basis.length) q.set('basis', basisText(en.basis));
   if (en.elements !== s0.elements) q.set('el', B(en.elements));
   if (en.au !== s0.au) q.set('au', B(en.au));

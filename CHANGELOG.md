@@ -52,6 +52,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 
+- **Notes, Fig. 3.3b:** the figure and its link showed *c*2*mm* instead of the hexagonal *p*6*mm*; a link address now
+  keeps enough digits of *b*/*a* for this.
+- **English experiments:** two showed German answer buttons.
+- **Step by step on a special position:** when an image falls on an earlier one other than the object itself, the text no
+  longer claims that the operation leaves the object in place.
+- **First load:** scripts and calculation core are delivered compressed again (`public/_headers`).
+- **Printing from dark mode:** pages printed while dark is shown, above all the notes, come out in the light colours,
+  drawings included, instead of as pale text on white paper.
 - **Full screen:** the button that leaves it is at the right of the toolbar, where the button that opens it is, instead
   of at the left.
 - **German explanations of the origin of an element:** for a rotation point the text says “er”, not “sie”.

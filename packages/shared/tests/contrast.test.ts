@@ -10,7 +10,7 @@ import { contrast, above, pagesOf, DIST, THRESHOLD } from '../tools/contrast.ts'
 
 const css = readFileSync(new URL('../css/base.css', import.meta.url), 'utf8');
 const colors = (block: string) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
-const LIGHT = colors(css.slice(css.indexOf(':root, .theme-light'), css.indexOf('@media (prefers-color-scheme: dark)')));
+const LIGHT = colors(css.slice(css.indexOf(':root, .theme-light'), css.indexOf('@media screen and (prefers-color-scheme: dark)')));
 const DARK = colors(css.slice(css.indexOf(':root[data-theme="dark"]')));
 export type RGBA = [number, number, number, number];
 const rgb = (h: string): RGBA => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 1];
