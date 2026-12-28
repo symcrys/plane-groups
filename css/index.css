@@ -191,12 +191,9 @@ body.shifts #image-a { cursor: grabbing; }
 .card h2, .card > h3, .info h3 { margin: 0 0 4px; font: 600 11px var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
 .cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .cards > .card { overflow: auto; }
-/* the two halves of a long list of operations: side by side only where both fit, otherwise one below the other */
-.pair { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: flex-start; }
+/* the two halves of a long list of operations side by side; where they do not fit, main.ts joins them into one table */
+.pair { display: flex; gap: 0 12px; align-items: flex-start; }
 .pair > .tabwrap { flex: 1 1 0; min-width: max-content; }
-/* same column positions in both halves, also one below the other */
-.pair th:nth-child(1) { width: 13%; }
-.pair th:nth-child(2) { width: 37%; }
 
 /* Tables (operations and Wyckoff positions as in ITA) */
 .coord { font-family: var(--font-display); font-size: 1.02em; white-space: nowrap; }
@@ -207,6 +204,11 @@ body.shifts #image-a { cursor: grabbing; }
 .itatab td:first-child, .itatab th:first-child { padding-left: 6px; }
 .itatab td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .itatab td.effect { white-space: nowrap; }
+/* in a card that scrolls, the column heads stay at the top (a wrapper with its own scrolling would hold them back) */
+.cards > .card .tabwrap { overflow: visible; }
+/* stuck flush with the edge of the card: -8px is its top padding, which the head takes over from the title */
+.cards > .card h2 { margin-bottom: 0; }
+.cards > .card .itatab thead th { position: sticky; top: -8px; z-index: 1; background: var(--card); padding-top: 5px; box-shadow: 0 1px 0 var(--line); }
 .itatab .coords { display: flex; flex-wrap: wrap; gap: 1px 10px; }
 .itatab tr.active td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .itatab tr.active td:first-child { box-shadow: inset 3px 0 0 var(--accent); }

@@ -307,6 +307,15 @@ new ResizeObserver(([entry]) => {
   const field = Math.round((width / height) * 100) / 100;
   if (field !== fieldB) { fieldB = field; update(); }
 }).observe(graphic('image-b'));
+// the list of operations is laid out for the width of its card (joinHalves)
+let opsWidth = 0;
+new ResizeObserver(([entry]) => {
+  const width = Math.round(entry.contentRect.width);
+  // 0 while hidden, where nothing can be measured: lay out again as soon as it shows
+  const changed = width && width !== opsWidth;
+  opsWidth = width;
+  if (changed) update();
+}).observe($('card-ops'));
 let explanation: Explanation | null = null;
 let phase = 3;
 /** Name of panel A per mode, with the operation by keyboard (zoom.ts). */
@@ -521,8 +530,17 @@ function keyData() {
     <p class="note">Erzeugende: ${g.generatorNo.length ? g.generatorNo.map((i) => `(${i})`).join(', ') : 'nur'} ${g.generatorNo.length ? 'und die' : 'die'} Gittertranslationen <i>t</i>(1, 0), <i>t</i>(0, 1)${centred ? ' sowie <i>t</i>(½, ½)' : ''}.</p>`, `<h2>Symmetry operations</h2>${opsTab}
     <p class="note">Generators: ${g.generatorNo.length ? g.generatorNo.map((i) => `(${i})`).join(', ') : 'only'} ${g.generatorNo.length ? 'and the' : 'the'} lattice translations <i>t</i>(1, 0), <i>t</i>(0, 1)${centred ? ' as well as <i>t</i>(½, ½)' : ''}.</p>`);
   $('card-positions').innerHTML = t(`<h2>Lagen (Wyckoff-Lagen)</h2>${wyTab}`, `<h2>Positions (Wyckoff positions)</h2>${wyTab}`);
+  joinHalves($('card-ops'));
   focusOn(focusEl.map((sel) => document.querySelector(sel)));
   if (current >= 0) showRow($('card-ops'));
+}
+
+/** Where the two halves of the list do not fit side by side, make them one table with one head. */
+function joinHalves(card: HTMLElement) {
+  const [a, b] = card.querySelectorAll('.pair table');
+  if (!b || b.getBoundingClientRect().right <= card.querySelector('.pair')!.getBoundingClientRect().right + 0.5) return;
+  a.querySelector('tbody')!.append(...b.querySelector('tbody')!.rows);
+  b.closest('.tabwrap')!.remove();
 }
 
 /** Scroll the card, not the page, until its highlighted row is visible: the list can be longer than the card. */
@@ -530,8 +548,9 @@ function showRow(card: HTMLElement) {
   const row = card.querySelector('tr.active');
   if (!row) return;
   const r = row.getBoundingClientRect(), c = card.getBoundingClientRect();
+  const top = c.top + row.closest('table')!.tHead!.offsetHeight; // the column heads stay above the rows
   if (r.bottom > c.bottom) card.scrollTop += r.bottom - c.bottom;
-  else if (r.top < c.top) card.scrollTop -= c.top - r.top;
+  else if (r.top < top) card.scrollTop -= top - r.top;
 }
 
 // ------------------------------------------------------------------ set and drag object
