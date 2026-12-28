@@ -109,7 +109,7 @@ export function rule(A: Op, B: Op, C: Op, M: Metric) {
  * HTML of the explanation (box in the data panel). d: result of explanationData(); g: group; M: metric; phase: step
  * shown (0 … 3). Buttons: data-phase, data-play, data-explain-close (close), data-explain (choose an element of B).
  */
-/** How an operation moves the flag, matching its path in panel A (drawing.ts, path). */
+/** How an operation moves the object, matching its path in panel A (drawing.ts, path). */
 export function pathText(op: Op) {
   const a = kind(op);
   if (a.kind === 'glide') return t('spiegelt es an der Gleitspiegellinie (blasses Zwischenbild) und verschiebt es dann um die Gleitkomponente entlang der Linie. Beide Teile gehören zu der einen Operation', 'reflects it in the glide line (faint intermediate image) and then shifts it by the glide component along the line. Both parts belong to the one operation');
@@ -125,7 +125,8 @@ function generatorNumber(g: Group, op: Op) {
   return i >= 0 && g.generatorNo.includes(i + 1) ? i + 1 : 0;
 }
 
-export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: number) {
+export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: number, form: string = 'flag') {
+  const circle = form === 'comma';
   const badge = (k: string) => `<span class="ab ${k.toLowerCase()}">${k}</span>`;
   const spot = (i: number, cls: string = `st${i}`) => `<span class="st ${cls}" title="${t(`Stelle ${i}`, `Place ${i}`)}">${i}</span>`;
   // German: “der Drehpunkt”, but “die (Gleit-)Spiegellinie”
@@ -139,7 +140,7 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
     <p>${badge('V')} ${opName(d.V)}<br>${badge('t')} Gittertranslation um ${around}<br>${badge('C')} ${opName(d.C)}</p>
     <ul class="paths">
       <li>${badge('V')} ${spot(0)} → ${spot(1)}: ${pathText(d.V)}.</li>
-      <li>${badge('t')} ${spot(0)} → ${spot(2, 'st2')}, ${spot(1)} → ${spot(3, 'st2')}: verschiebt beide Fähnchen um ${around}.</li>
+      <li>${badge('t')} ${spot(0)} → ${spot(2, 'st2')}, ${spot(1)} → ${spot(3, 'st2')}: verschiebt beide ${circle ? 'Kreise' : 'Fähnchen'} um ${around}.</li>
       <li>${badge('C')} ${spot(2, 'st2')} → ${spot(3, 'st2')}: ${pathText(d.C)}, genau wie ${badge('V')} von 0 nach 1, nur um ${around} verschoben.</li>
     </ul>
     ${phases([[0, 'Ausgangsobjekt'], [1, 'Vorbild V'], [2, 'um t verschoben'], [3, 'C']])}
@@ -148,7 +149,7 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
     <p>${badge('V')} ${opName(d.V)}<br>${badge('t')} lattice translation by ${around}<br>${badge('C')} ${opName(d.C)}</p>
     <ul class="paths">
       <li>${badge('V')} ${spot(0)} → ${spot(1)}: ${pathText(d.V)}.</li>
-      <li>${badge('t')} ${spot(0)} → ${spot(2, 'st2')}, ${spot(1)} → ${spot(3, 'st2')}: shifts both flags by ${around}.</li>
+      <li>${badge('t')} ${spot(0)} → ${spot(2, 'st2')}, ${spot(1)} → ${spot(3, 'st2')}: shifts both ${circle ? 'circles' : 'flags'} by ${around}.</li>
       <li>${badge('C')} ${spot(2, 'st2')} → ${spot(3, 'st2')}: ${pathText(d.C)}, just like ${badge('V')} from 0 to 1, only shifted by ${around}.</li>
     </ul>
     ${phases([[0, 'Original object'], [1, 'Model V'], [2, 'shifted by t'], [3, 'C']])}
@@ -185,7 +186,7 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
     <ul class="paths">
       <li>${badge('B')} ${spot(0)} → ${spot(1)}: ${pathText(d.B)}.</li>
       <li>${badge('A')} ${spot(1)} → ${spot(2)}: ${pathText(d.A)}.</li>
-      <li>${badge('C')} ${spot(0)} → ${spot(2)}: ${pathText(d.C)}. Das Fähnchen landet an derselben Stelle, mit derselben Orientierung.</li>
+      <li>${badge('C')} ${spot(0)} → ${spot(2)}: ${pathText(d.C)}. ${circle ? 'Der Kreis landet an derselben Stelle, mit derselben Händigkeit.' : 'Das Fähnchen landet an derselben Stelle, mit derselben Orientierung.'}</li>
     </ul>
     ${phases([[0, 'Ausgangsobjekt'], [1, 'zuerst B'], [2, 'dann A'], [3, 'zusammen: C']])}
     ${whence ? `<p>${whence}</p>` : ''}
@@ -197,7 +198,7 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
     <ul class="paths">
       <li>${badge('B')} ${spot(0)} → ${spot(1)}: ${pathText(d.B)}.</li>
       <li>${badge('A')} ${spot(1)} → ${spot(2)}: ${pathText(d.A)}.</li>
-      <li>${badge('C')} ${spot(0)} → ${spot(2)}: ${pathText(d.C)}. The flag ends up at the same place, with the same orientation.</li>
+      <li>${badge('C')} ${spot(0)} → ${spot(2)}: ${pathText(d.C)}. ${circle ? 'The circle ends up at the same place, with the same handedness.' : 'The flag ends up at the same place, with the same orientation.'}</li>
     </ul>
     ${phases([[0, 'Original object'], [1, 'first B'], [2, 'then A'], [3, 'together: C']])}
     ${whence ? `<p>${whence}</p>` : ''}

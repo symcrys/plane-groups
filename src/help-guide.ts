@@ -186,7 +186,7 @@ export const AREAS: HelpArea[] = [
     entryList: [
       { showIt: '#info .info-head', name: t('Symbol', 'Symbol'), text: t('Hermann-Mauguin-Symbol, Nummer und Kristallsystem der Gruppe.', 'Hermann–Mauguin symbol, number and crystal system of the group.') },
       { showIt: '#info .posBox', name: t('Lage des Objekts', 'Position of the object'), text: t('Wyckoff-Lage, Lagesymmetrie und wie oft das Objekt je Zelle erscheint.', 'Wyckoff position, site symmetry and how often the object appears per cell.') },
-      { showIt: '#info .facts', name: t('Eckdaten', 'Basic data'), text: t('Bravais-Gitter, Punktgruppe, Signatur nach Conway, Operationen je Zelle, Ursprung, asymmetrische Einheit.', 'Bravais lattice, point group, Conway signature, operations per cell, origin, asymmetric unit.') },
+      { showIt: '#info .facts', name: t('Eckdaten', 'Basic data'), text: t('Bravais-Gitter, Punktgruppe, Patterson-Symmetrie, Signatur nach Conway, Operationen je Zelle, Ursprung, asymmetrische Einheit.', 'Bravais lattice, point group, Patterson symmetry, Conway signature, operations per cell, origin, asymmetric unit.') },
       { showIt: '#info .auParts', name: t('Bedingungen der asymmetrischen Einheit', 'Conditions of the asymmetric unit'), text: t('Eine Bedingung antippen: Das Symmetriegerüst zeigt, wo sie erfüllt ist; alle zusammen ergeben die asymmetrische Einheit.', 'Tap a condition: the symmetry diagram shows where it holds; all together give the asymmetric unit.') },
       { showIt: '#info .explain > summary', name: t('Erläuterungen', 'Explanations'), text: t('Ausführlichere Erklärungen zu den Angaben, eingeklappt.', 'More detailed explanations of the entries, collapsed.') },
     ],
