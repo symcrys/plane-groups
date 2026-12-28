@@ -433,6 +433,13 @@ try {
   await page.locator('[data-theme-switch]').click(); await page.waitForTimeout(300);
   const dark = await colours();
   check_(dark.chosen === 'dark' && dark.page !== light.page && dark.drawing !== light.drawing, 'light or dark: the button switches page and drawing');
+  const printed = await page.evaluate(() => {
+    window.dispatchEvent(new Event('beforeprint'));
+    const fill = document.querySelector('#image-a rect')?.getAttribute('fill') ?? ''; // read at once, like the print snapshot
+    window.dispatchEvent(new Event('afterprint'));
+    return fill;
+  });
+  check_(printed === light.drawing && (await colours()).drawing === dark.drawing, 'print from dark: light drawing at once, dark again afterwards');
   await page.goto(`${basis}notes.de.html`); await page.waitForTimeout(500);
   check_((await colours()).page === dark.page, 'light or dark: the choice holds in the notes');
   await open_('#m=group&g=p4mm');
