@@ -73,7 +73,7 @@ for (const id of ALL) {
 }
 
 const COLORS: Colors = {
-  paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf',
+  paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', field: '#888', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf',
   dir: ['#a0a', '#0a0', '#aa0'], fc3: '#0aa', fc4: '#e80',
 };
 
@@ -179,7 +179,7 @@ test('paths of B, A and C as the operations act; places numbered, operations wit
   const b = way(svg, 'b'); const a = way(svg, 'a'); const c = way(svg, 'c');
   assert.ok(there(b.match(/<polyline points="([^"]+)"/))[1].split(' ').length > 10, 'B: arc');
   assert.equal((a.match(/<polyline/g) || []).length, 2, 'A: reflection, then shift');
-  assert.match(a, /<g opacity="0.45">/, 'A: intermediate image');
+  assert.match(a, /<g class="between"/, 'A: intermediate image');
   assert.equal((c.match(/<polyline/g) || []).length, 2, 'C: reflection, then shift');
   for (const [w, x] of [[b, 'B'], [a, 'A'], [c, 'C']]) assert.match(w, new RegExp(`>${x}</text>`), `letter ${x} on the path`);
   for (const i of ['0', '1', '2']) assert.match(svg, new RegExp(`class="spot">.*?>${i}</text>`), `place ${i}`);

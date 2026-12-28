@@ -121,6 +121,10 @@ The built version as it is delivered: `npm run build`, then `npm run preview`. D
 
 The app starts in English; the button in the header switches to German, under the same address. The choice stays saved in the browser (`plane-groups-language`). `?lang=de` or `?lang=en` before the `#` chooses the language with the link, e.g. `?lang=de#m=group&g=p4gm`. The notes have one page and one PDF per language: `notes.html` and `notes.pdf` (English), `notes.de.html` and `notes.de.pdf` (German).
 
+## Light and dark
+
+The pages follow the setting of the device; the button beside the language button switches between light and dark. The choice stays saved in the browser (`plane-groups-theme`) and also survives “Reset”; choosing what the device shows anyway drops it, so that the pages follow the device again.
+
 ## Link addresses
 
 The state is readable in the address, e.g. `#m=group&g=p4gm&x=0.12&y=0.31`. Only what differs from the start state is written; switches with `1` (on) and `0` (off). The link addresses are an interface (notes, quiz, other apps of the family; test `tests/state.test.ts`). While the app is in development they may change: a key that changes its meaning gets a new name, and old links give the start value (family guide, section 8). They become stable only with the final form of the app.

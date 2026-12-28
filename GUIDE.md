@@ -262,7 +262,8 @@ issues; what is missing does not become a calculation in the app.
 
 - **Storage:** service worker cache `plane-groups-`, state `plane-groups-appState`, quiz `plane-groups-quiz`, first
   steps `plane-groups-intro` (modes seen, e.g. `group,structure`), experiments `plane-groups-experiments` (stays on
-  reset like the quiz), language `plane-groups-language` (stays as well). The prefix `plane-groups-` stays (common origin of the apps). If the format
+  reset like the quiz), language `plane-groups-language` (stays as well), light or dark `plane-groups-theme` (stays as well;
+  no entry: as the device). The prefix `plane-groups-` stays (common origin of the apps). If the format
   of the state changes, `STORAGE_VERSION` (`src/state.ts`) goes up and a state of another version is discarded; unknown
   values in `plane-groups-intro` do not count.
 - **Link addresses** are an interface, not yet stable: a break is allowed (MINOR, CHANGELOG “Changed” with a
@@ -275,6 +276,12 @@ issues; what is missing does not become a calculation in the app.
   in `checkState` and `tests/roundtrip.test.ts`.
 - **Bonds** from the periodic cell (`bondsBasis`): determined once per pair of the basis and carried over to the
   images.
+
+- **Contrast of drawings** (WCAG 1.4.11): what is needed to understand a drawing reaches 3 : 1 in light and dark, by its
+  fill or its outline. Below that may stay what only supports: the white rim of symbols, frames of the pictures, tints
+  inside an outline, the wide band behind a line, the elements stepped back during an explanation, the auxiliary lines
+  in quarters of the coordinate figure, and disabled buttons. A page reads the colours of its drawings when it draws
+  them, so after a change of light or dark it draws again (`onThemeChange`).
 
 ## Pitfalls
 

@@ -2,6 +2,7 @@
 <html lang="en" data-app="plane-groups">
 <head>
 <meta charset="utf-8">
+<script>try { const v = localStorage.getItem(document.documentElement.dataset.app + '-theme'); if (v === 'light' || v === 'dark') document.documentElement.dataset.theme = v; } catch {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-de="Hilfe: Symmetrie in der Ebene – die 17 Ebenengruppen">Help: Symmetry in the Plane – the 17 plane groups</title>
 <meta name="description" content="What you can do with the app “Symmetry in the Plane”, and how: step-by-step instructions and experiments." data-de-content="Was man mit der App „Symmetrie in der Ebene“ machen kann und wie: Anleitungen Schritt für Schritt und Experimente.">
@@ -59,6 +60,7 @@
     <a class="linkcopy" href="notes.html" data-de="Skript">Notes</a>
     <a class="linkcopy" href="quiz.html">Quiz</a>
     <a class="linkcopy" href="index.html" data-de="Zur App">To the app</a>
+    <button type="button" class="linkcopy theme" data-theme-switch aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.5 3.5a8.8 8.8 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="themeName"></span></button>
     <button type="button" class="linkcopy language" data-lang-switch lang="de" data-de-lang="en" data-de="EN" aria-label="Deutsch" data-de-aria-label="English">DE</button>
   </div>
 </header>

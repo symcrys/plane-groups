@@ -7,7 +7,7 @@ import { stepData, itaOperations, panelA } from '../src/drawing.ts';
 import { stepHTML } from '../src/steps.ts';
 import { startState, hashOf, applyHash } from '../src/state.ts';
 
-const F = { paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf', dir: ['#a0a', '#0a0', '#aa0'], fc3: '#0aa', fc4: '#e80' };
+const F = { paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', field: '#888', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf', dir: ['#a0a', '#0a0', '#aa0'], fc3: '#0aa', fc4: '#e80' };
 
 for (const d of PLANE_GROUPS) {
   test(`${d.symbol}: at the end as many places as the multiplicity, for every Wyckoff position`, () => {

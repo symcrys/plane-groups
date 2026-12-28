@@ -40,7 +40,7 @@ export const TIPS = {
   'e-back': t('Vorige Einheit.', 'Previous unit.'),
   'e-forward': t('Nächste Einheit.', 'Next unit.'),
   'e-free': t('Die Einheit schliessen; Zeichnung und Einstellungen bleiben.', 'Close the unit; drawing and settings stay.'),
-  'menu-button': t('Skript, Quiz, Einheiten, Üben, Sprache und Hilfe; auf dem Handy auch Zurücksetzen.', 'Notes, quiz, units, practice, language and help; on the phone also Reset.'),
+  'menu-button': t('Skript, Quiz, Einheiten, Üben, Hell oder Dunkel, Sprache und Hilfe; auf dem Handy auch Zurücksetzen.', 'Notes, quiz, units, practice, light or dark, language and help; on the phone also Reset.'),
   'e-next': t('Zum nächsten Teil der Einheit.', 'On to the next part of the unit.'),
   'fullscreen-on': t('Die Zeichnungen so gross wie möglich, mit der Werkzeugzeile.', 'The drawings as large as possible, with the toolbar.'),
   'motif-button': t('Basis und Gitter ein- und ausblenden.', 'Show or hide basis and lattice.'),

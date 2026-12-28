@@ -2,6 +2,7 @@
 // packages/shared/js/quiz-page.ts (shared with the other apps of the family).
 
 import { initLanguage, t } from 'crystallography-shared/js/language.ts';
+import { initTheme } from 'crystallography-shared/js/theme.ts';
 import { initQuiz } from 'crystallography-shared/js/quiz-page.ts';
 import { insertVersion, offline } from 'crystallography-shared/js/page.ts';
 import { VERSION } from './version.ts';
@@ -10,7 +11,7 @@ import { GENERATORS } from './quiz-gen.ts';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
 import { imageContent, colorsOff } from './quiz-image.ts';
 
-const NAMES = ['paper', 'ink', 'muted', 'line', 'accent', 'accent2', 'upper', 'crystal', 'dir1', 'dir2', 'dir3', 'fc0', 'fc1', 'fc2', 'fc3', 'fc4', 'fc5'];
+const NAMES = ['paper', 'ink', 'muted', 'line', 'field', 'accent', 'accent2', 'upper', 'crystal', 'dir1', 'dir2', 'dir3', 'fc0', 'fc1', 'fc2', 'fc3', 'fc4', 'fc5'];
 const colors = () => {
   const st = getComputedStyle(document.documentElement);
   return colorsOff(Object.fromEntries(NAMES.map((n) => [n, st.getPropertyValue(`--${n}`).trim()])));
@@ -24,6 +25,7 @@ function image(spec: string, alt: string | undefined, opt: import('crystallograp
 }
 
 initLanguage();
+initTheme();
 insertVersion(VERSION);
 initQuiz({ bank: BANK, generatorList: GENERATORS, chapter: CHAPTERS, storage: STORAGE, image: image });
 offline();

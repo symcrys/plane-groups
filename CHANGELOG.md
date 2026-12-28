@@ -11,6 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - **English and German:** the app starts in English, the button in the header switches to German, under the same
   address; `?lang=de` chooses the language with the link. Interface, units, help, quiz, notes and help pictures
   exist in both languages.
+- **Light or dark:** a button beside the language button, on all pages. Without a choice the pages follow the
+  device; the choice stays saved in the browser.
 - **18 units:** the material in portions, each with a drawing, data on it, the sections of the notes, the experiments and the quiz questions.
 - **Test address via Cloudflare:** every checked state of `main` goes to the test address including the notes PDF
   (`docs/cloudflare.md`).
@@ -28,6 +30,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - **Technology:** the app is now written in TypeScript and built with Vite; symcrys and the shared code
   of the app family are packages (crystallography-common#174). Views and offline use
   stay the same.
+- **Contrast of the drawings:** the lines of the given cells, cell outlines in the notes, the boundary of a condition
+  of the asymmetric unit, the paths and intermediate images of the explanations and the bricks are darker (in dark
+  mode: lighter), at least 3 : 1.
 - **Notes, quiz and help** have background, cards, links and selected controls in the colours of the app.
 - **New layout** of the full app: one view per screen. The header is one line with the modes. One toolbar holds the
   choice of group or preset (a menu with ‹ and ›), the switches with their options (▾), “Lattice”, “Reset” (a second

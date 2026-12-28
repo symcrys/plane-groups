@@ -10,6 +10,7 @@ import {
 import { $, input_, button, limitEnterKey } from './page.ts';
 
 import type { Question, Generator, Chapter, Level, PosedQuestion, ImageOptions, ImageAnswer, Progress, Round } from './quiz-core.ts';
+import { onThemeChange } from './theme.ts';
 
 const ALL_LEVELS: Level[] = [1, 2, 3];
 
@@ -400,7 +401,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     }
   });
   // Colour scheme changed: redraw the images of the current question with the new colours
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  onThemeChange(() => {
     if ($('question-view').hidden || !roundNo) return;
     const q = roundNo.questions[roundNo.i];
     if (q.image) kind($('image')).innerHTML = imageSVG(q.image, q.imageAlt, q.imageOpt);

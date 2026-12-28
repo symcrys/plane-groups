@@ -17,7 +17,7 @@ import type { AppState } from '../src/state.ts';
 
 /** Colours without fc3, fc4 (the panels need them only in explanations). */
 const COLORS: Colors = ({
-  paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf',
+  paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', field: '#888', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf',
   dir: ['#a0a', '#0a0', '#aa0'],
 } as Colors);
 const nearby = (a: number, b: number, tol: number = 1e-9) => Math.abs(a - b) < tol;
@@ -133,7 +133,7 @@ test('asymmetric unit: all conditions together give exactly the area of ITA (all
 test('asymmetric unit: chosen conditions in panel A and in the link address', async () => {
   const { panelA } = await import('../src/drawing.ts');
   const { startState, hashOf, applyHash, checkState } = await import('../src/state.ts');
-  const F: Colors = { paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf', dir: ['#a0a', '#0a0', '#aa0'], fc3: '#0aa', fc4: '#e80' };
+  const F: Colors = { paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', field: '#888', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf', dir: ['#a0a', '#0a0', '#aa0'], fc3: '#0aa', fc4: '#e80' };
   const z = { ...startState(), group: 'p4mm', aeParts: [2] };
   const svg = panelA('p4mm', z, F).svg;
   assert.match(svg, /class="au-parts"><polygon/);
@@ -159,7 +159,7 @@ test('images around the cell (as ITA): groups around corners complete, view larg
   const { images, NEIGHBOUR_MARGIN, panelA } = await import('../src/drawing.ts');
   const { group } = await import('../src/symmetry.ts');
   const { startState, hashOf, applyHash } = await import('../src/state.ts');
-  const F = { paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf', dir: ['#a0a', '#0a0', '#aa0'], fc3: '#0aa', fc4: '#e80' };
+  const F = { paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', field: '#888', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf', dir: ['#a0a', '#0a0', '#aa0'], fc3: '#0aa', fc4: '#e80' };
   const g = group('p4mm');
   const b = images(g, [0.12, 0.31], 0, 1, NEIGHBOUR_MARGIN).map((x) => x.point);
   // the 8 images around the origin (site symmetry 4mm of the corner), also those outside the cell

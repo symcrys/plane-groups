@@ -5,6 +5,7 @@
 // packages/shared/js/notes-core.ts.
 
 import { initLanguage, t } from 'crystallography-shared/js/language.ts';
+import { initTheme, onThemeChange } from 'crystallography-shared/js/theme.ts';
 import { appLink, toc, overbars, sections } from 'crystallography-shared/js/notes-core.ts';
 import { insertVersion, offline, elements } from 'crystallography-shared/js/page.ts';
 import { VERSION } from './version.ts';
@@ -24,7 +25,7 @@ export type NotesColors = Colors & { fc: string[] };
 
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 const colors = (): NotesColors => ({
-  paper: css('paper'), ink: css('ink'), muted: css('muted'), line: css('line'), accent: css('accent'), accent2: css('accent2'),
+  paper: css('paper'), ink: css('ink'), muted: css('muted'), line: css('line'), field: css('field'), accent: css('accent'), accent2: css('accent2'),
   upper: css('upper'), crystal: css('crystal'), dir: [css('dir1'), css('dir2'), css('dir3')],
   fc3: css('fc3'), fc4: css('fc4'), fc: [0, 1, 2, 3, 4, 5].map((i) => css(`fc${i}`)),
 });
@@ -158,7 +159,7 @@ function coordSketch(fig: HTMLElement, f: NotesColors) {
   const cell = ([[0, 0], [1, 0], [1, 1], [0, 1]] as Vec2[]).map((p) => pt(A.toImage(p))).join(' ');
   const svg = [`<defs>${arrowHead(`ka${fig.dataset.no}`, f.accent)}${arrowHead(`kx${fig.dataset.no}`, f.fc[1])}</defs>`,
     `<rect width="520" height="520" fill="${f.paper}"/>`,
-    `<polygon points="${cell}" fill="${f.crystal}" fill-opacity="0.35" stroke="${f.line}" stroke-width="1.4"/>`];
+    `<polygon points="${cell}" fill="${f.crystal}" fill-opacity="0.35" stroke="${f.field}" stroke-width="1.4"/>`];
   // auxiliary lines: grid lines in steps of 1/4 (thin)
   for (let k = 1; k < 4; k++) {
     svg.push(line(A.toImage([k / 4, 0]), A.toImage([k / 4, 1]), `stroke="${f.line}" stroke-width="0.8" stroke-dasharray="3 3"`));
@@ -187,7 +188,7 @@ function fiveSketch(fig: HTMLElement, f: NotesColors) {
   const p = Array.from({ length: 5 }, (_, k) => { const w = ((-90 + 72 * k) * Math.PI) / 180; return ([m[0] + r * Math.cos(w), m[1] + r * Math.sin(w)] as Vec2); });
   const names = ['I', 'II', 'III', 'IV', 'V'];
   const svg = [`<rect width="520" height="520" fill="${f.paper}"/>`];
-  svg.push(`<polygon points="${p.map(pt).join(' ')}" fill="none" stroke="${f.line}" stroke-width="1.2"/>`);
+  svg.push(`<polygon points="${p.map(pt).join(' ')}" fill="none" stroke="${f.field}" stroke-width="1.2"/>`);
   svg.push(line(p[1], p[4], `stroke="${f.accent}" stroke-width="3"`));
   svg.push(line(p[2], p[3], `stroke="${f.fc[1]}" stroke-width="3"`));
   // rotation point in the middle (pentagon, filled) and arrow of the rotation by 72°
@@ -365,10 +366,11 @@ function trim(svg: SVGSVGElement) {
 }
 
 initLanguage();
+initTheme();
 insertVersion(VERSION);
 figures();
 sections();
 toc();
 document.fonts.ready.then(overbars);
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { figures(); overbars(); });
+onThemeChange(() => { figures(); overbars(); });
 offline();

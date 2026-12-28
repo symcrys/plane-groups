@@ -77,7 +77,7 @@ test('reference to the stereo app: pedion with face pattern, view perpendicular 
 });
 
 test('legend of the viewing directions: one entry per position with lines, none in the oblique system', () => {
-  const F = { paper: '#fff', ink: '#000', muted: '#888', line: '#ccc', accent: '#a00', accent2: '#0a0', upper: '#00a', crystal: '#eef', dir: ['#a0a', '#0aa', '#aa0'], fc3: '#333', fc4: '#444' };
+  const F = { paper: '#fff', ink: '#000', muted: '#888', line: '#ccc', field: '#888', accent: '#a00', accent2: '#0a0', upper: '#00a', crystal: '#eef', dir: ['#a0a', '#0aa', '#aa0'], fc3: '#333', fc4: '#444' };
   const legend = (id: string) => { const g = group(id); return directionsLegend(g.data.system, elementsInRange(g, 1).lines, F); };
   assert.deepEqual(legend('p2'), []);
   assert.equal(legend('pm').length, 1); // a position
