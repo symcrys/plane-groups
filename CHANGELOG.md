@@ -43,9 +43,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 
-- **List of symmetry operations:** the second column is headed “Image of x, y” instead of “Coordinates”: its
-  entries are the images of the point (x, y), not coordinates of the operation or of its element; the location of
-  the element stands behind the operation in the third column. Help and notes are worded accordingly.
+- **List of symmetry operations:** the operation with the location of its element comes before the column “Effect on
+  a point” (x, y → x̄, ȳ). Before, the images of the point stood under “Coordinates” and read as coordinates of the
+  operations. Help and notes are worded accordingly.
 
 Taken over from plane-groups 1.8.3:
 

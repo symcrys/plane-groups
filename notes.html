@@ -834,14 +834,14 @@
         <p>A symmetry operation takes every point (<i>x</i>,&nbsp;<i>y</i>) to a new place. The International Tables describe it by the coordinates of this new place, expressed by <i>x</i> and <i>y</i>. Here <span class="ov"><i>x</i></span> stands for −<i>x</i> (section 1.4). Some examples in a rectangular cell:</p>
         <div class="tabwrap">
           <table class="tab">
-            <thead><tr><th>Image of <i>x</i>, <i>y</i></th><th>Operation</th></tr></thead>
+            <thead><tr><th>Effect on a point</th><th>Operation</th></tr></thead>
             <tbody>
-              <tr><td><i>x</i>, <i>y</i></td><td>Identity: every point stays where it is.</td></tr>
-              <tr><td><i>x</i>&nbsp;+&nbsp;1, <i>y</i></td><td>Translation by <i>a</i></td></tr>
-              <tr><td><span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td><td>Rotation by 180° about the origin (0,&nbsp;0)</td></tr>
-              <tr><td><span class="ov"><i>x</i></span>, <i>y</i></td><td>Reflection in the line <i>x</i> = 0, that is, in the lattice line along <i>b</i> through the origin</td></tr>
-              <tr><td><span class="ov"><i>x</i></span>&nbsp;+&nbsp;½, <i>y</i></td><td>Reflection in the line <i>x</i> = ¼</td></tr>
-              <tr><td><i>x</i>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span></td><td>Glide reflection in the line <i>y</i> = 0 with the glide component <i>a</i>/2</td></tr>
+              <tr><td><i>x</i>, <i>y</i> → <i>x</i>, <i>y</i></td><td>Identity: every point stays where it is.</td></tr>
+              <tr><td><i>x</i>, <i>y</i> → <i>x</i>&nbsp;+&nbsp;1, <i>y</i></td><td>Translation by <i>a</i></td></tr>
+              <tr><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td><td>Rotation by 180° about the origin (0,&nbsp;0)</td></tr>
+              <tr><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>, <i>y</i></td><td>Reflection in the line <i>x</i> = 0, that is, in the lattice line along <i>b</i> through the origin</td></tr>
+              <tr><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>&nbsp;+&nbsp;½, <i>y</i></td><td>Reflection in the line <i>x</i> = ¼</td></tr>
+              <tr><td><i>x</i>, <i>y</i> → <i>x</i>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span></td><td>Glide reflection in the line <i>y</i> = 0 with the glide component <i>a</i>/2</td></tr>
             </tbody>
           </table>
         </div>
@@ -854,14 +854,14 @@
           <p>The matrix <i>W</i> determines the kind of operation; these are the matrices of the point symmetry operations. The shift <i>w</i> determines, together with <i>W</i>, where the symmetry element lies and whether it has a glide component. Some matrices:</p>
           <div class="tabwrap">
             <table class="tab">
-              <thead><tr><th>Operation</th><th>Image without shift</th><th><i>W</i></th></tr></thead>
+              <thead><tr><th>Operation</th><th>Effect without shift</th><th><i>W</i></th></tr></thead>
               <tbody>
-                <tr><td>Identity 1</td><td><i>x</i>, <i>y</i></td><td><span class="mat" style="--n:2"><span>1</span><span>0</span><span>0</span><span>1</span></span></td></tr>
-                <tr><td>Rotation by 180°</td><td><span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td><td><span class="mat" style="--n:2"><span>−1</span><span>0</span><span>0</span><span>−1</span></span></td></tr>
-                <tr><td>Reflection, line along <i>b</i></td><td><span class="ov"><i>x</i></span>, <i>y</i></td><td><span class="mat" style="--n:2"><span>−1</span><span>0</span><span>0</span><span>1</span></span></td></tr>
-                <tr><td>Reflection, line along <i>a</i></td><td><i>x</i>, <span class="ov"><i>y</i></span></td><td><span class="mat" style="--n:2"><span>1</span><span>0</span><span>0</span><span>−1</span></span></td></tr>
-                <tr><td>Rotation by 90° (square)</td><td><span class="ov"><i>y</i></span>, <i>x</i></td><td><span class="mat" style="--n:2"><span>0</span><span>−1</span><span>1</span><span>0</span></span></td></tr>
-                <tr><td>Reflection in the diagonal (square)</td><td><i>y</i>, <i>x</i></td><td><span class="mat" style="--n:2"><span>0</span><span>1</span><span>1</span><span>0</span></span></td></tr>
+                <tr><td>Identity 1</td><td><i>x</i>, <i>y</i> → <i>x</i>, <i>y</i></td><td><span class="mat" style="--n:2"><span>1</span><span>0</span><span>0</span><span>1</span></span></td></tr>
+                <tr><td>Rotation by 180°</td><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td><td><span class="mat" style="--n:2"><span>−1</span><span>0</span><span>0</span><span>−1</span></span></td></tr>
+                <tr><td>Reflection, line along <i>b</i></td><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>, <i>y</i></td><td><span class="mat" style="--n:2"><span>−1</span><span>0</span><span>0</span><span>1</span></span></td></tr>
+                <tr><td>Reflection, line along <i>a</i></td><td><i>x</i>, <i>y</i> → <i>x</i>, <span class="ov"><i>y</i></span></td><td><span class="mat" style="--n:2"><span>1</span><span>0</span><span>0</span><span>−1</span></span></td></tr>
+                <tr><td>Rotation by 90° (square)</td><td><i>x</i>, <i>y</i> → <span class="ov"><i>y</i></span>, <i>x</i></td><td><span class="mat" style="--n:2"><span>0</span><span>−1</span><span>1</span><span>0</span></span></td></tr>
+                <tr><td>Reflection in the diagonal (square)</td><td><i>x</i>, <i>y</i> → <i>y</i>, <i>x</i></td><td><span class="mat" style="--n:2"><span>0</span><span>1</span><span>1</span><span>0</span></span></td></tr>
               </tbody>
             </table>
           </div>
@@ -875,15 +875,15 @@
 
       <section id="ita-list">
         <h3>How the International Tables list the operations</h3>
-        <p>For every plane group the International Tables give the operations in a fixed order, with numbers. For each operation they state the coordinates of the image point and a symbol for the kind and position of the symmetry element. For the plane group <i>p</i>2<i>mg</i> there are four:</p>
+        <p>For every plane group the International Tables give the operations in a fixed order, with numbers. For each operation they state a symbol for the kind and position of the symmetry element. Where it takes a point (<i>x</i>,&nbsp;<i>y</i>) is printed separately: it is the coordinate pair of the general position with the same number. The following table brings the two together. For the plane group <i>p</i>2<i>mg</i> there are four:</p>
         <div class="tabwrap">
           <table class="tab">
-            <thead><tr><th>No.</th><th>Image of <i>x</i>, <i>y</i></th><th>Symbol</th><th>Meaning</th></tr></thead>
+            <thead><tr><th>No.</th><th>Symbol</th><th>Effect on a point</th><th>Meaning</th></tr></thead>
             <tbody>
-              <tr><td>(1)</td><td><i>x</i>, <i>y</i></td><td>1</td><td>Identity</td></tr>
-              <tr><td>(2)</td><td><span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td><td>2 0,&nbsp;0</td><td>2-fold rotation point at (0,&nbsp;0)</td></tr>
-              <tr><td>(3)</td><td><span class="ov"><i>x</i></span>&nbsp;+&nbsp;½, <i>y</i></td><td><i>m</i> ¼,&nbsp;<i>y</i></td><td>Mirror line through all points (¼,&nbsp;<i>y</i>)</td></tr>
-              <tr><td>(4)</td><td><i>x</i>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span></td><td><i>a</i> <i>x</i>,&nbsp;0</td><td>Glide line through all points (<i>x</i>,&nbsp;0), glide component <i>a</i>/2</td></tr>
+              <tr><td>(1)</td><td>1</td><td><i>x</i>, <i>y</i> → <i>x</i>, <i>y</i></td><td>Identity</td></tr>
+              <tr><td>(2)</td><td>2 0,&nbsp;0</td><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>, <span class="ov"><i>y</i></span></td><td>2-fold rotation point at (0,&nbsp;0)</td></tr>
+              <tr><td>(3)</td><td><i>m</i> ¼,&nbsp;<i>y</i></td><td><i>x</i>, <i>y</i> → <span class="ov"><i>x</i></span>&nbsp;+&nbsp;½, <i>y</i></td><td>Mirror line through all points (¼,&nbsp;<i>y</i>)</td></tr>
+              <tr><td>(4)</td><td><i>a</i> <i>x</i>,&nbsp;0</td><td><i>x</i>, <i>y</i> → <i>x</i>&nbsp;+&nbsp;½, <span class="ov"><i>y</i></span></td><td>Glide line through all points (<i>x</i>,&nbsp;0), glide component <i>a</i>/2</td></tr>
             </tbody>
           </table>
         </div>
