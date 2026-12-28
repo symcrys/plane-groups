@@ -150,8 +150,8 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **Heights:** from 720 px width the legend below the drawings has room for two lines and the cards below them have a
   fixed height, so the cards start at the same place in all modes. A longer legend takes a further line. While a pointer
   is down the legend keeps its height, so a slider or a motif stays under the finger while it is dragged. On the phone
-  the legend of the modes with a basis has a fixed height, set in a size at which every preset fits from 320 px width.
-  A row that does not apply stays in its place, hidden.
+  the legend of the modes with a basis has room for every preset from 320 px width; with more entries (asymmetric unit
+  filled) it takes a further line and never scrolls. A row that does not apply stays in its place, hidden.
 - **Toolbar** above the drawings: what is shown. The choice of group (menu, with ‹ and › for the previous and next
   one) or preset (with restore), the switches, the “Lattice” menu (“Plane groups”), “Reset”, “Share” and “Full screen”.
 - **Menus by subject:** ▾ next to a switch holds the options of its subject (“Elements”, “Object”, “Asym. unit”); there
@@ -191,11 +191,11 @@ appears with all operations; the app does not determine the symmetry of the patt
   is in the key data. The number of different places is shown where an image coincides, and in the last step.
   A selected explanation that is suspended stays selected; the bar names the reason, for unselected, locked ones
   the legend does. A link or storage with several explanations gives the start value for all.
-- **Explanations on a tablet** (touch screen from 720 px width; `diagramAlone` in `src/frame.ts`): while an explanation
+- **Explanations on a tablet** (touch by the device used last, window from 720 × 620 px; `diagramAlone` in `src/frame.ts`): while an explanation
   runs in the full app, the symmetry diagram is shown alone, as if “show alone” were pressed; the button shows it and
   undoes it, and ending the explanation restores what was shown before. In portrait the lists below the diagram give way
   as well, and the diagram stays in place while a long text scrolls under it. Units, where the text has its own box,
-  phones and computers with a mouse are not affected.
+  phones (upright or lying flat) and use with a mouse are not affected.
 - **“Origin of the elements”:** state and link `derivation`, texts `src/derivation-text.ts`, calculation `src/derivation.ts`,
   control `explain-derivation`. A selected element (`explain`) exists only with it; links with `explain` need
   `derivation=1` (`tests/links-explanation.test.ts`). Without elements it is locked but stays

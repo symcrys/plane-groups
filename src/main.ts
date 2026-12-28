@@ -736,7 +736,7 @@ function withFocus(f: () => void) {
 
 function update() {
   withFocus(() => { unit?.reconcile(); syncControls(); sUI.reconcile(); });
-  diagramAlone(z.mode === 'group' && !document.body.classList.contains('in-unit') && explaining(z)); // in a unit the text lies in its own box
+  diagramAlone(z.mode === 'group' && !document.body.classList.contains('in-unit') && explaining(z), coarse.matches); // in a unit the text lies in its own box
   syncIntro();
   if (planned) return;
   planned = true;

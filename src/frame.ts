@@ -67,6 +67,7 @@ export function setUpFrame(redraw: () => void) {
 
   setUpGroupMenus();
   setUpPhonePlacement();
+  roomy.addEventListener('change', () => { fitDiagramAlone(); redraw(); });
   holdLegend();
 
   // Full screen, modes with a basis: basis and lattice as a panel over the drawings
@@ -124,25 +125,26 @@ function setLarge(panel: string | null) {
 }
 
 /**
- * Touch screens from tablet width on: while an explanation runs in “plane groups”, the symmetry diagram is shown alone,
- * as with its single-panel button, and the lists below the drawings give way, so that the text of the explanation stays
- * in view. Both come back when the explanation ends; the button works as usual in between.
+ * While an explanation runs on a tablet, the symmetry diagram is shown alone: there is not room for the pattern and the
+ * text. Phones (too narrow, or too low when lying flat) and a mouse keep both drawings. The button of the drawing undoes
+ * it at any time; when the explanation ends, or the window gets too small, what was shown before returns.
  */
+const roomy = matchMedia('(min-width: 720px) and (min-height: 620px)');
 let explained = false;
+let byTouch = false;
 let largeBefore: string | null = null;
-export function diagramAlone(explaining: boolean) {
+export function diagramAlone(explaining: boolean, touch: boolean) {
   if (explaining === explained) return;
   explained = explaining;
+  byTouch = explaining && touch;
+  fitDiagramAlone();
+}
+function fitDiagramAlone() {
   const body = document.body.classList;
-  if (explaining) {
-    if (!matchMedia('(any-pointer: coarse) and (min-width: 720px)').matches) return;
-    largeBefore = largePanel();
-    setLarge('a');
-    body.add('explain-alone');
-  } else if (body.contains('explain-alone')) {
-    body.remove('explain-alone');
-    if (largePanel() === 'a') setLarge(largeBefore);
-  }
+  const wanted = byTouch && roomy.matches;
+  if (wanted === body.contains('explain-alone')) return; // also after the button: the choice stays
+  body.toggle('explain-alone', wanted);
+  if (wanted) { largeBefore = largePanel(); setLarge('a'); } else if (largePanel() === 'a') setLarge(largeBefore);
 }
 
 /**

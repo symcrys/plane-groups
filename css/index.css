@@ -528,8 +528,8 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   .modes .right { display: contents; }
   .modes .right .chips { order: 9; flex: 1 0 100%; flex-wrap: wrap; justify-content: space-between; gap: 4px; }
   .modes .chip.check { padding-inline: 6px; font-size: 12px; }
-  /* small enough for every preset to fit, so the legend of a fixed height never has to be scrolled */
-  body.mode-structure .figs > .legend, body.mode-design .figs > .legend { height: 88px; overflow: auto; align-content: flex-start; gap: 1px 8px; font-size: 11px; line-height: 1.3; }
+  /* room for every preset; with more entries (asymmetric unit filled) it takes a further line instead of scrolling */
+  body.mode-structure .figs > .legend, body.mode-design .figs > .legend { min-height: 88px; overflow: auto; align-content: flex-start; gap: 1px 8px; font-size: 11px; line-height: 1.3; }
   body.mode-structure .figs > .legend .lg, body.mode-design .figs > .legend .lg { gap: 3px; }
   body.mode-structure .figs > .legend :is(.sym-icon, svg[width="20"]), body.mode-design .figs > .legend :is(.sym-icon, svg[width="20"]) { width: 14px; height: 14px; }
   .modes .split .options > summary { padding-inline: 0; }
