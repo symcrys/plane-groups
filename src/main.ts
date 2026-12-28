@@ -526,11 +526,14 @@ function keyData() {
       <p class="note">Point group ${pgLink} (${pg.order} operations): the operations without their translation parts. The 10 point groups of the plane correspond to the 10 polar point groups in space: rotation axes are perpendicular to the plane, mirror planes contain its normal. ${['1', 'm'].includes(d.pointGroup) ? 'In the app “Stereographic Projection” the link opens the symmetry diagram of this point group, viewed along c.' : 'In the app “Stereographic Projection” the link opens the pedion, a single crystal face, viewed perpendicular to the face: its pattern has exactly the point group of the plane.'}</p>
       <p class="note">The symbol in brackets after the point group is its Schoenflies symbol (for the plane groups themselves the International Tables give none). The Conway signature (orbifold symbol; Conway, Burgiel and Goodman-Strauss, <i>The Symmetries of Things</i>) describes the same symmetry with four features: * stands for mirror lines, digits before the * for rotation points that lie on no mirror line, digits after a * for intersections of mirror lines (number of lines), × for the fact that a mirror-image copy is reached without crossing a mirror line, and o for the fact that there are only translations.</p>
     </details>`);
+  // the list is briefly shorter while it is made (joinHalves): keep the place to which it was scrolled
+  const box = scrollBox($('card-ops')), at = box.scrollTop;
   $('card-ops').innerHTML = t(`<h2>Symmetrieoperationen</h2>${opsTab}
     <p class="note">Erzeugende: ${g.generatorNo.length ? g.generatorNo.map((i) => `(${i})`).join(', ') : 'nur'} ${g.generatorNo.length ? 'und die' : 'die'} Gittertranslationen <i>t</i>(1, 0), <i>t</i>(0, 1)${centred ? ' sowie <i>t</i>(½, ½)' : ''}.</p>`, `<h2>Symmetry operations</h2>${opsTab}
     <p class="note">Generators: ${g.generatorNo.length ? g.generatorNo.map((i) => `(${i})`).join(', ') : 'only'} ${g.generatorNo.length ? 'and the' : 'the'} lattice translations <i>t</i>(1, 0), <i>t</i>(0, 1)${centred ? ' as well as <i>t</i>(½, ½)' : ''}.</p>`);
   $('card-positions').innerHTML = t(`<h2>Lagen (Wyckoff-Lagen)</h2>${wyTab}`, `<h2>Positions (Wyckoff positions)</h2>${wyTab}`);
   joinHalves($('card-ops'));
+  box.scrollTop = at;
   focusOn(focusEl.map((sel) => document.querySelector(sel)));
   if (current >= 0) showRow($('card-ops'));
 }
@@ -543,14 +546,18 @@ function joinHalves(card: HTMLElement) {
   b.closest('.tabwrap')!.remove();
 }
 
+/** What scrolls a card: itself, in a unit the field around it. */
+const scrollBox = (card: HTMLElement) => card.closest<HTMLElement>('#e-data-content') ?? card;
+
 /** Scroll the card, not the page, until its highlighted row is visible: the list can be longer than the card. */
 function showRow(card: HTMLElement) {
   const row = card.querySelector('tr.active');
-  if (!row) return;
-  const r = row.getBoundingClientRect(), c = card.getBoundingClientRect();
+  if (!row?.getClientRects().length) return; // none, or in a hidden card
+  const box = scrollBox(card);
+  const r = row.getBoundingClientRect(), c = box.getBoundingClientRect();
   const top = c.top + row.closest('table')!.tHead!.offsetHeight; // the column heads stay above the rows
-  if (r.bottom > c.bottom) card.scrollTop += r.bottom - c.bottom;
-  else if (r.top < top) card.scrollTop -= top - r.top;
+  if (r.bottom > c.bottom) box.scrollTop += r.bottom - c.bottom;
+  else if (r.top < top) box.scrollTop -= top - r.top;
 }
 
 // ------------------------------------------------------------------ set and drag object

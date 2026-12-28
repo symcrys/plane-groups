@@ -205,10 +205,14 @@ body.shifts #image-a { cursor: grabbing; }
 .itatab td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .itatab td.effect { white-space: nowrap; }
 /* in a card that scrolls, the column heads stay at the top (a wrapper with its own scrolling would hold them back) */
-.cards > .card .tabwrap { overflow: visible; }
+:is(.cards, #e-data-content) > .card .tabwrap { overflow: visible; }
 /* stuck flush with the edge of the card: -8px is its top padding, which the head takes over from the title */
 .cards > .card h2 { margin-bottom: 0; }
 .cards > .card .itatab thead th { position: sticky; top: -8px; z-index: 1; background: var(--card); padding-top: 5px; box-shadow: 0 1px 0 var(--line); }
+/* in a unit the field around the cards is what scrolls */
+#e-data-content > .card .itatab thead th { position: sticky; top: 0; z-index: 1; background: var(--card); box-shadow: 0 1px 0 var(--line); }
+/* a control that gets the focus is scrolled out from under the heads */
+.cards > .card, #e-data-content { scroll-padding-top: 40px; }
 .itatab .coords { display: flex; flex-wrap: wrap; gap: 1px 10px; }
 .itatab tr.active td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .itatab tr.active td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
