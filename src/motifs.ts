@@ -93,7 +93,7 @@ export const MOTIFS: Record<string, Motif> = {
   // (`joint`: factors for the local points, 1.9/2 and 0.9/1). The edge midpoints (s) keep the determination correct
   // when the bricks touch without joint: the corners alone would then give a square lattice (p4mm) for the running
   // bond. Filled lighter, so that the symmetry elements remain visible on the large areas
-  brick: { name: t('Ziegel', 'Brick'), symmetry: '2mm', size: 0.12, opacity: 0.65, points: [[1, 0.5, 'e'], [0, 0.5, 's'], [-1, 0.5, 'e'], [-1, 0, 's'], [-1, -0.5, 'e'], [0, -0.5, 's'], [1, -0.5, 'e'], [1, 0, 's']], form: 'polygon', joint: [0.95, 0.9] },
+  brick: { name: t('Ziegel', 'Brick'), symmetry: '2mm', size: 0.12, opacity: 0.75, points: [[1, 0.5, 'e'], [0, 0.5, 's'], [-1, 0.5, 'e'], [-1, 0, 's'], [-1, -0.5, 'e'], [0, -0.5, 's'], [1, -0.5, 'e'], [1, 0, 's']], form: 'polygon', joint: [0.95, 0.9] },
 };
 
 /**

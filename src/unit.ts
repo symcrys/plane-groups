@@ -3,6 +3,7 @@
 // and Check (the questions for it, with the same learning progress as in the quiz).
 
 import { t } from 'crystallography-shared/js/language.ts';
+import { onThemeChange } from 'crystallography-shared/js/theme.ts';
 import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
 import { candidates, pose, check, progressFrom, record, shuffle, priority } from 'crystallography-shared/js/quiz-core.ts';
 import { $, element } from 'crystallography-shared/js/page.ts';
@@ -259,6 +260,10 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   /** Order per unit: never answered, last wrong, then the rest. */
   const roundIt: Map<number, { i: number, sequence: import('crystallography-shared/js/quiz-core.ts').Candidate[] }> = new Map();
 
+  /** Draws the pictures of the shown question again (light or dark changed); answers and marks stay. */
+  let redrawQuestion = () => {};
+  onThemeChange(() => redrawQuestion());
+
   async function question() {
     const n = z.unit;
     content.innerHTML = t('<p class="e-empty">Fragen werden geladen …</p>', '<p class="e-empty">Loading questions …</p>');
@@ -293,6 +298,15 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     const choice: Set<number> = new Set();
     let done = false;
     const buttons = ([...box.querySelectorAll('.e-answers button')] as HTMLButtonElement[]);
+    redrawQuestion = () => {
+      const picture = box.querySelector('.e-image');
+      if (q.image && picture) picture.innerHTML = image(q.image, q.imageAlt, q.imageOpt ?? {});
+      buttons.forEach((b, i) => {
+        const a = q.answers[i];
+        const svg = b.querySelector(':scope > svg');
+        if (typeof a !== 'string' && svg) svg.outerHTML = image(a.app, a.alt, { ...q.imageOpt, small: true });
+      });
+    };
     const evaluate = () => {
       done = true;
       const ok = check(q, [...choice]);

@@ -668,7 +668,7 @@ function stepSVG(g: Group, M: Metric, A: View, s: Vec2, k: number, n: number, fo
     for (const b of d.images) {
       const z = (b.point.map(mod1) as Vec2);
       if (Math.hypot(z[0] - b.point[0], z[1] - b.point[1]) > 1e-6) {
-        parts.push(`<g opacity="0.35">${flag(b.point, b.op.R, colors.muted)}</g>`);
+        parts.push(`<g opacity="0.75">${flag(b.point, b.op.R, colors.muted)}</g>`);
         parts.push(pathSVG([A.toImage(b.point), A.toImage(z)], colors.muted));
       }
     }
