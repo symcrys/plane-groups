@@ -27,4 +27,4 @@ Wyckoff positions and asymmetric unit:
 ## Not its job
 
 - Diffraction, including reflection conditions: a separate app.
-- Point groups in three dimensions: the app on stereographic projection, which this app links to.
+- Point groups in three dimensions: the app on stereographic projection.

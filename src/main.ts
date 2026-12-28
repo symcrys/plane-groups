@@ -26,7 +26,6 @@ import { structureUI } from './structure-ui.ts';
 import { setUpFrame, confirmTwice, diagramAlone, openUnasked } from './frame.ts';
 import { setUpUnit } from './unit.ts';
 import { aeHTML, coordHTML, opHTML, posHTML, symbolHTML, numberText, coordText, decimal, directionsLegend } from './text.ts';
-import { stereoLink, stereoNote } from './references.ts';
 import { stepHTML } from './steps.ts';
 import { schoenfliesHTML, CONWAY, CONWAY_NOTE } from './symbols.ts';
 
@@ -480,7 +479,6 @@ function keyData() {
       <td><button class="place" type="button" data-wy="${w.b}" ${z.object ? '' : 'disabled'} data-tip="${t('Objekt auf diese Lage setzen.', 'Put the object at this position.')}">${t('setzen', 'set')}</button></td></tr>`;
   }).join('');
   const wyTab = t(`<div class="tabwrap"><table class="itatab"><thead><tr><th>Lage</th><th>Lagesymmetrie</th><th>Koordinaten äquivalenter Punkte${centred ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyRows}</tbody></table></div>`, `<div class="tabwrap"><table class="itatab"><thead><tr><th>Position</th><th>Site symmetry</th><th>Coordinates of equivalent points${centred ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyRows}</tbody></table></div>`);
-  const pgLink = `<a href="${stereoLink(d).replace(/&/g, '&amp;')}" target="_blank" rel="noopener" data-tip="${stereoNote(d)}">${symbolHTML(d.pointGroup)}</a>`;
   const focusEl = rememberFocus();
   $('info').innerHTML = t(`
     <div class="info-head">
@@ -495,7 +493,7 @@ function keyData() {
       <div><dt>Vollständiges Symbol</dt><dd>${symbolHTML(d.lang)}</dd></div>
       <div><dt>Kristallsystem</dt><dd>${SYSTEMS[d.system].name}</dd></div>
       <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Punktgruppe</dt><dd>${pgLink} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
+      <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
       <div><dt><a class="notes-term" href="notes.html#conway">Signatur nach Conway</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
       <div><dt>Operationen je Zelle</dt><dd class="num">${g.order}</dd></div>
       <div><dt>Ursprung</dt><dd>${originHTML(d.origin)}</dd></div>
@@ -505,7 +503,7 @@ function keyData() {
       <p class="note">Aufbau wie eine Seite in den International Tables for Crystallography, Vol. A, Part 6. Koordinaten in Bruchteilen von <i>a</i> und <i>b</i>; <span class="ov"><i>x</i></span> steht für −<i>x</i>. Die Lagesymmetrie ist orientiert: Die erste Stelle nennt die Drehung, die zweite und dritte die Spiegellinien, deren Normale in der jeweiligen Blickrichtung liegt; ein Punkt heisst „keine“.</p>
       <p class="note">Die Liste der Symmetrieoperationen nennt zu jeder Nummer die Operation und ihre Wirkung auf einen Punkt: Operation (<i>n</i>) bringt <i>x</i>, <i>y</i> auf das <i>n</i>-te Koordinatenpaar der allgemeinen Lage${centred ? ', im zweiten Block zusätzlich um (½, ½) verschoben' : ''}.</p>
       <p class="note">Jede Zeile der Wyckoff-Lagen nennt die Koordinaten äquivalenter Punkte: Die Operationen der Lagesymmetrie lassen den ersten Punkt fest, die übrigen führen ihn auf die anderen Punkte der Zeile; Verschiebungen um die Zellvektoren zählen dabei nicht. In der allgemeinen Lage lässt ihn nur die Identität fest.${centred ? ' In dieser zentrierten Zelle steht jeder genannte Punkt auch für den um (½, ½) verschobenen.' : ''}</p>
-      <p class="note">Punktgruppe ${pgLink} (${pg.order} Operationen): die Operationen ohne ihren Translationsanteil. Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen im Raum: Drehachsen stehen senkrecht auf der Ebene, Spiegelebenen enthalten ihre Normale. ${['1', 'm'].includes(d.pointGroup) ? 'Der Link öffnet in der App „Stereographische Projektion“ das Symmetriegerüst dieser Punktgruppe mit Blick entlang c.' : 'Der Link öffnet in der App „Stereographische Projektion“ das Pedion, eine einzelne Kristallfläche, mit Blick senkrecht auf die Fläche: Ihr Muster hat genau die Punktgruppe der Ebene.'}</p>
+      <p class="note">Punktgruppe ${symbolHTML(d.pointGroup)} (${pg.order} Operationen): die Operationen ohne ihren Translationsanteil. Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen im Raum: Drehachsen stehen senkrecht auf der Ebene, Spiegelebenen enthalten ihre Normale.</p>
       <p class="note">In Klammern hinter der Punktgruppe steht ihr Symbol nach Schoenflies (für die Ebenengruppen selbst geben die International Tables keines an). Die Signatur nach Conway (Orbifold-Symbol, Conway, Burgiel und Goodman-Strauss, <i>The Symmetries of Things</i>) beschreibt dieselbe Symmetrie mit vier Merkmalen: * steht für Spiegellinien, Ziffern vor dem * für Drehpunkte, die auf keiner Spiegellinie liegen, Ziffern nach einem * für Schnittpunkte von Spiegellinien (Zahl der Linien), × dafür, dass man eine spiegelbildliche Kopie erreicht, ohne eine Spiegellinie zu überqueren, und o dafür, dass es nur Translationen gibt.</p>
     </details>`, `
     <div class="info-head">
@@ -520,7 +518,7 @@ function keyData() {
       <div><dt>Full symbol</dt><dd>${symbolHTML(d.lang)}</dd></div>
       <div><dt>Crystal system</dt><dd>${SYSTEMS[d.system].name}</dd></div>
       <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Point group</dt><dd>${pgLink} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
+      <div><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
       <div><dt><a class="notes-term" href="notes.html#conway">Conway signature</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
       <div><dt>Operations per cell</dt><dd class="num">${g.order}</dd></div>
       <div><dt>Origin</dt><dd>${originHTML(d.origin)}</dd></div>
@@ -530,7 +528,7 @@ function keyData() {
       <p class="note">Laid out like a page of the International Tables for Crystallography, Vol. A, Part 6. Coordinates in fractions of <i>a</i> and <i>b</i>; <span class="ov"><i>x</i></span> stands for −<i>x</i>. The site symmetry is oriented: the first position gives the rotation, the second and third the mirror lines whose normal lies along the respective viewing direction; a dot means “none”.</p>
       <p class="note">The list of symmetry operations gives for each number the operation and its effect on a point: operation (<i>n</i>) takes <i>x</i>, <i>y</i> to the <i>n</i>-th coordinate pair of the general position${centred ? ', in the second block additionally shifted by (½, ½)' : ''}.</p>
       <p class="note">Each row of the Wyckoff positions gives the coordinates of equivalent points: the operations of the site symmetry leave the first point in place, the others take it to the other points of the row; shifts by the cell vectors do not count. In the general position only the identity leaves it in place.${centred ? ' In this centred cell each listed point also stands for the one shifted by (½, ½).' : ''}</p>
-      <p class="note">Point group ${pgLink} (${pg.order} operations): the operations without their translation parts. The 10 point groups of the plane correspond to the 10 polar point groups in space: rotation axes are perpendicular to the plane, mirror planes contain its normal. ${['1', 'm'].includes(d.pointGroup) ? 'In the app “Stereographic Projection” the link opens the symmetry diagram of this point group, viewed along c.' : 'In the app “Stereographic Projection” the link opens the pedion, a single crystal face, viewed perpendicular to the face: its pattern has exactly the point group of the plane.'}</p>
+      <p class="note">Point group ${symbolHTML(d.pointGroup)} (${pg.order} operations): the operations without their translation parts. The 10 point groups of the plane correspond to the 10 polar point groups in space: rotation axes are perpendicular to the plane, mirror planes contain its normal.</p>
       <p class="note">The symbol in brackets after the point group is its Schoenflies symbol (for the plane groups themselves the International Tables give none). The Conway signature (orbifold symbol; Conway, Burgiel and Goodman-Strauss, <i>The Symmetries of Things</i>) describes the same symmetry with four features: * stands for mirror lines, digits before the * for rotation points that lie on no mirror line, digits after a * for intersections of mirror lines (number of lines), × for the fact that a mirror-image copy is reached without crossing a mirror line, and o for the fact that there are only translations.</p>
     </details>`);
   // the list is briefly shorter while it is made (joinHalves): keep the place to which it was scrolled

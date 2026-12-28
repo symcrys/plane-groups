@@ -33,7 +33,7 @@ Choice of the 17 plane groups in a menu ordered by crystal system, with ‹ and 
 - **Images around the cell**, optionally as in the general-position diagrams of ITA: also the images in the margin around the cell, so that the clusters of images around corners and edges are complete.
 - **Asymmetric unit** can be shown. Its conditions in the key data (e.g. “0 ≤ x ≤ ½”) can be tapped one by one: the symmetry diagram shades where the chosen conditions hold and highlights their boundary lines; all of them together give the asymmetric unit.
 - **Pattern:** part of the infinite pattern with a highlighted unit cell.
-- **Key data like an ITA page:** symbols, crystal system, Bravais lattice, point group (with a link into the app “Stereographic Projection”: there the pedion with a face pattern, viewed perpendicular to the face; the pattern shows exactly this point group), origin, asymmetric unit, symmetry operations, Wyckoff positions. Each Wyckoff position can be approached directly with “set”.
+- **Key data like an ITA page:** symbols, crystal system, Bravais lattice, point group, origin, asymmetric unit, symmetry operations, Wyckoff positions. Each Wyckoff position can be approached directly with “set”.
 - **Lattice parameters** free within the crystal system: *b*/*a* (oblique, rectangular), γ (oblique).
 - **Explanations above the symmetry diagram** (chosen in the header of panel A, only one at a time; bar below the drawing):
   - **Step by step:** the object is mapped by each symmetry operation in turn, in the order of the list in ITA (for centred groups with (½, ½)+ as 1′, 2′, …), finally by the lattice translations. The images first lie where the coordinates of the list point, also outside the cell; the path shows how the operation acts. If an image falls on an earlier one (special position), the explanation names the number of different places so far; at the end the multiplicity of the Wyckoff position remains. The row of the current operation is marked in the key data.
@@ -210,7 +210,6 @@ In the mode “Design a pattern” (`m=design`; without a valid group `g` the em
 | `src/point-operations.ts` | operations of the plane point groups, named as in the notes |
 | `src/structure.ts`, `src/structure-ui.ts`, `src/determination.ts`, `src/motifs.ts`, `src/presets.ts` | mode “Lattice and basis”: panels and key data, controls, determination of the plane group, motifs, presets |
 | `src/determine.ts` | guiding questions and flow chart after Sanderson (notes ch. 8), checked against the symmetry elements of all 17 groups |
-| `src/references.ts` | links into the app “Stereographic Projection” (point group of a plane group) |
 | `src/help-texts.ts` | texts of the tooltips and ⓘ explanations, first steps and experiments |
 | `help.html`, `src/help-main.ts`, `src/help-data.ts`, `public/help/` | help page: first steps as instructions with pictures, experiments as a list (order of `EXPERIMENTS` also for the app); pictures with `npm run help-images` |
 | `tools/readme-images.ts`, `docs/screenshot.png`, `docs/readme/` | pictures of this README: screenshot and pictures of the features, each a view of the app (`IMAGES`); renewed with `node tools/readme-images.ts` |

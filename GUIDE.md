@@ -252,8 +252,7 @@ issues; what is missing does not become a calculation in the app.
   `help-guide.ts`, `presets.ts`.
 - `presets.ts` is an exception (construction helpers and expressions instead of literals), secured by
   `tests/structure.test.ts`. Lookup by identifier (`planeGroup(id)`, `preset(id)`) stays in the data file.
-- In the code: shapes of the motifs and ornaments (`motifs.ts`, `ORNAMENTS`, `FLAG`), fonts in `sketches.ts`,
-  `STEREO_HASH` in `references.ts` (interface to the stereo app).
+- In the code: shapes of the motifs and ornaments (`motifs.ts`, `ORNAMENTS`, `FLAG`), fonts in `sketches.ts`.
 - `help-data.ts` is code: it puts together modes, first steps and experiments; app and help page take
   the list `EXPERIMENTS` from there.
 - `derivation.ts`, `derivation-text.ts`, `text.ts` compose sentences from computed parts.
@@ -268,8 +267,7 @@ issues; what is missing does not become a calculation in the app.
   values in `plane-groups-intro` do not count.
 - **Link addresses** are an interface, not yet stable: a break is allowed (MINOR, CHANGELOG “Changed” with a
   note), old code for converting is dropped. The values are in `src/state.ts` (`TOGGLES`, `SHAPES`,
-  `ZOOM_RANGE`, `ZOOM_A_RANGE`, `OBJECT_RANGE`). The app links to the stereo app with `blick=1–3` for the 10 polar
-  point groups.
+  `ZOOM_RANGE`, `ZOOM_A_RANGE`, `OBJECT_RANGE`).
 - **Numbers from link and storage:** slider values (lattice, “Lattice and basis”, zoom, object and motif size) are set to
   the nearest valid value, rotation angles to 0° up to below 360°. `step` and `build` are integer choices:
   outside 0 … 25 and 0 … 20 respectively the start value. Coordinates beyond ±10⁶ (basis ±10³) likewise. New fields belong
