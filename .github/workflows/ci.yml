@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: test
-      url: https://test.symcrys.org
+      url: https://test.symcrys.org/plane-groups/
     concurrency:
       group: test-site
     steps:
@@ -59,7 +59,7 @@ jobs:
             echo "::notice::main is now at $head, this state is not uploaded."
             exit 0
           fi
-          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy --env=""
 
   test:
     # Ubuntu 24.04: libraries for Chromium; ubuntu-latest moves to Ubuntu 26
@@ -91,7 +91,7 @@ jobs:
       # PDF version of the notes as in deploy and release, so that errors show up before the tag
       # --base: the links in this PDF lead to the test address, which is where it is uploaded to
       - name: Notes as PDF
-        run: npm run pdf -- --base https://test.symcrys.org/
+        run: npm run pdf -- --base https://test.symcrys.org/plane-groups/
       - name: Operation in the browser
         run: npm run check:browser
       - name: Built app for the test address

@@ -1,1 +1,3 @@
-/ /index.html 200
+# Cloudflare: paths as the visitor sees them. Without the slash the relative addresses of the app would miss the path.
+/plane-groups /plane-groups/ 301
+/plane-groups/ /plane-groups/index.html 200

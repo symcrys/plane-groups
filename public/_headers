@@ -1,5 +1,6 @@
-# Cloudflare. Test address: search engines should not index it (remove the line before publishing). no-transform:
-# otherwise Cloudflare inserts the web analytics script into every page (data to third parties).
+# Cloudflare. no-transform: otherwise Cloudflare inserts the web analytics script into every page (data to third parties).
 /*
-  X-Robots-Tag: noindex, nofollow
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+# Only the test address: search engines should not index it
+https://test.symcrys.org/*
+  X-Robots-Tag: noindex, nofollow

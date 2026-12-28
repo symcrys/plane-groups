@@ -1,9 +1,14 @@
 # Test address via Cloudflare
 
-Every state of `main` goes to `https://test.symcrys.org`, including the notes PDF, once it has passed the checks: GitHub
+Every state of `main` goes to `https://test.symcrys.org/plane-groups/`, including the notes PDF, once it has passed the checks: GitHub
 builds the app and uploads `dist/` with Wrangler into the Cloudflare worker `ebenengruppen` (job `test-site` in
 `.github/workflows/ci.yml`, settings in `wrangler.jsonc`). Cloudflare does not build it itself because its build
 environment cannot produce the PDF; the repository is **not** connected there (Workers Builds stays off).
+
+The app lives under the path `/plane-groups/`, on the test address as later on `symcrys.org` (`assets.base_path` in
+`wrangler.jsonc`; `public/_redirects` and `public/_headers` name the paths as visitors see them). The root of the test
+address answers “not found”. The environment `production` of `wrangler.jsonc` is prepared, but no workflow uploads it, and its worker, key and DNS
+record are not set up.
 
 ## Set up once
 
@@ -11,10 +16,12 @@ environment cannot produce the PDF; the repository is **not** connected there (W
 through a pull request, check `test` required). Otherwise anyone with write access can change the workflow on `main`
 and read the key.
 
-1. Create the key: [Cloudflare, Account API tokens](https://dash.cloudflare.com/?to=/:account/api-tokens),
-   **Create Token**, under **Permission policies** in the menu **Custom** the template **Edit Cloudflare Workers**. For
-   the resources choose only your own account and as zone only `symcrys.org`; an expiry date is possible, after it a new
-   key is needed. Copy the key shown; it appears only once.
+1. Create the key: [Cloudflare, Account API tokens](https://dash.cloudflare.com/?to=/:account/settings/api-tokens),
+   **Create token**, **Start from scratch**, with two policies: scope **Specified Workers**, the worker
+   `ebenengruppen`, role **Editor**; and scope **Specified Domains**, `symcrys.org`, permission **Workers Routes** with
+   write access. With it the job can change this worker and the routes of this domain, nothing else; an expiry date is
+   possible, after it a new key is needed. Copy the key shown; it appears only once. The worker has to exist already: a
+   key for single workers cannot create one.
 2. [GitHub, environments of the repository](https://github.com/symcrys/plane-groups/settings/environments): open the
    environment `test` or create it with **New environment**. Under **Deployment branches and tags** choose **Selected
    branches and tags**, then **Add deployment branch or tag rule**, as type **Branch**, `main`, **Add rule**.
@@ -40,4 +47,5 @@ Without the key the checks still run; the job only reports a warning.
   airplane mode. The installed app has its own storage, separate from Safari.
 
 Sources (Cloudflare): [GitHub Actions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/),
-[permissions for custom domains](https://developers.cloudflare.com/workers/authorization/workers/).
+[permissions per worker and for domains](https://developers.cloudflare.com/workers/authorization/workers/),
+[serving under a path](https://developers.cloudflare.com/workers/static-assets/routing/advanced/serving-a-subdirectory/).
