@@ -42,7 +42,8 @@ Without the key the checks still run; the job only reports a warning.
 - Anyone who knows the address can open the app (restricting access would be Cloudflare Access). Search engines are
   asked through `X-Robots-Tag` not to index it.
 - Cloudflare otherwise inserts its Web Analytics script into pages under your own domain. The header
-  `Cache-Control: … no-transform` (`public/_headers`) prevents this; it has to stay.
+  `Cache-Control: … no-transform` (`public/_headers`) prevents this; it has to stay for the pages. It also stops
+  compression, so the built files under `assets/`, which hold no page, are served without it.
 - On the iPad open it in Safari, **Share**, **Add to Home Screen**. Checking offline: open once with a network, then in
   airplane mode. The installed app has its own storage, separate from Safari.
 

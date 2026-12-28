@@ -7,6 +7,8 @@ import { startState, hashOf, applyHash, fromStorage, storageState, structureStar
 import { PRESETS } from '../src/presets.ts';
 import { degrees } from '../src/drawing.ts';
 import { writtenOut } from '../src/orbits.ts';
+import { structureSymmetry } from '../src/structure.ts';
+import { readFileSync } from 'node:fs';
 
 import type { AppState } from '../src/state.ts';
 
@@ -344,4 +346,21 @@ test('round trip: the shown unit is in the link and in the storage, invalid beco
   assert.equal(reloadPage({ ...startState(), unit: 7 }, '#m=group&g=p4').unit, 0);
   for (const hash of ['#m=group&u=0', '#m=group&u=19', '#m=group&u=2.5', '#m=group&u=x']) assert.equal(reloadPage(startState(), hash).unit, 0, hash);
   for (const unit of [-1, 19, 1.5, '3', null]) assert.equal(fromStorage({ ...storageState(z), z: { ...z, unit } }).unit, 0);
+});
+
+test('structure figures of the notes: the rewritten address shows the same group', () => {
+  for (const file of ['notes.html', 'notes.de.html']) {
+    const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    const links = [...text.matchAll(/data-app="(#m=structure[^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
+    assert.ok(links.length >= 20, `${file}: too few figures (${links.length})`);
+    for (const link of links) {
+      const z = startState(); applyHash(z, link);
+      const again = startState(); applyHash(again, hashOf(z));
+      assert.equal(structureSymmetry(again.structure)?.symbol, structureSymmetry(z.structure)?.symbol, `${file}: ${link}`);
+    }
+    // Fig. 3.3b: two atoms with b = √3 a form a hexagonal lattice
+    const fig = links.find((l) => l.includes('ba=1.73') && l.includes(';atom')) as string;
+    const z = startState(); applyHash(z, fig);
+    assert.equal(structureSymmetry(z.structure)?.symbol, 'p6mm', `${file}: ${fig}`);
+  }
 });
