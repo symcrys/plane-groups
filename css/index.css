@@ -50,6 +50,7 @@ h1, h2, h3 { text-wrap: balance; }
 #m-practise > .menu { z-index: 29; position: fixed; top: calc(var(--header) + 60px); right: 0; bottom: 0; width: 360px; max-height: none; border-radius: 0; border-width: 0 0 0 1px; }
 #m-practise .intro { margin: 0 0 12px; padding: 10px 12px; }
 .sheet-to { display: flex; justify-content: flex-end; margin: -2px 0 6px; }
+.groupChoice .sheet-to { display: none; } /* only where the menu covers the screen */
 
 /* Workspace */
 .work { display: flex; flex-direction: column; gap: 8px; padding: 8px 14px 10px; max-width: 1600px; margin-inline: auto; box-sizing: border-box; width: 100%; }
@@ -97,6 +98,18 @@ h1, h2, h3 { text-wrap: balance; }
 #s-preset { width: 320px; min-width: 96px; flex: 0 1 auto; }
 .modes .right .chips { flex-wrap: nowrap; }
 .modes .chip.check, .modes .button { white-space: nowrap; }
+/* phones: while an explanation runs, its text and buttons come right after the drawings, before the lists */
+@media (max-width: 719px), (max-height: 500px) {
+  body.explaining:not(.fullscreen) .workspace { display: flex; flex-direction: column; }
+  body.explaining:not(.fullscreen) .links { display: contents; }
+  /* not pinned: the pinned drawing would cover the text */
+  body.explaining:not(.fullscreen) .figs { order: -2; position: static; box-shadow: none; }
+  body.explaining:not(.fullscreen) .info { order: -1; }
+}
+/* a phone lying flat: no export and “Copy link” either */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  #m-share { display: none; }
+}
 /* short labels where the line gets narrow; “Motif” only in full screen */
 .button .narrow, .expand > summary .narrow { display: none; }
 .expand > summary svg.narrow { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -582,6 +595,7 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   .menu, #m-units > .menu, #m-practise > .menu { top: 0; left: auto; right: 0; bottom: 0; width: min(340px, 60%); max-height: none;
     border-radius: 0; border-width: 0 0 0 1px; }
   .figs { position: static; }
+  .groupChoice .sheet-to { display: flex; }
   .image { width: 100%; max-height: calc(100dvh - 20px); }
   /* the lists of the group scroll with the page instead of inside their card */
   body:not(.in-unit) .cards, body:not(.in-unit) .cards > .card { height: auto; }

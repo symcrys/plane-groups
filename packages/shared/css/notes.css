@@ -130,7 +130,8 @@ figure { margin: 20px 0; }
 figcaption { font-size: 0.86rem; color: var(--muted); margin-top: 8px; line-height: 1.45; }
 figcaption b { color: var(--ink); font-weight: 600; }
 .to-app { white-space: nowrap; color: var(--accent); font-weight: 500; }
-.to-app::after { content: ' →'; }
+.to-app::after { content: '\a0→'; }
+@media (max-width: 420px) { .to-app { white-space: normal; } } /* a long one would widen the page */
 .fig-err { padding: 16px; color: var(--muted); font-size: 0.9rem; }
 .slider { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; margin-top: 10px; font-size: 0.9rem; }
 .slider input { width: 100%; accent-color: var(--accent); }

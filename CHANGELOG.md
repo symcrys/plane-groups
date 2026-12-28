@@ -52,6 +52,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 
+- **Phone:** the text of an explanation follows the drawings; the group menu has a “Close” button in landscape, where
+  “Share” is hidden as in portrait; the help page no longer scrolls sideways at 320 px.
+- **Copy link** says whether the link was copied.
 - **Notes, Fig. 3.3b:** the figure and its link showed *c*2*mm* instead of the hexagonal *p*6*mm*; a link address now
   keeps enough digits of *b*/*a* for this.
 - **English experiments:** two showed German answer buttons.

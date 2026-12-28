@@ -104,6 +104,7 @@
       <details class="expand groupChoice" id="m-group">
         <summary><span class="symbol"></span></summary>
         <div class="menu card">
+          <div class="sheet-to"><button type="button" class="button" data-close="m-group" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
           <h2 data-de="Gruppe">Group</h2>
           <div id="picker" role="group" aria-label="Choose plane group" data-de-aria-label="Ebenengruppe wählen"></div>
         </div>
@@ -115,6 +116,7 @@
       <details class="expand groupChoice" id="m-design-group">
         <summary><span class="symbol"></span></summary>
         <div class="menu card">
+          <div class="sheet-to"><button type="button" class="button" data-close="m-design-group" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
           <h2 data-de="Gruppe">Group</h2>
           <div id="e-picker" role="group" aria-label="Choose the plane group of the design" data-de-aria-label="Ebenengruppe des Entwurfs wählen"></div>
         </div>
@@ -229,6 +231,7 @@
         <summary aria-label="Share" data-de-aria-label="Teilen"><span class="wide" data-de="Teilen">Share</span><svg class="narrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1"/></svg></summary>
         <div class="menu card free stack">
           <button class="button" id="copy-link" type="button" data-de="Link kopieren">Copy link</button>
+          <span class="sr" role="status" id="copy-status"></span>
           <div class="tools export"><button type="button" class="export-button button" id="export-a" data-de="Zeichnung als Bild">Drawing as image</button></div>
           <div class="tools export"><button type="button" class="export-button button" id="export-b" data-de="Muster als Bild">Pattern as image</button></div>
         </div>

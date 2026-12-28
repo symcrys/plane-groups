@@ -134,6 +134,7 @@ let explained = false;
 let byTouch = false;
 let largeBefore: string | null = null;
 export function diagramAlone(explaining: boolean, touch: boolean) {
+  document.body.classList.toggle('explaining', explaining); // phones: the text moves up to the drawing (index.css)
   if (explaining === explained) return;
   explained = explaining;
   byTouch = explaining && touch;

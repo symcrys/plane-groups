@@ -953,9 +953,14 @@ function init() {
     closeFirstSteps: () => intro(false),
     open_: acts.experiments,
   });
-  $('copy-link').addEventListener('click', () => {
+  let copyBack = 0;
+  $('copy-link').addEventListener('click', async () => {
     const url = location.origin + location.pathname + searchWithoutLanguage(location.search) + hashOf(z);
-    navigator.clipboard?.writeText(url);
+    let done = true;
+    try { await navigator.clipboard.writeText(url); } catch { done = false; } // also without a clipboard
+    $('copy-link').textContent = $('copy-status').textContent = done ? t('Kopiert', 'Copied') : t('Nicht möglich', 'Not possible');
+    window.clearTimeout(copyBack);
+    copyBack = window.setTimeout(() => { $('copy-link').textContent = t('Link kopieren', 'Copy link'); $('copy-status').textContent = ''; }, 1600);
   });
   setUpFrame(update);
   unit = setUpUnit({ z, applyTo, urlState, acts, update: () => update() });
