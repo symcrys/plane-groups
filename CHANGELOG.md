@@ -45,7 +45,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 - **List of symmetry operations:** the operation with the location of its element comes before the column “Effect on
   a point” (x, y → x̄, ȳ). Before, the images of the point stood under “Coordinates” and read as coordinates of the
-  operations. Help and notes are worded accordingly.
+  operations. Step by step, help and notes are worded accordingly. The two halves of a long list stand one below the
+  other where they do not fit side by side; step by step scrolls to the current row.
 
 Taken over from plane-groups 1.8.3:
 
