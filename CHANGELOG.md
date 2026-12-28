@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+### Fixed
+
+- **List of symmetry operations:** the second column is headed “Image of x, y” instead of “Coordinates”: its
+  entries are the images of the point (x, y), not coordinates of the operation or of its element; the location of
+  the element stands behind the operation in the third column. Help and notes are worded accordingly.
+
 ### Added
 
 - **English and German:** the app starts in English, the button in the header switches to German, under the same
