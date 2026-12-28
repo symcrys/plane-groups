@@ -49,19 +49,22 @@ Search engines may index this address.
    **Create application**, **Start with Hello World!**, **Get started**, name `plane-groups`, **Deploy**. The example
    answers at a `workers.dev` address only; the first release switches that address off and replaces the example.
 2. Create a second key as in step 1 of the test address, with the worker `plane-groups`.
-3. [GitHub, environments](https://github.com/symcrys/plane-groups/settings/environments): **New environment**,
-   `production`. Under **Deployment branches and tags** choose **Selected branches and tags**, then **Add deployment
-   branch or tag rule**, as type **Tag**, `v*.*.*`, **Add rule**. Optionally switch on **Required reviewers** with
-   yourself as reviewer (leave **Prevent self-review** off): every publication then waits for a click.
+3. [GitHub, environments](https://github.com/symcrys/plane-groups/settings/environments): open the environment
+   `production` or create it with **New environment**. Under **Deployment branches and tags** choose **Selected branches
+   and tags**, then **Add deployment branch or tag rule**, as type **Tag**, `v*.*.*`, **Add rule**. Switch on **Required
+   reviewers** with yourself as reviewer, leave **Prevent self-review** off, **Save protection rules**. Without this,
+   anyone with write access could tag an unreviewed commit whose own workflow reads the key; with it every publication
+   waits for your click.
 4. In this environment create the secrets `CLOUDFLARE_API_TOKEN` (the key from step 2) and `CLOUDFLARE_ACCOUNT_ID`.
 5. Switch Web Analytics for `symcrys.org` off if it is on. Add no DNS record and no route by hand: the portal has
    brought the record, Wrangler creates the route.
 
 ### Publishing and going back
 
-The release itself is described in the [README](../README.md#versions-and-releases). Without the keys the job
-`publish` fails although `release.yml` has already created the GitHub release: add them and re-run the failed job.
-To bring back an older version, start **Deploy** by hand on its tag (**Actions**, **Deploy**, **Run workflow**, the tag
+The release itself is described in the [README](../README.md#versions-and-releases). After the tag, **Deploy** waits:
+open the run under **Actions**, **Review deployments**, tick `production`, **Approve and deploy**. Without the keys the
+job `publish` fails although `release.yml` has already created the GitHub release: add them and re-run the failed job
+(an older release is refused once a newer tag exists). To bring back an older version, start **Deploy** by hand on its tag (**Actions**, **Deploy**, **Run workflow**, the tag
 under **Tags**).
 
 ## Notes
