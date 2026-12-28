@@ -130,6 +130,15 @@ h1, h2, h3 { text-wrap: balance; }
 .figs > .figswitch { grid-column: 1 / -1; justify-self: center; }
 body.large-a .p-b, body.large-b .p-a { display: none; }
 body.large-a .figs > .panel, body.large-b .figs > .panel { grid-column: 1 / -1; }
+/* explanation on a tablet (frame.ts): in portrait the lists give way too, as they do in landscape with any single panel */
+body.explain-alone.large-a .cards { display: none; }
+/* portrait: the diagram stays in place while a long explanation scrolls under it */
+@media (min-width: 720px) and (max-width: 999px) and (min-height: 800px) {
+  /* the drawings and the text share one container, so that the drawings can stick above the text */
+  body.explain-alone.large-a .workspace { display: flex; flex-direction: column; }
+  body.explain-alone.large-a .links { display: contents; }
+  body.explain-alone.large-a .figs { position: sticky; top: 0; z-index: 5; background: var(--bg); box-shadow: 0 8px 10px -10px rgb(0 0 0 / 0.35); }
+}
 .figs > .panel { position: relative; display: flex; flex-direction: column; background: var(--paper); border-radius: 12px; overflow: visible; }
 .panel-head { min-height: 0; padding: 4px 6px 4px 10px; gap: 6px; flex-wrap: nowrap; background: transparent; border-bottom: 1px solid var(--line); }
 .panel-head .t { font-size: 13px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -519,7 +528,10 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   .modes .right { display: contents; }
   .modes .right .chips { order: 9; flex: 1 0 100%; flex-wrap: wrap; justify-content: space-between; gap: 4px; }
   .modes .chip.check { padding-inline: 6px; font-size: 12px; }
-  body.mode-structure .figs > .legend, body.mode-design .figs > .legend { height: 88px; overflow: auto; align-content: flex-start; }
+  /* room for every preset; with more entries (asymmetric unit filled) it takes a further line instead of scrolling */
+  body.mode-structure .figs > .legend, body.mode-design .figs > .legend { min-height: 88px; overflow: auto; align-content: flex-start; gap: 1px 8px; font-size: 11px; line-height: 1.3; }
+  body.mode-structure .figs > .legend .lg, body.mode-design .figs > .legend .lg { gap: 3px; }
+  body.mode-structure .figs > .legend :is(.sym-icon, svg[width="20"]), body.mode-design .figs > .legend :is(.sym-icon, svg[width="20"]) { width: 14px; height: 14px; }
   .modes .split .options > summary { padding-inline: 0; }
   #m-lattice { margin-left: auto; }
   #fullscreen-on { margin-left: auto; }
