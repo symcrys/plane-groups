@@ -252,8 +252,7 @@ issues; what is missing does not become a calculation in the app.
   `help-guide.ts`, `presets.ts`.
 - `presets.ts` is an exception (construction helpers and expressions instead of literals), secured by
   `tests/structure.test.ts`. Lookup by identifier (`planeGroup(id)`, `preset(id)`) stays in the data file.
-- In the code: shapes of the motifs and ornaments (`motifs.ts`, `ORNAMENTS`, `FLAG`), fonts in `sketches.ts`,
-  `STEREO_HASH` in `references.ts` (interface to the stereo app).
+- In the code: shapes of the motifs and ornaments (`motifs.ts`, `ORNAMENTS`, `FLAG`), fonts in `sketches.ts`.
 - `help-data.ts` is code: it puts together modes, first steps and experiments; app and help page take
   the list `EXPERIMENTS` from there.
 - `derivation.ts`, `derivation-text.ts`, `text.ts` compose sentences from computed parts.

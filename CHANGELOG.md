@@ -93,6 +93,12 @@ In this repository:
 - A running quiz is kept in the tab as the keys of its questions and numbers only, no texts; anything that does not
   match the questions of the app is discarded. A quiz that is running during the update starts over.
 
+### Removed
+
+- **Point group without a link:** the point group of a plane group no longer links into the app “Stereographic
+  Projection”. The forms shown there mostly have a different symmetry, and the link mixed point groups of the plane
+  with point groups of space.
+
 ## [1.8.2] - 2026-12-24
 
 The app calculates with the calculation core symcrys for the first time. Visibly, snapping near intersections changes; link addresses and storage stay the same.
