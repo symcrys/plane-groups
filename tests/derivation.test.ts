@@ -255,6 +255,23 @@ test('generators named in the explanation; “Where does B come from?” only if
   assert.match(b, /Woher kommt/, 'B = m x, x is derived');
 });
 
+test('German pronoun follows the element: “der Drehpunkt” is “er”, “die Spiegellinie” is “sie”', () => {
+  const M = metric(LATTICE_START.square);
+  let points = 0, lines = 0;
+  for (const id of ALL) {
+    const g = group(id);
+    const e = elementsInRange(g, 1);
+    for (const el of [...e.rotationPoints, ...e.lines]) {
+      const d = explanationData(g, elementKey(el), [0.12, 0.31], 1, M);
+      if (!d) continue;
+      const html = explanationHTML(g, d, M, 3);
+      if (d.element.type === 'rot') { points++; assert.doesNotMatch(html, /\b(Sie gehört|ist sie nur)\b/, `${id} ${elementKey(el)}`); }
+      else { lines++; assert.doesNotMatch(html, /\b(Er gehört|ist er nur)\b/, `${id} ${elementKey(el)}`); }
+    }
+  }
+  assert.ok(points > 50 && lines > 50, `${points} points, ${lines} lines`);
+});
+
 test('elementOfOp (lines from symcrys) equals the earlier calculation via the lattice period, for all operations of the search', () => {
   let lines = 0, shifted = 0;
   for (const d of PLANE_GROUPS) {

@@ -162,7 +162,7 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **One screen** from 1000 × 620 px: only the cards and the key data scroll, and the key data are a column on the
   right. Smaller windows scroll as a page, with the key data below. From 720 px the two drawings stand side by side.
 - **Full screen:** the drawings with toolbar and tools; in the modes with a basis “Motif” opens basis and lattice over
-  the drawings.
+  the drawings. “Back” stands at the right of the toolbar, where “Full screen” was.
 - **First visit:** a sheet that the app opens by itself (“Practise”) does not scroll the page.
 - **Narrow windows:** below 1000 px width (or 500 px height) notes, quiz, units, practise, language and help are in
   “☰ Menu”. On the phone (below 720 px) the mode is a menu, “Reset” is in “☰ Menu”, one drawing is shown with a switch
