@@ -96,8 +96,8 @@ In this repository:
 ### Removed
 
 - **Point group without a link:** the point group of a plane group no longer links into the app “Stereographic
-  Projection”. The forms shown there mostly have a different symmetry, and the link mixed point groups of the plane
-  with point groups of space.
+  Projection”. The outlines of the forms shown there mostly have a different symmetry, and the link mixed point
+  groups of the plane with point groups of space.
 
 ## [1.8.2] - 2026-12-24
 
