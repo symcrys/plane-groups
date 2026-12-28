@@ -1,11 +1,9 @@
 // Measure contrasts according to WCAG 2.2 (shared guide §5.4, #65): text (1.4.3) and graphics (1.4.11), light and dark.
 //
-//   node tools/contrast.ts [working folder] [page …]
+//   npm run build && node packages/shared/tools/contrast.ts [folder] [page …]
 //
-// Working folder: absolute or starting with “.”, folder with the repositories side by side (default: the folder above
-// the shared code or above the app if the file is in an app as packages/shared/tools/). Pages relative to it, e.g.
-// `stereography/` or `plane-groups/notes.html`; without it app, notes and quiz of every app in the working folder
-// (folders with lib/common/); a page may carry a state (`stereography/#m=form`). Output: per page and colour scheme the
+// Folder: absolute or starting with “.”, the built app (default: dist/ of the repository). Pages relative to it, without
+// them every HTML page of the folder; a page may carry a state (`index.html#m=design`). Output: per page and colour scheme the
 // findings, grouped by colour pair; exit code 1 if a text misses the threshold (graphics are decided by looking through
 // them).
 //
@@ -230,7 +228,7 @@ export async function contrasts({ root, pages, chrome = process.env.CHROMIUM_PAT
         const error: string[] = [];
         page.on('pageerror', (e: Error) => error.push(String(e)));
         const answer = await page.goto(`http://127.0.0.1:${port}/${htmlFile}`, { waitUntil: 'networkidle' }).catch(() => null);
-        if (!answer || !answer.ok()) throw new Error(`contrasts: page ${htmlFile} not found (working folder ${root})`);
+        if (!answer || !answer.ok()) throw new Error(`contrasts: page ${htmlFile} not found in ${root} (build the app first: npm run build)`);
         await page.evaluate(() => document.fonts.ready);
         // open collapsed sections so that their content is measured too
         await page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true; });
@@ -272,17 +270,21 @@ function grouped(list: any[], extra: (x: any) => string = () => '') {
   return [...g].sort((a, b) => a[1].k - b[1].k).map(([s, e]) => `  ${e.k.toFixed(2)} : 1  ${s}  (${e.n}×)  ${e.example.join(' | ')}`);
 }
 
+/** The built app: measured when no folder is given. */
+export const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'dist');
+
+/** The HTML pages of a folder, none if the folder is missing. */
+export function pagesOf(root: string) {
+  return existsSync(root) ? readdirSync(root).filter((f) => f.endsWith('.html')).sort() : [];
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  // working folder: absolute path or path starting with “.”; pages are relative to it
-  const here = dirname(fileURLToPath(import.meta.url));
-  // in the shared repository: tools/ → working folder two levels up; in an app: packages/shared/tools/ → three levels
-  const standard = join(here, ...(here.endsWith(join('tools', 'common')) ? ['..', '..', '..'] : ['..', '..']));
-  const root = resolve(args[0] && (isAbsolute(args[0]) || args[0].startsWith('.')) ? args.shift() ?? '' : standard);
-  const pages = args.length ? args : readdirSync(root).filter((d) => existsSync(join(root, d, 'lib', 'common')))
-    .flatMap((d) => [`${d}/`, `${d}/notes.html`, `${d}/quiz.html`].filter((s) => existsSync(join(root, s.endsWith('/') ? s + 'index.html' : s))));
+  // folder: absolute path or path starting with “.”; pages are relative to it
+  const root = resolve(args[0] && (isAbsolute(args[0]) || args[0].startsWith('.')) ? args.shift() ?? '' : DIST);
+  const pages = args.length ? args : pagesOf(root);
   if (!pages.length) {
-    console.error(`contrasts: no pages found in ${root} (expected: folder with lib/common/ and index.html)`);
+    console.error(`contrasts: no pages found in ${root} (build the app first: npm run build)`);
     process.exit(2);
   }
   const res = await contrasts({ root, pages });

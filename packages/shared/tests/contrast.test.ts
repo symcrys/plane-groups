@@ -2,8 +2,11 @@
 // that the shared styles use are checked; the rendered pages are measured by tools/contrast.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { contrast, above, THRESHOLD } from '../tools/contrast.ts';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { contrast, above, pagesOf, DIST, THRESHOLD } from '../tools/contrast.ts';
 
 const css = readFileSync(new URL('../css/base.css', import.meta.url), 'utf8');
 const colors = (block: string) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
@@ -76,4 +79,14 @@ test('contrast: values according to WCAG', () => {
   assert.equal(contrast([255, 255, 255, 1], [255, 255, 255, 1]), 1);
   // #767676 on white: the known limit 4.54 : 1
   assert.equal(contrast(rgb('#767676'), rgb('#ffffff')).toFixed(2), '4.54');
+});
+
+test('contrast tool: without arguments every HTML page of the built app is measured', () => {
+  assert.equal(DIST, fileURLToPath(new URL('../../../dist', import.meta.url)));
+  const dir = mkdtempSync(join(tmpdir(), 'contrast-'));
+  try {
+    for (const f of ['quiz.html', 'index.html', 'sw.js']) writeFileSync(join(dir, f), '');
+    assert.deepEqual(pagesOf(dir), ['index.html', 'quiz.html']);
+    assert.deepEqual(pagesOf(join(dir, 'missing')), []);
+  } finally { rmSync(dir, { recursive: true }); }
 });
