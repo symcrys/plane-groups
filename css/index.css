@@ -191,7 +191,9 @@ body.shifts #image-a { cursor: grabbing; }
 .card h2, .card > h3, .info h3 { margin: 0 0 4px; font: 600 11px var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
 .cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .cards > .card { overflow: auto; }
-.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-items: start; }
+/* the two halves of a long list of operations side by side; where they do not fit, main.ts joins them into one table */
+.pair { display: flex; gap: 0 12px; align-items: flex-start; }
+.pair > .tabwrap { flex: 1 1 0; min-width: max-content; }
 
 /* Tables (operations and Wyckoff positions as in ITA) */
 .coord { font-family: var(--font-display); font-size: 1.02em; white-space: nowrap; }
@@ -201,6 +203,16 @@ body.shifts #image-a { cursor: grabbing; }
 .itatab td { padding: 2px 8px 2px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .itatab td:first-child, .itatab th:first-child { padding-left: 6px; }
 .itatab td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.itatab td.effect { white-space: nowrap; }
+/* in a card that scrolls, the column heads stay at the top (a wrapper with its own scrolling would hold them back) */
+:is(.cards, #e-data-content) > .card .tabwrap { overflow: visible; }
+/* stuck flush with the edge of the card: -8px is its top padding, which the head takes over from the title */
+.cards > .card h2 { margin-bottom: 0; }
+.cards > .card .itatab thead th { position: sticky; top: -8px; z-index: 1; background: var(--card); padding-top: 5px; box-shadow: 0 1px 0 var(--line); }
+/* in a unit the field around the cards is what scrolls */
+#e-data-content > .card .itatab thead th { position: sticky; top: 0; z-index: 1; background: var(--card); box-shadow: 0 1px 0 var(--line); }
+/* a control that gets the focus is scrolled out from under the heads */
+.cards > .card, #e-data-content { scroll-padding-top: 40px; }
 .itatab .coords { display: flex; flex-wrap: wrap; gap: 1px 10px; }
 .itatab tr.active td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .itatab tr.active td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
@@ -337,7 +349,7 @@ body:not(.mode-structure):not(.mode-design) .only-construction { display: none !
   .figs > .figswitch { display: flex; justify-content: center; width: max-content; margin: 0 auto 4px; }
   body[data-fig="a"] .figs > .p-b, body[data-fig="b"] .figs > .p-a { display: none; }
   .image { width: min(100%, 46svh); margin-inline: auto; }
-  .cards, .construction, .pair { grid-template-columns: minmax(0, 1fr); }
+  .cards, .construction { grid-template-columns: minmax(0, 1fr); }
   .construction > .card { overflow: visible; }
   .construction .suffix { flex-wrap: wrap; }
   .wz { min-width: 0; }

@@ -193,7 +193,7 @@ export const AREAS: HelpArea[] = [
   {
     id: 'cards', mode: 'group', title: t('Operationen und Lagen', 'Operations and positions'), viewport: '.cards',
     entryList: [
-      { showIt: '#card-ops', name: t('Symmetrieoperationen', 'Symmetry operations'), text: t('Koordinaten und Symmetrieoperation jeder Operation wie in den International Tables.', 'Coordinates and symmetry operation of each operation as in the International Tables.') },
+      { showIt: '#card-ops', name: t('Symmetrieoperationen', 'Symmetry operations'), text: t('Jede Operation mit ihrer Nummer nach den International Tables: ihre Art und, falls vorhanden, der Ort ihres Symmetrieelements, daneben ihre Wirkung auf einen Punkt, also wohin sie den Punkt <i>x</i>, <i>y</i> bringt.', 'Each operation with its number as in the International Tables: its kind and, where it has one, the location of its symmetry element, next to it its effect on a point, that is, where it takes the point <i>x</i>, <i>y</i>.') },
       { showIt: '#card-positions', name: t('Lagen', 'Positions'), text: t('Die Wyckoff-Lagen; „setzen“ legt das Objekt auf eine Lage.', 'The Wyckoff positions; “set” puts the object at a position.') },
     ],
   },

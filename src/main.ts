@@ -307,6 +307,15 @@ new ResizeObserver(([entry]) => {
   const field = Math.round((width / height) * 100) / 100;
   if (field !== fieldB) { fieldB = field; update(); }
 }).observe(graphic('image-b'));
+// the list of operations is laid out for the width of its card (joinHalves)
+let opsWidth = 0;
+new ResizeObserver(([entry]) => {
+  const width = Math.round(entry.contentRect.width);
+  // 0 while hidden, where nothing can be measured: lay out again as soon as it shows
+  const changed = width && width !== opsWidth;
+  opsWidth = width;
+  if (changed) update();
+}).observe($('card-ops'));
 let explanation: Explanation | null = null;
 let phase = 3;
 /** Name of panel A per mode, with the operation by keyboard (zoom.ts). */
@@ -449,9 +458,9 @@ function keyData() {
     : 'Neu hinzugekommen sind die hervorgehobenen Elemente. Sie folgen aus Verknüpfungen mit den Elementen der früheren Schritte; „Herkunft der Elemente“ zeigt, aus welchen.'}</p></div>`, `<div class="explainBox" id="buildUpBox"><h3>Build from generators, step ${z.buildUp} of ${maxBuildUp}</h3><p>${z.buildUp === 1
     ? `The generators as in the International Tables (${g.generatorNo.map((i) => `(${i})`).join(', ')}) with their copies by the lattice.`
     : 'The highlighted elements are new. They follow from combinations with the elements of the earlier steps; “Origin of the elements” shows from which ones.'}</p></div>`) : '';
-  const coordinates = g.wyckoff[0].coord; // general position: the operations in coordinate notation
-  const opsRows = (texts: string[], z0?: string, offset_: number = 0) => coordinates.map((k, i) => `<tr${i + offset_ === current ? ' class="active"' : ''}><td class="num">(${i + 1})</td><td>${coordHTML(k)}${z0 ? ` + (${z0})` : ''}</td><td>${opHTML(texts[i])}</td></tr>`).join('');
-  const opsTable = (rows: string) => t(`<div class="tabwrap"><table class="itatab"><thead><tr><th>Nr.</th><th>Koordinaten</th><th>Operation</th></tr></thead><tbody>${rows}</tbody></table></div>`, `<div class="tabwrap"><table class="itatab"><thead><tr><th>No.</th><th>Coordinates</th><th>Operation</th></tr></thead><tbody>${rows}</tbody></table></div>`);
+  const coordinates = g.wyckoff[0].coord; // general position: where operation (n) takes the point (x, y)
+  const opsRows = (texts: string[], z0?: string, offset_: number = 0) => coordinates.map((k, i) => `<tr${i + offset_ === current ? ' class="active"' : ''}><td class="num">(${i + 1})</td><td>${opHTML(texts[i])}</td><td class="effect">${coordHTML('x,y')} → ${coordHTML(k)}${z0 ? ` + (${z0})` : ''}</td></tr>`).join('');
+  const opsTable = (rows: string) => t(`<div class="tabwrap"><table class="itatab"><thead><tr><th>Nr.</th><th>Operation</th><th>Wirkung auf einen Punkt</th></tr></thead><tbody>${rows}</tbody></table></div>`, `<div class="tabwrap"><table class="itatab"><thead><tr><th>No.</th><th>Operation</th><th>Effect on a point</th></tr></thead><tbody>${rows}</tbody></table></div>`);
   const ops = opsRows(g.opsText);
   // long lists are in two columns: with a centred cell one per block, otherwise half each
   const rows = ops.split('</tr>').filter(Boolean).map((r) => `${r}</tr>`);
@@ -489,6 +498,7 @@ function keyData() {
     </dl>
     <details class="explain"><summary>Erläuterungen</summary>
       <p class="note">Aufbau wie eine Seite in den International Tables for Crystallography, Vol. A, Part 6. Koordinaten in Bruchteilen von <i>a</i> und <i>b</i>; <span class="ov"><i>x</i></span> steht für −<i>x</i>. Die Lagesymmetrie ist orientiert: Die erste Stelle nennt die Drehung, die zweite und dritte die Spiegellinien, deren Normale in der jeweiligen Blickrichtung liegt; ein Punkt heisst „keine“.</p>
+      <p class="note">Die Liste der Symmetrieoperationen nennt zu jeder Nummer die Operation und ihre Wirkung auf einen Punkt: Operation (<i>n</i>) bringt <i>x</i>, <i>y</i> auf das <i>n</i>-te Koordinatenpaar der allgemeinen Lage${centred ? ', im zweiten Block zusätzlich um (½, ½) verschoben' : ''}.</p>
       <p class="note">Punktgruppe ${pgLink} (${pg.order} Operationen): die Operationen ohne ihren Translationsanteil. Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen im Raum: Drehachsen stehen senkrecht auf der Ebene, Spiegelebenen enthalten ihre Normale. ${['1', 'm'].includes(d.pointGroup) ? 'Der Link öffnet in der App „Stereographische Projektion“ das Symmetriegerüst dieser Punktgruppe mit Blick entlang c.' : 'Der Link öffnet in der App „Stereographische Projektion“ das Pedion, eine einzelne Kristallfläche, mit Blick senkrecht auf die Fläche: Ihr Muster hat genau die Punktgruppe der Ebene.'}</p>
       <p class="note">In Klammern hinter der Punktgruppe steht ihr Symbol nach Schoenflies (für die Ebenengruppen selbst geben die International Tables keines an). Die Signatur nach Conway (Orbifold-Symbol, Conway, Burgiel und Goodman-Strauss, <i>The Symmetries of Things</i>) beschreibt dieselbe Symmetrie mit vier Merkmalen: * steht für Spiegellinien, Ziffern vor dem * für Drehpunkte, die auf keiner Spiegellinie liegen, Ziffern nach einem * für Schnittpunkte von Spiegellinien (Zahl der Linien), × dafür, dass man eine spiegelbildliche Kopie erreicht, ohne eine Spiegellinie zu überqueren, und o dafür, dass es nur Translationen gibt.</p>
     </details>`, `
@@ -512,14 +522,42 @@ function keyData() {
     </dl>
     <details class="explain"><summary>Explanations</summary>
       <p class="note">Laid out like a page of the International Tables for Crystallography, Vol. A, Part 6. Coordinates in fractions of <i>a</i> and <i>b</i>; <span class="ov"><i>x</i></span> stands for −<i>x</i>. The site symmetry is oriented: the first position gives the rotation, the second and third the mirror lines whose normal lies along the respective viewing direction; a dot means “none”.</p>
+      <p class="note">The list of symmetry operations gives for each number the operation and its effect on a point: operation (<i>n</i>) takes <i>x</i>, <i>y</i> to the <i>n</i>-th coordinate pair of the general position${centred ? ', in the second block additionally shifted by (½, ½)' : ''}.</p>
       <p class="note">Point group ${pgLink} (${pg.order} operations): the operations without their translation parts. The 10 point groups of the plane correspond to the 10 polar point groups in space: rotation axes are perpendicular to the plane, mirror planes contain its normal. ${['1', 'm'].includes(d.pointGroup) ? 'In the app “Stereographic Projection” the link opens the symmetry diagram of this point group, viewed along c.' : 'In the app “Stereographic Projection” the link opens the pedion, a single crystal face, viewed perpendicular to the face: its pattern has exactly the point group of the plane.'}</p>
       <p class="note">The symbol in brackets after the point group is its Schoenflies symbol (for the plane groups themselves the International Tables give none). The Conway signature (orbifold symbol; Conway, Burgiel and Goodman-Strauss, <i>The Symmetries of Things</i>) describes the same symmetry with four features: * stands for mirror lines, digits before the * for rotation points that lie on no mirror line, digits after a * for intersections of mirror lines (number of lines), × for the fact that a mirror-image copy is reached without crossing a mirror line, and o for the fact that there are only translations.</p>
     </details>`);
+  // the list is briefly shorter while it is made (joinHalves): keep the place to which it was scrolled
+  const box = scrollBox($('card-ops')), at = box.scrollTop;
   $('card-ops').innerHTML = t(`<h2>Symmetrieoperationen</h2>${opsTab}
     <p class="note">Erzeugende: ${g.generatorNo.length ? g.generatorNo.map((i) => `(${i})`).join(', ') : 'nur'} ${g.generatorNo.length ? 'und die' : 'die'} Gittertranslationen <i>t</i>(1, 0), <i>t</i>(0, 1)${centred ? ' sowie <i>t</i>(½, ½)' : ''}.</p>`, `<h2>Symmetry operations</h2>${opsTab}
     <p class="note">Generators: ${g.generatorNo.length ? g.generatorNo.map((i) => `(${i})`).join(', ') : 'only'} ${g.generatorNo.length ? 'and the' : 'the'} lattice translations <i>t</i>(1, 0), <i>t</i>(0, 1)${centred ? ' as well as <i>t</i>(½, ½)' : ''}.</p>`);
   $('card-positions').innerHTML = t(`<h2>Lagen (Wyckoff-Lagen)</h2>${wyTab}`, `<h2>Positions (Wyckoff positions)</h2>${wyTab}`);
+  joinHalves($('card-ops'));
+  box.scrollTop = at;
   focusOn(focusEl.map((sel) => document.querySelector(sel)));
+  if (current >= 0) showRow($('card-ops'));
+}
+
+/** Where the two halves of the list do not fit side by side, make them one table with one head. */
+function joinHalves(card: HTMLElement) {
+  const [a, b] = card.querySelectorAll('.pair table');
+  if (!b || b.getBoundingClientRect().right <= card.querySelector('.pair')!.getBoundingClientRect().right + 0.5) return;
+  a.querySelector('tbody')!.append(...b.querySelector('tbody')!.rows);
+  b.closest('.tabwrap')!.remove();
+}
+
+/** What scrolls a card: itself, in a unit the field around it. */
+const scrollBox = (card: HTMLElement) => card.closest<HTMLElement>('#e-data-content') ?? card;
+
+/** Scroll the card, not the page, until its highlighted row is visible: the list can be longer than the card. */
+function showRow(card: HTMLElement) {
+  const row = card.querySelector('tr.active');
+  if (!row?.getClientRects().length) return; // none, or in a hidden card
+  const box = scrollBox(card);
+  const r = row.getBoundingClientRect(), c = box.getBoundingClientRect();
+  const top = c.top + row.closest('table')!.tHead!.offsetHeight; // the column heads stay above the rows
+  if (r.bottom > c.bottom) box.scrollTop += r.bottom - c.bottom;
+  else if (r.top < top) box.scrollTop -= top - r.top;
 }
 
 // ------------------------------------------------------------------ set and drag object

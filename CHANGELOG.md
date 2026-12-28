@@ -45,6 +45,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 
+- **List of symmetry operations:** the operation with the location of its element comes before the column “Effect on
+  a point” (x, y → x̄, ȳ). Before, the images of the point stood under “Coordinates” and read as coordinates of the
+  operations. Step by step, help and notes are worded accordingly. The two halves of a long list become one table where they
+  do not fit side by side; step by step scrolls to the current row. The column heads of the operations and of the
+  Wyckoff positions stay at the top while their card scrolls.
+
 Taken over from plane-groups 1.8.3:
 
 - **Origin of the elements:** negative parts of translations, glide components and rotation points stand in parentheses with minus and fraction signs, *t*(½, −½) instead of *t*(½, -1/2).
