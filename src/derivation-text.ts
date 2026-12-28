@@ -128,6 +128,8 @@ function generatorNumber(g: Group, op: Op) {
 export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: number) {
   const badge = (k: string) => `<span class="ab ${k.toLowerCase()}">${k}</span>`;
   const spot = (i: number, cls: string = `st${i}`) => `<span class="st ${cls}" title="${t(`Stelle ${i}`, `Place ${i}`)}">${i}</span>`;
+  // German: “der Drehpunkt”, but “die (Gleit-)Spiegellinie”
+  const it = d.element.type === 'rot' ? 'Er' : 'Sie';
   const header_ = t(`<h3>Warum ist da ${elementName(d.element, true)}?</h3>`, `<h3>Why is there ${elementName(d.element, true)}?</h3>`);
   const phases = (names: [number, string][]) => t(`<div class="phases">${names.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-play data-tip="Die Schritte nacheinander zeigen.">Abspielen</button><button class="linkbtn" type="button" data-explain-close data-tip="Die Erklärung schliessen.">Schliessen</button></div>`, `<div class="phases">${names.map(([p, name]) => `<button type="button" data-phase="${p}" aria-pressed="${phase === p}">${name}</button>`).join('')}<button type="button" data-play data-tip="Show the steps one after another.">Play</button><button class="linkbtn" type="button" data-explain-close data-tip="Close the explanation.">Close</button></div>`);
   if (d.kind === 'copy') {
@@ -154,7 +156,7 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
   }
   if (d.generators) {
     const no_ = generatorNumber(g, d.C) - 1;
-    return t(`${header_}<p>Sie gehört zur ${opName(d.C)}. Diese Operation ist eine der Erzeugenden der Gruppe nach den International Tables${no_ >= 0 ? ` („Generators selected“: (${no_ + 1}))` : ''}. Aus den Erzeugenden und den Gittertranslationen folgen alle übrigen Symmetrieelemente.</p>
+    return t(`${header_}<p>${it} gehört zur ${opName(d.C)}. Diese Operation ist eine der Erzeugenden der Gruppe nach den International Tables${no_ >= 0 ? ` („Generators selected“: (${no_ + 1}))` : ''}. Aus den Erzeugenden und den Gittertranslationen folgen alle übrigen Symmetrieelemente.</p>
       <ul class="paths"><li>${badge('C')} ${spot(0)} → ${spot(1, 'stc')}: ${pathText(d.C)}.</li></ul>
       ${phases([[0, 'Ausgangsobjekt'], [3, 'Bild unter C']])}`, `${header_}<p>It belongs to the ${opName(d.C)}. This operation is one of the generators of the group as in the International Tables${no_ >= 0 ? ` (“Generators selected”: (${no_ + 1}))` : ''}. All other symmetry elements follow from the generators and the lattice translations.</p>
       <ul class="paths"><li>${badge('C')} ${spot(0)} → ${spot(1, 'stc')}: ${pathText(d.C)}.</li></ul>
@@ -176,7 +178,7 @@ export function explanationHTML(g: Group, d: Explanation, M: Metric, phase: numb
   const elB = elementOfOp(g, d.B);
   const whence = elB && !generatorNumber(g, d.B) ? t(`<button class="linkbtn" type="button" data-explain="${elementKey(elB)}">Woher kommt ${badge('B')}?</button>`, `<button class="linkbtn" type="button" data-explain="${elementKey(elB)}">Where does ${badge('B')} come from?</button>`) : '';
   return t(`${header_}
-    <p>Sie gehört zur Operation ${badge('C')} ${opName(d.C)}.</p>
+    <p>${it} gehört zur Operation ${badge('C')} ${opName(d.C)}.</p>
     <p class="equation">${badge('C')} = ${badge('A')} ∘ ${badge('B')}: zuerst ${badge('B')}, dann ${badge('A')}.</p>
     <p>${badge('B')} ${opName(d.B)}${derivationText(d.B)}<br>${badge('A')} ${opName(d.A)}${derivationText(d.A)}</p>
     ${r ? `<p class="rule">${r}</p>` : ''}

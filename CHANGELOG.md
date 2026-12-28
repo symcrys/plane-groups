@@ -45,6 +45,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 
+- **Full screen:** the button that leaves it is at the right of the toolbar, where the button that opens it is, instead
+  of at the left.
+- **German explanations of the origin of an element:** for a rotation point the text says “er”, not “sie”.
 - **List of symmetry operations:** the operation with the location of its element comes before the column “Effect on
   a point” (x, y → x̄, ȳ). Before, the images of the point stood under “Coordinates” and read as coordinates of the
   operations. Step by step, help and notes are worded accordingly. The two halves of a long list become one table where they

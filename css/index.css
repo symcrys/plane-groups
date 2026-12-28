@@ -546,9 +546,10 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   body.mode-structure .figs > .legend :is(.sym-icon, svg[width="20"]), body.mode-design .figs > .legend :is(.sym-icon, svg[width="20"]) { width: 14px; height: 14px; }
   .modes .split .options > summary { padding-inline: 0; }
   #m-lattice { margin-left: auto; }
-  #fullscreen-on { margin-left: auto; }
-  #m-lattice ~ #fullscreen-on { margin-left: 0; }
-  body:not(.mode-structure):not(.mode-design) #fullscreen-on { margin-left: 0; }
+  #fullscreen-on, #fullscreen-off { margin-left: auto; } /* “Back” stands where “Full screen” was */
+  #m-lattice ~ #fullscreen-on, #m-lattice ~ #fullscreen-off { margin-left: 0; }
+  body:not(.mode-structure):not(.mode-design) :is(#fullscreen-on, #fullscreen-off) { margin-left: 0; }
+  body.mode-design #m-lattice ~ :is(#fullscreen-on, #fullscreen-off) { margin-left: auto; } /* “Lattice” is hidden here */
   .step { min-width: 30px; padding-inline: 4px; }
   .groupChoice > summary { min-width: 78px; }
   #picker .sysrow, #e-picker .sysrow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
