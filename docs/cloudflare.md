@@ -7,7 +7,8 @@ environment cannot produce the PDF; the repository is **not** connected there (W
 
 The app lives under the path `/plane-groups/`, on the test address as later on `symcrys.org` (`assets.base_path` in
 `wrangler.jsonc`; `public/_redirects` and `public/_headers` name the paths as visitors see them). The root of the test
-address answers “not found”. The environment `production` of `wrangler.jsonc` is prepared, but no workflow uploads it.
+address answers “not found”. The environment `production` of `wrangler.jsonc` is prepared, but no workflow uploads it, and its worker, key and DNS
+record are not set up.
 
 ## Set up once
 

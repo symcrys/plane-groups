@@ -59,7 +59,7 @@ jobs:
             echo "::notice::main is now at $head, this state is not uploaded."
             exit 0
           fi
-          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy --env=""
 
   test:
     # Ubuntu 24.04: libraries for Chromium; ubuntu-latest moves to Ubuntu 26

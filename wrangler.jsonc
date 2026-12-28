@@ -20,10 +20,8 @@
     "production": {
       "name": "plane-groups",
       // routes, not a custom domain: the root of symcrys.org belongs to the portal, which also brings the DNS record
-      "routes": [
-        { "pattern": "symcrys.org/plane-groups", "zone_name": "symcrys.org" },
-        { "pattern": "symcrys.org/plane-groups/*", "zone_name": "symcrys.org" }
-      ]
+      // one pattern with a trailing *: only that also matches the address without slash when it has a query string
+      "routes": [{ "pattern": "symcrys.org/plane-groups*", "zone_name": "symcrys.org" }]
     }
   }
 }
