@@ -58,3 +58,10 @@ test('notes as PDF: tool, link in the notes, produced on deploy and release', ()
   // The service worker delivers files such as notes.pdf from the network, not the start page
   assert.match(sw, /const file = /);
 });
+
+test('a release tag publishes to the production environment on Cloudflare', () => {
+  const dep = read('.github/workflows/deploy.yml');
+  assert.match(dep, /tags:\n\s+- 'v\*\.\*\.\*'/);
+  assert.match(dep, /environment:\n\s+name: production/);
+  assert.match(dep, /wrangler" deploy --env production\n/);
+});

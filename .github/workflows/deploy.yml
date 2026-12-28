@@ -1,6 +1,8 @@
-name: Deploy to GitHub Pages
+name: Deploy
 
 # The live site is only updated on a release tag: main can collect checked changes, publishing is a deliberate step.
+# The tagged state is built, checked and uploaded to symcrys.org/plane-groups/ (environment “production” in
+# wrangler.jsonc, set-up and use: docs/cloudflare.md). A manual start on an older tag brings that version back.
 on:
   push:
     tags:
@@ -9,23 +11,21 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: 'pages'
+  group: production
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Built without access to the keys
+  build:
     # Ubuntu 24.04: libraries for Chromium (notes PDF); ubuntu-latest moves to Ubuntu 26
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       # Also on a manual start only from a release tag that matches src/version.ts (otherwise an unpublished state would
       # carry the same offline cache version).
       - name: Validate tag against src/version.ts
@@ -59,12 +59,51 @@ jobs:
       - name: Notes as PDF
         continue-on-error: true
         run: npm run pdf
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Built app
+        uses: actions/upload-artifact@v4
         with:
-          path: './dist'
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          name: dist
+          path: dist
+          overwrite: true
+
+  # The keys live in the GitHub environment “production”, which only release tags may use
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+      url: https://symcrys.org/plane-groups/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the built app
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      # Fixed versions from tools/wrangler/package-lock.json, without install scripts and without access to the keys;
+      # only the step after this one gets them
+      - name: Fetch Wrangler
+        run: |
+          mkdir -p "$RUNNER_TEMP/wrangler"
+          cp tools/wrangler/package.json tools/wrangler/package-lock.json "$RUNNER_TEMP/wrangler/"
+          npm ci --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/wrangler"
+      - name: Upload to symcrys.org
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          # A release that is not published has to show as failed
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing in the environment “production” (docs/cloudflare.md)."
+            exit 1
+          fi
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy --env production
