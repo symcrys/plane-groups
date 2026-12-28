@@ -10,6 +10,14 @@ function close_(keep: Node | null = null, alsoStaying = false) {
   for (const m of menus()) if (m.open && !(keep && m.contains(keep)) && (alsoStaying || !m.classList.contains('stays'))) m.open = false;
 }
 
+/** Sheets that the app opens by itself: the page stays where it is, so that the header is seen on arrival. */
+const unasked = new Set<Element>();
+export function openUnasked(m: HTMLDetailsElement) {
+  if (m.open) return; // no toggle event would follow
+  unasked.add(m);
+  m.open = true;
+}
+
 /** @param redraw after a change of the size of the drawings */
 export function setUpFrame(redraw: () => void) {
   // Tapped outside: menus closed. pointerdown, so that dragging on the drawing closes them too.
@@ -52,12 +60,14 @@ export function setUpFrame(redraw: () => void) {
   // Phone: for the sheets that act on the drawing, the drawing moves up and stays visible next to the sheet
   for (const m of elements('#m-practise, #m-elements, #m-object, #m-au, #m-lattice')) {
     m.addEventListener('toggle', () => {
-      if ((m as HTMLDetailsElement).open && matchMedia('(max-width: 719px), (max-height: 500px)').matches) document.querySelector('.figs')?.scrollIntoView({ block: 'start' });
+      const asked = !unasked.delete(m);
+      if (asked && (m as HTMLDetailsElement).open && matchMedia('(max-width: 719px), (max-height: 500px)').matches) document.querySelector('.figs')?.scrollIntoView({ block: 'start' });
     });
   }
 
   setUpGroupMenus();
   setUpPhonePlacement();
+  roomy.addEventListener('change', () => { fitDiagramAlone(); redraw(); });
   holdLegend();
 
   // Full screen, modes with a basis: basis and lattice as a panel over the drawings
@@ -78,8 +88,7 @@ export function setUpFrame(redraw: () => void) {
 
   const largeButtons = elements('[data-large]');
   const large = (panel: string | null) => {
-    for (const t of ['a', 'b']) document.body.classList.toggle(`large-${t}`, t === panel);
-    for (const b of largeButtons) b.setAttribute('aria-pressed', String(b.dataset.large === panel));
+    setLarge(panel);
     redraw();
   };
   for (const b of largeButtons) {
@@ -105,6 +114,37 @@ export function setUpFrame(redraw: () => void) {
     if (document.body.classList.contains('motif-open')) { motifPanel(false); button('motif-button').focus(); return; }
     if (document.body.classList.contains('fullscreen')) fullscreen(false);
   });
+}
+
+/** Panel shown alone (“a” or “b”), or both. */
+const largePanel = () => (document.body.classList.contains('large-a') ? 'a' : document.body.classList.contains('large-b') ? 'b' : null);
+
+function setLarge(panel: string | null) {
+  for (const t of ['a', 'b']) document.body.classList.toggle(`large-${t}`, t === panel);
+  for (const b of elements('[data-large]')) b.setAttribute('aria-pressed', String(b.dataset.large === panel));
+}
+
+/**
+ * While an explanation runs on a tablet, the symmetry diagram is shown alone: there is not room for the pattern and the
+ * text. Phones (too narrow, or too low when lying flat) and a mouse keep both drawings. The button of the drawing undoes
+ * it at any time; when the explanation ends, or the window gets too small, what was shown before returns.
+ */
+const roomy = matchMedia('(min-width: 720px) and (min-height: 620px)');
+let explained = false;
+let byTouch = false;
+let largeBefore: string | null = null;
+export function diagramAlone(explaining: boolean, touch: boolean) {
+  if (explaining === explained) return;
+  explained = explaining;
+  byTouch = explaining && touch;
+  fitDiagramAlone();
+}
+function fitDiagramAlone() {
+  const body = document.body.classList;
+  const wanted = byTouch && roomy.matches;
+  if (wanted === body.contains('explain-alone')) return; // also after the button: the choice stays
+  body.toggle('explain-alone', wanted);
+  if (wanted) { largeBefore = largePanel(); setLarge('a'); } else if (largePanel() === 'a') setLarge(largeBefore);
 }
 
 /**

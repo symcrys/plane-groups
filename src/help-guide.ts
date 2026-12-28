@@ -45,11 +45,11 @@ export const CONCEPTS: HelpText[] = [
       das Objekt mit jeder Operation einzeln ab, <b>Aufbau aus Erzeugenden</b> lässt die Symmetrieelemente nacheinander
       entstehen, <b>Herkunft der Elemente</b> zeigt zu einem angetippten Element, aus welchen zwei Operationen es folgt.
       Es wirkt immer nur eine; ein zweiter Klick wählt sie ab. Die Leiste auf der Zeichnung schaltet ihre Schritte
-      durch (◀ ▶), spielt sie ab oder schliesst die Erklärung (×). Während einer Erklärung ruhen Zoom und Füllen.</p>`, `<p>In the mode “Plane groups”, “Explanation” above the symmetry diagram offers three explanations: <b>Step by step</b>
+      durch (◀ ▶), spielt sie ab oder schliesst die Erklärung (×). Während einer Erklärung ruhen Zoom und Füllen. Auf dem Tablet steht dann das Symmetriegerüst allein; ⤢ holt das Muster zurück.</p>`, `<p>In the mode “Plane groups”, “Explanation” above the symmetry diagram offers three explanations: <b>Step by step</b>
       maps the object with one operation after the other, <b>Build from generators</b> lets the symmetry elements appear
       one after another, <b>Origin of the elements</b> shows, for an element you tap, from which two operations it
       follows. Only one is active at a time; a second click deselects it. The bar on the drawing moves through its steps
-      (◀ ▶), plays them or closes the explanation (×). Zoom and filling pause during an explanation.</p>`),
+      (◀ ▶), plays them or closes the explanation (×). Zoom and filling pause during an explanation. On a tablet the symmetry diagram is then shown alone; ⤢ brings the pattern back.</p>`),
   },
   {
     id: 'snap',

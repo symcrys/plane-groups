@@ -36,6 +36,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
   and formulas only.
 - **Phone:** header in one line with the modes as a menu and “Menu”, menus as sheets that leave the drawing visible;
   in landscape the drawing fills the height.
+- **Explanations on a tablet:** while an explanation runs, the symmetry diagram is shown alone; in portrait the lists
+  below it give way too, and the diagram stays in place while a long text scrolls under it.
 - **Calculation core** on symcrys v0.20.0 (by way of v0.19.0): symcrys now also provides the point on a Wyckoff position (#198), the text and conditions of the asymmetric unit (#195) and the notation of the operations after the International Tables (#196), until now a transcription and calculation of the app's own. Nothing changes in the app.
 - **Origin of the elements:** whether an operation belongs to a mirror line or a glide line comes from symcrys instead of from a calculation of the app (#194). The display stays the same.
 - **Rules after the project standard** (crystallography-common#172): `AGENTS.md` and `GUIDE.md` instead of the previous `CLAUDE.md`, literature in `docs/literatur.md`. Nothing changes in the app.
