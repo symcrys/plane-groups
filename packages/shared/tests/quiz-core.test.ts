@@ -3,10 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   LEVELS, SHARES, GEN_SHARE, GEN_TOTAL, rng, shuffle, candidates, count_, draw, pose, check,
-  emptyProgress, progressFrom, record, tally,
+  emptyProgress, progressFrom, record, tally, storedRun, runFrom,
 } from '../js/quiz-core.ts';
 
-import type { Question, Generator, Candidate, Level, Status } from '../js/quiz-core.ts';
+import type { Question, Generator, Candidate, Level, Status, Round } from '../js/quiz-core.ts';
 
 const question = (id: string, level: Level, chapter: number, status: Status = 'reviewed'): Question => ({
   id, level: level, chapter: chapter, status, type: 'simple', question: id, answers: ['a', 'b', 'c', 'd'], correct: [0],
@@ -165,4 +165,35 @@ test('progress: save, read, unusable data gives an empty state', () => {
   assert.deepEqual(progressFrom('broken'), emptyProgress());
   const cands: Candidate[] = [{ key: 'x', level: 1, chapter: 1 }, { key: 'y', level: 1, chapter: 1 }];
   assert.deepEqual(tally(cands, p), { 1: { total: 2, correct: 1 } });
+});
+
+test('running quiz: rebuilt from keys and numbers; anything else is discarded', () => {
+  const cands = candidates(BANK, GEN, { drafts: true });
+  const questions = [cands[0], cands.find((c) => c.gen) as Candidate].map((c, n) => pose(c, rng(n + 3)));
+  const round: Round = { questions, i: 1, answers: [{ key: questions[0].key, ok: false, question: questions[0] }] };
+  const text = storedRun(round, [1], 'en');
+  assert.ok(!text.includes('b falsch') && !text.includes(questions[1].question), 'no texts in storage');
+  assert.deepEqual(runFrom(text, 'en', cands), { round, selected: [1], answered: false });
+  round.answers.push({ key: questions[1].key, ok: true, question: questions[1] });
+  assert.equal(runFrom(storedRun(round, [...questions[1].correct], 'en'), 'en', cands)?.answered, true);
+  assert.equal(runFrom(storedRun(round, [], 'en'), 'en', cands), null, 'a verdict the question does not give');
+
+  assert.equal(runFrom(null, 'en', cands), null);
+  assert.equal(runFrom('{', 'en', cands), null);
+  assert.equal(runFrom(text, 'de', cands), null);
+  assert.equal(runFrom(text, 'en', cands.slice(1)), null, 'a question that is gone');
+  const changed = (f: (s: Record<string, any>) => void) => { const s = JSON.parse(text); f(s); return runFrom(JSON.stringify(s), 'en', cands); };
+  for (const [name, f] of Object.entries({
+    'old format': (s) => { s.v = 1; },
+    'number beyond the questions': (s) => { s.i = 2; },
+    'number not whole': (s) => { s.i = 0.5; },
+    'too few answers': (s) => { s.ok = []; },
+    'answer not a boolean': (s) => { s.ok = ['<img>']; },
+    'order too short': (s) => { s.questions[0][1].pop(); },
+    'order with a repeated index': (s) => { s.questions[0][1][0] = s.questions[0][1][1]; },
+    'order with a text': (s) => { s.questions[0][1][0] = '0'; },
+    'unknown key': (s) => { s.questions[0][0] = '__proto__'; },
+    'question not a pair': (s) => { s.questions[0] = 7; },
+    'selected out of range': (s) => { s.selected = [9]; },
+  } as Record<string, (s: Record<string, any>) => void>)) assert.equal(changed(f), null, name);
 });

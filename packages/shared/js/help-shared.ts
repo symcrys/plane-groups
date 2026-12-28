@@ -13,15 +13,16 @@ export const OVERVIEW: readonly HelpText[] = [
   {
     id: 'parts',
     title: t('App, Skript, Quiz und Hilfe', 'App, notes, quiz and help'),
-    text: t(`<p>Die <b>App</b> ist eine Werkbank: In der Seitenleiste wählt man, was dargestellt wird, die beiden Tafeln
-      zeigen es, die Kenndaten darunter fassen zusammen, was man sieht. Das <b>Skript</b> erklärt die Begriffe und
-      Konventionen; jede Abbildung öffnet mit „In der App öffnen“ genau diese Ansicht. Das <b>Quiz</b> übt die Lernziele
-      des Skripts in drei Stufen, mit Rückmeldung, Link ins Skript und, wo sinnvoll, in die App. Die <b>Hilfe</b> (diese
-      Seite) erklärt die Bedienung. Skript, Quiz und Hilfe („?“) stehen in der Kopfzeile der App.</p>`, `<p>The <b>app</b> is a workbench: in the sidebar you choose what is shown, the two panels show it, and the key
-      data below them sum up what you see. The <b>notes</b> explain the terms and conventions; each figure opens exactly
-      this view with “Open in the app”. The <b>quiz</b> practises the learning goals of the notes at three levels, with
-      feedback, a link into the notes and, where useful, into the app. <b>Help</b> (this page) explains how to use it.
-      Notes, quiz and help (“?”) are in the header of the app.</p>`),
+    text: t(`<p>Die <b>App</b> ist eine Werkbank: In der Werkzeugzeile über den Zeichnungen wählt man, was dargestellt wird,
+      zwei Zeichnungen zeigen es, die Kenndaten daneben bzw. darunter fassen zusammen, was man sieht. Das <b>Skript</b>
+      erklärt die Begriffe und Konventionen; jede Abbildung öffnet mit „In der App öffnen“ genau diese Ansicht. Das
+      <b>Quiz</b> übt die Lernziele des Skripts in drei Stufen, mit Rückmeldung, Link ins Skript und, wo sinnvoll, in die
+      App. Die <b>Hilfe</b> (diese Seite) erklärt die Bedienung. Skript, Quiz und Hilfe („?“) stehen in der Kopfzeile der
+      App, in schmaleren Fenstern im Menü „☰“.</p>`, `<p>The <b>app</b> is a workbench: in the toolbar above the drawings you choose what is shown, two drawings show it,
+      and the key data next to or below them sum up what you see. The <b>notes</b> explain the terms and conventions; each
+      figure opens exactly this view with “Open in the app”. The <b>quiz</b> practises the learning goals of the notes at
+      three levels, with feedback, a link into the notes and, where useful, into the app. <b>Help</b> (this page) explains
+      how to use it. Notes, quiz and help (“?”) are in the header of the app, in narrower windows in the “☰” menu.</p>`),
   },
   {
     id: 'family',
@@ -39,29 +40,27 @@ export const OVERVIEW: readonly HelpText[] = [
 /** Operating concepts that apply in all apps (before those of the app). */
 export const CONCEPTS: readonly HelpText[] = [
   {
-    id: 'sidebar-panel',
-    title: t('Seitenleiste, Tafeln und Kenndaten', 'Sidebar, panels and key data'),
-    text: t(`<p>Die <b>Seitenleiste</b> sagt, <em>was</em> dargestellt ist: Gruppe, Objekt und seine Eigenschaften, Gitter,
-      Darstellung. Was man <em>mit der Zeichnung tut</em>, steht in der <b>Tafel</b> oder nahe daran, etwa die Werkzeuge
-      im Kopf der Tafel. Die <b>Legende</b> unter einer Zeichnung nennt ihre Zeichen und sagt, was ein Klick oder Tippen
-      auf die Zeichnung bewirkt. Die <b>Kenndaten</b> unter den Tafeln fassen zusammen, was die Darstellung zeigt, auch
-      als Text; Begriffe darin führen ins Skript.</p>`, `<p>The <b>sidebar</b> says <em>what</em> is shown: group, object and its properties, lattice, display. What you
-      <em>do with the drawing</em> is in the <b>panel</b> or close to it, for example the tools in the header of the
-      panel. The <b>legend</b> below a drawing names its symbols and says what a click or tap on the drawing does. The
-      <b>key data</b> below the panels sum up what the view shows, also as text; terms in them lead into the notes.</p>`),
+    id: 'toolbar-drawings',
+    title: t('Werkzeugzeile, Zeichnungen und Kenndaten', 'Toolbar, drawings and key data'),
+    text: t(`<p>Die <b>Werkzeugzeile</b> sagt, <em>was</em> dargestellt ist: die gewählte Gruppe bzw. Vorgabe und die Schalter
+      mit ihren Optionen (▾). Was man <em>mit der Zeichnung tut</em>, steht an ihr: im Kopf der Zeichnung oder, wo es
+      Werkzeuge gibt, darunter. Die <b>Legende</b> unter den Zeichnungen nennt ihre Zeichen und sagt, was ein Klick oder
+      Tippen auf die Zeichnung bewirkt. Die <b>Kenndaten</b> fassen zusammen, was die Darstellung zeigt, auch als Text;
+      Begriffe darin führen ins Skript.</p>`, `<p>The <b>toolbar</b> says <em>what</em> is shown: the chosen group or preset and the switches with their options
+      (▾). What you <em>do with the drawing</em> is at the drawing: in its header or, where there are tools, below it. The
+      <b>legend</b> below the drawings names their symbols and says what a click or tap on the drawing does. The
+      <b>key data</b> sum up what the view shows, also as text; terms in them lead into the notes.</p>`),
   },
   {
     id: 'sections',
-    title: t('Abschnitte, Tooltips und ⓘ', 'Sections, tooltips and ⓘ'),
-    text: t(`<p>Oben in der Seitenleiste steht, was man meist braucht; Weiteres liegt in einklappbaren Abschnitten, unter
-      deren Überschrift steht, was sie enthalten. Mit der Maus oder der Tastatur zeigt jedes Bedienelement einen
-      <b>Tooltip</b>, einen kurzen Satz zu seiner Funktion. Das <b>ⓘ</b> an einer Überschrift klappt die Erklärungen
-      des Abschnitts auf: eine Einleitung und die Sätze aller Bedienelemente, auf jedem Gerät. „Mehr in der Hilfe“ am
-      Ende führt an die passende Stelle dieser Seite.</p>`, `<p>The top of the sidebar holds what you usually need; the rest is in collapsible sections, and below each
-      heading it says what the section contains. With the mouse or the keyboard every control shows a <b>tooltip</b>, a
-      short sentence about what it does. The <b>ⓘ</b> at a heading opens the explanations of the section: an
-      introduction and the sentences of all controls, on every device. “More in Help” at the end leads to the matching
-      place on this page.</p>`),
+    title: t('Menüs, Tooltips und ⓘ', 'Menus, tooltips and ⓘ'),
+    text: t(`<p>In der Werkzeugzeile steht, was man meist braucht; Weiteres liegt in Menüs (▾). Mit der Maus oder der
+      Tastatur zeigt jedes Bedienelement einen <b>Tooltip</b>, einen kurzen Satz zu seiner Funktion. Das <b>ⓘ</b> an
+      einer Überschrift klappt die Erklärungen dazu auf: eine Einleitung und die Sätze der Bedienelemente, auf jedem
+      Gerät. „Mehr in der Hilfe“ am Ende führt an die passende Stelle dieser Seite.</p>`, `<p>The toolbar holds what you usually need; the rest is in menus (▾). With the mouse or the keyboard every control
+      shows a <b>tooltip</b>, a short sentence about what it does. The <b>ⓘ</b> at a heading opens the explanations that
+      belong to it: an introduction and the sentences of the controls, on every device. “More in Help” at the end leads to
+      the matching place on this page.</p>`),
   },
   {
     id: 'tools',
@@ -105,15 +104,17 @@ export const CONCEPTS: readonly HelpText[] = [
     id: 'firstSteps',
     title: t('Erste Schritte und Experimente', 'First steps and experiments'),
     text: t(`<p>Beim ersten Aufruf eines Modus führt die Karte <b>„Erste Schritte“</b> in wenigen Schritten durch die
-      Bedienung; ein Knopf in jedem Schritt bringt die App in den passenden Zustand. Die Karte lässt sich schliessen und
-      erscheint nach „Zurücksetzen“ in der Werkzeugzeile wieder. Der Abschnitt <b>„Experimente“</b> enthält kleine
-      Versuche: erst eine Vermutung wählen, dann per Knopf ausprobieren und die Beobachtung mit der Erklärung
-      vergleichen. In der Liste heisst ✓, dass die Vermutungen zuletzt zutrafen, ○, dass das Experiment durchgespielt
-      wurde; mit ↻ markierte stellen jedes Mal eine neue Aufgabe.</p>`, `<p>When you first open a mode, the card <b>“First steps”</b> leads through the controls in a few steps; a button
-      in each step brings the app into the matching state. You can close the card, and it appears again after “Reset” in the
-      toolbar. The section <b>“Experiments”</b> contains small trials: choose a guess first, then try it with a button
-      and compare what you see with the explanation. In the list, ✓ means that your guesses were right last time, ○ that
-      you have played the experiment through; those marked ↻ set a new task each time.</p>`),
+      Bedienung; ein Knopf in jedem Schritt bringt die App in den passenden Zustand. Sie steht im Blatt <b>„Üben“</b>, das
+      sich dabei von selbst öffnet (auf dem Telefon nicht). Die Karte lässt sich schliessen und erscheint nach
+      „Zurücksetzen“ wieder. Im selben Blatt enthält der Abschnitt <b>„Experimente“</b> kleine Versuche: erst eine
+      Vermutung wählen, dann per Knopf ausprobieren und die Beobachtung mit der Erklärung vergleichen. In der Liste heisst
+      ✓, dass die Vermutungen zuletzt zutrafen, ○, dass das Experiment durchgespielt wurde; mit ↻ markierte stellen jedes
+      Mal eine neue Aufgabe.</p>`, `<p>When you first open a mode, the card <b>“First steps”</b> leads through the controls in a few steps; a button
+      in each step brings the app into the matching state. It is in the <b>“Practise”</b> sheet, which then opens by itself
+      (not on a phone). You can close the card, and it appears again after “Reset”. In the same sheet the section
+      <b>“Experiments”</b> contains small trials: choose a guess first, then try it with a button and compare what you see
+      with the explanation. In the list, ✓ means that your guesses were right last time, ○ that you have played the
+      experiment through; those marked ↻ set a new task each time.</p>`),
   },
 ];
 
@@ -164,23 +165,27 @@ export const TECHNOLOGY: readonly HelpText[] = [
   {
     id: 'export',
     title: t('Bilder exportieren', 'Exporting images'),
-    text: t(`<p>Der Knopf „Export“ im Kopf einer Tafel öffnet ein Menü: „Kopieren (PNG)“ legt das Bild in die
-      Zwischenablage, „SVG-Datei speichern“ und „PNG-Datei speichern“ laden es herunter. Was eine Tafel nicht kann,
-      fehlt im Menü. Exportiert wird immer in den hellen Farben mit durchsichtigem Hintergrund, auch wenn die App dunkel
-      angezeigt wird.</p>`, `<p>The “Export” button in the header of a panel opens a menu: “Copy (PNG)” puts the image on the clipboard,
-      “Save SVG file” and “Save PNG file” download it. What a panel cannot do is missing from the menu. Export always uses
-      the light colours with a transparent background, even when the app is shown dark.</p>`),
+    text: t(`<p>Das Menü „Teilen“ in der Werkzeugzeile enthält je Zeichnung ein Untermenü: „Kopieren (PNG)“ legt das Bild in die
+      Zwischenablage, „SVG-Datei speichern“ und „PNG-Datei speichern“ laden es herunter. Exportiert wird immer in den
+      hellen Farben mit durchsichtigem Hintergrund, auch wenn die App dunkel angezeigt wird. Auf dem Telefon gibt es das
+      Menü nicht.</p>`, `<p>The “Share” menu in the toolbar has one submenu per drawing: “Copy (PNG)” puts the image on the clipboard,
+      “Save SVG file” and “Save PNG file” download it. Export always uses the light colours with a transparent background,
+      even when the app is shown dark. On a phone the menu is not there.</p>`),
   },
   {
     id: 'devices',
     title: t('Maus, Touch und Telefon', 'Mouse, touch and phone'),
     text: t(`<p>Gedacht sind die Apps für Laptop und iPad; auf dem Telefon lassen sie sich ebenfalls bedienen. Mit der Maus
       erscheint der Tooltip nach kurzem Verweilen; mit Touch steht dieselbe Erklärung im ⓘ. Hinweise, die nur für Maus
-      oder Touch gelten, richten sich nach dem zuletzt benutzten Gerät. Auf dem Telefon steht eine Tafel oben, der
-      Umschalter in ihrem Kopf wechselt zur anderen; Export und „Link kopieren“ gibt es dort nicht.</p>`, `<p>The apps are meant for laptop and iPad; they can also be used on a phone. With the mouse the tooltip appears
+      oder Touch gelten, richten sich nach dem zuletzt benutzten Gerät. In schmaleren Fenstern (etwa Tablet im
+      Hochformat) liegen Skript, Quiz, „Einheiten“, „Üben“, Sprache und Hilfe im Menü „☰“. Auf dem Telefon liegt dort auch
+      „Zurücksetzen“, den Modus wählt man in einem Menü in der Kopfzeile, und es ist eine Zeichnung zu sehen: Der
+      Umschalter darüber wechselt zur anderen. „Teilen“ (Export und „Link kopieren“) gibt es dort nicht.</p>`, `<p>The apps are meant for laptop and iPad; they can also be used on a phone. With the mouse the tooltip appears
       after resting briefly; with touch the same explanation is in the ⓘ. Hints that apply only to mouse or touch follow
-      the device used last. On a phone one panel is at the top, and the switch in its header changes to the other; export
-      and “Copy link” are not available there.</p>`),
+      the device used last. In narrower windows (such as a tablet in portrait format), notes, quiz, “Units”, “Practise”,
+      language and help are in the “☰” menu. On a phone “Reset” is there too, the mode is chosen in a menu in the header,
+      and one drawing is shown: the switch above it changes to the other. “Share” (export and “Copy link”) is not available
+      there.</p>`),
   },
   {
     id: 'keyboard',

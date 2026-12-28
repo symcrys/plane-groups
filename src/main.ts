@@ -182,9 +182,9 @@ function syncExplanation() {
   if (z.buildUp > maxS) z.buildUp = maxS;
   const nSteps = g.order + 1; // N operations of the ITA list, then the lattice translations
   if (z.step > nSteps) z.step = nSteps;
-  const stepReason = !z.object ? t('nur mit „Objekt in allgemeiner Lage“', 'only with “Object in general position”') : '';
-  const buildUpReason = !z.elements ? t('nur mit „Symmetrieelemente“', 'only with “Symmetry elements”') : maxS === 0 ? t('p1 hat ausser den Translationen keine Symmetrieelemente', 'p1 has no symmetry elements other than the translations') : '';
-  const derivationReason = !z.elements ? t('nur mit „Symmetrieelemente“', 'only with “Symmetry elements”') : '';
+  const stepReason = !z.object ? t('nur mit „Objekt“', 'only with “Object”') : '';
+  const buildUpReason = !z.elements ? t('nur mit „Elemente“', 'only with “Elements”') : maxS === 0 ? t('p1 hat ausser den Translationen keine Symmetrieelemente', 'p1 has no symmetry elements other than the translations') : '';
+  const derivationReason = !z.elements ? t('nur mit „Elemente“', 'only with “Elements”') : '';
   const ks = button('explain-step'); const ka = button('explain-buildUp'); const kh = button('explain-derivation');
   ks.setAttribute('aria-pressed', String(z.step > 0));
   ka.setAttribute('aria-pressed', String(z.buildUp > 0));
@@ -236,7 +236,7 @@ function syncControls() {
   button('tool-snap').disabled = z.mode === 'group' && !z.object;
   input_('opt-orbit').checked = z.orbit;
   input_('opt-orbit').disabled = !z.object;
-  element('#row-orbit .why').textContent = z.object ? '' : t('nur mit „Objekt in allgemeiner Lage“', 'only with “Object in general position”');
+  element('#row-orbit .why').textContent = z.object ? '' : t('nur mit „Objekt“', 'only with “Object”');
   elements('#seg-form button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.form === z.form)));
   input_('v-colors').checked = z.colors;
   syncExplanation();
@@ -265,7 +265,7 @@ function syncControls() {
   input_('obj-size').value = String(z.objectSize);
   input_('obj-size').disabled = !z.object;
   $('obj-size-out').textContent = `${decimal(z.objectSize, 2)} ×`;
-  $('obj-why').textContent = z.object ? '' : t('Nur mit „Objekt in allgemeiner Lage“.', 'Only with “Object in general position”.');
+  $('obj-why').textContent = z.object ? '' : t('Nur mit „Objekt“.', 'Only with “Object”.');
   button('reset-object').disabled = !z.object;
   // Lattice: the free parameters of the system, in the range LATTICE_RANGE
   const sys = systemNow();
@@ -369,12 +369,12 @@ function legend(f: Colors) {
     items.push(`<span class="lg"><i class="sw" style="background:${f.fc4}"></i>${explanation.generators ? 'C' : t('A, dann', 'A, then')}</span>`);
     items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent}"></i>Element von C</span>`, `<span class="lg"><i class="sw" style="background:${f.accent}"></i>element of C</span>`));
   }
-  // the locked buttons show that fill and zoom rest; the side bar names the reason for “fill”
-  if (!z.object) items.push(t(`<span class="lg hint">Einrasten${z.step > 0 ? '' : ' und „Schritt für Schritt“'} nur mit „Objekt in allgemeiner Lage“</span>`, `<span class="lg hint">Snapping${z.step > 0 ? '' : ' and “Step by step”'} only with “Object in general position”</span>`));
+  // the locked buttons show that fill and zoom rest; the menu of the asymmetric unit names the reason for “fill”
+  if (!z.object) items.push(t(`<span class="lg hint">Einrasten${z.step > 0 ? '' : ' und „Schritt für Schritt“'} nur mit „Objekt“</span>`, `<span class="lg hint">Snapping${z.step > 0 ? '' : ' and “Step by step”'} only with “Object”</span>`));
   // reason of locked explanations that are not chosen (chosen ones name it in the bar; shared guide §5.2)
   if (!z.elements) {
     const locked = [z.buildUp > 0 ? '' : t('„Aufbau aus Erzeugenden“', '“Build from generators”'), z.derivation ? '' : t('„Herkunft der Elemente“', '“Origin of the elements”')].filter(Boolean);
-    if (locked.length) items.push(t(`<span class="lg hint">${locked.join(' und ')} nur mit „Symmetrieelemente“</span>`, `<span class="lg hint">${locked.join(' and ')} only with “Symmetry elements”</span>`));
+    if (locked.length) items.push(t(`<span class="lg hint">${locked.join(' und ')} nur mit „Elemente“</span>`, `<span class="lg hint">${locked.join(' and ')} only with “Elements”</span>`));
   }
   else if (derivation(groupOf(z.group)).maxDepth === 0 && z.buildUp === 0) items.push(t('<span class="lg hint">„Aufbau aus Erzeugenden“: p1 hat ausser den Translationen keine Symmetrieelemente</span>', '<span class="lg hint">“Build from generators”: p1 has no symmetry elements other than the translations</span>'));
   // with “origin of the elements” the bar below the drawing says what a click does

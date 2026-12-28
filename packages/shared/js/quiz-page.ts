@@ -5,15 +5,11 @@
 import { LANG, t } from './language.ts';
 import {
   LEVELS, candidates, count_, draw, pose, check,
-  progressFrom, emptyProgress, record, tally,
+  progressFrom, emptyProgress, record, tally, storedRun, runFrom,
 } from './quiz-core.ts';
 import { $, input_, button, limitEnterKey } from './page.ts';
 
-import type { Question, Generator, Chapter, Level, PosedQuestion, ImageOptions, ImageAnswer, Progress } from './quiz-core.ts';
-/**
- * Running quiz: questions asked, current number i, answers given.
- */
-export type Round = { questions: PosedQuestion[], i: number, answers: { key: string, ok: boolean, question: PosedQuestion }[] };
+import type { Question, Generator, Chapter, Level, PosedQuestion, ImageOptions, ImageAnswer, Progress, Round } from './quiz-core.ts';
 
 const ALL_LEVELS: Level[] = [1, 2, 3];
 
@@ -146,19 +142,15 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
   // (e.g. via the links in the header). It applies to this tab only and ends with the evaluation.
   const RUN = `${storage}-run`;
   function saveRun() {
-    try { sessionStorage.setItem(RUN, JSON.stringify({ v: 1, lang: LANG, roundNo, selected: [...selected], answered })); } catch { /* go on without storage */ }
+    if (!roundNo) return;
+    try { sessionStorage.setItem(RUN, storedRun(roundNo, [...selected], LANG)); } catch { /* go on without storage */ }
   }
   function deleteRun() {
     try { sessionStorage.removeItem(RUN); } catch { /* go on without storage */ }
   }
+  /** The stored run of this tab, rebuilt from the question bank; after a change of language the quiz starts anew. */
   function loadRun() {
-    try {
-      const l: { v: 1, lang: string, roundNo: Round, selected: number[], answered: boolean } | null = JSON.parse((sessionStorage.getItem(RUN) as string)); // nothing stored: null
-      const r = l?.roundNo;
-      // the questions are stored with their texts: after a change of language the quiz starts anew
-      if (l?.v !== 1 || l.lang !== LANG || !Array.isArray(r?.questions) || !Array.isArray(r.answers) || !(r.i >= 0 && r.i < r.questions.length)) return null;
-      return l;
-    } catch { return null; }
+    try { return runFrom(sessionStorage.getItem(RUN), LANG, ALL); } catch { return null; }
   }
 
   // ------------------------------------------------------------------ procedure
@@ -349,7 +341,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
   function restore() {
     const l = loadRun();
     if (!l) return;
-    const r = l.roundNo;
+    const r = l.round;
     roundNo = r;
     view('question-view');
     showQuestion();

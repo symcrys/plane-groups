@@ -50,6 +50,16 @@ Taken over from plane-groups 1.8.3:
 - **Quiz:** holding the Enter key while answering skipped the feedback.
 - **First steps:** after an action the focus moves to “Next” or “Done”.
 
+In this repository:
+
+- **Help, notes and hints** name the controls as they are in the app: the help describes the toolbar, the menus and the
+  “Share” menu instead of a side bar and export buttons; the notes and the hints under disabled controls use the labels
+  “Elements”, “Object” and “Asym. unit”.
+- **German notes,** section on viewing directions: the names of the International Tables (secondary and tertiary
+  symmetry directions), as in the English ones.
+- A running quiz is kept in the tab as the keys of its questions and numbers only, no texts; anything that does not
+  match the questions of the app is discarded. A quiz that is running during the update starts over.
+
 ## [1.8.2] - 2026-12-24
 
 The app calculates with the calculation core symcrys for the first time. Visibly, snapping near intersections changes; link addresses and storage stay the same.

@@ -169,7 +169,7 @@ const FULL: HelpData = {
 
 test('structure: overview, operating concepts, per mode areas, guides and experiments, questions, finally link and devices', () => {
   const h = helpHTML(FULL);
-  const row_ = ['id="overview"', 'id="parts"', 'id="modes"', 'id="layout"', 'id="feedback"', 'id="concepts"', 'id="concept-sidebar-panel"',
+  const row_ = ['id="overview"', 'id="parts"', 'id="modes"', 'id="layout"', 'id="feedback"', 'id="concepts"', 'id="concept-toolbar-drawings"',
     'id="concept-snap"', 'id="mode-a"', 'id="a-sidebar"', 'id="a-display"', 'id="firstSteps-a"', 'id="experiments-a"', 'id="mode-b"',
     'id="b-display"', 'id="firstSteps-b"', 'id="angle"', 'id="questions"', 'id="question-locked"', 'id="technique"', 'id="technique-link"'];
   const spots = row_.map((x) => h.indexOf(x));

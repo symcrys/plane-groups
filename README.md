@@ -1,8 +1,8 @@
 # Symmetry in the Plane
 
-[![CI](https://github.com/manganite/plane-groups/actions/workflows/ci.yml/badge.svg)](https://github.com/manganite/plane-groups/actions/workflows/ci.yml)
-[![Deploy](https://github.com/manganite/plane-groups/actions/workflows/deploy.yml/badge.svg)](https://github.com/manganite/plane-groups/actions/workflows/deploy.yml)
-[![Release](https://img.shields.io/github/v/release/manganite/plane-groups)](https://github.com/manganite/plane-groups/releases)
+[![CI](https://github.com/symcrys/plane-groups/actions/workflows/ci.yml/badge.svg)](https://github.com/symcrys/plane-groups/actions/workflows/ci.yml)
+[![Deploy](https://github.com/symcrys/plane-groups/actions/workflows/deploy.yml/badge.svg)](https://github.com/symcrys/plane-groups/actions/workflows/deploy.yml)
+[![Release](https://img.shields.io/github/v/release/symcrys/plane-groups)](https://github.com/symcrys/plane-groups/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Interactive learning app for an introduction to crystallography, which grew out of the crystallography lecture at ETH Zurich: the symmetry of periodic patterns in the plane, from lattice and unit cell to the 17 plane groups with Wyckoff positions and asymmetric unit. It comes with notes and a practice quiz. For laptop, iPad and phone; runs in the browser, as a web app on the home screen and offline.
@@ -45,7 +45,7 @@ Choice of the 17 plane groups in a menu ordered by crystal system, with ‹ and 
 <tr><td>h-BN: group determined from lattice and basis</td><td>Tiling 3.4.6.4</td><td>Herringbone bond</td></tr>
 </table>
 
-A structure made of a lattice (*b*/*a*, γ free) and a basis of motifs with their own symmetry (atom; without symmetry of their own flag, leaf, drop, tendril; rotational symmetry only pinwheels 2, 3, 4, 6; with mirror symmetry isosceles triangle m, brick and elongated island 2mm, equilateral triangle 3m, square 4mm, hexagon 6mm), chosen in rows by their own symmetry, in four colours (kinds of atom). Motifs can be placed, dragged (snapping to twelfths of the cell), rotated, mirrored (flag, ornaments and pinwheels), resized and removed; “Undo” takes back changes to the motifs, “Delete all motifs” empties the basis. Tools and actions are symbols above the structure, snapping and zoom next to them.
+A structure made of a lattice (*b*/*a*, γ free) and a basis of motifs with their own symmetry (atom; without symmetry of their own flag, leaf, drop, tendril; rotational symmetry only pinwheels 2, 3, 4, 6; with mirror symmetry isosceles triangle m, brick and elongated island 2mm, equilateral triangle 3m, square 4mm, hexagon 6mm), chosen in rows by their own symmetry, in four colours (kinds of atom). Motifs can be placed, dragged (snapping to twelfths of the cell), rotated, mirrored (flag, ornaments and pinwheels), resized and removed; “Undo” takes back changes to the motifs, “Delete all motifs” empties the basis. Tools and actions are below the drawings, snapping is above the structure.
 
 - **Determining the symmetry:** the app determines the plane group in the standard setting of ITA with conventional cell (*a*′, *b*′) and origin, and shows the symmetry elements and the asymmetric unit on top of it. The key data name the position, Wyckoff position and site symmetry of each motif and, after a change, how the group has changed. A button opens the group in the mode “Plane groups”.
 - **Presets:** the five Bravais lattices; a triangle example in three stages (pm → cm → p2mg); 2D materials in top view (graphene, h-BN, MoS₂ 1H, kagome, Lieb lattice); the Archimedean tilings 4.8.8, 3.4.6.4, 3.3.4.3.4 and 3.3.3.3.6 (chiral); brickwork and paving of 2 : 1 bricks (stack bond, running bond, offset by a third, herringbone and basketweave); artificial spin ice (square, kagome, pinwheel). Bonds between nearest neighbours optional.
@@ -65,10 +65,10 @@ Design a pattern of your own in a given plane group. You choose the group (butto
 - **Display options in all modes:** colour by viewing direction and symmetry elements in the pattern (▾ next to “Elements”), fill the asymmetric unit (▾ next to “Asym. unit”; in “Lattice and basis” that of the determined group, not possible without motifs), pattern as wallpaper (“Wallpaper” above the pattern; in “Plane groups” in one colour, in “Lattice and basis” in the colours of the motifs).
 - **Full screen:** the drawings with the toolbar; in the two modes with a basis, “Motif” opens basis and lattice over the drawings.
 - **Reset** in the toolbar (on the phone in “Menu”, in a unit in the header) deletes all settings after a second click; quiz and experiments stay.
-- **Zoom and pan** (#162, in all modes): both panels with the mouse wheel, two fingers or −, + and fit in the panel header (on the phone two fingers only). Panel A up to 8 times, centred on the object or the chosen motif unless the view has been moved; the view is moved with space + drag, two fingers, dragging on empty space with “Select and drag”, and the arrow keys (panel A in focus). During an explanation the zoom of panel A is suspended.
+- **Zoom and pan** (#162, in all modes): both drawings with the mouse wheel or two fingers; “Show the whole drawing” (pattern: “Initial size”) appears while a drawing is zoomed, − and + are there for the keyboard. Panel A up to 8 times, centred on the object or the chosen motif unless the view has been moved; the view is moved with space + drag, two fingers, dragging on empty space with “Select and drag”, and the arrow keys (panel A in focus). During an explanation the zoom of panel A is suspended.
 - **Key data** with Schoenflies symbol and Conway signature.
-- **Copy and save** per panel: image to the clipboard, as SVG or PNG.
-- **Help:** first steps per mode on the first visit, experiments for guessing and trying out, tooltips and ⓘ explanations; “?” leads to the [help page](https://manganite.github.io/plane-groups/help.html), a guide to using the app (overview, concepts of use, per mode sidebar, panels and key data with numbered pictures, instructions, experiments, typical questions, link, storage and devices); every ⓘ points to the matching place.
+- **Copy and save** each drawing (“Share” menu): image to the clipboard, as SVG or PNG; not on the phone.
+- **Help:** first steps per mode on the first visit, experiments for guessing and trying out, tooltips and ⓘ explanations; “?” leads to the [help page](https://manganite.github.io/plane-groups/help.html), a guide to using the app (overview, concepts of use, per mode toolbar, drawings and key data with numbered pictures, instructions, experiments, typical questions, link, storage and devices); every ⓘ points to the matching place.
 
 ### Notes, quiz and help
 
@@ -271,7 +271,7 @@ The tag starts two workflows: `release.yml` creates the GitHub release with the 
 If `deploy.yml` fails in the step “Deploy to GitHub Pages” with “Fetching artifact metadata failed” although “Upload artifact” succeeded, “Re-run” does not help: the repeated job (in the same run) uploads the artifact once more and then fails with “Multiple artifacts named "github-pages"”. Instead, start a new run on the tag: under Actions choose the workflow “Deploy to GitHub Pages”, “Run workflow”, under “Use workflow from” the tag under “Tags”, or with
 
 ```bash
-gh api -X POST repos/manganite/plane-groups/actions/workflows/deploy.yml/dispatches -f ref=vX.Y.Z   # answer 204 without content
+gh api -X POST repos/symcrys/plane-groups/actions/workflows/deploy.yml/dispatches -f ref=vX.Y.Z   # answer 204 without content
 ```
 
 (happened with the release of 12 November 2026, crystallography-common#142).
@@ -291,7 +291,7 @@ The domain author is Thomas Lottermoser (ETH Zurich). Code, notes and quiz were 
 
 ## Feedback
 
-Please report errors, remarks on the subject matter of notes and quiz and suggestions as an [issue](https://github.com/manganite/plane-groups/issues/new/choose). Do not report security vulnerabilities publicly but as described in [SECURITY.md](SECURITY.md).
+Please report errors, remarks on the subject matter of notes and quiz and suggestions as an [issue](https://github.com/symcrys/plane-groups/issues/new/choose). Do not report security vulnerabilities publicly but as described in [SECURITY.md](SECURITY.md).
 
 ## Citing
 

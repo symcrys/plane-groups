@@ -3,9 +3,6 @@
 Binding, in addition to the [family guide](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md) (German). States what holds;
 reasons are in issues and pull requests (up to 24 December 2026: `docs/entscheidungen-bis-2026-12.md`).
 
-What stands here about where and how controls appear (sidebar, panel headers,
-zoom buttons, subgrid) is outdated: for that, the app is what holds ([#4](https://github.com/symcrys/plane-groups/issues/4)).
-
 ## Quiz
 
 - Review and feedback in the shared question list ([procedure](https://github.com/manganite/crystallography-common/blob/main/docs/quiz-vorschau.md));
@@ -148,30 +145,35 @@ appears with all operations; the app does not determine the symmetry of the patt
   pattern” (aim about 6; test). Figures in ch. 7 and 9 go through `m=design` with a motif in
   general position as wallpaper; Fig. 7.1a stays in “Plane groups”.
 
-## Sidebar and panel (family guide, section 5.1)
+## Toolbar, drawings and key data (family guide, section 5.1)
 
 - **Heights:** from 720 px width the legend below the drawings has room for two lines and the cards below them have a
   fixed height, so the cards start at the same place in all modes. A longer legend takes a further line. While a pointer
   is down the legend keeps its height, so a slider or a motif stays under the finger while it is dragged. On the phone
   the legend of the modes with a basis has a fixed height and scrolls. A row that does not apply stays in its place,
   hidden.
-- **Toolbar as symbols** above panel A; snapping as a switch and zoom next to the title, in all modes. On
-  the iPad in landscape it stays in one line; in a unit below 1000 px it may wrap into two.
+- **Toolbar** above the drawings: what is shown. The choice of group (menu, with ‹ and › for the previous and next
+  one) or preset (with restore), the switches, the “Lattice” menu (“Plane groups”), “Reset”, “Share” and “Full screen”.
+- **Menus by subject:** ▾ next to a switch holds the options of its subject (“Elements”, “Object”, “Asym. unit”); there
+  is no display menu. A reset of one subject sits in its menu.
+- **At the drawing:** what one does with it. In the header of the left drawing “2 × 2”, “Explanation” (“Plane groups”),
+  snap and “show alone”; above the pattern “Wallpaper” and “show alone”. In the modes with a basis the tools (select,
+  add, draw, erase, undo, remove, delete) are below the drawings.
+- **One screen** from 1000 × 620 px: only the cards and the key data scroll, and the key data are a column on the
+  right. Smaller windows scroll as a page, with the key data below. From 720 px the two drawings stand side by side.
+- **Full screen:** the drawings with toolbar and tools; in the modes with a basis “Motif” opens basis and lattice over
+  the drawings.
+- **Narrow windows:** below 1000 px width (or 500 px height) notes, quiz, units, practise, language and help are in
+  “☰ Menu”. On the phone (below 720 px) the mode is a menu, “Reset” is in “☰ Menu”, one drawing is shown with a switch
+  above it, and “Share” (export, copy link) is absent.
 - **Undo** for motifs and strokes, one history per mode, only for the session; group, lattice and display options
   are not part of it. A history belongs to one state object; preset, transfer and link start a new one.
   Choosing a group in the design keeps it and only discards states that exceeded the limit.
   Snapping to 15° on the rotation slider only with the pointer (arrow keys ±1°).
 - **Delete buttons:** “Delete all motifs” (both modes with a basis) and “Delete all strokes” (design).
 - **Snapping** is one state for all modes; in “Plane groups” it is inactive without an object.
-- **Hints in the sidebar** only about the state, under locked elements only the reason in half a sentence
+- **Hints in menus and cards** only about the state, under locked elements only the reason in half a sentence
   (`LATTICE_FIXED` in `src/help-texts.ts`); explanations in ⓘ. What a tap on the drawing does is said by the legend.
-- **Panel headers:** the subtitle wraps below the title before it runs under switches and export.
-  Order in both panels: title, switches, zoom, export far right; in panel A switches, zoom and
-  export form a group (`.headerButtons`) that wraps as a whole, right-aligned (no `order`). Header contents aligned
-  at the top.
-- **Panels of equal height:** side by side (from 1000 px) both share the rows header, drawing, bar or
-  footer and legend through a CSS subgrid (`.figs` in the `<style>` of `index.html`). Without an explanation bar the
-  legend of panel A extends over the row of the footer of panel B.
 - No hint “filling and zoom suspended” in the legend. “Images around the cell” without “(as ITA)”; the tooltip
   names ITA.
 
@@ -183,8 +185,8 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **Explanations in the symmetry diagram** (“Step by step”, “Build from generators”, “Origin of the elements”):
   object in a fixed size, no filled asymmetric unit in the diagram (it stays in the pattern), filling and zoom
   are suspended (`explaining` in `src/drawing.ts`) from the moment they are switched on; both stay set and act again afterwards.
-- **Explanations in panel A:** in the header a choice of three buttons, at most one selected, a second click
-  deselects; below the drawing a bar (◀ step *n* of *N* ▶, play, ×). The detailed text of a step
+- **Explanations in panel A:** in the header the menu “Explanation” with a choice of three buttons, at most one
+  selected, a second click deselects; below the drawing a bar (◀ step *n* of *N* ▶, play, ×). The detailed text of a step
   is in the key data. The number of different places is shown where an image coincides, and in the last step.
   A selected explanation that is suspended stays selected; the bar names the reason, for unselected, locked ones
   the legend does. A link or storage with several explanations gives the start value for all.
@@ -193,13 +195,13 @@ appears with all operations; the app does not determine the symmetry of the patt
   `derivation=1` (`tests/links-explanation.test.ts`). Without elements it is locked but stays
   selected, and the selected element is not drawn until the elements are on again. Without an element the bar
   shows the hint, with an element its name; play repeats the sequence.
-- **Zoom and pan** (`src/zoom.ts`): both panels with mouse wheel, two fingers and −, +, fit in the header; no
-  slider. Panning panel A: dragging on empty space with “Select and drag”, two fingers, space + drag (also while drawing),
-  arrow keys (`tabindex`). Panel B zooms about the centre of the cell, cannot be panned. Value in % between − and +
-  (omitted between 720 and 1100 px; no buttons on the phone). Zoom in link and storage (`zoomA`, `zoomB`),
-  the centre only in storage; a link leaves it, `zoomViewport` keeps it within the whole view. Range
-  panel A 1–8, panel B 0.5–3, step 1.25. The two-finger gesture listens on the touched element because the panel
-  removes elements when it redraws.
+- **Zoom and pan** (`src/zoom.ts`): both panels with mouse wheel or two fingers; no slider. “Show the whole drawing” (pattern: “Initial
+  size”) appears at the bottom right of a drawing while it is zoomed; −, + and the value in % are there for the keyboard
+  and show as soon as one of them has the focus. Panning panel A: dragging on empty space with “Select and drag”, two
+  fingers, space + drag (also while drawing), arrow keys (`tabindex`). Panel B zooms about the centre of the cell,
+  cannot be panned. Zoom in link and storage (`zoomA`, `zoomB`), the centre only in storage; a link leaves it,
+  `zoomViewport` keeps it within the whole view. Range panel A 1–8, panel B 0.5–3, step 1.25. The two-finger gesture
+  listens on the touched element because the panel removes elements when it redraws.
 
 ## Experiments
 
