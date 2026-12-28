@@ -22,7 +22,7 @@ import { derivation, elementKey, classKeys } from './derivation.ts';
 import { explanationHTML, elementName } from './derivation-text.ts';
 import { startState, hashOf, applyHash, FREE, LATTICE_START, LATTICE_RANGE, likePreset, fromStorage, storageState, introSeen } from './state.ts';
 import { structureUI } from './structure-ui.ts';
-import { setUpFrame, confirmTwice } from './frame.ts';
+import { setUpFrame, confirmTwice, diagramAlone, openUnasked } from './frame.ts';
 import { setUpUnit } from './unit.ts';
 import { aeHTML, coordHTML, opHTML, posHTML, symbolHTML, numberText, coordText, decimal, directionsLegend } from './text.ts';
 import { stereoLink, stereoNote } from './references.ts';
@@ -736,6 +736,7 @@ function withFocus(f: () => void) {
 
 function update() {
   withFocus(() => { unit?.reconcile(); syncControls(); sUI.reconcile(); });
+  diagramAlone(z.mode === 'group' && !document.body.classList.contains('in-unit') && explaining(z)); // in a unit the text lies in its own box
   syncIntro();
   if (planned) return;
   planned = true;
@@ -870,7 +871,7 @@ function init() {
   const hasIntro = () => FIRST_STEPS.some((a) => a.mode === z.mode);
   const intro = (an: boolean) => {
     const show = an && !z.unit; // in a unit the unit itself guides
-    $('intro').hidden = !show; if (!show) firstSteps.list(); else if (window.matchMedia('(min-width: 720px)').matches) section('m-practise').open = true;
+    $('intro').hidden = !show; if (!show) firstSteps.list(); else if (window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-practise'));
   };
   const closeIntro = () => {
     const withFocusInside = $('intro').contains(document.activeElement);
