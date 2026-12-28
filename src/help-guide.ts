@@ -151,6 +151,7 @@ export const AREAS: HelpArea[] = [
       MODES_E,
       { showIt: '#m-units > summary', name: t('Einheiten', 'Units'), text: t('Der Stoff in 18 Portionen (siehe Bedienkonzepte).', 'The material in 18 portions (see “How the controls work”).') },
       { showIt: '#m-practise > summary', name: t('Üben', 'Practise'), text: t('Experimente zum Modus.', 'Experiments for the mode.') },
+      { showIt: '.header [data-theme-switch]', name: t('Hell oder Dunkel', 'Light or dark'), text: t('Wechselt zwischen heller und dunkler Darstellung; ohne Wahl gilt die Einstellung des Geräts.', 'Switches between light and dark; without a choice the setting of the device applies.') },
     ],
   },
   {

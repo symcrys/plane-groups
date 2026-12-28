@@ -424,6 +424,22 @@ try {
   await page.locator('#go').click(); await page.waitForTimeout(300);
   check_((await text('#counter')).includes('von 5'), 'quiz: five questions chosen, five asked');
 
+  // light or dark: the button switches, the drawing follows, the choice holds on the other pages; choosing what the
+  // device shows drops the choice
+  const colours = () => page.evaluate(() => ({ chosen: localStorage.getItem('plane-groups-theme'), page: getComputedStyle(document.body).backgroundColor, drawing: document.querySelector('#image-a rect')?.getAttribute('fill') ?? '' }));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await open_('#m=group&g=p4mm');
+  const light = await colours();
+  await page.locator('[data-theme-switch]').click(); await page.waitForTimeout(300);
+  const dark = await colours();
+  check_(dark.chosen === 'dark' && dark.page !== light.page && dark.drawing !== light.drawing, 'light or dark: the button switches page and drawing');
+  await page.goto(`${basis}notes.de.html`); await page.waitForTimeout(500);
+  check_((await colours()).page === dark.page, 'light or dark: the choice holds in the notes');
+  await open_('#m=group&g=p4mm');
+  await page.locator('[data-theme-switch]').click(); await page.waitForTimeout(300);
+  const again = await colours();
+  check_(again.chosen === null && again.page === light.page && again.drawing === light.drawing, 'light or dark: back to the device, nothing stored');
+
   // tooltips of all visible controls per mode, also without id (shared guide 5.3, missingTooltips)
   for (const m of ['group', 'structure', 'design']) {
     await open_(`#m=${m}`);

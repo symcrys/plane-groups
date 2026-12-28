@@ -99,5 +99,17 @@ button, select, input { font: inherit; color: inherit; }
 .linkcopy { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; cursor: pointer; color: var(--muted); font-weight: 500; }
 a.linkcopy { text-decoration: none; display: inline-block; }
 .linkcopy:hover { color: var(--ink); border-color: var(--muted); }
+/* Button for light or dark: moon in light, sun in dark (js/theme.ts) */
+.theme svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme .sun, .themeName { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme .moon { display: none; }
+  :root:not([data-theme="light"]) .theme .sun { display: block; }
+}
+:root[data-theme="dark"] .theme .moon { display: none; }
+:root[data-theme="dark"] .theme .sun { display: block; }
+.top button.theme { display: inline-flex; align-items: center; align-self: stretch; }
+.top .headtools .linkcopy { white-space: nowrap; }
+@media (max-width: 420px) { .top .headtools { gap: 6px; } .top .headtools .linkcopy { padding-inline: 10px; } }
 /* Visible to screen readers only (e.g. announcements, supplementary text) */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

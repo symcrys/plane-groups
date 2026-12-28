@@ -14,7 +14,7 @@ import type { Vec2 } from 'crystallography-shared/js/types.ts';
 import type { Colors } from '../src/drawing.ts';
 import type { AppState } from '../src/state.ts';
 
-const F: Colors = { paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf', dir: ['#a0a', '#0a0', '#aa0'], fc3: '#0aa', fc4: '#e80' };
+const F: Colors = { paper: '#fff', ink: '#000', muted: '#666', line: '#ccc', field: '#888', accent: '#00f', accent2: '#f60', upper: '#036', crystal: '#9cf', dir: ['#a0a', '#0a0', '#aa0'], fc3: '#0aa', fc4: '#e80' };
 
 /** point in polygon (ray casting), fractional coordinates. */
 function inside_(p: number[], poly: number[][]) {

@@ -2,6 +2,7 @@
 
 // Fonts for the image export: the build inserts the address of the built file
 import { initLanguage, searchWithoutLanguage, t } from 'crystallography-shared/js/language.ts';
+import { initTheme, onThemeChange } from 'crystallography-shared/js/theme.ts';
 import sans400 from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import sans600 from 'crystallography-shared/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
@@ -36,6 +37,7 @@ import type { ToggleField } from './state.ts';
 import type { ElementSpec } from './derivation-text.ts';
 
 initLanguage(); // before everything that reads or sets texts of the page
+initTheme();
 
 // Elements of the page (index.html) through the checked helpers from packages/shared/js/page.ts ($, input_, button,
 // element, elements, graphic)
@@ -70,7 +72,7 @@ window.addEventListener('hashchange', () => { if (location.hash !== lastHash) lo
 // ------------------------------------------------------------------ colours
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 const colors = (): Colors => ({
-  paper: css('paper'), ink: css('ink'), muted: css('muted'), line: css('line'), accent: css('accent'), accent2: css('accent2'),
+  paper: css('paper'), ink: css('ink'), muted: css('muted'), line: css('line'), field: css('field'), accent: css('accent'), accent2: css('accent2'),
   upper: css('upper'), crystal: css('crystal'), dir: [css('dir1'), css('dir2'), css('dir3')],
   fc3: css('fc3'), fc4: css('fc4'),
 });
@@ -88,7 +90,7 @@ function lightColors(): Colors {
   const s = getComputedStyle(lightEl);
   const g = (name: string) => s.getPropertyValue(`--${name}`).trim();
   return {
-    paper: g('paper'), ink: g('ink'), muted: g('muted'), line: g('line'), accent: g('accent'), accent2: g('accent2'),
+    paper: g('paper'), ink: g('ink'), muted: g('muted'), line: g('line'), field: g('field'), accent: g('accent'), accent2: g('accent2'),
     upper: g('upper'), crystal: g('crystal'), dir: [g('dir1'), g('dir2'), g('dir3')], fc3: g('fc3'), fc4: g('fc4'),
   };
 }
@@ -959,7 +961,7 @@ function init() {
   unit = setUpUnit({ z, applyTo, urlState, acts, update: () => update() });
   initHelp({ tips: TIPS, sections: SECTIONS, labels: LABELS, helpMode: () => z.mode });
   for (const b of elements('.figswitch button')) { const t = FIG_TIPS[(b.dataset.fig as 'a' | 'b')]; if (t) setTip(b, t); }
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', update);
+  onThemeChange(update);
   $('app-version').innerHTML = `<a href="${REPO}">Version ${VERSION}</a>`;
   update();
 }

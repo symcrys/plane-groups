@@ -84,8 +84,8 @@ export function limitEnterKey() {
 
 /**
  * “Reset all settings” (shared guide §5.2): deletes all entries in the browser storage that start with “<prefix>-”,
- * except the learning progress (quiz “<prefix>-quiz…”, experiments “<prefix>-experiments”) and the chosen language
- * (“<prefix>-language”), and reloads the page without a hash. This reliably reaches the start state, also for state
+ * except the learning progress (quiz “<prefix>-quiz…”, experiments “<prefix>-experiments”), the chosen language
+ * (“<prefix>-language”) and light or dark (“<prefix>-theme”), and reloads the page without a hash. This reliably reaches the start state, also for state
  * and entries that the app gets later, and the first-steps card appears again. Other apps at the same address have
  * prefixes of their own. Whatever the app still stores until pagehide when leaving the page is deleted again by
  * pagehide; after that (visibilitychange, unload) it must not store anything.
@@ -98,8 +98,8 @@ export function resetAllSettings(prefix: string) {
       const way = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        // the chosen language is not a setting of the view and stays
-        if (k !== null && k.startsWith(owned) && !k.startsWith(quiz) && k !== experiments && k !== owned + 'language') way.push(k);
+        // the chosen language and light or dark are not settings of the view and stay
+        if (k !== null && k.startsWith(owned) && !k.startsWith(quiz) && k !== experiments && k !== owned + 'language' && k !== owned + 'theme') way.push(k);
       }
       for (const k of way) localStorage.removeItem(k);
     } catch { /* go on without storage */ }

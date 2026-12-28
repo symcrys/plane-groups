@@ -280,7 +280,7 @@ export function structurePanelA(st: Structure, display: Display, colors: Colors,
   const parts = [`<rect width="520" height="520" fill="${colors.paper}"/>`];
   // lattice of the given cells (thin) in the whole image
   const [[lo0, hi0], [lo1, hi1]] = imageRange(A, 1);
-  const line = (p: Vec2, q: Vec2) => { const [a, b] = [A.toImage(p), A.toImage(q)]; return `<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="${colors.line}" stroke-width="1"/>`; };
+  const line = (p: Vec2, q: Vec2) => { const [a, b] = [A.toImage(p), A.toImage(q)]; return `<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="${colors.field}" stroke-width="1"/>`; };
   for (let i = Math.floor(lo0); i <= Math.ceil(hi0); i++) parts.push(line([i, lo1], [i, hi1]));
   for (let j = Math.floor(lo1); j <= Math.ceil(hi1); j++) parts.push(line([lo0, j], [hi0, j]));
   if (!isCell) {

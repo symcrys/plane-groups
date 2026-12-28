@@ -14,7 +14,7 @@ import type { AppState } from './state.ts';
 
 const QUIZ_PROGRESS = `${STORAGE}-v1`;
 const BU = ['A', 'B', 'C', 'D', 'E', 'F'];
-const COLOR_NAMES = ['paper', 'ink', 'muted', 'line', 'accent', 'accent2', 'upper', 'crystal', 'dir1', 'dir2', 'dir3', 'fc0', 'fc1', 'fc2', 'fc3', 'fc4', 'fc5'];
+const COLOR_NAMES = ['paper', 'ink', 'muted', 'line', 'field', 'accent', 'accent2', 'upper', 'crystal', 'dir1', 'dir2', 'dir3', 'fc0', 'fc1', 'fc2', 'fc3', 'fc4', 'fc5'];
 
 /** Style of the embedded notes: only the text, without header, table of contents and footer. */
 const EMBEDDING = `

@@ -25,7 +25,7 @@ h1, h2, h3 { text-wrap: balance; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Buttons and menus */
-.button, .expand > summary, .header a.linkcopy {
+.button, .expand > summary, .header a.linkcopy, .header button.linkcopy {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--target, 32px); padding: 4px 11px;
   border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); cursor: pointer;
   font: 500 13px var(--font-ui); text-decoration: none; white-space: nowrap;
@@ -514,6 +514,8 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
     padding: 0 11px; box-sizing: border-box; }
   .header.opened .headtools .helpbtn::after { content: ' · Help'; margin-left: 2px; font: 500 13px var(--font-ui); }
   html[lang="de"] .header.opened .headtools .helpbtn::after { content: ' · Hilfe'; }
+  .header.opened .headtools button.linkcopy { display: flex; width: 100%; box-sizing: border-box; justify-content: flex-start; min-height: var(--target, 40px); }
+  .header.opened .headtools .themeName { display: inline; }
 }
 @media (max-width: 719px), (max-height: 500px) {
   :root { --header: 49px; }

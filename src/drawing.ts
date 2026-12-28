@@ -27,7 +27,7 @@ export const lattice = (ba: number, gamma: number): LatticeParams => ({ ba, gamm
  * Colours from base.css (values of the variables; dir: the three viewing directions). fc: the form colours --fc0 …
  * --fc5 (only where needed, e.g. in the notes).
  */
-export type Colors = { paper: string, ink: string, muted: string, line: string, accent: string, accent2: string, upper: string, crystal: string, dir: string[], fc3: string, fc4: string, fc?: string[] };
+export type Colors = { paper: string, ink: string, muted: string, line: string, field: string, accent: string, accent2: string, upper: string, crystal: string, dir: string[], fc3: string, fc4: string, fc?: string[] };
 /** Rectangle x0, y0, x1, y1. */
 export type Box = [number, number, number, number];
 /** Rotation point in panel A, during the build-up with the visible orders and new (just added). */
@@ -454,7 +454,7 @@ export function aePartsSVG(g: Group, selection: number[], A: View, n: number, co
       const s = clipLine([(-c0 * cx) / l, (-c0 * cy) / l], [-cy, cx], box);
       if (!s) continue;
       const [p, q] = s.map(A.toImage);
-      parts.push(`<line x1="${f2(p[0])}" y1="${f2(p[1])}" x2="${f2(q[0])}" y2="${f2(q[1])}" stroke="${colors.accent2}" stroke-width="7" stroke-opacity="0.5" stroke-linecap="round"/>`);
+      parts.push(`<line x1="${f2(p[0])}" y1="${f2(p[1])}" x2="${f2(q[0])}" y2="${f2(q[1])}" stroke="${colors.accent2}" stroke-width="7" stroke-opacity="0.7" stroke-linecap="round"/>`);
     }
   }
   parts.push('</g>');
@@ -681,7 +681,7 @@ function stepSVG(g: Group, M: Metric, A: View, s: Vec2, k: number, n: number, fo
         parts.push(opElementSVG(g, b.op, A, colors.accent, colors.paper, n, true));
         const w = way(b.op, s, M);
         const image = w.parts.map((t) => t.map(A.toImage));
-        if (w.between) parts.push(`<g opacity="0.45">${flag(w.between.p, w.between.op.R, colors.accent)}</g>`);
+        if (w.between) parts.push(`<g class="between" opacity="0.75">${flag(w.between.p, w.between.op.R, colors.accent)}</g>`);
         parts.push(image.map((t) => pathSVG(t, colors.accent)).join(''));
       }
       parts.push(`<g${now ? '' : ' opacity="0.8"'}>${flag(b.point, b.op.R, proper ? colors.upper : colors.accent2)}</g>`);
@@ -986,8 +986,8 @@ function explanationSVG(g: Group, M: Metric, A: View, d: Explanation, phase: num
   // dimmed (pale); the letter stays readable (contrast, shared guide §5.4, #114).
   const pathSVGfrom = (w: Path, color: string, name: string, pale: boolean = false) => {
     const image = w.parts.map((t) => t.map(A.toImage));
-    const way = `${w.between ? `<g opacity="0.45">${flag(w.between.p, w.between.op, color)}</g>` : ''}${image.map((t) => pathSVG(t, color)).join('')}`;
-    return `<g class="way way-${name.toLowerCase()}">${pale ? `<g opacity="0.35">${way}</g>` : way}${pathMarker(image, color, colors.paper, name)}</g>`;
+    const way = `${w.between ? `<g class="between" opacity="${pale ? 1 : 0.75}">${flag(w.between.p, w.between.op, color)}</g>` : ''}${image.map((t) => pathSVG(t, color)).join('')}`;
+    return `<g class="way way-${name.toLowerCase()}">${pale ? `<g opacity="0.75">${way}</g>` : way}${pathMarker(image, color, colors.paper, name)}</g>`;
   };
   // number of a place, top left above the flag
   const number_ = (p: Vec2, text: string, color: string) => {
@@ -1031,8 +1031,8 @@ function copySVG(g: Group, M: Metric, A: View, d: ExplanationCopy, phase: number
   // only the path is dimmed (pale), not the letter (as in explanationSVG)
   const pathSVGfrom = (w: Path, color: string, name: string, cls: string, pale: boolean = false) => {
     const image = w.parts.map((t) => t.map(A.toImage));
-    const way = `${w.between ? `<g opacity="0.45">${flag(w.between.p, w.between.op, color)}</g>` : ''}${image.map((t) => pathSVG(t, color)).join('')}`;
-    return `<g class="way way-${cls}">${pale ? `<g opacity="0.35">${way}</g>` : way}${pathMarker(image, color, colors.paper, name)}</g>`;
+    const way = `${w.between ? `<g class="between" opacity="${pale ? 1 : 0.75}">${flag(w.between.p, w.between.op, color)}</g>` : ''}${image.map((t) => pathSVG(t, color)).join('')}`;
+    return `<g class="way way-${cls}">${pale ? `<g opacity="0.75">${way}</g>` : way}${pathMarker(image, color, colors.paper, name)}</g>`;
   };
   const number_ = (p: Vec2, text: string, color: string) => {
     const q = A.toImage(p); const x = q[0] - 22; const y = q[1] - 20;

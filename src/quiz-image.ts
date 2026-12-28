@@ -24,7 +24,7 @@ const SKETCHES: Record<string, [(f: Colors) => string, number, number?]> = {
 
 /** Colours from CSS variables ({ paper: '#fff', …, dir1, dir2, dir3, fc0 … fc5 }) in the form of the panels. */
 export const colorsOff = (v: Record<string, string>): Colors & { fc: string[] } => ({
-  paper: v.paper, ink: v.ink, muted: v.muted, line: v.line, accent: v.accent, accent2: v.accent2,
+  paper: v.paper, ink: v.ink, muted: v.muted, line: v.line, field: v.field, accent: v.accent, accent2: v.accent2,
   upper: v.upper, crystal: v.crystal, dir: [v.dir1, v.dir2, v.dir3], fc3: v.fc3, fc4: v.fc4,
   fc: [0, 1, 2, 3, 4, 5].map((i) => v[`fc${i}`]),
 });

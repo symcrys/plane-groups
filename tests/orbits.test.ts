@@ -17,7 +17,7 @@ import type { Mat2, Vec2 } from 'crystallography-shared/js/types.ts';
 import type { BasisEntry, Structure } from '../src/motifs.ts';
 import type { Determination } from '../src/determination.ts';
 
-const COLORS: import('../src/drawing.ts').Colors = { paper: '#fff', ink: '#000', muted: '#888', line: '#ccc', accent: '#a00', accent2: '#0a0', upper: '#00a', crystal: '#eef', dir: ['#a0a', '#0aa', '#aa0'], fc3: '#333', fc4: '#444' };
+const COLORS: import('../src/drawing.ts').Colors = { paper: '#fff', ink: '#000', muted: '#888', line: '#ccc', field: '#888', accent: '#a00', accent2: '#0a0', upper: '#00a', crystal: '#eef', dir: ['#a0a', '#0aa', '#aa0'], fc3: '#333', fc4: '#444' };
 /** Symmetry of a structure (the tests always expect a result). */
 const symmetry = (s: Structure) => (structureSymmetry(s) as Determination);
 /** general position: the Wyckoff position with the largest multiplicity. */
