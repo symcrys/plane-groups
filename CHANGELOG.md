@@ -52,6 +52,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 
+- **Printing from dark mode:** pages printed while dark is shown, above all the notes, come out in the light colours,
+  drawings included, instead of as pale text on white paper.
 - **Full screen:** the button that leaves it is at the right of the toolbar, where the button that opens it is, instead
   of at the left.
 - **German explanations of the origin of an element:** for a rotation point the text says “er”, not “sie”.

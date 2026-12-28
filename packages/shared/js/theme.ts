@@ -1,7 +1,8 @@
 // Light or dark: the pages follow the device until one of the two is chosen with a button [data-theme-switch]. Choosing
 // what the device shows anyway drops the choice, so that the page follows the device again. The choice is stored as
 // "<data-app>-theme" (<html data-app="…">) and put on <html data-theme="…">. So that no page flashes in the other
-// colours, a script in the head of every page sets the attribute before the styles are applied.
+// colours, a script in the head of every page sets the attribute before the styles are applied. Print is always light:
+// the styles keep the dark colours to the screen, and drawings are drawn again in the light colours while printing.
 
 import { t } from './language.ts';
 
@@ -79,6 +80,20 @@ export function initTheme() {
     });
   }
   deviceDark().addEventListener('change', label);
+  // drawings carry their colours, so print styles alone do not reach them
+  let printing: { chosen: Theme | null } | null = null;
+  window.addEventListener('beforeprint', () => {
+    if (printing || (chosenTheme() ?? deviceTheme()) === 'light') return;
+    printing = { chosen: chosenTheme() };
+    apply('light');
+    window.dispatchEvent(new Event(CHANGE));
+  });
+  window.addEventListener('afterprint', () => {
+    if (!printing) return;
+    apply(printing.chosen);
+    printing = null;
+    window.dispatchEvent(new Event(CHANGE));
+  });
   // chosen on another page meanwhile: another tab, or “back” to a page that the browser has kept
   const again = () => {
     const theme = stored();

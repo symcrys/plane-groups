@@ -282,6 +282,8 @@ issues; what is missing does not become a calculation in the app.
   inside an outline, the wide band behind a line, the elements stepped back during an explanation, the auxiliary lines
   in quarters of the coordinate figure, and disabled buttons. A page reads the colours of its drawings when it draws
   them, so after a change of light or dark it draws again (`onThemeChange`).
+- **Print** is always light: dark colours stand under `@media screen`, and `theme.ts` switches to light while printing
+  so that the drawings are drawn again.
 
 ## Pitfalls
 

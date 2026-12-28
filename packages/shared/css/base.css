@@ -1,6 +1,7 @@
 /* Shared basis of all pages of the app family (app, notes, quiz): colours (light/dark), fonts, basic typography and
    header. Page types add app.css, notes.css or quiz.css. */
-/* .theme-light: light colours in dark mode too (e.g. for the export as an image: the app reads the colours via
+/* Dark colours are for the screen only: print stays light.
+   .theme-light: light colours in dark mode too (e.g. for the export as an image: the app reads the colours via
    getComputedStyle from an element with this class). */
 /* Colours of symmetry (the same for all apps): ax2–ax6 rotation axes by order, dir1–dir3 the viewing directions
    (positions in the Hermann-Mauguin symbol), fc0–fc7 colours for forms or objects. */
@@ -36,7 +37,7 @@
   --font-ui: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e1318; --surface: #151c23; --paper: #1a222b; --ink: #e5ebf1; --muted: #98a6b4;
     --line: #2a3541; --field: #606d7a; --accent: #4fa3ff; --accent2: #ff8a4c; --upper: #79b0ff; --mirror: #4fa3ff;
@@ -47,14 +48,16 @@
     color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
-  --bg: #0e1318; --surface: #151c23; --paper: #1a222b; --ink: #e5ebf1; --muted: #98a6b4;
-  --line: #2a3541; --field: #606d7a; --accent: #4fa3ff; --accent2: #ff8a4c; --upper: #79b0ff; --mirror: #4fa3ff;
-  --net: #4b5967; --ray: #f5a524; --crystal: #3f73a8; --crystal2: #4b5d70; --edge: #dbe6f0;
-  --normal: #4fa3ff; --ax2: #48bb78; --ax3: #ecc94b; --ax4: #9f7aea; --ax6: #f56565;
-  --dir1: #a78bfa; --dir2: #48bb78; --dir3: #e0b341;
-  --fc0: #63b3ed; --fc1: #fc8181; --fc2: #f687b3; --fc3: #4fd1c5; --fc4: #f6ad55; --fc5: #c3d04a; --fc6: #d6a26b; --fc7: #a0aec0;
-  color-scheme: dark;
+@media screen {
+  :root[data-theme="dark"] {
+    --bg: #0e1318; --surface: #151c23; --paper: #1a222b; --ink: #e5ebf1; --muted: #98a6b4;
+    --line: #2a3541; --field: #606d7a; --accent: #4fa3ff; --accent2: #ff8a4c; --upper: #79b0ff; --mirror: #4fa3ff;
+    --net: #4b5967; --ray: #f5a524; --crystal: #3f73a8; --crystal2: #4b5d70; --edge: #dbe6f0;
+    --normal: #4fa3ff; --ax2: #48bb78; --ax3: #ecc94b; --ax4: #9f7aea; --ax6: #f56565;
+    --dir1: #a78bfa; --dir2: #48bb78; --dir3: #e0b341;
+    --fc0: #63b3ed; --fc1: #fc8181; --fc2: #f687b3; --fc3: #4fd1c5; --fc4: #f6ad55; --fc5: #c3d04a; --fc6: #d6a26b; --fc7: #a0aec0;
+    color-scheme: dark;
+  }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
