@@ -230,6 +230,9 @@ body.shifts #image-a { cursor: grabbing; }
 /* a control that gets the focus is scrolled out from under the heads */
 .cards > .card, #e-data-content { scroll-padding-top: 40px; }
 .itatab .coords { display: flex; flex-wrap: wrap; gap: 1px 10px; }
+.itatab .opno, .itatab .pairNote { color: var(--muted); font-size: 11px; }
+.itatab .coords > span { white-space: nowrap; }
+.itatab .pairNote { margin-top: 2px; }
 .itatab tr.active td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .itatab tr.active td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .itatab .place { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; padding: 0 8px; font: inherit; font-size: 12px; cursor: pointer; min-height: var(--target, 22px); }
