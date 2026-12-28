@@ -89,8 +89,9 @@ jobs:
         # the libraries are on the runner
         run: npx playwright install chromium
       # PDF version of the notes as in deploy and release, so that errors show up before the tag
+      # --base: the links in this PDF lead to the test address, which is where it is uploaded to
       - name: Notes as PDF
-        run: npm run pdf
+        run: npm run pdf -- --base https://test.symcrys.org/
       - name: Operation in the browser
         run: npm run check:browser
       - name: Built app for the test address

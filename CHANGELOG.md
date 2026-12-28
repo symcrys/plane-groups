@@ -17,6 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 
+- **Address:** the app will be published at `https://symcrys.org/plane-groups/`. Saved settings and learning
+  progress do not move from the old address. The preview picture of shared links is in English and shows this address.
 - **Main language English:** the notes (`notes.html`, `notes.pdf`) are in English; the German ones are under
   `notes.de.html` and `notes.de.pdf`. The web manifest is in English, the installed app is called “Plane groups”.
 - **Addresses and storage in English:** pages (`skript.html` is now `notes.html`, `hilfe.html` is now `help.html`),
