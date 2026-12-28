@@ -58,7 +58,7 @@ test('tooltips: every control with an id has one, short (checkTooltips, shared g
 });
 
 test('head of every page: title, description, canonical address, Open Graph, JSON-LD (shared guide §9, discoverability)', () => {
-  const live = 'https://manganite.github.io/plane-groups/';
+  const live = 'https://symcrys.org/plane-groups/';
   const bilingual = ['en', 'de'];
   for (const [page, urlState, languages] of [
     ['index.html', live, bilingual], ['notes.html', `${live}notes.html`, ['en']], ['notes.de.html', `${live}notes.de.html`, ['de']],

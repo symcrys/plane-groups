@@ -15,7 +15,7 @@ import { notesPDF } from 'crystallography-shared/tools/notes-pdf.ts';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const bi = args.indexOf('--base');
-const BASE = bi >= 0 ? args.splice(bi, 2)[1] : 'https://manganite.github.io/plane-groups/';
+const BASE = bi >= 0 ? args.splice(bi, 2)[1] : 'https://symcrys.org/plane-groups/';
 const OUT = args[0] || join(ROOT, 'dist/notes.pdf');
 const VERSION = (readFileSync(join(ROOT, 'src/version.ts'), 'utf8').match(/VERSION = '([^']+)'/) as RegExpMatchArray)[1];
 
