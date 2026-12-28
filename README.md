@@ -9,7 +9,9 @@ Interactive learning app for an introduction to crystallography, which grew out 
 
 Part of a family of learning apps with a shared basis: [crystallography-common](https://github.com/manganite/crystallography-common).
 
-### [Open the app: manganite.github.io/plane-groups](https://manganite.github.io/plane-groups/)
+### [Open the app: symcrys.org/plane-groups](https://symcrys.org/plane-groups/)
+
+Not published yet: the links to symcrys.org in this file work from the first release at that address on. Until then the current state of `main` is at [test.symcrys.org](https://test.symcrys.org).
 
 ![Symmetry diagram and pattern of the plane group p4gm with flags in general position, next to them the choice of the 17 plane groups and the three explanations above the symmetry diagram](docs/screenshot.png)
 
@@ -68,7 +70,7 @@ Design a pattern of your own in a given plane group. You choose the group (butto
 - **Zoom and pan** (#162, in all modes): both drawings with the mouse wheel or two fingers; “Show the whole drawing” (pattern: “Initial size”) appears while a drawing is zoomed, − and + are there for the keyboard. Panel A up to 8 times, centred on the object or the chosen motif unless the view has been moved; the view is moved with space + drag, two fingers, dragging on empty space with “Select and drag”, and the arrow keys (panel A in focus). During an explanation the zoom of panel A is suspended.
 - **Key data** with Schoenflies symbol and Conway signature.
 - **Copy and save** each drawing (“Share” menu): image to the clipboard, as SVG or PNG; not on the phone.
-- **Help:** first steps per mode on the first visit, experiments for guessing and trying out, tooltips and ⓘ explanations; “?” leads to the [help page](https://manganite.github.io/plane-groups/help.html), a guide to using the app (overview, concepts of use, per mode toolbar, drawings and key data with numbered pictures, instructions, experiments, typical questions, link, storage and devices); every ⓘ points to the matching place.
+- **Help:** first steps per mode on the first visit, experiments for guessing and trying out, tooltips and ⓘ explanations; “?” leads to the [help page](https://symcrys.org/plane-groups/help.html), a guide to using the app (overview, concepts of use, per mode toolbar, drawings and key data with numbered pictures, instructions, experiments, typical questions, link, storage and devices); every ⓘ points to the matching place.
 
 ### Notes, quiz and help
 
@@ -77,14 +79,14 @@ Design a pattern of your own in a given plane group. You choose the group (butto
 <tr><td>Notes for reference, with learning goals per chapter</td><td>Quiz in three levels</td><td>Help page: guide to using the app</td></tr>
 </table>
 
-- **[Notes](https://manganite.github.io/plane-groups/notes.html)** in nine chapters: lattice, unit cell and basis; symmetry of the lattice; lattice and motif; glide reflection and composition; the 17 plane groups; positions; wallpapers, ornaments and art; determining plane groups; the Conway signature (in depth). The figures are drawn by the code of the app, each with a link into the app; in-depth parts are marked. Also as a [PDF](https://manganite.github.io/plane-groups/notes.pdf) and attached to every release.
-- **[Quiz](https://manganite.github.io/plane-groups/quiz.html)** on all chapters in three levels (1 basics, 2 application, 3 in depth; level 3 means more material, not necessarily harder questions): hand-written questions and question generators, pictures from the code of the app, immediate feedback with a link into the notes and into the matching view of the app. By default only questions whose subject matter has been reviewed appear; “Also show unreviewed questions” (or `quiz.html?draft`) adds the drafts. Progress stays in the browser only.
+- **[Notes](https://symcrys.org/plane-groups/notes.html)** in nine chapters: lattice, unit cell and basis; symmetry of the lattice; lattice and motif; glide reflection and composition; the 17 plane groups; positions; wallpapers, ornaments and art; determining plane groups; the Conway signature (in depth). The figures are drawn by the code of the app, each with a link into the app; in-depth parts are marked. Also as a [PDF](https://symcrys.org/plane-groups/notes.pdf) and attached to every release.
+- **[Quiz](https://symcrys.org/plane-groups/quiz.html)** on all chapters in three levels (1 basics, 2 application, 3 in depth; level 3 means more material, not necessarily harder questions): hand-written questions and question generators, pictures from the code of the app, immediate feedback with a link into the notes and into the matching view of the app. By default only questions whose subject matter has been reviewed appear; “Also show unreviewed questions” (or `quiz.html?draft`) adds the drafts. Progress stays in the browser only.
 
 ## Use
 
 ### In the browser
 
-The app runs in current versions of Safari, Chrome, Edge and Firefox: **https://manganite.github.io/plane-groups/**. No installation is needed. Settings stay saved in the browser; “Copy link” creates a link to exactly the current view, for example for slides.
+The app runs in current versions of Safari, Chrome, Edge and Firefox: **https://symcrys.org/plane-groups/**. No installation is needed. Settings stay saved in the browser; “Copy link” creates a link to exactly the current view, for example for slides.
 
 ### As a web app on the home screen
 

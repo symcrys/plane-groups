@@ -10,7 +10,7 @@ version: 1.8.2
 date-released: 2026-12-24
 license: MIT
 repository-code: "https://github.com/symcrys/plane-groups"
-url: "https://manganite.github.io/plane-groups/"
+url: "https://symcrys.org/plane-groups/"
 abstract: >-
   Interaktive Lern-App für eine Einführung in die Kristallographie: Symmetrie
   periodischer Muster in der Ebene, von Gitter und Elementarzelle bis zu den 17

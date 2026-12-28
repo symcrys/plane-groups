@@ -28,10 +28,10 @@ export const OVERVIEW: readonly HelpText[] = [
     id: 'family',
     title: t('Die App-Familie', 'The family of apps'),
     text: t(`<p>Die App gehört zu einer Familie von Lern-Apps zur Kristallographie mit derselben Bedienung. Bisher sind
-      es <a href="../stereography/">Stereographische Projektion</a> und <a href="../plane-groups/">Symmetrie in der Ebene</a>.
+      es <a href="https://manganite.github.io/stereography/">Stereographische Projektion</a> und Symmetrie in der Ebene.
       Wo ein Thema in einer anderen App weitergeht, führt ein Link dorthin, z. B. von einer Ebenengruppe zu ihrer
       Punktgruppe im Stereogramm.</p>`, `<p>The app belongs to a family of learning apps for crystallography that are used in the same way. So far these
-      are <a href="../stereography/">Stereographic Projection</a> and <a href="../plane-groups/">Symmetry in the Plane</a>.
+      are <a href="https://manganite.github.io/stereography/">Stereographic Projection</a> and Symmetry in the Plane.
       Where a topic continues in another app, a link leads there, for example from a plane group to its point group in
       the stereogram.</p>`),
   },
