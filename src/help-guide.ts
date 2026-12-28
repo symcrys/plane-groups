@@ -195,7 +195,7 @@ export const AREAS: HelpArea[] = [
     id: 'cards', mode: 'group', title: t('Operationen und Lagen', 'Operations and positions'), viewport: '.cards',
     entryList: [
       { showIt: '#card-ops', name: t('Symmetrieoperationen', 'Symmetry operations'), text: t('Jede Operation mit ihrer Nummer nach den International Tables: ihre Art und, falls vorhanden, der Ort ihres Symmetrieelements, daneben ihre Wirkung auf einen Punkt, also wohin sie den Punkt <i>x</i>, <i>y</i> bringt.', 'Each operation with its number as in the International Tables: its kind and, where it has one, the location of its symmetry element, next to it its effect on a point, that is, where it takes the point <i>x</i>, <i>y</i>.') },
-      { showIt: '#card-positions', name: t('Lagen', 'Positions'), text: t('Die Wyckoff-Lagen; in der allgemeinen Lage nennt die Nummer die Operation, die das Koordinatenpaar erzeugt. „setzen“ legt das Objekt auf eine Lage.', 'The Wyckoff positions; in the general position the number names the operation that gives the coordinate pair. “set” puts the object at a position.') },
+      { showIt: '#card-positions', name: t('Lagen', 'Positions'), text: t('Die Wyckoff-Lagen mit den Koordinaten äquivalenter Punkte; in der allgemeinen Lage tragen sie die Nummern der Symmetrieoperationen. „setzen“ legt das Objekt auf eine Lage.', 'The Wyckoff positions with the coordinates of equivalent points; in the general position they carry the numbers of the symmetry operations. “set” puts the object at a position.') },
     ],
   },
   // Lattice and basis
