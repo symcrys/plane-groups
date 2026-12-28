@@ -19,9 +19,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 
-- **Coordinates of the Wyckoff positions:** the pairs of the general position are numbered like the symmetry
-  operations, as in the International Tables, and a line says what they mean: pair (n) is where operation (n) takes
-  the point x, y. The notes (sections 6.2 and on reading a page of the International Tables) say the same.
+- **Coordinates of equivalent points:** the column of the Wyckoff positions has this title, and the pairs of the
+  general position are numbered like the symmetry operations, as in the International Tables. The notes
+  (section 6.2) explain the rows: the operations of the site symmetry leave the first point in place, the others
+  give the other points. The German notes say “äquivalent” for equivalent points.
 - **Address:** the app will be published at `https://symcrys.org/plane-groups/`. Saved settings and learning
   progress do not move from the old address. The preview picture of shared links is in English and shows this address.
 - **Main language English:** the notes (`notes.html`, `notes.pdf`) are in English; the German ones are under
