@@ -1,4 +1,4 @@
-// View of a unit: on the left the app as otherwise (calculates along), below it key data, operations, positions or
+// View of a unit (area “Learn”; its start page is in learn.ts): on the left the app as otherwise (calculates along), below it key data, operations, positions or
 // basis as tabs; on the right Read (the notes, restricted to the sections of the unit), Try (the experiments for it)
 // and Check (the questions for it, with the same learning progress as in the quiz).
 
@@ -52,34 +52,29 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   let frame: HTMLIFrameElement | null = null;
   let notesReady = false;
 
-  // ------------------------------------------------------------------ list of the units
-  const list = $('e-list');
-  list.innerHTML = CHAPTERS.map((k) => {
-    const owned = UNITS.map((e, i) => ({ e, n: i + 1 })).filter(({ e }) => e.chapter === k.no);
-    return `<div class="e-ch"><b>${k.no} ${k.short}</b>${owned.map(({ e, n }) => `<button type="button" data-unit="${n}" data-tip="${t('Zeichnung und Lesetext dieser Einheit öffnen.', 'Open the drawing and the text of this unit.')}">${n}. ${e.title}</button>`).join('')}</div>`;
-  }).join('') + t('<button type="button" class="button e-free" data-unit="0" data-tip="Alle Modi und Werkzeuge ohne Einheit.">Freie App (ohne Einheit)</button>', '<button type="button" class="button e-free" data-unit="0" data-tip="All modes and tools without a unit.">Full app (without a unit)</button>');
+  // ------------------------------------------------------------------ open a unit
+  /** On the phone a unit shows either its text (right side) or the drawing. */
+  function view(shows: 'text' | 'drawing') {
+    body_.dataset.unitShow = shows;
+    for (const b of $('e-switch').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.show === shows));
+  }
+  $('e-switch').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button[data-show]');
+    if (b instanceof HTMLElement) view(b.dataset.show as 'text' | 'drawing');
+  });
 
-  /** Open a unit (0: free app). Shows the first figure of the unit as soon as the notes are loaded. */
+  /** Open a unit. Shows the first figure of the unit as soon as the notes are loaded. */
   function open_(n: number) {
-    z.unit = n;
+    z.unit = n; z.learn = false;
     part = 0; tabList = 'read'; dataTabs = 'keyData';
-    const menu = element('#m-units', HTMLDetailsElement);
-    const vanishes = menu.contains(document.activeElement) || document.activeElement === $('e-free');
-    menu.open = false;
-    startImage = n > 0;
+    startImage = true;
+    view('text');
     update();
-    // the button has disappeared with the menu or the unit; on the phone “Units” is behind “Menu”
-    if (vanishes) [menu.querySelector('summary'), $('menu-button')].find((x) => x && x.getClientRects().length > 0)?.focus();
   }
   let startImage = false;
 
-  $('m-units').addEventListener('click', (e) => {
-    const b = (e.target as Element).closest('button[data-unit]');
-    if (b instanceof HTMLElement) open_(Number(b.dataset.unit));
-  });
   $('e-back').addEventListener('click', () => open_(Math.max(1, z.unit - 1)));
   $('e-forward').addEventListener('click', () => open_(Math.min(UNITS.length, z.unit + 1)));
-  $('e-free').addEventListener('click', () => open_(0));
 
   // ------------------------------------------------------------------ key data and basis as tabs
   // The cards of the free app move into the field of the unit and back on leaving (the same elements, the same
@@ -134,6 +129,13 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     notesField.append(frame);
   }
 
+  /** “Show in the drawing”: the state of the link, and the drawing comes into view. */
+  function showInDrawing(hash: string) {
+    applyTo(hash);
+    view('drawing');
+    if (window.matchMedia('(max-width: 999px)').matches) $('image-a').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
   /** Links in the embedded notes stay in the unit. */
   function notesClick(e: MouseEvent) {
     const a = (e.target as Element).closest?.('a[href]');
@@ -141,8 +143,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     const href = a.getAttribute('href') ?? '';
     if (href.startsWith('index.html#')) { // figure: show in the drawing
       e.preventDefault();
-      applyTo(href.slice('index.html'.length));
-      if (window.matchMedia('(max-width: 999px)').matches) $('image-a').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      showInDrawing(href.slice('index.html'.length));
     } else if (href.startsWith('quiz.html')) {
       e.preventDefault();
       tabList = 'check'; right_();
@@ -230,18 +231,21 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
 
   // ------------------------------------------------------------------ try out: experiments
   const withExperiment = () => EXPERIMENTS.some((x) => unitOfExperiment(x) === z.unit);
-  const cards: Map<number, HTMLElement> = new Map();
-  function tryOut() {
-    const owned = EXPERIMENTS.filter((x) => unitOfExperiment(x) === z.unit);
-    let card = cards.get(z.unit);
-    if (!card) {
-      card = document.createElement('div');
-      cards.set(z.unit, card);
+  const cards: Map<number, { el: HTMLElement, startIt: (id: string) => void }> = new Map();
+  function card() {
+    let c = cards.get(z.unit);
+    if (!c) {
+      const el = document.createElement('div');
+      const owned = EXPERIMENTS.filter((x) => unitOfExperiment(x) === z.unit);
       // without mode: all experiments of the unit are there; their first step sets the mode itself
-      walkthroughCard(card, owned.map((x) => ({ ...x, mode: undefined })), { applyTo, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS }).mode(z.mode);
+      const w = walkthroughCard(el, owned.map((x) => ({ ...x, mode: undefined })), { applyTo, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS });
+      w.mode(z.mode);
+      c = { el, startIt: (id) => w.startIt(id) };
+      cards.set(z.unit, c);
     }
-    content.replaceChildren(card);
+    return c;
   }
+  const tryOut = () => content.replaceChildren(card().el);
 
   // ------------------------------------------------------------------ Check: questions
   let quiz: Promise<{ questions: ReturnType<typeof questionsPerUnit>, image: (spec: string, alt: string | undefined, opt: import('crystallography-shared/js/quiz-core.ts').ImageOptions) => string }> | null = null;
@@ -336,7 +340,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         (box.querySelector('[data-do="check"]') as HTMLButtonElement).disabled = !choice.size;
       } else if (b.dataset.do === 'check') evaluate();
       else if (b.dataset.do === 'next') { r.i = (r.i + 1) % r.sequence.length; question(); }
-      else if (b.dataset.app) applyTo(b.dataset.app);
+      else if (b.dataset.app) showInDrawing(b.dataset.app);
       else if (b.dataset.read) {
         const target_ = unitOfSection(b.dataset.read);
         if (target_ !== z.unit) open_(target_);
@@ -356,9 +360,14 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   });
   function right_() {
     if (tabList === 'tryOut' && !withExperiment()) tabList = 'read';
+    let step = 0;
     for (const b of $('e-tabList').querySelectorAll('button')) {
       b.setAttribute('aria-selected', String(b.dataset.r === tabList));
       b.hidden = b.dataset.r === 'tryOut' && !withExperiment();
+      // the tabs are the steps of the unit; without an experiment there are two
+      let number = b.querySelector('.e-step');
+      if (!number) { number = document.createElement('span'); number.className = 'e-step'; b.prepend(number); }
+      number.textContent = b.hidden ? '' : String((step += 1));
     }
     notesField.hidden = tabList !== 'read';
     content.hidden = tabList === 'read';
@@ -368,6 +377,16 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   }
 
   return {
+    open: open_,
+    /** “Try in the app” of the help page: the experiment in its unit, step “Try”. */
+    openExperiment(id: string) {
+      const x = EXPERIMENTS.find((e) => e.id === id);
+      if (!x) return;
+      open_(unitOfExperiment(x));
+      startImage = false; // the experiment sets the drawing
+      tabList = 'tryOut'; right_();
+      card().startIt(id);
+    },
     /** Align the view with the state (at every update). */
     reconcile() {
       const n = z.unit;
@@ -377,15 +396,16 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         return;
       }
       if (!shown) indent();
+      if (!body_.dataset.unitShow) view('text'); // opened by a link or restored
       showData();
       if (shown !== n) {
         shown = n;
+        z.lastUnit = n;
         const e = UNITS[n - 1];
         $('e-title').textContent = e.title;
         $('e-meta').textContent = t(`Einheit ${n} von ${UNITS.length} · Kapitel ${e.chapter}`, `Unit ${n} of ${UNITS.length} · chapter ${e.chapter}`);
         ($('e-back') as HTMLButtonElement).disabled = n === 1;
         ($('e-forward') as HTMLButtonElement).disabled = n === UNITS.length;
-        for (const b of list.querySelectorAll('button[data-unit]')) b.setAttribute('aria-current', String(Number((b as HTMLElement).dataset.unit) === n));
         loadNotes();
         right_();
         firstFigure();

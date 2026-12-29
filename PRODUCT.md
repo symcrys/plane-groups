@@ -13,8 +13,9 @@ Wyckoff positions and asymmetric unit:
 - **App:** understand the plane groups, analyse lattice and basis of a structure, design patterns.
 - **Script:** reading text that explains everything the app shows.
 - **Quiz:** practice with feedback.
-- **Units:** the material in portions, each with drawing, key data, script sections and quiz
-  questions, and experiments where it has some.
+- **Explore and Learn:** two areas. “Explore” is the app above; “Learn” leads through the material in units, each with
+  drawing, key data, script sections and quiz questions, and experiments where it has some, with a start page that
+  shows where one stands.
 
 ## Goals
 

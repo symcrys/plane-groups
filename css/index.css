@@ -27,6 +27,27 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* The two areas “Explore” and “Learn”, next to the name */
+.areas { display: inline-flex; flex: none; border: 1.5px solid var(--ctl); border-radius: 999px; padding: 2px; margin-left: 2px; }
+.areas button { border: 0; background: none; color: var(--ink); border-radius: 999px; min-height: var(--target, 30px); padding: 3px 14px; font: 600 13px var(--font-ui); cursor: pointer; }
+.areas button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); }
+/* narrow lines: the name stays for screen readers only */
+@media (max-width: 1099px) {
+  .appName h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 719px) {
+  .appName { gap: 6px; }
+  .areas { margin-left: 0; }
+  .areas button { padding-inline: 9px; }
+}
+/* narrow phones: name, areas and “Menu” in one line, the mode below them */
+@media (max-width: 479px) {
+  .header { display: flex; flex-wrap: wrap; row-gap: 4px; }
+  .header .headerEnd { margin-left: auto; }
+  .header .modeSlot { order: 1; flex: 1 0 100%; display: flex; justify-content: center; }
+  body.in-unit .header .modeSlot, body.learn-home .header .modeSlot { display: none; }
+}
+
 /* Buttons and menus */
 .button, .expand > summary, .header a.linkcopy, .header button.linkcopy {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--target, 32px); padding: 4px 11px;
@@ -46,9 +67,9 @@ h1, h2, h3 { text-wrap: balance; }
 .menu.free { overflow: visible; }
 .menu .stack { gap: 10px; }
 .menu .sect + .sect, .menu .sect ~ .sect { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
-/* “Practise”: side sheet on the right below the toolbar, stays open while the drawing is being used */
-#m-practise > .menu { z-index: 29; position: fixed; top: calc(var(--header) + 60px); right: 0; bottom: 0; width: 360px; max-height: none; border-radius: 0; border-width: 0 0 0 1px; }
-#m-practise .intro { margin: 0 0 12px; padding: 10px 12px; }
+/* “First steps”: side sheet on the right below the toolbar, stays open while the drawing is being used */
+#m-steps > .menu { z-index: 29; position: fixed; top: calc(var(--header) + 60px); right: 0; bottom: 0; width: 360px; max-height: none; border-radius: 0; border-width: 0 0 0 1px; }
+#m-steps .intro { margin: 0 0 12px; padding: 10px 12px; }
 .sheet-to { display: flex; justify-content: flex-end; margin: -2px 0 6px; }
 .groupChoice .sheet-to { display: none; } /* only where the menu covers the screen */
 
@@ -380,7 +401,7 @@ body:not(.mode-structure):not(.mode-design) .only-construction { display: none !
   .wz { min-width: 0; }
   .wz span { display: none; }
   .large { display: none; }
-  #m-practise > .menu { width: 100%; }
+  #m-steps > .menu { width: 100%; }
 }
 @media (min-width: 720px) { .figs > .figswitch { display: none; } }
 @media (min-width: 1000px) and (max-width: 1100px) { .panel-head .t small { display: none; } }
@@ -553,7 +574,7 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   .menu.free { overflow: auto; }
   #m-explanation > .menu { width: auto; }
   #m-units > .menu { width: auto; top: var(--header); max-height: none; border-radius: 0; }
-  #m-practise > .menu { top: auto; left: 0; width: auto; max-height: 55dvh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
+  #m-steps > .menu { top: auto; left: 0; width: auto; max-height: 55dvh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
   .split .options > .menu { width: auto; }
   .groupChoice > .menu { left: 0; right: 0; width: auto; }
 }
@@ -600,16 +621,62 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   .figs > .figswitch button { padding-inline: 4px; }
 }
 @media (max-width: 719px) and (orientation: portrait) {
-  body:has(#m-practise[open], #m-elements[open], #m-object[open], #m-au[open]) .image { width: min(100%, 36svh); }
+  body:has(#m-steps[open], #m-elements[open], #m-object[open], #m-au[open]) .image { width: min(100%, 36svh); }
 }
 /* landscape: menus as a sheet on the right, so that the drawing stays visible; the drawing fills the height and is not
    pinned */
 @media (max-height: 500px) and (orientation: landscape) {
-  .menu, #m-units > .menu, #m-practise > .menu { top: 0; left: auto; right: 0; bottom: 0; width: min(340px, 60%); max-height: none;
+  .menu, #m-steps > .menu { top: 0; left: auto; right: 0; bottom: 0; width: min(340px, 60%); max-height: none;
     border-radius: 0; border-width: 0 0 0 1px; }
   .figs { position: static; }
   .groupChoice .sheet-to { display: flex; }
   .image { width: 100%; max-height: calc(100dvh - 20px); }
   /* the lists of the group scroll with the page instead of inside their card */
   body:not(.in-unit) .cards, body:not(.in-unit) .cards > .card { height: auto; }
+}
+
+/* Start page of “Learn” (learn.ts) */
+.learn-home[hidden] { display: none; }
+body.learn-home #content { display: none; }
+body.learn-home .modeSlot { visibility: hidden; }
+body.learn-home #reset-all { display: none; }
+.learn-home { max-width: 1180px; width: 100%; box-sizing: border-box; margin-inline: auto; padding: 12px 14px 16px; }
+.lh-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.lh-top > * { display: grid; gap: 2px; align-content: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 9px 14px; text-align: left; color: var(--ink); font: 13px/1.35 var(--font-ui); text-decoration: none; cursor: pointer; }
+.lh-top b { font-size: 16px; }
+.lh-top span { color: var(--muted); font-size: 12.5px; }
+.lh-top .lh-go { background: var(--ctl); border-color: var(--ctl); color: var(--ctl-ink); }
+.lh-top .lh-go span { color: inherit; }
+.lh-chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lh-chapter { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 8px 8px 4px; }
+.lh-chapter h3 { display: flex; gap: 8px; margin: 0 4px 5px; font: 600 13.5px/1.3 var(--font-ui); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.lh-unit { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: baseline; column-gap: 6px; width: 100%; min-height: var(--target, 32px); border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); padding: 5px 4px; text-align: left; font: 13px/1.3 var(--font-ui); cursor: pointer; }
+.lh-no { color: var(--muted); }
+.lh-state { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.lh-state.done { color: var(--ink); font-weight: 700; }
+.lh-meta { grid-column: 2 / 4; color: var(--muted); font-size: 11.5px; }
+.lh-depth { display: inline-block; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font-size: 10.5px; margin-left: 6px; padding: 0 4px; white-space: nowrap; }
+.lh-depth[hidden] { display: none; }
+.lh-note { margin: 10px 4px 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 999px) { .lh-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 719px) { .lh-chapters, .lh-top { grid-template-columns: minmax(0, 1fr); } .learn-home { padding-inline: 8px; } }
+
+/* Unit: its own header line above the toolbar; the steps as numbered tabs; on the phone text or drawing */
+body.in-unit .bars > .line.modes { flex-wrap: wrap; row-gap: 6px; }
+body.in-unit .bars > .line.modes > .right { margin-left: auto; }
+body.in-unit .e-header { order: -1; flex: 1 0 100%; }
+.e-header .e-name { flex: 1; }
+.e-panel > .e-tabList button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; }
+.e-panel > .e-tabList button[hidden] { display: none; }
+.e-step { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 11px; }
+.e-tabList button[aria-selected="true"] .e-step { background: var(--ctl); border-color: var(--ctl); color: var(--ctl-ink); }
+.e-switch { display: none; }
+@media (max-width: 719px) {
+  #e-explore { display: none; }
+  body.in-unit:not(.fullscreen) .e-switch { display: flex; order: -1; flex: 1 0 100%; border: 1px solid var(--line); border-radius: 9px; padding: 2px; }
+  .e-switch button { flex: 1; min-height: 34px; border: 0; border-radius: 7px; background: none; color: var(--ink); font: 600 13px var(--font-ui); cursor: pointer; }
+  .e-switch button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); }
+  body.in-unit:not(.fullscreen)[data-unit-show="text"] .links, body.in-unit:not(.fullscreen)[data-unit-show="text"] .modes > :not(.e-header, .e-switch) { display: none; }
+  body.in-unit:not(.fullscreen)[data-unit-show="text"] .e-panel { height: calc(100dvh - 165px); min-height: 360px; }
+  body.in-unit:not(.fullscreen)[data-unit-show="drawing"] .e-panel { display: none; }
 }

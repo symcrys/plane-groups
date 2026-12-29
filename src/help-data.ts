@@ -30,7 +30,7 @@ export const HELP: HelpData = {
   overview: {
     id: 'layout', title: t('Aufbau der App', 'Layout of the app'), viewport: 'body',
     entryList: [
-      { showIt: 'header.header', name: t('Kopfzeile', 'Header'), text: t('Die Modi, Skript, Quiz, „Einheiten“, „Üben“, Hell oder Dunkel, die Sprache und die Hilfe („?“).', 'The modes, notes, quiz, “Units”, “Practise”, light or dark, the language and help (“?”).') },
+      { showIt: 'header.header', name: t('Kopfzeile', 'Header'), text: t('Die Bereiche „Erkunden“ und „Lernen“, die Modi, Hell oder Dunkel, die Sprache und die Hilfe („?“).', 'The areas “Explore” and “Learn”, the modes, light or dark, the language and help (“?”).') },
       { showIt: '.bars', name: t('Leisten oben', 'Bars at the top'), text: t('Die Wahl der Gruppe bzw. Vorgabe, die Schalter mit ihren Optionen, „Zurücksetzen“, „Teilen“ und „Vollbild“.', 'The choice of group or preset, the switches with their options, “Reset”, “Share” and “Full screen”.') },
       { showIt: '#content .p-a', name: t('Linke Zeichnung', 'Left drawing'), text: t('Eine Elementarzelle; hier bedient man.', 'One unit cell; this is where you work.') },
       { showIt: '#content .p-b', name: t('Muster', 'Pattern'), text: t('Ausschnitt des Musters, das daraus entsteht.', 'Part of the pattern that results from it.') },

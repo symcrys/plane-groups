@@ -59,14 +59,14 @@ test('help page (src/help-guide.ts): addresses of the guides, images and questio
   }
 });
 
-test('first steps: per mode one walkthrough with 3–4 operating steps, the last one opens the experiments', () => {
-  assert.deepEqual(checkWalkthroughs(FIRST_STEPS, { hashValid: valid, modes: ['group', 'structure', 'design'], anchor: ANCHORS, acts: ['add', 'experiments'] }), []);
+test('first steps: per mode one walkthrough with 3–4 operating steps, the last one leads to “Learn”', () => {
+  assert.deepEqual(checkWalkthroughs(FIRST_STEPS, { hashValid: valid, modes: ['group', 'structure', 'design'], anchor: ANCHORS, acts: ['add', 'learn'] }), []);
   for (const m of ['group', 'structure', 'design']) {
     const a = FIRST_STEPS.filter((x) => x.mode === m);
     assert.equal(a.length, 1, m);
     assert.ok(a[0].steps.length >= 3 && a[0].steps.length <= 4, m);
     assert.ok(a[0].steps.every((s) => !s.guess), `${m}: without guess`);
-    assert.equal(a[0].steps.at(-1)?.action?.act, 'experiments', m);
+    assert.equal(a[0].steps.at(-1)?.action?.act, 'learn', m);
   }
 });
 

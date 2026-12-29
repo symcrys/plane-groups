@@ -55,6 +55,7 @@
   <div class="appName">
     <img src="icons/favicon.svg" alt="" width="32" height="32">
     <h1 data-de="Symmetrie in der Ebene">Symmetry in the Plane</h1>
+    <div class="areas" role="group" aria-label="Area" data-de-aria-label="Bereich"><button type="button" id="area-explore" aria-pressed="true" data-de="Erkunden">Explore</button><button type="button" id="area-learn" aria-pressed="false" data-de="Lernen">Learn</button></div>
   </div>
   <div class="modeSlot" id="mode-slot">
     <details class="expand" id="m-mode" hidden><summary></summary><div class="menu card"></div></details>
@@ -67,25 +68,15 @@
   <div class="headerEnd">
   <button type="button" class="button" id="menu-button" aria-expanded="false" data-de="☰ Menü">☰ Menu</button>
   <div class="headtools">
-    <a class="linkcopy" href="notes.html" data-de="Skript" data-tip="The notes: the text that goes with the app, chapter by chapter." data-de-data-tip="Das Skript: der Lehrtext zur App, Kapitel für Kapitel.">Notes</a>
-    <a class="linkcopy" href="quiz.html" data-tip="Questions to test yourself." data-de-data-tip="Fragen zur Selbstkontrolle.">Quiz</a>
-    <details class="expand" id="m-units">
-      <summary data-de="Einheiten" data-tip="Guided units: a drawing with a short text." data-de-data-tip="Geführte Einheiten: eine Zeichnung mit kurzem Lesetext.">Units</summary>
-      <div class="menu card" id="e-list"></div>
-    </details>
-    <details class="expand stays" id="m-practise">
-      <summary data-de="Üben" data-tip="First steps and experiments to try out." data-de-data-tip="Erste Schritte und Experimente zum Ausprobieren.">Practise</summary>
+    <details class="expand stays" id="m-steps" hidden>
+      <summary data-de="Erste Schritte" data-tip="The first steps of this mode, until you close the card." data-de-data-tip="Die ersten Schritte dieses Modus, bis du die Karte schliesst.">First steps</summary>
       <div class="menu card">
-        <div class="sheet-to"><button type="button" class="button" data-close="m-practise" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
+        <div class="sheet-to"><button type="button" class="button" data-close="m-steps" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
         <section class="card intro" id="intro" aria-labelledby="intro-title" hidden>
           <div class="intro-head"><h2 id="intro-title" data-de="Erste Schritte">First steps</h2><button class="intro-x" id="intro-close" type="button" aria-label="Close first steps" data-de-aria-label="Erste Schritte schliessen">×</button></div>
           <div id="walkthrough"></div>
           <p class="intro-foot"><span class="only-fine" data-de="Tooltips und das ⓘ jedes Bereichs erklären die Bedienelemente.">Tooltips and the ⓘ of each area explain the controls.</span><span class="only-coarse" data-de="Das ⓘ jedes Bereichs erklärt die Bedienelemente.">The ⓘ of each area explains the controls.</span></p>
         </section>
-        <details class="sect" id="sec-experiments" open>
-          <summary><span data-de="Experimente">Experiments</span><span class="sumhint" data-de="Erst vermuten, dann ausprobieren">Guess first, then try</span></summary>
-          <div id="experiments"></div>
-        </details>
       </div>
     </details>
     <button type="button" class="linkcopy theme" data-theme-switch data-tip="Dark mode" aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.5 3.5a8.8 8.8 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="themeName"></span></button>
@@ -96,6 +87,7 @@
 </header>
 
 <main>
+<div class="learn-home" id="learn-home" hidden></div>
 <div class="work" id="content" role="tabpanel">
   <div class="bars card">
   <div class="line modes">
@@ -129,10 +121,14 @@
       <button class="button" id="s-reset" type="button" aria-label="Restore preset" data-de-aria-label="Vorgabe wiederherstellen">↺</button>
     </div>
     <div class="e-header">
+      <button type="button" class="button" id="e-overview" data-de="‹ Übersicht">‹ Overview</button>
+      <div class="e-name"><h2 id="e-title"></h2><span id="e-meta"></span></div>
       <button type="button" class="button" id="e-back" aria-label="Previous unit" data-de-aria-label="Vorige Einheit">‹</button>
       <button type="button" class="button" id="e-forward" aria-label="Next unit" data-de-aria-label="Nächste Einheit">›</button>
-      <div class="e-name"><h2 id="e-title"></h2><span id="e-meta"></span></div>
-      <button type="button" class="button" id="e-free" data-de="Freie App">Full app</button>
+      <button type="button" class="button" id="e-explore" data-de="In Erkunden öffnen ↗">Open in Explore ↗</button>
+    </div>
+    <div class="e-switch" id="e-switch" role="group" aria-label="View of the unit" data-de-aria-label="Ansicht der Einheit">
+      <button type="button" data-show="text" aria-pressed="true" data-de="Lernen">Text</button><button type="button" data-show="drawing" aria-pressed="false" data-de="Zeichnung">Drawing</button>
     </div>
     <div class="right">
       <div class="chips">

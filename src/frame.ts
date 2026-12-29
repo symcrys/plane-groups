@@ -5,7 +5,7 @@ import { t } from 'crystallography-shared/js/language.ts';
 
 const menus = (): HTMLDetailsElement[] => (elements('details.expand') as HTMLDetailsElement[]);
 
-/** Close all menus except those that contain `keep`; “Practise” (.stays) stays open, except with `alsoStaying`. */
+/** Close all menus except those that contain `keep`; “First steps” (.stays) stays open, except with `alsoStaying`. */
 function close_(keep: Node | null = null, alsoStaying = false) {
   for (const m of menus()) if (m.open && !(keep && m.contains(keep)) && (alsoStaying || !m.classList.contains('stays'))) m.open = false;
 }
@@ -58,7 +58,7 @@ export function setUpFrame(redraw: () => void) {
   }
 
   // Phone: for the sheets that act on the drawing, the drawing moves up and stays visible next to the sheet
-  for (const m of elements('#m-practise, #m-elements, #m-object, #m-au, #m-lattice')) {
+  for (const m of elements('#m-steps, #m-elements, #m-object, #m-au, #m-lattice')) {
     m.addEventListener('toggle', () => {
       const asked = !unasked.delete(m);
       if (asked && (m as HTMLDetailsElement).open && matchMedia('(max-width: 719px), (max-height: 500px)').matches) document.querySelector('.figs')?.scrollIntoView({ block: 'start' });

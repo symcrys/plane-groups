@@ -74,16 +74,22 @@ export const CONCEPTS: HelpText[] = [
       groups that would give more are disabled.</p>`),
   },
   {
-    id: 'units',
-    title: t('Einheiten', 'Units'),
-    text: t(`<p>Unter „Einheiten“ ist der Stoff in 18 Portionen geteilt. In einer Einheit bleibt die Zeichnung wie gewohnt
-      bedienbar; Kenndaten, Operationen, Lagen oder Basis stehen als Reiter darunter. Daneben (im Hochformat darunter)
-      hat jede Einheit <b>Lesen</b> (die Abschnitte des Skripts), <b>Ausprobieren</b> (ihre Experimente, sofern es
-      welche gibt) und <b>Prüfen</b> (ihre Quizfragen, mit demselben Lernstand wie im Quiz). „Freie App“ schliesst die
-      Einheit; die Zeichnung bleibt stehen.</p>`, `<p>“Units” divides the material into 18 portions. In a unit the drawing works as usual; key data, operations,
-      positions or basis are tabs below it. Next to it (below it in portrait format) each unit has <b>Read</b> (the
-      sections of the notes), <b>Try</b> (its experiments, if there are any) and <b>Test</b> (its quiz questions, with
-      the same progress as in the quiz). “Full app” closes the unit; the drawing stays.</p>`),
+    id: 'areas',
+    title: t('Erkunden und Lernen', 'Explore and Learn'),
+    text: t(`<p>Die App hat zwei Bereiche, gewählt in der Kopfzeile. <b>Erkunden</b> sind die Zeichnungen mit den drei Modi.
+      <b>Lernen</b> beginnt mit einer Übersicht: „Weiterlernen“, der Stoff in 18 Einheiten mit ihrem Stand, das ganze
+      Skript und das Quiz über mehrere Kapitel. In einer Einheit bleibt die Zeichnung wie gewohnt bedienbar; Kenndaten,
+      Operationen, Lagen oder Basis stehen als Reiter darunter. Daneben (im Hochformat darunter) hat jede Einheit ihre
+      Schritte: <b>Lesen</b> (die Abschnitte des Skripts), <b>Ausprobieren</b> (ihre Experimente, sofern es welche gibt)
+      und <b>Prüfen</b> (ihre Quizfragen, mit demselben Lernstand wie im Quiz). „‹ Übersicht“ führt zurück, „In Erkunden
+      öffnen“ zeigt dieselbe Zeichnung in „Erkunden“. Auf dem Handy schaltet man in einer Einheit zwischen „Lernen“ und
+      „Zeichnung“.</p>`, `<p>The app has two areas, chosen in the header. <b>Explore</b> is the drawings with the three modes.
+      <b>Learn</b> starts with an overview: “Continue”, the material in 18 units with their progress, the whole notes and
+      the quiz across chapters. In a unit the drawing works as usual; key data, operations, positions or basis are tabs
+      below it. Next to it (below it in portrait format) each unit has its steps: <b>Read</b> (the sections of the notes),
+      <b>Try</b> (its experiments, if there are any) and <b>Test</b> (its quiz questions, with the same progress as in the
+      quiz). “‹ Overview” leads back, “Open in Explore” shows the same drawing in “Explore”. On the phone a unit switches
+      between “Text” and “Drawing”.</p>`),
   },
   {
     id: 'transitions',
@@ -99,7 +105,6 @@ export const CONCEPTS: HelpText[] = [
 ];
 
 /** Entries that are the same in several modes. */
-const EXPERIMENTS_E = { id: 'experiments', showIt: '#sec-experiments > summary', name: t('Experimente', 'Experiments'), text: t('Kleine Versuche zum Modus: erst vermuten, dann ausprobieren. Das Blatt bleibt offen, während man die Zeichnung bedient.', 'Small trials for this mode: guess first, then try it out. The sheet stays open while you work with the drawing.') };
 const RESET_E = { showIt: '#reset-all', name: t('Zurücksetzen', 'Reset'), text: t('Alle Einstellungen auf den Startzustand der App; ein zweiter Klick bestätigt. Quiz und Experimente bleiben. Auf dem Handy und in einer Einheit steht der Knopf in der Kopfzeile bzw. im ☰-Menü.', 'All settings back to the start state of the app; a second click confirms. Quiz and experiments are kept. On the phone and in a unit the button is in the header or the ☰ menu.') };
 const SHARE_E = { showIt: '#m-share > summary', name: t('Menü „Teilen“', '“Share” menu'), text: t('Link auf diese Ansicht und die Zeichnungen als Bild.', 'Link to this view and the drawings as images.') };
 const MODES_E = { showIt: '.header .tabs', name: t('Modi', 'Modes'), text: t('Ebenengruppen, Gitter und Basis, Muster entwerfen. Jeder Modus behält seinen Stand.', 'Plane groups, Lattice and basis, Design a pattern. Each mode keeps its state.') };
@@ -112,7 +117,6 @@ const DESIGN = '#m=design&g=p4mm&basis=flag,0,1/10,1/5,0';
 
 /** Sheets and menus, one area per mode. */
 const menus = (mode: 'group' | 'structure' | 'design'): HelpArea[] => [
-  { id: 'practise', mode: mode, title: t('Blatt „Üben“', '“Practise” sheet'), viewport: '#m-practise > .menu', entryList: [EXPERIMENTS_E] },
   {
     id: 'menu-elements', mode: mode, title: t('Optionen „Elemente“', '“Elements” options'), viewport: '#m-elements > .menu',
     entryList: [{ id: 'elements', showIt: '#sec-elements > summary', name: t('Elemente', 'Elements'), text: t('Gleich in allen Modi: nach Blickrichtung färben, Symmetrieelemente auch im Muster.', 'The same in all modes: colour by viewing direction, symmetry elements in the pattern too.') }],
@@ -149,8 +153,7 @@ export const AREAS: HelpArea[] = [
     id: 'header', mode: 'group', title: t('Kopfzeile', 'Header'), viewport: '.header',
     entryList: [
       MODES_E,
-      { showIt: '#m-units > summary', name: t('Einheiten', 'Units'), text: t('Der Stoff in 18 Portionen (siehe Bedienkonzepte).', 'The material in 18 portions (see “How the controls work”).') },
-      { showIt: '#m-practise > summary', name: t('Üben', 'Practise'), text: t('Experimente zum Modus.', 'Experiments for the mode.') },
+      { showIt: '#area-learn', name: t('Erkunden und Lernen', 'Explore and Learn'), text: t('Die zwei Bereiche der App (siehe Bedienkonzepte).', 'The two areas of the app (see “How the controls work”).') },
       { showIt: '.header [data-theme-switch]', name: t('Hell oder Dunkel', 'Light or dark'), text: t('Wechselt zwischen heller und dunkler Darstellung; ohne Wahl gilt die Einstellung des Geräts.', 'Switches between light and dark; without a choice the setting of the device applies.') },
     ],
   },

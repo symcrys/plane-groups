@@ -35,8 +35,12 @@ export type AppState = {
   object: boolean;
   au: boolean;
   cells: number;
-  /** 0: free app, otherwise number of the unit shown */
+  /** 0: no unit, otherwise number of the unit shown (area “Learn”) */
   unit: number;
+  /** Start page of the area “Learn” (only without a unit; with a unit the area is “Learn” anyway) */
+  learn: boolean;
+  /** Unit opened last, for “Continue” on the start page; 0: none. Only in storage, not in the link */
+  lastUnit: number;
   form: string;
   wallpaper: boolean;
   zoomB: number;
@@ -177,7 +181,9 @@ export const introSeen = (value_: string | null | undefined): Set<string> => new
 export function startState(): AppState {
   return {
     mode: 'group',
-    unit: 0, // 0: free app; 1 … UNITS.length: unit with notes, experiments and questions (unit.ts)
+    unit: 0, // 0: no unit; 1 … UNITS.length: unit with notes, experiments and questions (unit.ts)
+    learn: false, // start page of “Learn” (learn.ts); false with unit 0: area “Explore”
+    lastUnit: 0, // unit opened last (only in storage)
     group: 'p2mg',
     point: [0.12, 0.31], // object in general position, fractional coordinates
     elements: true, // symmetry elements in panel A
@@ -268,6 +274,8 @@ export function checkState(z: AppState) {
   if (!SHAPES.includes(z.form)) z.form = s.form;
   if (z.cells !== 2) z.cells = s.cells;
   if (!Number.isInteger(z.unit) || z.unit < 0 || z.unit > UNITS.length) z.unit = s.unit;
+  if (typeof z.learn !== 'boolean' || z.unit > 0) z.learn = false;
+  if (!Number.isInteger(z.lastUnit) || z.lastUnit < 0 || z.lastUnit > UNITS.length) z.lastUnit = s.lastUnit;
   if (!(typeof z.explain === 'string' && EXPLAIN_PATTERN.test(z.explain))) z.explain = null;
   if (!Number.isInteger(z.buildUp) || z.buildUp < 0 || z.buildUp > 20) z.buildUp = s.buildUp;
   if (!Number.isInteger(z.step) || z.step < 0 || z.step > STEP_LIMIT) z.step = s.step;
@@ -530,6 +538,7 @@ export function hashOf(z: AppState) {
   const q = new URLSearchParams();
   q.set('m', z.mode);
   if (z.unit) q.set('u', String(z.unit));
+  else if (z.learn) q.set('learn', '1');
   if (z.mode === 'structure' || z.mode === 'design') {
     if (z.mode === 'structure') structureHash(z, q); else designHash(z, q);
     return '#' + q.toString().replace(/%2F/g, '/').replace(/%3B/g, ';').replace(/%2C/g, ',');
@@ -563,10 +572,11 @@ function readHash(z: AppState, hash: string): boolean {
   const s = startState();
   // Structure and design are kept when a link is opened (the link of the other mode does not change them); the strokes
   // of the design are not in the link and are also kept in the design (below)
-  // likewise the section of panel A (not in the link, readZoom)
-  Object.assign(z, s, { lattice: JSON.parse(JSON.stringify(z.lattice ?? s.lattice)), structure: z.structure ?? s.structure, design: z.design ?? s.design, viewport: z.viewport ?? s.viewport });
+  // likewise the section of panel A (not in the link, readZoom) and the unit opened last
+  Object.assign(z, s, { lattice: JSON.parse(JSON.stringify(z.lattice ?? s.lattice)), structure: z.structure ?? s.structure, design: z.design ?? s.design, viewport: z.viewport ?? s.viewport, lastUnit: z.lastUnit ?? s.lastUnit });
   const e = num_(q.get('u'), 1, UNITS.length);
   z.unit = e !== null && Number.isInteger(e) ? e : s.unit;
+  z.learn = !z.unit && isOn(q.get('learn'));
   if (q.get('m') === 'group') z.mode = 'group';
   if (q.get('m') === 'structure') {
     // mode “lattice and basis”: preset, on it lattice and basis from the link

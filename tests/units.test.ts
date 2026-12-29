@@ -53,3 +53,12 @@ test('units: anchors', () => {
   assert.equal(unitOfSection('gibt-es-not'), 0);
   assert.equal(unitOfSection(undefined), 0);
 });
+
+test('progress of a unit: levels 1 and 2, in a unit that has only level 3 those', async () => {
+  const { progressOfUnit } = await import('../src/units.ts');
+  const q = (key: string, level: number) => ({ key, level }) as import('crystallography-shared/js/quiz-core.ts').Candidate;
+  const mixed = [q('a', 1), q('b', 2), q('c', 3)];
+  assert.deepEqual(progressOfUnit(mixed, (k) => k !== 'b'), { total: 2, done: 1, inDepth: false });
+  assert.deepEqual(progressOfUnit([q('c', 3), q('d', 3)], (k) => k === 'd'), { total: 2, done: 1, inDepth: true });
+  assert.deepEqual(progressOfUnit([], () => true), { total: 0, done: 0, inDepth: false });
+});
