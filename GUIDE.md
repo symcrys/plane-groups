@@ -172,6 +172,7 @@ a window below 720 px; this section is about the phone as a device.
   and a narrow window on a laptop keep everything. Layout by width stays with media queries.
 - **Upright only,** on every page: held sideways, a notice covers the page. Browsers on the iPhone cannot lock the
   orientation; the notice is used on all phones, and the web manifest sets none, as it would bind tablets too.
+  Whether the device is a phone is decided when a page loads (a foldable keeps it until the next load).
 - **No units, no experiments:** “Learn” gives way to the notes and the quiz in the header; the first steps lose the
   step to “Learn”; the help page leaves both out (`phoneHelp`). A link to a unit or an experiment leads to the unit’s first
   section of the notes (`src/phone-scope.ts`).

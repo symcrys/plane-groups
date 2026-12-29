@@ -22,7 +22,11 @@ export function phoneHelp(help: HelpData): HelpData {
     experiments: [],
     without: [...(help.without ?? []), 'firstSteps'],
     firstStepsList: phoneSteps(help.firstStepsList),
-    concepts: help.concepts?.map((c) => (c.id === 'areas' ? { ...c, title: name, text } : c)),
+    // in place of the shared text on the first steps, which also explains the experiments
+    concepts: [...(help.concepts ?? []).map((c) => (c.id === 'areas' ? { ...c, title: name, text } : c)), {
+      id: 'firstSteps-phone', title: t('Erste Schritte', 'First steps'),
+      text: t('<p>Zu jedem Modus gibt es ein paar erste Schritte: im Menü „☰“ unter „Erste Schritte“, bis du die Karte schliesst. Nach „Zurücksetzen“ sind sie wieder da.</p>', '<p>Each mode has a few first steps: in the “☰” menu under “First steps”, until you close the card. After “Reset” they are there again.</p>'),
+    }],
     areas: help.areas?.map(area),
     overview: help.overview && area({ ...help.overview, entryList: help.overview.entryList.map((e) => (e.showIt === 'header.header' ? { ...e, text: t('Erkunden, Skript und Quiz, die Modi, Hell oder Dunkel, die Sprache und die Hilfe („?“).', 'Explore, notes and quiz, the modes, light or dark, the language and help (“?”).') } : e)) }),
     // the sentence that sends to an experiment

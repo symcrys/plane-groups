@@ -82,13 +82,13 @@ export const CONCEPTS: HelpText[] = [
       Operationen, Lagen oder Basis stehen als Reiter darunter. Daneben (im Hochformat darunter) hat jede Einheit ihre
       Schritte: <b>Lesen</b> (die Abschnitte des Skripts), <b>Ausprobieren</b> (ihre Experimente, sofern es welche gibt)
       und <b>Prüfen</b> (ihre Quizfragen je Stufe: Grundlagen, Anwendung, Vertiefung, mit demselben Lernstand wie im Quiz; vorgewählt ist die erste, die noch nicht vollständig ist). „‹ Übersicht“ führt zurück, „In Erkunden
-      öffnen“ (auf dem Handy der Knopf „Erkunden“) zeigt dieselbe Zeichnung in „Erkunden“. Auf dem Handy schaltet man in einer Einheit zwischen „Lernen“ und
+      öffnen“ (in einem schmalen Fenster der Knopf „Erkunden“) zeigt dieselbe Zeichnung in „Erkunden“. In einem schmalen Fenster schaltet man in einer Einheit zwischen „Lernen“ und
       „Zeichnung“.</p>`, `<p>The app has two areas, chosen in the header. <b>Explore</b> is the drawings with the three modes.
       <b>Learn</b> starts with an overview: “Continue”, the material in 18 units with their progress, the whole notes and
       the quiz across chapters. In a unit the drawing works as usual; key data, operations, positions or basis are tabs
       below it. Next to it (below it in portrait format) each unit has its steps: <b>Read</b> (the sections of the notes),
       <b>Try</b> (its experiments, if there are any) and <b>Test</b> (its quiz questions by level: basics, application, in depth, with the same
-      progress as in the quiz; the first level not yet complete is preselected). “‹ Overview” leads back, “Open in Explore” (on a phone the “Explore” button) shows the same drawing in “Explore”. On the phone a unit switches
+      progress as in the quiz; the first level not yet complete is preselected). “‹ Overview” leads back, “Open in Explore” (in a narrow window the “Explore” button) shows the same drawing in “Explore”. In a narrow window a unit switches
       between “Text” and “Drawing”.</p>`),
   },
   {

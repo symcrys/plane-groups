@@ -51,4 +51,5 @@ test('phone: the help offers neither “Learn” nor experiments', () => {
     assert.ok(desktop.includes(gone), `still in the whole help: ${gone}`);
     assert.ok(!html.includes(gone), gone);
   }
+  assert.ok(html.includes('concept-firstSteps-phone'), 'the card of the first steps is still explained');
 });
