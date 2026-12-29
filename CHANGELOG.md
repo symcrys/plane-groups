@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+### Fixed
+
+- The titles of the drawings are no longer cut off (for example on a tablet held sideways).
+- In a unit the tools stand directly below the drawings, as in “Explore”; in “Test” the next question follows the
+  feedback, worded as in the quiz.
+- The notes of a unit no longer show the header and contents of the whole page while they load.
+- With a mouse the hint on the asymmetric unit says “click”; the quiz links to the source code of this app.
+
 ### Added
 
 - **Phone:** in place of “Learn” the header leads

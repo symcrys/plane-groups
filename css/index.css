@@ -195,7 +195,6 @@ html[data-phone] #view-list > .sect { border-top: 1px solid var(--line); padding
 @media (min-width: 720px) and (max-width: 1099px) {
   .figs .panel-head, .figs .panel-head .headerButtons { gap: 3px; }
   .figs .panel-head { padding-inline: 6px; }
-  .figs .panel-head .t { font-size: 13px; line-height: 1.15; white-space: normal; } /* two lines rather than cut off */
   .figs .panel-head .button, .figs .panel-head .expand > summary, .figs .panel-head .headChip { padding-inline: 5px; }
 }
 
@@ -218,7 +217,9 @@ body.explain-alone.large-a .cards { display: none; }
 }
 .figs > .panel { position: relative; display: flex; flex-direction: column; background: var(--paper); border-radius: 12px; overflow: visible; }
 .panel-head { min-height: 0; padding: 4px 6px 4px 10px; gap: 6px; flex-wrap: nowrap; background: transparent; border-bottom: 1px solid var(--line); }
-.panel-head .t { font-size: 13px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.panel-head .t { font-size: 13px; line-height: 1.15; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* two lines rather than cut off */
+/* the touch target of ⓘ is wider than its circle: it overlaps the gaps, so that the title keeps its room */
+@media (min-width: 720px) { .figs .panel-head > .infobtn { margin-inline: -5px; } }
 .panel-head .t small { font-size: 12px; }
 .panel-head .headerButtons { display: flex; gap: 4px; margin-left: auto; }
 /* The ⓘ of a drawing stands after its title; its explanations lie over the drawing */

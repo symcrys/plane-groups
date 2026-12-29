@@ -296,18 +296,6 @@
         <div class="legend" id="legend"></div>
       </div>
 
-      <div class="card e-data" id="e-data">
-        <div class="e-tabList" id="e-data-tabList" role="group" aria-label="Details of the drawing" data-de-aria-label="Angaben zur Zeichnung">
-          <button type="button" data-data="keyData" data-de="Kenndaten">Key data</button><button type="button" data-data="operations" data-de="Operationen">Operations</button><button type="button" data-data="positions" data-de="Lagen">Positions</button><button type="button" data-data="basis" data-de="Basis und Gitter">Basis and lattice</button>
-        </div>
-        <div id="e-data-content"></div>
-      </div>
-
-      <div class="cards only-group">
-        <section class="card" id="card-ops" aria-label="Symmetry operations" data-de-aria-label="Symmetrieoperationen"></section>
-        <section class="card" id="card-positions" aria-label="Wyckoff positions" data-de-aria-label="Wyckoff-Lagen"></section>
-      </div>
-
       <div class="toolbar only-construction" role="group" aria-label="Tools" data-de-aria-label="Werkzeuge">
         <button type="button" class="wz" id="s-tool-shift" aria-pressed="true" aria-label="Select and drag" data-de-aria-label="Wählen und ziehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 7.5-5.4 1.3L9.8 18z"/></svg><span data-de="Wählen">Select</span></button>
         <button type="button" class="wz" id="s-tool-add" aria-pressed="false" aria-label="Add" data-de-aria-label="Hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-de="Hinzufügen">Add</span></button>
@@ -318,6 +306,18 @@
         <button type="button" class="wz" id="s-remove" aria-label="Remove the selected motif" data-de-aria-label="Gewähltes Motiv entfernen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span data-de="Entfernen">Remove</span></button>
         <button type="button" class="wz" id="motifs-remove" aria-label="Delete all motifs" data-de-aria-label="Alle Motive löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M12 11l-2.2 5h4.4z"/></svg><span data-de="Alle Motive">All motifs</span></button>
         <button type="button" class="wz only-design" id="strokes-remove" aria-label="Delete all strokes" data-de-aria-label="Alle Striche löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M9.3 14c1-2 1.8 2 2.7 0s1.8-2 2.7 0"/></svg><span data-de="Alle Striche">All strokes</span></button>
+      </div>
+
+      <div class="card e-data" id="e-data">
+        <div class="e-tabList" id="e-data-tabList" role="group" aria-label="Details of the drawing" data-de-aria-label="Angaben zur Zeichnung">
+          <button type="button" data-data="keyData" data-de="Kenndaten">Key data</button><button type="button" data-data="operations" data-de="Operationen">Operations</button><button type="button" data-data="positions" data-de="Lagen">Positions</button><button type="button" data-data="basis" data-de="Basis und Gitter">Basis and lattice</button>
+        </div>
+        <div id="e-data-content"></div>
+      </div>
+
+      <div class="cards only-group">
+        <section class="card" id="card-ops" aria-label="Symmetry operations" data-de-aria-label="Symmetrieoperationen"></section>
+        <section class="card" id="card-positions" aria-label="Wyckoff positions" data-de-aria-label="Wyckoff-Lagen"></section>
       </div>
 
       <div class="construction only-construction">
