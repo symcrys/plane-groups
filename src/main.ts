@@ -900,9 +900,9 @@ function init() {
     elements('.figswitch button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.fig === fig)));
   };
   elements('.figswitch button').forEach((b) => b.addEventListener('click', () => showPanel(b.dataset.fig ?? 'a')));
-  // First steps per mode: at the first visit of a mode, can be clicked away; only in the area “Explore”, and not for
-  // the mode in which a link opens the app (for the session, not stored). Stored: the modes seen (introSeen in
-  // state.ts). “?” leads to the help page (help.html), where they are a guide.
+  // First steps per mode: offered in the area “Explore” until the card is clicked away; the sheet opens by itself,
+  // except for the mode in which a link (or a reload) opens the app (for the session, not stored). Stored: the modes
+  // seen (introSeen in state.ts). “?” leads to the help page (help.html), where they are a guide.
   const INTRO = 'plane-groups-intro';
   let seen: Set<string> = new Set();
   try { seen = introSeen(localStorage.getItem(INTRO)); } catch { /* go on without storage */ }
@@ -910,12 +910,12 @@ function init() {
   const viaLink: Set<string> = new Set(location.hash.length > 1 && inExplore() ? [z.mode] : []);
   /** Are there first steps for the mode? (“Design a pattern” gets them with 4c.) */
   const hasIntro = () => FIRST_STEPS.some((a) => a.mode === z.mode);
-  const intro = (an: boolean) => {
+  const intro = (an: boolean, byItself = true) => {
     const show = an && inExplore(); // in “Learn” the units guide
     // the button of the sheet is there as long as the card is offered; on the phone the sheet opens only through it
     $('intro').hidden = section('m-steps').hidden = !show;
     if (!show) { firstSteps.list(); section('m-steps').open = false; return; }
-    if (window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-steps'));
+    if (byItself && window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-steps'));
   };
   const closeIntro = () => {
     const withFocusInside = $('intro').contains(document.activeElement);
@@ -926,7 +926,7 @@ function init() {
     try { localStorage.setItem(INTRO, [...seen].join(',')); } catch { /* go on without storage */ }
   };
   /** Mode whose first steps were looked at last; '' in “Learn”. */
-  let introMode: string | null = location.hash.length > 1 ? (inExplore() ? z.mode : '') : null;
+  let introMode: string | null = null;
   // First steps (short, on the operation) and experiments (in the units) with the same mechanics
   // (packages/shared/js/walkthrough.ts): actions set the state via the link address; on the phone the app then shows
   // the panel with the symmetry framework or the structure
@@ -936,7 +936,12 @@ function init() {
   const notesUrl = (anchor: string) => `notes.html#${anchor}`;
   const acts = {
     add: () => { sUI.setTool('add'); showPanel('a'); update(); },
-    learn: () => { z.learn = true; update(); window.scrollTo({ top: 0 }); },
+    // the last of the first steps: done with the card, on to the start page of “Learn”
+    learn: () => {
+      closeIntro();
+      z.learn = true; update(); window.scrollTo({ top: 0 });
+      focusOn([document.querySelector('#learn-home .lh-go'), $('area-learn')]);
+    },
   };
   const firstSteps = walkthroughCard($('walkthrough'), FIRST_STEPS, { applyTo, urlState, acts, notesUrl, list: false, onCompletion: () => closeIntro() });
   firstSteps.mode(z.mode);
@@ -946,7 +951,7 @@ function init() {
     introMode = now;
     if (!now) { intro(false); return; }
     firstSteps.mode(z.mode);
-    intro(hasIntro() && !seen.has(z.mode) && !viaLink.has(z.mode));
+    intro(hasIntro() && !seen.has(z.mode), !viaLink.has(z.mode));
   };
   $('intro-close').addEventListener('click', closeIntro);
   let copyBack = 0;

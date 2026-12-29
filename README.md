@@ -76,7 +76,7 @@ Design a pattern of your own in a given plane group. You choose the group (butto
 
 ### Learn
 
-The start page of “Learn” lists the 18 units by chapter, each with its number of experiments and questions and the progress stored in the browser; from there “Continue” leads back to the unit last shown, and links lead to the whole notes and to the quiz across chapters. A unit shows the drawing with its key data and beside it two or three numbered steps: **Read**, **Try** (where the unit has experiments) and **Test**. On the phone a switch shows either the text or the drawing. “Overview” leads back to the start page, “Open in Explore” carries the drawing over.
+The start page of “Learn” lists the 18 units by chapter, each with its number of experiments and questions and the progress stored in the browser; from there “Continue” leads back to the unit last shown, and links lead to the whole notes and to the quiz across chapters. A unit shows the drawing with its key data and beside it two or three numbered steps: **Read**, **Try** (where the unit has experiments) and **Test**. On the phone a switch shows either the text or the drawing. “Overview” leads back to the start page, “Open in Explore” (on the phone the button “Explore”) carries the drawing over.
 
 ### Notes, quiz and help
 

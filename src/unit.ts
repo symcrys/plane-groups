@@ -133,6 +133,9 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   function showInDrawing(hash: string) {
     applyTo(hash);
     view('drawing');
+    // on the phone the text with the button just used is gone: on to the switch that leads back to it
+    const other = element('#e-switch [data-show="drawing"]');
+    if (other.getClientRects().length) other.focus({ preventScroll: true });
     if (window.matchMedia('(max-width: 999px)').matches) $('image-a').scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 

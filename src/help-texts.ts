@@ -239,7 +239,7 @@ export const FIRST_STEPS: Walkthrough[] = [
       { question: t('<b>Erklären lassen.</b> Über dem Gerüst unter „Erklärung“ „Schritt für Schritt“ wählen: Die Operationen wirken einzeln auf das Objekt, die Leiste auf der Zeichnung schaltet weiter.', '<b>Have it explained.</b> Above the diagram, under “Explanation”, choose “Step by step”: the operations act on the object one at a time, and the bar on the drawing steps on.'),
         action: { text: t('Schritt für Schritt', 'Step by step'), hash: '#m=group&g=p4gm&step=2' }, showIt: '#explain-step' },
       { question: t('<b>Lernen.</b> Im Bereich „Lernen“ hat jede Einheit Lesetext und Fragen, viele auch kleine Versuche, etwa zu Gleitspiegellinien, Drehpunkten, Lagen und zur asymmetrischen Einheit: erst vermuten, dann ausprobieren.', '<b>Learn.</b> In “Learn” each unit has a text and questions, many also small experiments, e.g. on glide lines, rotation points, positions and the asymmetric unit: guess first, then try.'),
-        action: { text: t('„Lernen“ öffnen', 'Open “Learn”'), act: 'learn' }, showIt: '#area-learn' },
+        action: { text: t('„Lernen“ öffnen', 'Open “Learn”'), act: 'learn' }, showIt: '#areas' },
     ],
   },
   {
@@ -250,7 +250,7 @@ export const FIRST_STEPS: Walkthrough[] = [
       { question: t('<b>Selbst bauen.</b> Mit „Hinzufügen“ unter den Zeichnungen neue Motive setzen, mit „Wählen“ verschieben; unter „Gitter“ Achsenverhältnis und Winkel ändern. Die App bestimmt die Symmetrie jedes Mal neu.', '<b>Build your own.</b> Place new motifs with “Add” below the drawings, move them with “Select”; change axis ratio and angle under “Lattice”. The app determines the symmetry anew each time.'),
         action: { text: t('„Hinzufügen“ wählen', 'Choose “Add”'), act: 'add' }, showIt: '#s-tool-add' },
       { question: t('<b>Lernen.</b> Im Bereich „Lernen“ gibt es in den Einheiten kleine Versuche, etwa zu Gitterpunkten, entfernten Motiven, Mauerwerk und Farbe. Erst vermuten, dann ausprobieren.', '<b>Learn.</b> In “Learn” the units have small experiments, e.g. on lattice points, removed motifs, brickwork and colour. Guess first, then try.'),
-        action: { text: t('„Lernen“ öffnen', 'Open “Learn”'), act: 'learn' }, showIt: '#area-learn' },
+        action: { text: t('„Lernen“ öffnen', 'Open “Learn”'), act: 'learn' }, showIt: '#areas' },
     ],
   },
   {
@@ -261,7 +261,7 @@ export const FIRST_STEPS: Walkthrough[] = [
       { question: t('<b>Motiv setzen.</b> Mit „Hinzufügen“ unter den Zeichnungen ein Motiv setzen, mit „Wählen“ verschieben; es erscheint mit allen Operationen der Gruppe. Unter „Basis“ lässt es sich drehen, spiegeln und färben.', '<b>Place a motif.</b> Place a motif with “Add” below the drawings, move it with “Select”; it appears with all operations of the group. Under “Basis” it can be rotated, mirrored and coloured.'),
         action: { text: t('„Hinzufügen“ wählen', 'Choose “Add”'), act: 'add' }, showIt: '#s-tool-add' },
       { question: t('<b>Lernen.</b> Im Bereich „Lernen“ gibt es in den Einheiten kleine Versuche, etwa zu Motiven auf Drehpunkten und zu derselben Anordnung in verschiedenen Gruppen. Erst vermuten, dann ausprobieren.', '<b>Learn.</b> In “Learn” the units have small experiments, e.g. on motifs on rotation points and on the same arrangement in different groups. Guess first, then try.'),
-        action: { text: t('„Lernen“ öffnen', 'Open “Learn”'), act: 'learn' }, showIt: '#area-learn' },
+        action: { text: t('„Lernen“ öffnen', 'Open “Learn”'), act: 'learn' }, showIt: '#areas' },
     ],
   },
 ];

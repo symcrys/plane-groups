@@ -176,7 +176,8 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **Full screen:** the drawings with toolbar and tools; in the modes with a basis “Motif” opens basis and lattice over
   the drawings. “Back” stands at the right of the toolbar, where “Full screen” was.
 - **First visit:** the sheet with the first steps of a mode opens by itself (only in “Explore”, not on the phone) and
-  does not scroll the page. The button “First steps” stays until the card is closed with ×.
+  does not scroll the page. The button “First steps” stays until the card is closed with × or its last step is used; a link or reload
+  offers it without opening the sheet.
 - **Narrow windows:** below 1000 px width (or 500 px height) language, light or dark, help and the offered first steps are in “☰ Menu”; the
   areas stay in the header. On the phone (below 720 px) the mode is a menu (below 480 px in a second line of the header), “Reset” is in “☰ Menu”, one drawing is shown with a switch
   above it, and “Share” (export, copy link) is absent.

@@ -438,6 +438,21 @@ try {
   check_(await page.locator('#intro').isVisible(), 'phone: the first steps open through “Menu”');
   await page.locator('#intro-close').click(); await page.waitForTimeout(300);
   check_(await page.locator('#m-steps').isHidden(), 'phone: a closed card leaves no button');
+  // the last of the first steps closes the card and goes to the start page, with the focus
+  await page.evaluate(() => localStorage.clear()); await page.goto('about:blank');
+  await page.setViewportSize({ width: 1280, height: 900 }); await open_('');
+  for (let i = 0; i < 3; i++) await page.locator('#walkthrough button', { hasText: /^Weiter$/ }).click();
+  await page.locator('#walkthrough button', { hasText: '„Lernen“ öffnen' }).focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  check_(await page.evaluate(() => document.activeElement?.className) === 'lh-go', 'first steps: the last step leads to the start page, with the focus');
+  await page.locator('#area-explore').click(); await page.waitForTimeout(300);
+  check_(await page.locator('#m-steps').isHidden(), 'first steps: used to the end, they are not offered again');
+  await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await open_('#m=group&g=p4');
+  check_(await page.locator('#m-steps > summary').isVisible() && !(await page.locator('#intro').isVisible()), 'first steps: a link offers them without opening the sheet');
+  // no “Reset” on the start page, also not in “Menu” of the phone
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('about:blank'); await open_('#m=group&learn=1');
+  await page.locator('#menu-button').click(); await page.waitForTimeout(300);
+  check_(await page.locator('#reset-all').isHidden(), 'phone: no “Reset” on the start page');
   await page.goto('about:blank'); await open_('#m=group&g=p4&u=3');
   const shown = async () => [await page.locator('.e-panel').isVisible(), await page.locator('#image-a').isVisible()].join();
   check_(await shown() === 'true,false', 'phone: a unit opens with its text');

@@ -35,10 +35,11 @@ export function setUpLearn({ z, openUnit, update }: LearnContext) {
     for (const card of home.querySelectorAll<HTMLElement>('.lh-unit')) {
       const n = Number(card.dataset.unit);
       const experiments = experimentCount(n);
-      const list = questions ? progressOfUnit(questions.get(n) ?? [], (key) => Boolean(snapshot.questions[key]?.lastOne)) : null;
+      const all = questions?.get(n) ?? []; // all levels, as the step “Test” of the unit asks them
+      const list = questions ? progressOfUnit(all, (key) => Boolean(snapshot.questions[key]?.lastOne)) : null;
       const parts = [t('Lesen', 'Read')];
       if (experiments) parts.push(experiments === 1 ? t('1 Experiment', '1 experiment') : t(`${experiments} Experimente`, `${experiments} experiments`));
-      if (list?.total) parts.push(list.total === 1 ? t('1 Frage', '1 question') : t(`${list.total} Fragen`, `${list.total} questions`));
+      if (all.length) parts.push(all.length === 1 ? t('1 Frage', '1 question') : t(`${all.length} Fragen`, `${all.length} questions`));
       (card.querySelector('.lh-meta') as HTMLElement).textContent = parts.join(' · ');
       (card.querySelector('.lh-depth') as HTMLElement).hidden = !list?.inDepth;
       const state = card.querySelector('.lh-state') as HTMLElement;
@@ -105,6 +106,7 @@ export function setUpLearn({ z, openUnit, update }: LearnContext) {
   });
   // progress from another tab (quiz)
   window.addEventListener('storage', () => { if (visible) fill(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted && visible) fill(); }); // back from the quiz
 
   return {
     /** Align the page with the state (at every update). */

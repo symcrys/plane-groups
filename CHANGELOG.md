@@ -24,7 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 ### Changed
 
 - **Units** are reached through “Learn” instead of a menu; their steps are numbered, “Overview” leads back to the start
-  page and “Open in Explore” carries the drawing over. On the phone a unit shows its text or its drawing.
+  page and “Open in Explore” (on the phone “Explore”) carries the drawing over. On the phone a unit shows its text or its drawing.
 - **The menus “Practise” and “Units” and the header links to notes and quiz are gone.** Experiments are in the units
   and on the help page; the first steps still open by themselves.
 - **One ⓘ per area** (each drawing, the key data, operations, positions, basis, lattice), none in the menus any more. It
