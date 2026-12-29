@@ -67,20 +67,20 @@
   <div class="headerEnd">
   <button type="button" class="button" id="menu-button" aria-expanded="false" data-de="☰ Menü">☰ Menu</button>
   <div class="headtools">
-    <a class="linkcopy" href="notes.html" data-de="Skript">Notes</a>
-    <a class="linkcopy" href="quiz.html">Quiz</a>
+    <a class="linkcopy" href="notes.html" data-de="Skript" data-tip="The notes: the text that goes with the app, chapter by chapter." data-de-data-tip="Das Skript: der Lehrtext zur App, Kapitel für Kapitel.">Notes</a>
+    <a class="linkcopy" href="quiz.html" data-tip="Questions to test yourself." data-de-data-tip="Fragen zur Selbstkontrolle.">Quiz</a>
     <details class="expand" id="m-units">
-      <summary data-de="Einheiten">Units</summary>
+      <summary data-de="Einheiten" data-tip="Guided units: a drawing with a short text." data-de-data-tip="Geführte Einheiten: eine Zeichnung mit kurzem Lesetext.">Units</summary>
       <div class="menu card" id="e-list"></div>
     </details>
     <details class="expand stays" id="m-practise">
-      <summary data-de="Üben">Practise</summary>
+      <summary data-de="Üben" data-tip="First steps and experiments to try out." data-de-data-tip="Erste Schritte und Experimente zum Ausprobieren.">Practise</summary>
       <div class="menu card">
         <div class="sheet-to"><button type="button" class="button" data-close="m-practise" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
         <section class="card intro" id="intro" aria-labelledby="intro-title" hidden>
           <div class="intro-head"><h2 id="intro-title" data-de="Erste Schritte">First steps</h2><button class="intro-x" id="intro-close" type="button" aria-label="Close first steps" data-de-aria-label="Erste Schritte schliessen">×</button></div>
           <div id="walkthrough"></div>
-          <p class="intro-foot"><span class="only-fine" data-de="Tooltips und das ⓘ neben den Überschriften erklären die Bedienelemente.">Tooltips and the ⓘ next to the headings explain the controls.</span><span class="only-coarse" data-de="Das ⓘ neben den Überschriften erklärt die Bedienelemente.">The ⓘ next to the headings explains the controls.</span></p>
+          <p class="intro-foot"><span class="only-fine" data-de="Tooltips und das ⓘ jedes Bereichs erklären die Bedienelemente.">Tooltips and the ⓘ of each area explain the controls.</span><span class="only-coarse" data-de="Das ⓘ jedes Bereichs erklärt die Bedienelemente.">The ⓘ of each area explains the controls.</span></p>
         </section>
         <details class="sect" id="sec-experiments" open>
           <summary><span data-de="Experimente">Experiments</span><span class="sumhint" data-de="Erst vermuten, dann ausprobieren">Guess first, then try</span></summary>
@@ -102,7 +102,7 @@
     <div class="line choice only-group" id="ctl-group">
       <button type="button" class="button step" data-step="-1" data-picker="picker" aria-label="Previous group" data-de-aria-label="Vorige Gruppe" data-tip="Previous plane group." data-de-data-tip="Vorige Ebenengruppe.">‹</button>
       <details class="expand groupChoice" id="m-group">
-        <summary><span class="symbol"></span></summary>
+        <summary data-tip="Choose a plane group." data-de-data-tip="Ebenengruppe wählen."><span class="symbol"></span></summary>
         <div class="menu card">
           <div class="sheet-to"><button type="button" class="button" data-close="m-group" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
           <h2 data-de="Gruppe">Group</h2>
@@ -114,7 +114,7 @@
     <div class="line choice only-design" id="ctl-design">
       <button type="button" class="button step" data-step="-1" data-picker="e-picker" aria-label="Previous group" data-de-aria-label="Vorige Gruppe" data-tip="Previous plane group." data-de-data-tip="Vorige Ebenengruppe.">‹</button>
       <details class="expand groupChoice" id="m-design-group">
-        <summary><span class="symbol"></span></summary>
+        <summary data-tip="Choose a plane group." data-de-data-tip="Ebenengruppe wählen."><span class="symbol"></span></summary>
         <div class="menu card">
           <div class="sheet-to"><button type="button" class="button" data-close="m-design-group" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
           <h2 data-de="Gruppe">Group</h2>
@@ -141,7 +141,7 @@
           <label class="chip check only-structure"><input type="checkbox" id="s-elements"><span data-de="Elemente">Elements</span></label>
           <label class="chip check only-design"><input type="checkbox" id="e-elements"><span data-de="Elemente">Elements</span></label>
           <details class="expand options" id="m-elements">
-            <summary aria-label="Options: elements" data-de-aria-label="Optionen: Elemente"></summary>
+            <summary aria-label="Options: elements" data-de-aria-label="Optionen: Elemente" data-tip="Options for the symmetry elements." data-de-data-tip="Optionen zu den Symmetrieelementen."></summary>
             <div class="menu card">
               <details class="sect" id="sec-elements" open>
                 <summary><span data-de="Elemente">Elements</span><span class="sumhint" data-de="Farbe, Muster">Colour, pattern</span></summary>
@@ -157,7 +157,7 @@
         <div class="split only-group">
           <label class="chip check"><input type="checkbox" id="opt-object"><span data-de="Objekt">Object</span></label>
           <details class="expand options" id="m-object">
-            <summary aria-label="Options: object" data-de-aria-label="Optionen: Objekt"></summary>
+            <summary aria-label="Options: object" data-de-aria-label="Optionen: Objekt" data-tip="Shape, position and size of the object." data-de-data-tip="Form, Lage und Grösse des Objekts."></summary>
             <div class="menu card">
               <details class="sect" id="sec-object" open>
                 <summary><span data-de="Objekt">Object</span><span class="sumhint" data-de="Form, Lage, Grösse">Shape, position, size</span></summary>
@@ -191,7 +191,7 @@
           <label class="chip check only-structure"><input type="checkbox" id="s-au"><span data-de="Asym. Einheit">Asym. unit</span></label>
           <label class="chip check only-design"><input type="checkbox" id="e-au"><span data-de="Asym. Einheit">Asym. unit</span></label>
           <details class="expand options" id="m-au">
-            <summary aria-label="Options: asymmetric unit" data-de-aria-label="Optionen: asymmetrische Einheit"></summary>
+            <summary aria-label="Options: asymmetric unit" data-de-aria-label="Optionen: asymmetrische Einheit" data-tip="Options for the asymmetric unit." data-de-data-tip="Optionen zur asymmetrischen Einheit."></summary>
             <div class="menu card">
               <details class="sect" id="sec-au" open>
                 <summary><span data-de="Asym. Einheit">Asym. unit</span><span class="sumhint" data-de="Füllen">Filling</span></summary>
@@ -206,7 +206,7 @@
         <label class="chip check only-design"><input type="checkbox" id="e-bonds"><span data-de="Bindungen">Bonds</span></label>
       </div>
       <details class="expand only-group" id="m-lattice">
-        <summary data-de="Gitter">Lattice</summary>
+        <summary data-de="Gitter" data-tip="Axis ratio and angle of the cell." data-de-data-tip="Achsenverhältnis und Winkel der Zelle.">Lattice</summary>
         <div class="menu card">
           <details class="sect" id="sec-lattice" open>
             <summary><span data-de="Gitter">Lattice</span><span class="sumhint" data-de="Achsenverhältnis, Winkel">Axis ratio, angle</span></summary>
@@ -228,7 +228,7 @@
       <span class="resetSlot" id="reset-slot"><button type="button" class="button" id="reset-all" data-de="Zurücksetzen">Reset</button></span>
       <button type="button" class="button only-construction" id="motif-button" aria-expanded="false" data-de="Motiv ▾">Motif ▾</button>
       <details class="expand" id="m-share">
-        <summary aria-label="Share" data-de-aria-label="Teilen"><span class="wide" data-de="Teilen">Share</span><svg class="narrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1"/></svg></summary>
+        <summary aria-label="Share" data-de-aria-label="Teilen" data-tip="Copy a link or save a drawing as an image." data-de-data-tip="Link kopieren oder eine Zeichnung als Bild speichern."><span class="wide" data-de="Teilen">Share</span><svg class="narrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1"/></svg></summary>
         <div class="menu card free stack">
           <button class="button" id="copy-link" type="button" data-de="Link kopieren">Copy link</button>
           <span class="sr" role="status" id="copy-status"></span>
@@ -253,7 +253,7 @@
             <div class="headerButtons">
               <label class="chip check headChip only-group"><input type="checkbox" id="opt-cells" aria-label="2 × 2 cells" data-de-aria-label="2 × 2 Zellen"><span>2 × 2<span class="only-menu" data-de=" Zellen"> cells</span></span></label>
               <details class="expand only-group" id="m-explanation">
-                <summary data-de="Erklärung">Explanation</summary>
+                <summary data-de="Erklärung" data-tip="Step by step, build-up from generators, or the origin of an element." data-de-data-tip="Schritt für Schritt, Aufbau aus Erzeugenden oder Herkunft eines Elements.">Explanation</summary>
                 <div class="menu card free explainChoice" role="group" aria-label="Explanation" data-de-aria-label="Erklärung">
                   <div class="seg seg-text"><button type="button" id="explain-step" aria-pressed="false" data-de="Schritt für Schritt">Step by step</button><button type="button" id="explain-buildUp" aria-pressed="false" data-de="Aufbau aus Erzeugenden">Build from generators</button><button type="button" id="explain-derivation" aria-pressed="false" data-de="Herkunft der Elemente">Origin of the elements</button></div>
                 </div>
@@ -312,7 +312,7 @@
       <div class="construction only-construction">
         <div class="card">
           <details class="sect" id="sec-basis" open>
-            <summary>Basis</summary>
+            <summary data-tip="Shape, colour, rotation and size of the motifs." data-de-data-tip="Form, Farbe, Drehung und Grösse der Motive.">Basis</summary>
             <div class="stack">
               <p class="group-title" id="s-basis-title" data-de="Neues Motiv">New motif</p>
               <div id="s-motif" class="picker motifChoice" role="group" aria-label="Motif" data-de-aria-label="Motiv"></div>
@@ -334,7 +334,7 @@
         </div>
         <div class="card">
           <details class="sect" id="sec-sLattice" open>
-            <summary data-de="Gitter">Lattice</summary>
+            <summary data-de="Gitter" data-tip="Axis ratio and angle of the cell." data-de-data-tip="Achsenverhältnis und Winkel der Zelle.">Lattice</summary>
             <div class="stack">
               <div class="range">
                 <label for="s-ba"><i>b</i>/<i>a</i></label><output id="s-ba-out"></output>

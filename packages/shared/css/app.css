@@ -201,6 +201,7 @@ a.helpbtn { display: inline-grid; place-items: center; text-decoration: none; }
   font: italic 600 0.82rem/1 var(--font-display); text-transform: none; letter-spacing: 0;
 }
 .infobtn[aria-expanded="true"] span { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+.infobtn[hidden] { display: none; }
 /* ⓘ fixed to the last word of the title (in help.ts): never wraps alone onto a new line (#140) */
 .nobr { white-space: nowrap; }
 .card h2 { display: flex; align-items: center; justify-content: space-between; }

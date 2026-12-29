@@ -53,11 +53,10 @@ export const CONCEPTS: readonly HelpText[] = [
     id: 'sections',
     title: t('Menüs, Tooltips und ⓘ', 'Menus, tooltips and ⓘ'),
     text: t(`<p>In der Werkzeugzeile steht, was man meist braucht; Weiteres liegt in Menüs (▾). Mit der Maus oder der
-      Tastatur zeigt jedes Bedienelement einen <b>Tooltip</b>, einen kurzen Satz zu seiner Funktion. Das <b>ⓘ</b> an
-      einer Überschrift klappt die Erklärungen dazu auf: eine Einleitung und die Sätze der Bedienelemente, auf jedem
-      Gerät. „Mehr in der Hilfe“ am Ende führt an die passende Stelle dieser Seite.</p>`, `<p>The toolbar holds what you usually need; the rest is in menus (▾). With the mouse or the keyboard every control
-      shows a <b>tooltip</b>, a short sentence about what it does. The <b>ⓘ</b> at a heading opens the explanations that
-      belong to it: an introduction and the sentences of the controls, on every device. “More in Help” at the end leads to
+      Tastatur zeigt jedes Bedienelement einen <b>Tooltip</b>, einen kurzen Satz zu seiner Funktion. Das <b>ⓘ</b> eines
+      Bereichs klappt dessen Erklärungen auf: eine Einleitung und die Sätze der Bedienelemente, auf jedem Gerät. „Mehr in der Hilfe“ am Ende führt an die passende Stelle dieser Seite.</p>`, `<p>The toolbar holds what you usually need; the rest is in menus (▾). With the mouse or the keyboard every control
+      shows a <b>tooltip</b>, a short sentence about what it does. The <b>ⓘ</b> of an area opens its
+      explanations: an introduction and the sentences of the controls, on every device. “More in Help” at the end leads to
       the matching place on this page.</p>`),
   },
   {

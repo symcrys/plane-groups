@@ -12,6 +12,7 @@ import { notFittingPosition, imagesWithOperation, overlay } from './orbits.ts';
 import { vectorText } from './derivation-text.ts';
 import { coordText, posHTML, symbolHTML } from './text.ts';
 import { schoenfliesHTML } from './symbols.ts';
+import { FACT_TIPS } from './help-texts.ts';
 import { SYSTEMS, BRAVAIS } from './plane-groups.ts';
 
 import type { Vec2, Mat2, Cartesian, Degrees } from 'crystallography-shared/js/types.ts';
@@ -431,13 +432,13 @@ export function designHTML(en: import('./state.ts').DesignState, colors: Colors,
     ].filter(Boolean).join(', ')}. ${cell ? 'The picture is rotated in the process, because <i>b</i>′ lies horizontally.' : 'The picture is only shifted in the process.'}</p>`));
   }
   parts.push(t(`<dl class="facts">
-      <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
-      <div><dt>Operationen je Zelle</dt><dd class="num">${g.order}</dd></div>
+      <div data-tip="${FACT_TIPS.bravais}"><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
+      <div data-tip="${FACT_TIPS.pointGroup}"><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
+      <div data-tip="${FACT_TIPS.operations}"><dt>Operationen je Zelle</dt><dd class="num">${g.order}</dd></div>
     </dl>`, `<dl class="facts">
-      <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
-      <div><dt>Operations per cell</dt><dd class="num">${g.order}</dd></div>
+      <div data-tip="${FACT_TIPS.bravais}"><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
+      <div data-tip="${FACT_TIPS.pointGroup}"><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
+      <div data-tip="${FACT_TIPS.operations}"><dt>Operations per cell</dt><dd class="num">${g.order}</dd></div>
     </dl>`));
   if (!en.basis.length) {
     parts.push(t('<p>Der Entwurf ist leer: Mit „Hinzufügen“ ein Motiv in die Zelle setzen. Es erscheint mit allen Operationen der Gruppe.</p>', '<p>The design is empty: place a motif in the cell with “Add”. It appears with all operations of the group.</p>'));
@@ -490,11 +491,11 @@ export function structureHTML(st: Structure, r: Determination | null, previous: 
     ${next_.note_}
     ${modification}
     <dl class="facts">
-      <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
-      <div><dt>Operationen je Zelle</dt><dd class="num">${r.order}</dd></div>
-      <div class="wide"><dt>Konventionelle Zelle</dt><dd>${cell ?? 'die gegebene Zelle (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; die gegebene Zelle enthält ${r.primitive} Gitterpunkte, die kleinste Zelle ist ${r.primitive}-mal kleiner` : ''}</dd></div>
-      <div class="wide"><dt>Ursprung</dt><dd>bei ${coordText(r.origin)} der gegebenen Zelle</dd></div>
+      <div data-tip="${FACT_TIPS.bravais}"><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
+      <div data-tip="${FACT_TIPS.pointGroup}"><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
+      <div data-tip="${FACT_TIPS.operations}"><dt>Operationen je Zelle</dt><dd class="num">${r.order}</dd></div>
+      <div class="wide" data-tip="${FACT_TIPS.cell}"><dt>Konventionelle Zelle</dt><dd>${cell ?? 'die gegebene Zelle (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; die gegebene Zelle enthält ${r.primitive} Gitterpunkte, die kleinste Zelle ist ${r.primitive}-mal kleiner` : ''}</dd></div>
+      <div class="wide" data-tip="${FACT_TIPS.givenOrigin}"><dt>Ursprung</dt><dd>bei ${coordText(r.origin)} der gegebenen Zelle</dd></div>
     </dl>
     <h3>Basis</h3>
     <div class="tabwrap"><table class="itatab blocks"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>a</i>, <i>b</i>)</th><th>Lage (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -506,11 +507,11 @@ export function structureHTML(st: Structure, r: Determination | null, previous: 
     ${next_.note_}
     ${modification}
     <dl class="facts">
-      <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
-      <div><dt>Operations per cell</dt><dd class="num">${r.order}</dd></div>
-      <div class="wide"><dt>Conventional cell</dt><dd>${cell ?? 'the given cell (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; the given cell contains ${r.primitive} lattice points, the smallest cell is ${r.primitive} times smaller` : ''}</dd></div>
-      <div class="wide"><dt>Origin</dt><dd>at ${coordText(r.origin)} of the given cell</dd></div>
+      <div data-tip="${FACT_TIPS.bravais}"><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
+      <div data-tip="${FACT_TIPS.pointGroup}"><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
+      <div data-tip="${FACT_TIPS.operations}"><dt>Operations per cell</dt><dd class="num">${r.order}</dd></div>
+      <div class="wide" data-tip="${FACT_TIPS.cell}"><dt>Conventional cell</dt><dd>${cell ?? 'the given cell (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; the given cell contains ${r.primitive} lattice points, the smallest cell is ${r.primitive} times smaller` : ''}</dd></div>
+      <div class="wide" data-tip="${FACT_TIPS.givenOrigin}"><dt>Origin</dt><dd>at ${coordText(r.origin)} of the given cell</dd></div>
     </dl>
     <h3>Basis</h3>
     <div class="tabwrap"><table class="itatab blocks"><thead><tr><th>Motif</th><th>Own symmetry</th><th>Position (<i>a</i>, <i>b</i>)</th><th>Position (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff position</th><th>Site symmetry</th></tr></thead><tbody>${rows}</tbody></table></div>

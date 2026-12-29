@@ -8,7 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Added
 
-- **Patterson symmetry** in the key data of the plane groups, with a note in “Explanations” and in the notes.
+- **Patterson symmetry** in the key data of the plane groups, explained in its ⓘ and in the notes.
+- **Short explanations on hover** for every menu button, header link and entry of the key data.
 - **English and German:** the app starts in English, the button in the header switches to German, under the same
   address; `?lang=de` chooses the language with the link. Interface, units, help, quiz, notes and help pictures
   exist in both languages.
@@ -20,6 +21,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 
+- **One ⓘ per area** (each drawing, the key data, operations, positions, basis, lattice), none in the menus any more. It
+  explains the area and its controls, including those in menus and toolbars. The collapsible “Explanations” in the key
+  data are gone; their texts are with the areas they describe.
 - “Lattice and basis” no longer adds “of ITA” to the conventional cell and the origin, in the key data, the help
   and the tooltip; the same for the note after the transfer to “Design a pattern”. The app names the International
   Tables as its convention in the footer.
