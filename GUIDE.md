@@ -157,10 +157,37 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **Start page** (`src/learn.ts`): the units by chapter, “Continue” with the unit last shown (only in storage,
   `lastUnit`), the whole notes and the quiz. Progress counts the questions of levels 1 and 2 last answered correctly,
   for a unit with only level 3 those (marked “In depth”).
-- **Unit:** the steps are numbered (Read, Try, Test; Try only with experiments). On the phone a switch shows either
+- **Unit:** the steps are numbered (Read, Try, Test; Try only with experiments). Below 720 px width a switch shows either
   the text or the drawing; a link to a figure or “Show in the drawing” switches to the drawing, an action of an
   experiment does not, so that its observation stays in view. From 1000 px width the reading column takes a third,
   like each of the two drawings, and at least 400 px.
+
+## Phone
+
+A phone has less room, so it gets less, not a squeezed copy. Elsewhere in this file a layout rule “on the phone” means
+a window below 720 px; this section is about the phone as a device.
+
+- **What a phone is:** the device, not the width of the window: touch is the primary pointer and the shorter side of
+  the screen is below 600 px (`packages/shared/js/phone.ts`; pages carry `<html data-phone>`). A tablet held upright
+  and a narrow window on a laptop keep everything. Layout by width stays with media queries.
+- **Upright only,** on every page: held sideways, a notice covers the page. Browsers on the iPhone cannot lock the
+  orientation; the notice is used on all phones, and the web manifest sets none, as it would bind tablets too.
+  Whether the device is a phone is decided when a page loads (a foldable keeps it until the next load).
+- **No units, no experiments:** “Learn” gives way to the notes and the quiz in the header; the first steps lose the
+  step to “Learn”; the help page leaves both out (`phoneHelp`). A link to a unit or an experiment leads to the unit’s first
+  section of the notes (`src/phone-scope.ts`).
+- **“Explore” shows, it does not edit:** “Plane groups” as elsewhere; “Lattice and basis” with its presets only (no
+  tools, no basis and lattice cards, no dragging, no transition into the design); “Design a pattern” is not offered,
+  but a link with `m=design` (notes, quiz) shows its design without the choice of group. A stored design without a link
+  opens “Plane groups”. No full screen.
+- **One line of controls** above the drawing: the mode (menu), the choice of group (in the same line from 360 px width)
+  or preset (on a line of its own), and “View” with the switches, their options, “Lattice” and “Snap”
+  (`src/phone-view.ts`).
+  This menu is the exception to “there is no display menu”.
+- **Texts follow:** first steps, ⓘ explanations and help leave out what is missing or say that it is
+  (`src/phone-scope.ts`). The pictures of the help are those of the larger screens.
+- **Quiz:** questions and results; no progress per chapter and no counts on the levels. Answers are still stored, and
+  the button to delete them stays.
 
 ## Toolbar, drawings and key data (family guide, section 5.1)
 
@@ -184,7 +211,7 @@ appears with all operations; the app does not determine the symmetry of the patt
   does not scroll the page. The button “First steps” stays until the card is closed with × or its last step is used; after a link, or a reload of a
   changed view, it offers the card without opening the sheet.
 - **Narrow windows:** below 1000 px width (or 500 px height) language, light or dark, help and the offered first steps are in “☰ Menu”; the
-  areas stay in the header. On the phone (below 720 px) the mode is a menu (below 480 px in a second line of the header), “Reset” is in “☰ Menu”, one drawing is shown with a switch
+  areas stay in the header. On the phone (below 720 px) the mode is a menu (below 480 px in a second line of the header; on a phone as a device in the line of controls, see “Phone”), “Reset” is in “☰ Menu”, one drawing is shown with a switch
   above it, and “Share” (export, copy link) is absent.
 - **Undo** for motifs and strokes, one history per mode, only for the session; group, lattice and display options
   are not part of it. A history belongs to one state object; preset, transfer and link start a new one.

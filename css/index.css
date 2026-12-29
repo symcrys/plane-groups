@@ -31,6 +31,35 @@ h1, h2, h3 { text-wrap: balance; }
 .areas { display: inline-flex; flex: none; border: 1.5px solid var(--ctl); border-radius: 999px; padding: 2px; margin-left: 2px; }
 .areas button { border: 0; background: none; color: var(--ink); border-radius: 999px; min-height: var(--target, 30px); padding: 3px 14px; font: 600 13px var(--font-ui); cursor: pointer; }
 .areas button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); }
+/* A phone (the device, phone.ts) has the notes and the quiz in place of “Learn” */
+.areas a { display: none; align-items: center; border-radius: 999px; min-height: var(--target, 30px); padding: 3px 9px; font: 600 13px var(--font-ui); color: var(--ink); text-decoration: none; }
+html[data-phone] .areas a { display: inline-flex; }
+html[data-phone] #area-learn { display: none; }
+/* A phone shows drawings; it does not build or design them (GUIDE.md, “Phone”). Switches and options are one menu
+   “View” (phone-view.ts). */
+html:not([data-phone]) .only-phone, html[data-phone] .not-phone { display: none; }
+html[data-phone] :is(#m-elements, #m-object, #m-au, #m-lattice, #fullscreen-on, #ctl-design, #m-share, .large, .toolbar, .construction) { display: none !important; }
+html[data-phone] body:not(.mode-design) #tab-design { display: none; }
+/* wraps also above 720 px: a foldable opened after loading stays a phone */
+html[data-phone] .bars > .line.modes { flex-wrap: wrap; row-gap: 6px; column-gap: 4px; }
+html[data-phone] .modes .groupChoice > summary { min-width: 72px; padding-inline: 8px; }
+/* one line for the mode, the group and “View”, from 360 px width in both languages */
+html[data-phone] .modes :is(#m-mode, #m-view) > summary { padding-inline: 8px; }
+html[data-phone] #m-view { margin-left: auto; }
+html[data-phone] #m-view > summary { min-width: var(--target, 40px); }
+html[data-phone] #m-view > summary::after { display: none; }
+html[data-phone] #m-view > summary svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* the preset takes a line of its own below the mode and “View” */
+html[data-phone] #ctl-structure { order: 2; flex: 1 0 100%; }
+html[data-phone] #view-list .chips { order: 0; flex: none; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+html[data-phone] #view-list .chip.check { border-radius: 7px; min-height: var(--target, 40px); font-size: 13px; padding-inline: 10px; }
+html[data-phone] #view-list #tool-snap { display: inline-flex; align-items: center; gap: 6px; }
+html[data-phone] #view-list #tool-snap svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-phone] #view-list #tool-snap[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+html[data-phone] #view-list > .sect { border-top: 1px solid var(--line); padding-top: 8px; }
+@media (max-width: 719px) and (orientation: portrait) {
+  html[data-phone] body:has(#m-view[open]) .image { width: min(100%, 36svh); }
+}
 /* narrow lines: the name stays for screen readers only */
 @media (max-width: 1099px) {
   .appName h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -82,13 +82,13 @@ export const CONCEPTS: HelpText[] = [
       Operationen, Lagen oder Basis stehen als Reiter darunter. Daneben (im Hochformat darunter) hat jede Einheit ihre
       Schritte: <b>Lesen</b> (die Abschnitte des Skripts), <b>Ausprobieren</b> (ihre Experimente, sofern es welche gibt)
       und <b>Prüfen</b> (ihre Quizfragen je Stufe: Grundlagen, Anwendung, Vertiefung, mit demselben Lernstand wie im Quiz; vorgewählt ist die erste, die noch nicht vollständig ist). „‹ Übersicht“ führt zurück, „In Erkunden
-      öffnen“ (auf dem Handy der Knopf „Erkunden“) zeigt dieselbe Zeichnung in „Erkunden“. Auf dem Handy schaltet man in einer Einheit zwischen „Lernen“ und
+      öffnen“ (in einem schmalen Fenster der Knopf „Erkunden“) zeigt dieselbe Zeichnung in „Erkunden“. In einem schmalen Fenster schaltet man in einer Einheit zwischen „Lernen“ und
       „Zeichnung“.</p>`, `<p>The app has two areas, chosen in the header. <b>Explore</b> is the drawings with the three modes.
       <b>Learn</b> starts with an overview: “Continue”, the material in 18 units with their progress, the whole notes and
       the quiz across chapters. In a unit the drawing works as usual; key data, operations, positions or basis are tabs
       below it. Next to it (below it in portrait format) each unit has its steps: <b>Read</b> (the sections of the notes),
       <b>Try</b> (its experiments, if there are any) and <b>Test</b> (its quiz questions by level: basics, application, in depth, with the same
-      progress as in the quiz; the first level not yet complete is preselected). “‹ Overview” leads back, “Open in Explore” (on a phone the “Explore” button) shows the same drawing in “Explore”. On the phone a unit switches
+      progress as in the quiz; the first level not yet complete is preselected). “‹ Overview” leads back, “Open in Explore” (in a narrow window the “Explore” button) shows the same drawing in “Explore”. In a narrow window a unit switches
       between “Text” and “Drawing”.</p>`),
   },
   {
@@ -176,7 +176,7 @@ export const AREAS: HelpArea[] = [
     id: 'panel-a', mode: 'group', title: t('Symmetriegerüst', 'Symmetry diagram'), viewport: '.figs', urlState: '#m=group&step=2',
     entryList: [
       { showIt: '#m-explanation > summary', name: t('Erklärung', 'Explanation'), text: t('„Schritt für Schritt“, „Aufbau aus Erzeugenden“, „Herkunft der Elemente“; höchstens eine ist gewählt (siehe Bedienkonzepte).', '“Step by step”, “Build from generators”, “Origin of the elements”; at most one is selected (see “How the controls work”).') },
-      { showIt: '.p-a .headChip', name: '2 × 2', text: t('Vier Elementarzellen statt einer. Auf dem Handy unter ▾ neben „Elemente“.', 'Four unit cells instead of one. On the phone under ▾ next to “Elements”.') },
+      { showIt: '.p-a .headChip', name: '2 × 2', text: t('Vier Elementarzellen statt einer. In einem schmalen Fenster unter ▾ neben „Elemente“, am Handy im Menü „Ansicht“.', 'Four unit cells instead of one. In a narrow window under ▾ next to “Elements”, on a phone in the menu “View”.') },
       SNAP, LARGE_A,
       { showIt: '#image-a', name: t('Symmetriegerüst', 'Symmetry diagram'), text: t('Eine Elementarzelle mit allen Symmetrieelementen und dem Objekt mit seinen Bildern. Das Objekt lässt sich ziehen; eine Stelle antippen setzt es dorthin.', 'One unit cell with all symmetry elements and the object with its images. The object can be dragged; tapping a place puts it there.') },
       { showIt: '#explain-bar', name: t('Leiste der Erklärung', 'Bar of the explanation'), text: t('Schritt zurück und weiter, die Nummer des Schritts, „Abspielen“ und Schliessen; nur, solange eine Erklärung gewählt ist.', 'Step back and forward, the number of the step, “Play” and close; only while an explanation is selected.') },
@@ -371,5 +371,6 @@ export const QUESTIONS: HelpQuestion[] = [
 
 /** Additions to the shared texts (by id in help-shared.ts). */
 export const ADDENDA = {
+  devices: t('<p>Am Handy bietet diese App weniger an: Sie wird nur hochkant gehalten, hat keine Einheiten und keine Experimente, und oben stehen an Stelle von „Lernen“ das Skript und das Quiz. „Gitter und Basis“ zeigt die Vorgaben, ohne eigene Strukturen zu bauen; „Muster entwerfen“ und das Vollbild fehlen (Entwürfe aus Skript und Quiz lassen sich ansehen). Schalter und Optionen öffnet der Knopf mit den zwei Reglern („Ansicht“). Der Modus wird über der Zeichnung gewählt. Alles andere gibt es auf Tablet und Computer.</p>', '<p>On a phone this app offers less: it is held upright only, has no units and no experiments, and the header leads to the notes and the quiz in place of “Learn”. “Lattice and basis” shows the presets, without building your own structures; “Design a pattern” and full screen are missing (designs from the notes and the quiz can be viewed). The button with the two sliders (“View”) opens the switches and options. The mode is chosen above the drawing. Everything else is there on a tablet or computer.</p>'),
   keyboard: t('<p>Tafel A nimmt den Fokus an: Dann verschieben die Pfeiltasten bei Zoom den Ausschnitt, + und − zoomen, 0 zeigt wieder die ganze Zeichnung. Das Objekt in „Ebenengruppen“ stellen statt des Ziehens die Regler x und y im Abschnitt „Objekt“ ein.</p>', '<p>Panel A takes the focus: then, when zoomed, the arrow keys move the view, + and − zoom, 0 shows the whole drawing again. The object in “Plane groups” can be set with the sliders x and y in the section “Object” instead of dragging.</p>'),
 };
