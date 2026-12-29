@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import testAddress from '../tools/test-address.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT } from './helpers.ts';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 const read = (file: string) => readFileSync(join(ROOT, file), 'utf8');
 
