@@ -364,3 +364,23 @@ test('structure figures of the notes: the rewritten address shows the same group
     assert.equal(structureSymmetry(z.structure)?.symbol, 'p6mm', `${file}: ${fig}`);
   }
 });
+
+test('round trip: the start page of “Learn” is in the link and in the storage, a unit goes before it', () => {
+  const z = { ...startState(), learn: true };
+  assert.match(hashOf(z), /&learn=1(&|$)/);
+  assert.equal(reloadPage(startState(), hashOf(z)).learn, true);
+  assert.equal(reloadPage(z).learn, true);
+  // a link without it opens “Explore”, even if the start page was open last
+  assert.equal(reloadPage(z, '#m=group&g=p4').learn, false);
+  const u = reloadPage(startState(), '#m=group&u=3&learn=1');
+  assert.deepEqual([u.unit, u.learn], [3, false]);
+  for (const learn of ['1', 1, null]) assert.equal(fromStorage({ ...storageState(z), z: { ...z, learn } }).learn, false);
+});
+
+test('round trip: the unit opened last stays in the storage, also when a link is opened', () => {
+  const z = { ...startState(), lastUnit: 11 };
+  assert.equal(reloadPage(z).lastUnit, 11);
+  assert.equal(reloadPage(z, '#m=group&g=p4').lastUnit, 11);
+  assert.doesNotMatch(hashOf(z), /11/);
+  for (const lastUnit of [-1, 19, 1.5, '3', null]) assert.equal(fromStorage({ ...storageState(z), z: { ...z, lastUnit } }).lastUnit, 0);
+});

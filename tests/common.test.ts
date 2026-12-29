@@ -25,9 +25,8 @@ test('quiz: the storage in the browser is named as specified (renaming discards 
 });
 
 test('experiments: the storage in the browser is named as specified and starts with the prefix of the app', () => {
-  const main = read('src/main.ts');
-  assert.match(main, /walkthroughCard\(\$\('experiments'\), [^{]*\{[^}]*storage: 'plane-groups-experiments'/);
-  assert.match(main, /resetAllSettings\('plane-groups'\)/);
+  assert.match(read('src/unit.ts'), /walkthroughCard\(el, [\s\S]*?storage: 'plane-groups-experiments'/);
+  assert.match(read('src/main.ts'), /resetAllSettings\('plane-groups'\)/);
 });
 
 test('no copies of shared modules in js/ any more', () => {
@@ -52,9 +51,18 @@ test('help page: modes, shown controls and images fit the app (checkHelp)', asyn
 test('tooltips: every control with an id has one, short (checkTooltips, shared guide §5.3)', async () => {
   const { checkTooltips } = await import('crystallography-shared/js/help.ts');
   const { TIPS } = await import('../src/help-texts.ts');
-  // exceptions: self-explanatory links, close “×”, the export menu (shared guide §5.3)
-  const without = ['help-open', 'intro-close', 'export-a', 'export-b', 'explain-close'];
+  // exceptions: self-explanatory links and close “×” (shared guide §5.3)
+  const without = ['help-open', 'intro-close', 'explain-close'];
   assert.deepEqual(checkTooltips(read('index.html'), TIPS, { without: without }), []);
+});
+
+test('tooltips: every menu button and every link of the header has one, also without an id', () => {
+  const html = read('index.html');
+  // headings of the sections inside a menu or sidebar (with a hint), of the boxes “Basis” and “Lattice” (the mouse does
+  // not reach them; their ⓘ explains the box) and the empty summary of the mode menu need none
+  const summaries = (html.match(/<summary[^>]*>.*?<\/summary>/g) ?? []).filter((s) => !s.includes('sumhint') && s !== '<summary></summary>' && !/>(Basis|Lattice)<\/summary>$/.test(s) || /data-tip/.test(s));
+  assert.ok(summaries.length >= 9);
+  for (const s of [...summaries, ...(html.match(/<a class="linkcopy"[^>]*>/g) ?? [])]) assert.match(s, /data-tip="[^"]+" data-de-data-tip="[^"]+"/, s);
 });
 
 test('head of every page: title, description, canonical address, Open Graph, JSON-LD (shared guide §9, discoverability)', () => {

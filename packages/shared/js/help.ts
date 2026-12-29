@@ -11,12 +11,15 @@ import { t } from './language.ts';
 import { esc } from './format.ts';
 
 /**
- * Explanations of a section: heading is the selector of the heading (h2 or summary), intro an introductory sentence,
- * ids the element IDs of the controls, help the anchor of the matching place on the help page (at the end of the
- * explanations “More in the help”, #114); `{mode}` in it stands for the mode when opening (anchor of an area of the
- * help page: `{mode}-<id>`).
+ * Explanations of an area: heading is the selector of its heading (h2, summary, the head of a panel or of the key
+ * data), intro the introductory paragraphs, body further HTML made on opening, ids the element IDs of the controls, help
+ * the anchor of the matching place on the help page (at the end of the explanations “More in the help”, #114); `{mode}`
+ * in it stands for the mode when opening (anchor of an area of the help page: `{mode}-<id>`). Several sections may have
+ * the same heading: `mode` says in which mode each one holds, and in other modes there is no ⓘ. overlay: the
+ * explanations lie over the content below the heading and close on a tap elsewhere or Escape.
  */
-export type Section = { heading: string, intro?: string, ids: string[], help?: string };
+export type Section = { heading: string, mode?: string, intro?: string | string[], body?: () => string, ids: string[],
+  help?: string, overlay?: boolean };
 /** Element with a tooltip (data-tip), also in SVG. */
 export type WithTip = HTMLElement | SVGElement;
 /**
@@ -181,6 +184,9 @@ function buildHelpBox(sec: Section) {
   const rows = sec.ids.map((id) => {
     const a = anchorOf(id);
     if (!a || a.closest('[hidden]')) return '';
+    // not a control of a menu that does not exist here (e.g. export on the phone)
+    const menu = a.closest('details');
+    if (menu && getComputedStyle(menu).display === 'none') return '';
     // cfg.labels: HTML of the app; otherwise the visible text of the control, escaped as text
     const lab = cfg.labels[id] || esc((a.querySelector('label') || a).textContent.trim().replace(/\s+/g, ' ').replace(/\d[\d.,]*\s*°?$/, '').trim());
     return `<dt>${lab}</dt><dd>${cfg.tips[id]}</dd>`;
@@ -190,7 +196,8 @@ function buildHelpBox(sec: Section) {
   const mode = cfg.helpMode();
   const anchor = sec.help && (!sec.help.includes('{mode}') || mode) ? `#${encodeURIComponent(sec.help.replace('{mode}', mode))}` : '';
   const more = sec.help ? t(`<p class="help-reference"><a href="${esc(`help.html${anchor}`)}">Mehr in der Hilfe</a></p>`, `<p class="help-reference"><a href="${esc(`help.html${anchor}`)}">More in Help</a></p>`) : '';
-  box.innerHTML = `${sec.intro ? `<p>${sec.intro}</p>` : ''}${rows ? `<dl>${rows}</dl>` : ''}${more}`;
+  const intro = [sec.intro ?? []].flat().filter(Boolean).map((p) => `<p>${p}</p>`).join('');
+  box.innerHTML = `${intro}${sec.body?.() ?? ''}${rows ? `<dl>${rows}</dl>` : ''}${more}`;
   return box;
 }
 
@@ -224,8 +231,7 @@ function pin(title: HTMLElement, btn: HTMLElement) {
 
 /**
  * Set up tooltips and ⓘ explanations. tips: tooltip text (HTML) per element ID; for input fields it appears on the
- * whole row (.check, .range, .field). sections: per section { heading: selector of the heading (h2 or summary),
- * intro?: introductory sentence, ids: [element IDs] }. labels: caption per ID in the ⓘ explanation where the text of
+ * whole row (.check, .range, .field). sections: the areas with an ⓘ (`Section`). labels: caption per ID in the ⓘ explanation where the text of
  * the element does not fit.
  */
 export function initHelp({ tips = {}, sections = [], labels = {}, helpMode = () => '' }: HelpTexts = {}) {
@@ -274,48 +280,114 @@ export function initHelp({ tips = {}, sections = [], labels = {}, helpMode = () 
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
   window.addEventListener('scroll', hideTip, true);
 
-  // ⓘ at the section headings opens the explanations of the section (on all devices, #140)
-  for (const sec of sections) {
-    const h = document.querySelector(sec.heading);
-    if (!h) continue;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'infobtn';
-    btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', t('Erklärungen zu diesem Abschnitt', 'Explanations for this section'));
-    setTip(btn, t('Erklärungen zu diesem Abschnitt ein- und ausklappen.', 'Show or hide the explanations for this section.'));
-    btn.innerHTML = '<span aria-hidden="true">i</span>';
-    let box: HTMLElement | null = null;
-    let openedByHelp = false;
+  // ⓘ at the headings of the areas opens their explanations (on all devices, #140). The app renders some headings again
+  // and again; the ⓘ and open explanations are put back into them.
+  slots = [...new Set(sections.map((s) => s.heading))].map((heading) => makeSlot(heading, sections.filter((s) => s.heading === heading)));
+  placeHelp();
+  new MutationObserver(placeHelp).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('pointerdown', (e) => {
+    for (const s of slots) if (s.open?.overlay && !s.box?.contains(e.target as Node) && !s.btn.contains(e.target as Node)) s.close();
+  }, true);
+  // in the capture phase and stopped there: Escape closes the explanations only, not full screen or a menu as well
+  document.addEventListener('keydown', (e) => {
+    const open = e.key === 'Escape' ? slots.filter((s) => s.open?.overlay) : [];
+    if (!open.length) return;
+    hideTip();
+    for (const s of open) s.close();
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+}
+
+/** The ⓘ of one heading and its explanations. */
+type Slot = { btn: HTMLButtonElement, box: HTMLElement | null, open: Section | null, place: () => void, close: () => void };
+let slots: Slot[] = [];
+
+/**
+ * Put the ⓘ and open explanations back into headings that have been rendered again. The app calls it right after
+ * rendering, so that the page does not lose its scroll position in between; otherwise it happens on its own.
+ */
+export function placeHelp() {
+  for (const s of slots) s.place();
+}
+
+function makeSlot(heading: string, list: Section[]): Slot {
+  const current = () => list.find((s) => !s.mode || s.mode === cfg.helpMode()) ?? null;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'infobtn';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-label', t('Erklärungen zu diesem Bereich', 'Explanations for this area'));
+  setTip(btn, t('Erklärungen zu diesem Bereich ein- und ausklappen.', 'Show or hide the explanations for this area.'));
+  btn.innerHTML = '<span aria-hidden="true">i</span>';
+  let openedByHelp = false;
+  // A section that the explanation opens is closed again on closing and not remembered (data-quiet: a toggle listener
+  // of the app that remembers open sections should not store this change).
+  const setOpenQuietly = (details: HTMLDetailsElement | null | undefined, open: boolean) => {
+    if (details && details.open !== open) { details.dataset.quiet = '1'; details.open = open; }
+  };
+  const slot: Slot = {
+    btn, box: null, open: null,
+    close() {
+      if (!slot.box) return;
+      if (slot.box.contains(document.activeElement)) btn.focus();
+      slot.box.remove(); slot.box = null; slot.open = null; btn.setAttribute('aria-expanded', 'false');
+      if (openedByHelp) setOpenQuietly(document.querySelector(heading)?.closest('details'), false);
+      openedByHelp = false;
+    },
+    place() {
+      const h = document.querySelector<HTMLElement>(heading);
+      const sec = current();
+      if (btn.hidden !== !sec) btn.hidden = !sec;
+      if (slot.open && slot.open !== sec) slot.close();
+      if (!h) return;
+      // in the head of a panel the ⓘ follows the title, also for the keyboard
+      if (!h.contains(btn)) { if (list[0]?.overlay && h.firstElementChild) h.firstElementChild.after(btn); else attach(h, btn); }
+      // the heading was rendered again: the explanations too, with what they read from the page now
+      if (slot.open && !slot.box?.isConnected) show(h, slot.open);
+    },
+  };
+  const show = (h: HTMLElement, sec: Section) => {
+    slot.box?.remove();
+    const box = slot.box = buildHelpBox(sec);
+    slot.open = sec;
+    box.setAttribute('aria-live', 'off'); // not read out again with every rendering of a live region around it
+    // the explanations of a panel lie inside its head, so that they can hang below it
+    if (sec.overlay) { box.classList.add('overlay'); btn.after(box); keepInside(box); } else h.after(box);
+  };
+  btn.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation(); // click on ⓘ in <summary>: do not count as opening or closing
+    if (slot.box) { slot.close(); return; }
+    const h = document.querySelector<HTMLElement>(heading);
+    const sec = current();
+    if (!h || !sec) return;
+    // The explanations refer to the controls; the section is therefore opened temporarily
     const details = h.closest('details');
-    // A section that the explanation opens is closed again on closing and not remembered (data-quiet: a toggle listener
-    // of the app that remembers open sections should not store this change).
-    const setOpenQuietly = (open: boolean) => { if (details && details.open !== open) { details.dataset.quiet = '1'; details.open = open; } };
-    btn.addEventListener('click', (e) => {
-      e.preventDefault(); e.stopPropagation(); // click on ⓘ in <summary>: do not count as opening or closing
-      if (box) {
-        box.remove(); box = null; btn.setAttribute('aria-expanded', 'false');
-        if (details && openedByHelp) setOpenQuietly(false);
-        openedByHelp = false;
-        return;
-      }
-      // The explanations refer to the controls; the section is therefore opened temporarily
-      if (details && !details.open) { openedByHelp = true; setOpenQuietly(true); }
-      box = buildHelpBox(sec);
-      h.after(box);
-      btn.setAttribute('aria-expanded', 'true');
-    });
-    if (h.tagName === 'SUMMARY') {
-      // Title (without .sumhint) in an element of its own, the ⓘ fixed to the last word (#140)
-      const title = document.createElement('span');
-      title.className = 'sumTitle';
-      const notes_ = [...h.childNodes].filter((n) => n instanceof Element && n.classList.contains('sumhint'));
-      title.append(...[...h.childNodes].filter((n) => !notes_.includes(n)));
-      pin(title, btn);
-      const label = document.createElement('span');
-      label.className = 'sumlabel';
-      label.append(title, ...notes_);
-      h.append(label);
-    } else h.append(btn);
-  }
+    if (details && !details.open) { openedByHelp = true; setOpenQuietly(details, true); }
+    show(h, sec);
+    btn.setAttribute('aria-expanded', 'true');
+  });
+  return slot;
+}
+
+/** Shift explanations that would stick out of the window at the side. */
+function keepInside(box: HTMLElement) {
+  const r = box.getBoundingClientRect();
+  const right = document.documentElement.clientWidth - 8;
+  const dx = r.left < 8 ? 8 - r.left : r.right > right ? right - r.right : 0;
+  if (dx) box.style.translate = `${dx}px 0`;
+}
+
+function attach(h: HTMLElement, btn: HTMLButtonElement) {
+  if (h.tagName === 'SUMMARY') {
+    // Title (without .sumhint) in an element of its own, the ⓘ fixed to the last word (#140)
+    const title = document.createElement('span');
+    title.className = 'sumTitle';
+    const notes_ = [...h.childNodes].filter((n) => n instanceof Element && n.classList.contains('sumhint'));
+    title.append(...[...h.childNodes].filter((n) => !notes_.includes(n)));
+    pin(title, btn);
+    const label = document.createElement('span');
+    label.className = 'sumlabel';
+    label.append(title, ...notes_);
+    h.append(label);
+  } else h.append(btn);
 }

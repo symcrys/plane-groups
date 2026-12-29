@@ -3,17 +3,19 @@
 // Fonts for the image export: the build inserts the address of the built file
 import { initLanguage, searchWithoutLanguage, t } from 'crystallography-shared/js/language.ts';
 import { initTheme, onThemeChange } from 'crystallography-shared/js/theme.ts';
+import { initPhone } from 'crystallography-shared/js/phone.ts';
+import { phoneRedirect, phoneSections, phoneSteps } from './phone-scope.ts';
+import { setUpPhoneView } from './phone-view.ts';
 import sans400 from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import sans600 from 'crystallography-shared/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
 import serif500 from 'crystallography-shared/fonts/source-serif-4-latin-500-normal.woff2?url';
-import { initHelp, setTip } from 'crystallography-shared/js/help.ts';
+import { initHelp, placeHelp, setTip } from 'crystallography-shared/js/help.ts';
 import { setUpZoom } from './zoom.ts';
 import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
 import { offline, limitEnterKey, resetAllSettings, $, input_, button, section, element, elements, graphic, exportMenu, download, toClipboard } from 'crystallography-shared/js/page.ts';
-import { TIPS, SECTIONS, LABELS, FIRST_STEPS, LATTICE_FIXED, FIG_TIPS } from './help-texts.ts';
+import { TIPS, FACT_TIPS, SECTIONS, LABELS, FIRST_STEPS, LATTICE_FIXED, FIG_TIPS } from './help-texts.ts';
 import { EXPERIMENTS } from './help-data.ts';
-import { CHAPTERS } from './quiz-chapters.ts';
 import { experimentFromUrl } from 'crystallography-shared/js/help-page.ts';
 import { VERSION } from './version.ts';
 import { PLANE_GROUPS, planeGroup, SYSTEMS, BRAVAIS, ORIGIN } from './plane-groups.ts';
@@ -25,10 +27,11 @@ import { startState, hashOf, applyHash, FREE, LATTICE_START, LATTICE_RANGE, like
 import { structureUI } from './structure-ui.ts';
 import { setUpFrame, confirmTwice, diagramAlone, openUnasked } from './frame.ts';
 import { setUpUnit } from './unit.ts';
+import { setUpLearn } from './learn.ts';
 import { aeHTML, coordHTML, opHTML, posHTML, symbolHTML, numberText, coordText, decimal, directionsLegend } from './text.ts';
-import { stereoLink, stereoNote } from './references.ts';
 import { stepHTML } from './steps.ts';
-import { schoenfliesHTML, CONWAY, CONWAY_NOTE } from './symbols.ts';
+import { corePatterson } from './core.ts';
+import { schoenfliesHTML, CONWAY } from './symbols.ts';
 
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
 import type { Colors, View, Explanation, VisibleRotationPoint, VisibleLine } from './drawing.ts';
@@ -38,6 +41,10 @@ import type { ElementSpec } from './derivation-text.ts';
 
 initLanguage(); // before everything that reads or sets texts of the page
 initTheme();
+// A phone has neither units nor experiments (GUIDE.md, “Phone”): their links lead to the reading text
+const phone = initPhone();
+const away = phone ? phoneRedirect(location.hash, location.search) : null;
+if (away) location.replace(away);
 
 // Elements of the page (index.html) through the checked helpers from packages/shared/js/page.ts ($, input_, button,
 // element, elements, graphic)
@@ -53,6 +60,11 @@ try { stored = JSON.parse(localStorage.getItem(STORAGE) || 'null'); } catch { /*
 // Storage and link through the same checks (state.ts, shared guide §5.2)
 const z = fromStorage(stored);
 if (location.hash.length > 1) applyHash(z, location.hash); // the link takes precedence
+if (phone) {
+  z.unit = 0; z.learn = false;
+  // the design is not offered: only a link shows one (notes, quiz)
+  if (location.hash.length <= 1 && z.mode === 'design') z.mode = 'group';
+}
 
 let lastHash = '';
 let hashActive = location.hash.length > 1;
@@ -302,7 +314,7 @@ function panelANow(f: Colors) {
 let zoom: ReturnType<typeof setUpZoom> | null = null;
 /** Width / height of the field of panel B: not square in full screen and enlarged, the pattern fills it. */
 let fieldB = 1;
-const sUI = structureUI({ z, colors: colors, update: () => update(), svgPoint: (e) => svgPoint(e), coarse, fieldB: () => fieldB });
+const sUI = structureUI({ z, colors: colors, update: () => update(), svgPoint: (e) => svgPoint(e), coarse, fieldB: () => fieldB, readOnly: phone });
 new ResizeObserver(([entry]) => {
   const { width, height } = entry.contentRect;
   if (!width || !height) return;
@@ -439,20 +451,24 @@ function keyData() {
   // position of the object
   const p = l.point;
   const coord = coordText(p);
-  const fg = ['keiner', 'einer', 'zwei'][l.degreesOfFreedom];
+  const fg = [t('keiner', 'none'), t('einer', 'one'), t('zwei', 'two')][l.degreesOfFreedom];
+  // what the chosen symbol of the object shows on a special position
+  const onSpecial = z.form === 'comma'
+    ? t('. Der Kreis (mit Komma für das Spiegelbild) steht für ein Objekt ohne eigene Symmetrie; darum liegen hier Bilder aufeinander.', '. The circle (with a comma for the mirror image) stands for an object without symmetry of its own; so its images lie on top of one another here.')
+    : t('; das Fähnchen hat keine, darum überlagert es sich mit seinen Bildern.', '; the flag has none, so it overlaps with its images.');
   const posBox = !z.object ? '' : l.general
     ? t(`<div class="posBox"><strong>Allgemeine Lage ${g.wyckoff[0].n}<span class="wy">${l.letter}</span></strong>, Objekt bei ${coord}
       <p>Keine Operation ausser der Identität hält das Objekt fest (Lagesymmetrie 1). Deshalb erscheint es ${l.multiplicity}-mal je Elementarzelle, so oft wie die Gruppe Operationen je Zelle hat.</p></div>`, `<div class="posBox"><strong>General position ${g.wyckoff[0].n}<span class="wy">${l.letter}</span></strong>, object at ${coord}
       <p>No operation other than the identity leaves the object in place (site symmetry 1). That is why it appears ${l.multiplicity} times per unit cell, as often as the group has operations per cell.</p></div>`)
     : t(`<div class="posBox"><strong>Spezielle Lage ${l.multiplicity}<span class="wy">${l.letter}</span>, Lagesymmetrie ${posHTML(l.symbol)}</strong>, Objekt bei ${coord}
-      <p>Das Objekt liegt auf einem Symmetrieelement. ${g.order / l.multiplicity} der ${g.order} Operationen je Zelle halten es fest; deshalb fallen je ${g.order / l.multiplicity} Bilder zusammen, und es bleiben ${g.order}/${g.order / l.multiplicity} = ${l.multiplicity} Stellen je Zelle. Freie Parameter: ${fg}. Ein Objekt, das hier sitzen soll, muss selbst mindestens die Symmetrie ${posHTML(l.symbol)} haben; das Fähnchen hat keine, darum überlagert es sich mit seinen Bildern.</p></div>`, `<div class="posBox"><strong>Special position ${l.multiplicity}<span class="wy">${l.letter}</span>, site symmetry ${posHTML(l.symbol)}</strong>, object at ${coord}
-      <p>The object lies on a symmetry element. ${g.order / l.multiplicity} of the ${g.order} operations per cell leave it in place; so ${g.order / l.multiplicity} images coincide at a time, and ${g.order}/${g.order / l.multiplicity} = ${l.multiplicity} sites per cell remain. Free parameters: ${fg}. An object that is to sit here must itself have at least the symmetry ${posHTML(l.symbol)}; the flag has none, so it overlaps with its images.</p></div>`);
+      <p>Das Objekt liegt auf einem Symmetrieelement. ${g.order / l.multiplicity} der ${g.order} Operationen je Zelle halten es fest; deshalb fallen je ${g.order / l.multiplicity} Bilder zusammen, und es bleiben ${g.order}/${g.order / l.multiplicity} = ${l.multiplicity} Stellen je Zelle. Freie Parameter: ${fg}. Ein Objekt, das hier sitzen soll, muss selbst mindestens die Symmetrie ${posHTML(l.symbol)} haben${onSpecial}</p></div>`, `<div class="posBox"><strong>Special position ${l.multiplicity}<span class="wy">${l.letter}</span>, site symmetry ${posHTML(l.symbol)}</strong>, object at ${coord}
+      <p>The object lies on a symmetry element. ${g.order / l.multiplicity} of the ${g.order} operations per cell leave it in place; so ${g.order / l.multiplicity} images coincide at a time, and ${g.order}/${g.order / l.multiplicity} = ${l.multiplicity} sites per cell remain. Free parameters: ${fg}. An object that is to sit here must itself have at least the symmetry ${posHTML(l.symbol)}${onSpecial}</p></div>`);
   // operations
   // step by step: box and the line of the current operation
   const stepOn = stepActs(z);
   const sd = stepOn ? stepData(g, startPlace(z.point, z.cells), z.step) : null;
   const current = sd && !sd.translations ? sd.k - 1 : -1;
-  const stepBox = sd ? `<div class="explainBox stepBox" id="stepBox">${stepHTML(g, sd, l)}</div>` : '';
+  const stepBox = sd ? `<div class="explainBox stepBox" id="stepBox">${stepHTML(g, sd, l, z.form)}</div>` : '';
   // build-up from generators: explanation of the step (the bar below panel A steps through, #162)
   const maxBuildUp = derivation(g).maxDepth;
   const buildUpBox = z.buildUp > 0 && z.elements && maxBuildUp > 0 ? t(`<div class="explainBox" id="buildUpBox"><h3>Aufbau aus Erzeugenden, Schritt ${z.buildUp} von ${maxBuildUp}</h3><p>${z.buildUp === 1
@@ -471,69 +487,63 @@ function keyData() {
     : rows.length > 4 ? [rows.slice(0, Math.ceil(rows.length / 2)).join(''), rows.slice(Math.ceil(rows.length / 2)).join('')] : [ops];
   const opsTab = columns.length > 1 ? `<div class="pair">${columns.map(opsTable).join('')}</div>` : opsTable(columns[0]);
   // Wyckoff positions
-  const wyRows = g.wyckoff.map((w) => {
+  // Each row lists equivalent points. In the general position (first row) only the identity leaves the first one in
+  // place, so pair (n) belongs to operation (n) and is numbered as in the International Tables.
+  const numbered = (coord: string[]) => coord.map((c, i) => `<span><span class="opno">(${i + 1})</span> ${coordHTML(c)}</span>`).join('');
+  const wyRows = g.wyckoff.map((w, row) => {
     return `<tr${w.b === l.letter && z.object ? ' class="active"' : ''}><td class="num">${w.n} <span class="wy">${w.b}</span></td><td>${posHTML(w.sym)}</td>
-      <td><div class="coords">${w.coord.map(coordHTML).join('')}</div></td>
+      <td><div class="coords">${row ? w.coord.map(coordHTML).join('') : numbered(w.coord)}</div></td>
       <td><button class="place" type="button" data-wy="${w.b}" ${z.object ? '' : 'disabled'} data-tip="${t('Objekt auf diese Lage setzen.', 'Put the object at this position.')}">${t('setzen', 'set')}</button></td></tr>`;
   }).join('');
-  const wyTab = t(`<div class="tabwrap"><table class="itatab"><thead><tr><th>Lage</th><th>Lagesymmetrie</th><th>Koordinaten${centred ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyRows}</tbody></table></div>`, `<div class="tabwrap"><table class="itatab"><thead><tr><th>Position</th><th>Site symmetry</th><th>Coordinates${centred ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyRows}</tbody></table></div>`);
-  const pgLink = `<a href="${stereoLink(d).replace(/&/g, '&amp;')}" target="_blank" rel="noopener" data-tip="${stereoNote(d)}">${symbolHTML(d.pointGroup)}</a>`;
+  const wyTab = t(`<div class="tabwrap"><table class="itatab"><thead><tr><th>Lage</th><th>Lagesymmetrie</th><th>Koordinaten äquivalenter Punkte${centred ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyRows}</tbody></table></div>`, `<div class="tabwrap"><table class="itatab"><thead><tr><th>Position</th><th>Site symmetry</th><th>Coordinates of equivalent points${centred ? ' (0, 0)+ (½, ½)+' : ''}</th><th></th></tr></thead><tbody>${wyRows}</tbody></table></div>`);
   const focusEl = rememberFocus();
   $('info').innerHTML = t(`
     <div class="info-head">
       <div class="hm-big">${symbolHTML(d.symbol)}</div>
-      <div class="hm-meta"><span>Ebenengruppe Nr. ${d.no} · ${SYSTEMS[d.system].name}</span><span>International Tables, Vol. A, S. ${d.page}${d.no === 17 ? '–109' : ''}</span></div>
+      <div class="hm-meta"><span>Ebenengruppe Nr. ${d.no} · ${SYSTEMS[d.system].name}</span></div>
     </div>
-    ${explanation ? `<div class="explainBox" id="explainBox">${explanationHTML(g, explanation, metric(z.lattice[d.system]), phase)}</div>`
+    ${explanation ? `<div class="explainBox" id="explainBox">${explanationHTML(g, explanation, metric(z.lattice[d.system]), phase, z.form)}</div>`
     : derivationActive() ? `<div class="explainBox" id="explainBox"><h3>Herkunft der Elemente</h3><p>Ein Symmetrieelement im Symmetriegerüst oder hier wählen: Es erscheint, aus welchen zwei Operationen es folgt.</p>${elementList(g)}</div>` : ''}
     ${stepBox}${buildUpBox}
     ${explanation ? '' : posBox}
-    <dl class="facts">
-      <div><dt>Vollständiges Symbol</dt><dd>${symbolHTML(d.lang)}</dd></div>
-      <div><dt>Kristallsystem</dt><dd>${SYSTEMS[d.system].name}</dd></div>
-      <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Punktgruppe</dt><dd>${pgLink} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
-      <div><dt><a class="notes-term" href="notes.html#conway">Signatur nach Conway</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
-      <div><dt>Operationen je Zelle</dt><dd class="num">${g.order}</dd></div>
-      <div><dt>Ursprung</dt><dd>${originHTML(d.origin)}</dd></div>
-      <div class="wide"><dt>Asymmetrische Einheit</dt><dd>${aeConditions(g)}</dd></div>
-    </dl>
-    <details class="explain"><summary>Erläuterungen</summary>
-      <p class="note">Aufbau wie eine Seite in den International Tables for Crystallography, Vol. A, Part 6. Koordinaten in Bruchteilen von <i>a</i> und <i>b</i>; <span class="ov"><i>x</i></span> steht für −<i>x</i>. Die Lagesymmetrie ist orientiert: Die erste Stelle nennt die Drehung, die zweite und dritte die Spiegellinien, deren Normale in der jeweiligen Blickrichtung liegt; ein Punkt heisst „keine“.</p>
-      <p class="note">Die Liste der Symmetrieoperationen nennt zu jeder Nummer die Operation und ihre Wirkung auf einen Punkt: Operation (<i>n</i>) bringt <i>x</i>, <i>y</i> auf das <i>n</i>-te Koordinatenpaar der allgemeinen Lage${centred ? ', im zweiten Block zusätzlich um (½, ½) verschoben' : ''}.</p>
-      <p class="note">Punktgruppe ${pgLink} (${pg.order} Operationen): die Operationen ohne ihren Translationsanteil. Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen im Raum: Drehachsen stehen senkrecht auf der Ebene, Spiegelebenen enthalten ihre Normale. ${['1', 'm'].includes(d.pointGroup) ? 'Der Link öffnet in der App „Stereographische Projektion“ das Symmetriegerüst dieser Punktgruppe mit Blick entlang c.' : 'Der Link öffnet in der App „Stereographische Projektion“ das Pedion, eine einzelne Kristallfläche, mit Blick senkrecht auf die Fläche: Ihr Muster hat genau die Punktgruppe der Ebene.'}</p>
-      <p class="note">In Klammern hinter der Punktgruppe steht ihr Symbol nach Schoenflies (für die Ebenengruppen selbst geben die International Tables keines an). Die Signatur nach Conway (Orbifold-Symbol, Conway, Burgiel und Goodman-Strauss, <i>The Symmetries of Things</i>) beschreibt dieselbe Symmetrie mit vier Merkmalen: * steht für Spiegellinien, Ziffern vor dem * für Drehpunkte, die auf keiner Spiegellinie liegen, Ziffern nach einem * für Schnittpunkte von Spiegellinien (Zahl der Linien), × dafür, dass man eine spiegelbildliche Kopie erreicht, ohne eine Spiegellinie zu überqueren, und o dafür, dass es nur Translationen gibt.</p>
-    </details>`, `
+    <dl class="facts pairs">
+      <div data-tip="${FACT_TIPS.full}"><dt>Vollständiges Symbol</dt><dd>${symbolHTML(d.lang)}</dd></div>
+      <div data-tip="${FACT_TIPS.system}"><dt>Kristallsystem</dt><dd>${SYSTEMS[d.system].name}</dd></div>
+      <div data-tip="${FACT_TIPS.bravais}"><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
+      <div data-tip="${FACT_TIPS.pointGroup}" data-order="${pg.order}"><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
+      <div data-tip="${FACT_TIPS.patterson}"><dt><a class="notes-term" href="notes.html#ita-page">Patterson-Symmetrie</a></dt><dd>${symbolHTML(corePatterson(d.symbol))}</dd></div>
+      <div data-tip="${FACT_TIPS.conway}"><dt><a class="notes-term" href="notes.html#conway">Signatur nach Conway</a></dt><dd>${CONWAY[d.symbol]}</dd></div>
+      <div data-tip="${FACT_TIPS.operations}"><dt>Operationen je Zelle</dt><dd class="num">${g.order}</dd></div>
+      <div data-tip="${FACT_TIPS.origin}"><dt>Ursprung</dt><dd>${originHTML(d.origin)}</dd></div>
+      <div class="wide" data-tip="${FACT_TIPS.au}"><dt>Asymmetrische Einheit</dt><dd>${aeConditions(g)}</dd></div>
+    </dl>`, `
     <div class="info-head">
       <div class="hm-big">${symbolHTML(d.symbol)}</div>
-      <div class="hm-meta"><span>Plane group No. ${d.no} · ${SYSTEMS[d.system].name}</span><span>International Tables, Vol. A, p. ${d.page}${d.no === 17 ? '–109' : ''}</span></div>
+      <div class="hm-meta"><span>Plane group No. ${d.no} · ${SYSTEMS[d.system].name}</span></div>
     </div>
-    ${explanation ? `<div class="explainBox" id="explainBox">${explanationHTML(g, explanation, metric(z.lattice[d.system]), phase)}</div>`
+    ${explanation ? `<div class="explainBox" id="explainBox">${explanationHTML(g, explanation, metric(z.lattice[d.system]), phase, z.form)}</div>`
     : derivationActive() ? `<div class="explainBox" id="explainBox"><h3>Origin of the elements</h3><p>Choose a symmetry element in the symmetry diagram or here: it shows from which two operations it follows.</p>${elementList(g)}</div>` : ''}
     ${stepBox}${buildUpBox}
     ${explanation ? '' : posBox}
-    <dl class="facts">
-      <div><dt>Full symbol</dt><dd>${symbolHTML(d.lang)}</dd></div>
-      <div><dt>Crystal system</dt><dd>${SYSTEMS[d.system].name}</dd></div>
-      <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
-      <div><dt>Point group</dt><dd>${pgLink} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
-      <div><dt><a class="notes-term" href="notes.html#conway">Conway signature</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
-      <div><dt>Operations per cell</dt><dd class="num">${g.order}</dd></div>
-      <div><dt>Origin</dt><dd>${originHTML(d.origin)}</dd></div>
-      <div class="wide"><dt>Asymmetric unit</dt><dd>${aeConditions(g)}</dd></div>
-    </dl>
-    <details class="explain"><summary>Explanations</summary>
-      <p class="note">Laid out like a page of the International Tables for Crystallography, Vol. A, Part 6. Coordinates in fractions of <i>a</i> and <i>b</i>; <span class="ov"><i>x</i></span> stands for −<i>x</i>. The site symmetry is oriented: the first position gives the rotation, the second and third the mirror lines whose normal lies along the respective viewing direction; a dot means “none”.</p>
-      <p class="note">The list of symmetry operations gives for each number the operation and its effect on a point: operation (<i>n</i>) takes <i>x</i>, <i>y</i> to the <i>n</i>-th coordinate pair of the general position${centred ? ', in the second block additionally shifted by (½, ½)' : ''}.</p>
-      <p class="note">Point group ${pgLink} (${pg.order} operations): the operations without their translation parts. The 10 point groups of the plane correspond to the 10 polar point groups in space: rotation axes are perpendicular to the plane, mirror planes contain its normal. ${['1', 'm'].includes(d.pointGroup) ? 'In the app “Stereographic Projection” the link opens the symmetry diagram of this point group, viewed along c.' : 'In the app “Stereographic Projection” the link opens the pedion, a single crystal face, viewed perpendicular to the face: its pattern has exactly the point group of the plane.'}</p>
-      <p class="note">The symbol in brackets after the point group is its Schoenflies symbol (for the plane groups themselves the International Tables give none). The Conway signature (orbifold symbol; Conway, Burgiel and Goodman-Strauss, <i>The Symmetries of Things</i>) describes the same symmetry with four features: * stands for mirror lines, digits before the * for rotation points that lie on no mirror line, digits after a * for intersections of mirror lines (number of lines), × for the fact that a mirror-image copy is reached without crossing a mirror line, and o for the fact that there are only translations.</p>
-    </details>`);
+    <dl class="facts pairs">
+      <div data-tip="${FACT_TIPS.full}"><dt>Full symbol</dt><dd>${symbolHTML(d.lang)}</dd></div>
+      <div data-tip="${FACT_TIPS.system}"><dt>Crystal system</dt><dd>${SYSTEMS[d.system].name}</dd></div>
+      <div data-tip="${FACT_TIPS.bravais}"><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
+      <div data-tip="${FACT_TIPS.pointGroup}" data-order="${pg.order}"><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
+      <div data-tip="${FACT_TIPS.patterson}"><dt><a class="notes-term" href="notes.html#ita-page">Patterson symmetry</a></dt><dd>${symbolHTML(corePatterson(d.symbol))}</dd></div>
+      <div data-tip="${FACT_TIPS.conway}"><dt><a class="notes-term" href="notes.html#conway">Conway signature</a></dt><dd>${CONWAY[d.symbol]}</dd></div>
+      <div data-tip="${FACT_TIPS.operations}"><dt>Operations per cell</dt><dd class="num">${g.order}</dd></div>
+      <div data-tip="${FACT_TIPS.origin}"><dt>Origin</dt><dd>${originHTML(d.origin)}</dd></div>
+      <div class="wide" data-tip="${FACT_TIPS.au}"><dt>Asymmetric unit</dt><dd>${aeConditions(g)}</dd></div>
+    </dl>`);
+  placeHelp(); // the ⓘ and open explanations back at once, so that the scroll position stays
   // the list is briefly shorter while it is made (joinHalves): keep the place to which it was scrolled
   const box = scrollBox($('card-ops')), at = box.scrollTop;
   $('card-ops').innerHTML = t(`<h2>Symmetrieoperationen</h2>${opsTab}
     <p class="note">Erzeugende: ${g.generatorNo.length ? g.generatorNo.map((i) => `(${i})`).join(', ') : 'nur'} ${g.generatorNo.length ? 'und die' : 'die'} Gittertranslationen <i>t</i>(1, 0), <i>t</i>(0, 1)${centred ? ' sowie <i>t</i>(½, ½)' : ''}.</p>`, `<h2>Symmetry operations</h2>${opsTab}
     <p class="note">Generators: ${g.generatorNo.length ? g.generatorNo.map((i) => `(${i})`).join(', ') : 'only'} ${g.generatorNo.length ? 'and the' : 'the'} lattice translations <i>t</i>(1, 0), <i>t</i>(0, 1)${centred ? ' as well as <i>t</i>(½, ½)' : ''}.</p>`);
   $('card-positions').innerHTML = t(`<h2>Lagen (Wyckoff-Lagen)</h2>${wyTab}`, `<h2>Positions (Wyckoff positions)</h2>${wyTab}`);
+  placeHelp(); // before anything measures, so that scroll positions are kept
   joinHalves($('card-ops'));
   box.scrollTop = at;
   focusOn(focusEl.map((sel) => document.querySelector(sel)));
@@ -740,6 +750,8 @@ let planned = false;
 let syncIntro = () => {};
 /** view of the units (set up after the start). */
 let unit: ReturnType<typeof setUpUnit> | null = null;
+/** the two areas and the start page of “Learn” (set up with the units). */
+let learn: ReturnType<typeof setUpLearn> | null = null;
 
 /**
  * Buttons that can lock themselves with their own action, and where the focus then goes: to the first free, visible
@@ -775,7 +787,7 @@ function withFocus(f: () => void) {
 }
 
 function update() {
-  withFocus(() => { unit?.reconcile(); syncControls(); sUI.reconcile(); });
+  withFocus(() => { unit?.reconcile(); learn?.reconcile(); syncControls(); sUI.reconcile(); });
   diagramAlone(z.mode === 'group' && !document.body.classList.contains('in-unit') && explaining(z), coarse.matches); // in a unit the text lies in its own box
   syncIntro();
   if (planned) return;
@@ -900,29 +912,36 @@ function init() {
     elements('.figswitch button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.fig === fig)));
   };
   elements('.figswitch button').forEach((b) => b.addEventListener('click', () => showPanel(b.dataset.fig ?? 'a')));
-  // First steps per mode: at the first visit of a mode, can be clicked away; not for the mode in which a link opens the
-  // app (for the session, not stored). Stored: the modes seen (introSeen in state.ts). “?” leads to the help page
-  // (help.html), where they are a guide.
+  // First steps per mode: offered in the area “Explore” until the card is clicked away; the sheet opens by itself,
+  // except for the mode in which a link (or the reload of a changed view) opens the app (for the session, not stored). Stored: the modes
+  // seen (introSeen in state.ts). “?” leads to the help page (help.html), where they are a guide.
   const INTRO = 'plane-groups-intro';
   let seen: Set<string> = new Set();
   try { seen = introSeen(localStorage.getItem(INTRO)); } catch { /* go on without storage */ }
-  const viaLink: Set<string> = new Set(location.hash.length > 1 ? [z.mode] : []);
+  const inExplore = () => !z.unit && !z.learn;
+  const viaLink: Set<string> = new Set(location.hash.length > 1 && inExplore() ? [z.mode] : []);
+  // on a phone without what it does not offer (phone-scope.ts)
+  const steps = phone ? phoneSteps(FIRST_STEPS) : FIRST_STEPS;
   /** Are there first steps for the mode? (“Design a pattern” gets them with 4c.) */
-  const hasIntro = () => FIRST_STEPS.some((a) => a.mode === z.mode);
-  const intro = (an: boolean) => {
-    const show = an && !z.unit; // in a unit the unit itself guides
-    $('intro').hidden = !show; if (!show) firstSteps.list(); else if (window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-practise'));
+  const hasIntro = () => steps.some((a) => a.mode === z.mode);
+  const intro = (an: boolean, byItself = true) => {
+    const show = an && inExplore(); // in “Learn” the units guide
+    // the button of the sheet is there as long as the card is offered; on the phone the sheet opens only through it
+    $('intro').hidden = section('m-steps').hidden = !show;
+    if (!show) { firstSteps.list(); section('m-steps').open = false; return; }
+    if (byItself && window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-steps'));
   };
   const closeIntro = () => {
     const withFocusInside = $('intro').contains(document.activeElement);
     intro(false);
-    // the card is gone, below it the experiments begin
-    if (withFocusInside) focusOn([document.querySelector('#sec-experiments > summary'), document.querySelector('#m-practise > summary')]);
+    // the card is gone: to where it can be read again, else to the drawing
+    if (withFocusInside) focusOn([$('help-open'), document.getElementById('image-a')]);
     seen.add(z.mode);
     try { localStorage.setItem(INTRO, [...seen].join(',')); } catch { /* go on without storage */ }
   };
-  let introMode: string | null = location.hash.length > 1 ? z.mode : null;
-  // First steps (short, on the operation) and experiments (own section) with the same mechanics
+  /** Mode whose first steps were looked at last; '' in “Learn”. */
+  let introMode: string | null = null;
+  // First steps (short, on the operation) and experiments (in the units) with the same mechanics
   // (packages/shared/js/walkthrough.ts): actions set the state via the link address; on the phone the app then shows
   // the panel with the symmetry framework or the structure
   // Actions from experiments, notes and questions: the shown unit stays.
@@ -931,28 +950,24 @@ function init() {
   const notesUrl = (anchor: string) => `notes.html#${anchor}`;
   const acts = {
     add: () => { sUI.setTool('add'); showPanel('a'); update(); },
-    experiments: () => { section('m-practise').open = true; const d = section('sec-experiments'); d.open = true; d.scrollIntoView({ block: 'nearest' }); },
+    // the last of the first steps: done with the card, on to the start page of “Learn”
+    learn: () => {
+      closeIntro();
+      z.learn = true; update(); window.scrollTo({ top: 0 });
+      focusOn([document.querySelector('#learn-home .lh-go'), $('area-learn')]);
+    },
   };
-  const firstSteps = walkthroughCard($('walkthrough'), FIRST_STEPS, { applyTo, urlState, acts, notesUrl, list: false, onCompletion: () => closeIntro() });
-  // order according to the chapters of the notes (EXPERIMENTS in src/help-data.ts, the same on the help page), grouped
-  // by CHAPTERS
-  const experiments = walkthroughCard($('experiments'), EXPERIMENTS, { applyTo, urlState, acts, notesUrl, storage: 'plane-groups-experiments', chapter: CHAPTERS });
-  firstSteps.mode(z.mode); experiments.mode(z.mode);
+  const firstSteps = walkthroughCard($('walkthrough'), steps, { applyTo, urlState, acts, notesUrl, list: false, onCompletion: () => closeIntro() });
+  firstSteps.mode(z.mode);
   syncIntro = () => {
-    if (z.mode === introMode) return;
-    introMode = z.mode;
-    firstSteps.mode(z.mode); experiments.mode(z.mode);
-    intro(hasIntro() && !seen.has(z.mode) && !viaLink.has(z.mode));
+    const now = inExplore() ? z.mode : '';
+    if (now === introMode) return;
+    introMode = now;
+    if (!now) { intro(false); return; }
+    firstSteps.mode(z.mode);
+    intro(hasIntro() && !seen.has(z.mode), !viaLink.has(z.mode));
   };
   $('intro-close').addEventListener('click', closeIntro);
-  // From the help page: “Try in the app” starts an experiment (index.html?experiment=<id>#…)
-  // (switch to the mode of the experiment and close the first steps, which would otherwise appear at the same time
-  // without a hash)
-  experimentFromUrl(experiments, EXPERIMENTS, {
-    selectMode: (m) => { if (m === 'group' || m === 'structure' || m === 'design') { z.mode = m; update(); } },
-    closeFirstSteps: () => intro(false),
-    open_: acts.experiments,
-  });
   let copyBack = 0;
   $('copy-link').addEventListener('click', async () => {
     const url = location.origin + location.pathname + searchWithoutLanguage(location.search) + hashOf(z);
@@ -962,12 +977,20 @@ function init() {
     window.clearTimeout(copyBack);
     copyBack = window.setTimeout(() => { $('copy-link').textContent = t('Link kopieren', 'Copy link'); $('copy-status').textContent = ''; }, 1600);
   });
+  if (phone) setUpPhoneView();
   setUpFrame(update);
   unit = setUpUnit({ z, applyTo, urlState, acts, update: () => update() });
-  initHelp({ tips: TIPS, sections: SECTIONS, labels: LABELS, helpMode: () => z.mode });
+  learn = setUpLearn({ z, openUnit: (n) => unit?.open(n), update: () => update() });
+  // From the help page: “Try in the app” starts an experiment (index.html?experiment=<id>#…) in its unit
+  if (!phone) experimentFromUrl({ startIt: (id) => unit?.openExperiment(id) }, EXPERIMENTS, {
+    selectMode: (m) => { if (m === 'group' || m === 'structure' || m === 'design') { z.mode = m; update(); } },
+  });
+  initHelp({ tips: TIPS, sections: phone ? phoneSections(SECTIONS) : SECTIONS, labels: LABELS, helpMode: () => z.mode });
   for (const b of elements('.figswitch button')) { const t = FIG_TIPS[(b.dataset.fig as 'a' | 'b')]; if (t) setTip(b, t); }
   // draw at once, not only in the next frame: the print snapshot does not wait for it
   onThemeChange(() => { update(); draw(); });
+  // the phone’s way to the notes and the quiz (index.html); German has its own file of the notes
+  ($('area-notes') as HTMLAnchorElement).href = t('notes.de.html', 'notes.html');
   $('app-version').innerHTML = `<a href="${REPO}">Version ${VERSION}</a>`;
   update();
 }

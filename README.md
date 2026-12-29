@@ -17,7 +17,9 @@ Not published yet: the links to symcrys.org in this file work once the app is se
 
 ## Features
 
-Three modes with one question each: understand (“Plane groups”), analyse (“Lattice and basis”), create (“Design a pattern”). A toolbar above the drawings holds the choice of group or preset, the switches with their options and the menus. The symmetry diagram or the structure and the pattern are side by side, with the key data next to or below them.
+Two areas, chosen in the header: **Explore** (the drawings and everything around them) and **Learn** (the material step by step).
+
+“Explore” has three modes with one question each: understand (“Plane groups”), analyse (“Lattice and basis”), create (“Design a pattern”). A toolbar above the drawings holds the choice of group or preset, the switches with their options and the menus. The symmetry diagram or the structure and the pattern are side by side, with the key data next to or below them.
 
 ### Plane groups
 
@@ -33,7 +35,7 @@ Choice of the 17 plane groups in a menu ordered by crystal system, with ‹ and 
 - **Images around the cell**, optionally as in the general-position diagrams of ITA: also the images in the margin around the cell, so that the clusters of images around corners and edges are complete.
 - **Asymmetric unit** can be shown. Its conditions in the key data (e.g. “0 ≤ x ≤ ½”) can be tapped one by one: the symmetry diagram shades where the chosen conditions hold and highlights their boundary lines; all of them together give the asymmetric unit.
 - **Pattern:** part of the infinite pattern with a highlighted unit cell.
-- **Key data like an ITA page:** symbols, crystal system, Bravais lattice, point group (with a link into the app “Stereographic Projection”: there the pedion with a face pattern, viewed perpendicular to the face; the pattern shows exactly this point group), origin, asymmetric unit, symmetry operations, Wyckoff positions. Each Wyckoff position can be approached directly with “set”.
+- **Key data like an ITA page:** symbols, crystal system, Bravais lattice, point group, Patterson symmetry, origin, asymmetric unit, symmetry operations, Wyckoff positions. Each Wyckoff position can be approached directly with “set”.
 - **Lattice parameters** free within the crystal system: *b*/*a* (oblique, rectangular), γ (oblique).
 - **Explanations above the symmetry diagram** (chosen in the header of panel A, only one at a time; bar below the drawing):
   - **Step by step:** the object is mapped by each symmetry operation in turn, in the order of the list in ITA (for centred groups with (½, ½)+ as 1′, 2′, …), finally by the lattice translations. The images first lie where the coordinates of the list point, also outside the cell; the path shows how the operation acts. If an image falls on an earlier one (special position), the explanation names the number of different places so far; at the end the multiplicity of the Wyckoff position remains. The row of the current operation is marked in the key data.
@@ -70,7 +72,13 @@ Design a pattern of your own in a given plane group. You choose the group (butto
 - **Zoom and pan** (#162, in all modes): both drawings with the mouse wheel or two fingers; “Show the whole drawing” (pattern: “Initial size”) appears while a drawing is zoomed, − and + are there for the keyboard. Panel A up to 8 times, centred on the object or the chosen motif unless the view has been moved; the view is moved with space + drag, two fingers, dragging on empty space with “Select and drag”, and the arrow keys (panel A in focus). During an explanation the zoom of panel A is suspended.
 - **Key data** with Schoenflies symbol and Conway signature.
 - **Copy and save** each drawing (“Share” menu): image to the clipboard, as SVG or PNG; not on the phone.
-- **Help:** first steps per mode on the first visit, experiments for guessing and trying out, tooltips and ⓘ explanations; “?” leads to the [help page](https://symcrys.org/plane-groups/help.html), a guide to using the app (overview, concepts of use, per mode toolbar, drawings and key data with numbered pictures, instructions, experiments, typical questions, link, storage and devices); every ⓘ points to the matching place.
+- **Help:** first steps per mode on the first visit to “Explore”, experiments for guessing and trying out (in the units of “Learn” and on the help page), tooltips and ⓘ explanations; “?” leads to the [help page](https://symcrys.org/plane-groups/help.html), a guide to using the app (overview, concepts of use, per mode toolbar, drawings and key data with numbered pictures, instructions, experiments, typical questions, link, storage and devices); every ⓘ points to the matching place.
+
+### Learn
+
+The start page of “Learn” lists the 18 units by chapter, each with its number of experiments and questions and the progress stored in the browser; from there “Continue” leads back to the unit last shown, and links lead to the whole notes and to the quiz across chapters. A unit shows the drawing with its key data and beside it two or three numbered steps: **Read**, **Try** (where the unit has experiments) and **Test**. “Test” has a switch per level (basics, application, in depth) with its progress and starts with the first level not yet complete. In a narrow window a switch shows either the text or the drawing. “Overview” leads back to the start page, “Open in Explore” (in a narrow window the button “Explore”) carries the drawing over.
+
+A phone (the device, not a narrow window) is held upright and has neither units nor experiments: the header leads to the notes and the quiz, and a link with `u=` or `?experiment=` opens the first section of the unit in the notes. “Lattice and basis” shows the presets without tools, “Design a pattern” only shows designs opened by a link, there is no full screen, and the switches and options are in the menu “View”.
 
 ### Notes, quiz and help
 
@@ -80,7 +88,7 @@ Design a pattern of your own in a given plane group. You choose the group (butto
 </table>
 
 - **[Notes](https://symcrys.org/plane-groups/notes.html)** in nine chapters: lattice, unit cell and basis; symmetry of the lattice; lattice and motif; glide reflection and composition; the 17 plane groups; positions; wallpapers, ornaments and art; determining plane groups; the Conway signature (in depth). The figures are drawn by the code of the app, each with a link into the app; in-depth parts are marked. Also as a [PDF](https://symcrys.org/plane-groups/notes.pdf) and attached to every release.
-- **[Quiz](https://symcrys.org/plane-groups/quiz.html)** on all chapters in three levels (1 basics, 2 application, 3 in depth; level 3 means more material, not necessarily harder questions): hand-written questions and question generators, pictures from the code of the app, immediate feedback with a link into the notes and into the matching view of the app. By default only questions whose subject matter has been reviewed appear; “Also show unreviewed questions” (or `quiz.html?draft`) adds the drafts. Progress stays in the browser only.
+- **[Quiz](https://symcrys.org/plane-groups/quiz.html)** on all chapters in three levels (1 basics, 2 application, 3 in depth; level 3 means more material, not necessarily harder questions): hand-written questions and question generators, pictures from the code of the app, immediate feedback with a link into the notes and into the matching view of the app. Each level shows how many of its questions were last answered correctly, and the first level not yet complete is chosen. By default only questions whose subject matter has been reviewed appear; “Also show unreviewed questions” (or `quiz.html?draft`) adds the drafts. Progress stays in the browser only.
 
 ## Use
 
@@ -132,7 +140,8 @@ The state is readable in the address, e.g. `#m=group&g=p4gm&x=0.12&y=0.31`. Only
 | Key | Meaning | Values (start value bold) |
 |---|---|---|
 | `m` | mode | **`group`** (plane groups), `structure` (lattice and basis) or `design` (design a pattern), keys below |
-| `u` | unit | `1`–`18`; **none** |
+| `u` | unit (area “Learn”) | `1`–`18`; **none** |
+| `learn` | start page of “Learn” (only without `u`) | **`0`**, `1` |
 | `g` | plane group | symbol as in ITA, e.g. `p4gm`, `p31m`; **`p2mg`** |
 | `x`, `y` | position of the object in fractional coordinates | number or fraction (e.g. `1/3`; special positions are written as fractions), **`0.12`**, **`0.31`** |
 | `el` | symmetry elements | `0`, **`1`** |
@@ -210,8 +219,8 @@ In the mode “Design a pattern” (`m=design`; without a valid group `g` the em
 | `src/point-operations.ts` | operations of the plane point groups, named as in the notes |
 | `src/structure.ts`, `src/structure-ui.ts`, `src/determination.ts`, `src/motifs.ts`, `src/presets.ts` | mode “Lattice and basis”: panels and key data, controls, determination of the plane group, motifs, presets |
 | `src/determine.ts` | guiding questions and flow chart after Sanderson (notes ch. 8), checked against the symmetry elements of all 17 groups |
-| `src/references.ts` | links into the app “Stereographic Projection” (point group of a plane group) |
 | `src/help-texts.ts` | texts of the tooltips and ⓘ explanations, first steps and experiments |
+| `src/learn.ts`, `src/unit.ts`, `src/units.ts` | area “Learn”: the two areas and the start page, the view of a unit, the 18 units |
 | `help.html`, `src/help-main.ts`, `src/help-data.ts`, `public/help/` | help page: first steps as instructions with pictures, experiments as a list (order of `EXPERIMENTS` also for the app); pictures with `npm run help-images` |
 | `tools/readme-images.ts`, `docs/screenshot.png`, `docs/readme/` | pictures of this README: screenshot and pictures of the features, each a view of the app (`IMAGES`); renewed with `node tools/readme-images.ts` |
 | `notes.html` (English), `notes.de.html` (German), `src/notes.ts`, `src/sketches.ts` | notes; figures from link addresses of the app, sketches for notes and quiz |

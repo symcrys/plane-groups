@@ -5,6 +5,10 @@ reasons are in issues and pull requests (up to 24 December 2026: `docs/entscheid
 
 ## Quiz
 
+- **Levels in sight:** in a unit a switch per level with its progress, and the questions of that level alone; on the
+  quiz page the same progress per level, while a quiz of level 2 or 3 still mixes in the lower levels. Both start with
+  the first level not yet complete (a link with `level` or a choice by hand stays). A “level” link of the notes in a
+  unit opens that level, or the quiz of the chapter if the unit has no question of it.
 - Review and feedback in the shared question list ([procedure](https://github.com/manganite/crystallography-common/blob/main/docs/quiz-vorschau.md));
   this app supplies its questions through `tools/quiz-source.ts`.
 - **Preview of the app** (not public): artifact https://claude.ai/artifact/KTA1WqaG68wj964pRJXP2i.
@@ -145,6 +149,48 @@ appears with all operations; the app does not determine the symmetry of the patt
   pattern” (aim about 6; test). Figures in ch. 7 and 9 go through `m=design` with a motif in
   general position as wallpaper; Fig. 7.1a stays in “Plane groups”.
 
+## Areas “Explore” and “Learn”
+
+- **Two areas,** chosen in the header: “Explore” (German “Erkunden”: the three modes) and “Learn” (“Lernen”: start page
+  and units). Which one is shown follows from the state: a unit or `learn` is “Learn”. The link of a unit opens the
+  unit. The part “Explore” is not named after the International Tables.
+- **Start page** (`src/learn.ts`): the units by chapter, “Continue” with the unit last shown (only in storage,
+  `lastUnit`), the whole notes and the quiz. Progress counts the questions of levels 1 and 2 last answered correctly,
+  for a unit with only level 3 those (marked “In depth”).
+- **Unit:** the steps are numbered (Read, Try, Test; Try only with experiments). Below 720 px width a switch shows either
+  the text or the drawing; a link to a figure or “Show in the drawing” switches to the drawing, an action of an
+  experiment does not, so that its observation stays in view. From 1000 px width the reading column takes a third,
+  like each of the two drawings, and at least 400 px.
+
+## Phone
+
+A phone has less room, so it gets less, not a squeezed copy. Elsewhere in this file a layout rule “on the phone” means
+a window below 720 px; this section is about the phone as a device.
+
+- **What a phone is:** the device, not the width of the window: touch is the primary pointer and the shorter side of
+  the screen is below 600 px (`packages/shared/js/phone.ts`; pages carry `<html data-phone>`). A tablet held upright
+  and a narrow window on a laptop keep everything. Layout by width stays with media queries.
+- **Upright only,** on every page: held sideways, a notice covers the page. Browsers on the iPhone cannot lock the
+  orientation; the notice is used on all phones, and the web manifest sets none, as it would bind tablets too.
+  Whether the device is a phone is decided when a page loads (a foldable keeps it until the next load).
+- **No units, no experiments:** “Learn” gives way to the notes and the quiz in the header; the first steps lose the
+  step to “Learn”; the help page leaves both out (`phoneHelp`). A link to a unit or an experiment leads to the unit’s first
+  section of the notes (`src/phone-scope.ts`).
+- **“Explore” shows, it does not edit:** “Plane groups” as elsewhere; “Lattice and basis” with its presets only (no
+  tools, no basis and lattice cards, no dragging, no transition into the design); “Design a pattern” is not offered,
+  but a link with `m=design` (notes, quiz) shows its design without the choice of group. A stored design without a link
+  opens “Plane groups”. No full screen.
+- **One line of controls** above the drawing: the mode (menu), the choice of group (in the same line from 360 px width)
+  or preset (on a line of its own), and “View” with the switches, their options, “Lattice” and “Snap”
+  (`src/phone-view.ts`).
+  This menu is the exception to “there is no display menu”.
+- **An explanation is read under its drawing:** while one runs, the drawing with its step buttons stays at the top and is
+  smaller; the switch, the legend and the text scroll (`css/index.css`).
+- **Texts follow:** first steps, ⓘ explanations and help leave out what is missing or say that it is
+  (`src/phone-scope.ts`). The pictures of the help are those of the larger screens.
+- **Quiz:** questions and results; no progress per chapter and no counts on the levels. Answers are still stored, and
+  the button to delete them stays.
+
 ## Toolbar, drawings and key data (family guide, section 5.1)
 
 - **Heights:** from 720 px width the legend below the drawings has room for two lines and the cards below them have a
@@ -163,9 +209,11 @@ appears with all operations; the app does not determine the symmetry of the patt
   right. Smaller windows scroll as a page, with the key data below. From 720 px the two drawings stand side by side.
 - **Full screen:** the drawings with toolbar and tools; in the modes with a basis “Motif” opens basis and lattice over
   the drawings. “Back” stands at the right of the toolbar, where “Full screen” was.
-- **First visit:** a sheet that the app opens by itself (“Practise”) does not scroll the page.
-- **Narrow windows:** below 1000 px width (or 500 px height) notes, quiz, units, practise, language and help are in
-  “☰ Menu”. On the phone (below 720 px) the mode is a menu, “Reset” is in “☰ Menu”, one drawing is shown with a switch
+- **First visit:** the sheet with the first steps of a mode opens by itself (only in “Explore”, not on the phone) and
+  does not scroll the page. The button “First steps” stays until the card is closed with × or its last step is used; after a link, or a reload of a
+  changed view, it offers the card without opening the sheet.
+- **Narrow windows:** below 1000 px width (or 500 px height) language, light or dark, help and the offered first steps are in “☰ Menu”; the
+  areas stay in the header. On the phone (below 720 px) the mode is a menu (below 480 px in a second line of the header; on a phone as a device in the line of controls, see “Phone”), “Reset” is in “☰ Menu”, one drawing is shown with a switch
   above it, and “Share” (export, copy link) is absent.
 - **Undo** for motifs and strokes, one history per mode, only for the session; group, lattice and display options
   are not part of it. A history belongs to one state object; preset, transfer and link start a new one.
@@ -175,8 +223,11 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **Snapping** is one state for all modes; in “Plane groups” it is inactive without an object.
 - **Hints in menus and cards** only about the state, under locked elements only the reason in half a sentence
   (`LATTICE_FIXED` in `src/help-texts.ts`); explanations in ⓘ. What a tap on the drawing does is said by the legend.
-- No hint “filling and zoom suspended” in the legend. “Images around the cell” without “(as ITA)”; the tooltip
-  names ITA.
+- **One ⓘ per visible area** (each drawing, the key data, each card), none in menus and none on single elements.
+  It explains the area; the controls in menus and toolbars are with the drawing they act on. No collapsible blocks
+  of explanations in the cards (`SECTIONS` in `src/help-texts.ts`).
+- No hint “filling and zoom suspended” in the legend. “Images around the cell” without “(as ITA)”; the label
+  and its tooltip name no standard.
 
 ## Drawing, explanations, zoom
 
@@ -252,8 +303,7 @@ issues; what is missing does not become a calculation in the app.
   `help-guide.ts`, `presets.ts`.
 - `presets.ts` is an exception (construction helpers and expressions instead of literals), secured by
   `tests/structure.test.ts`. Lookup by identifier (`planeGroup(id)`, `preset(id)`) stays in the data file.
-- In the code: shapes of the motifs and ornaments (`motifs.ts`, `ORNAMENTS`, `FLAG`), fonts in `sketches.ts`,
-  `STEREO_HASH` in `references.ts` (interface to the stereo app).
+- In the code: shapes of the motifs and ornaments (`motifs.ts`, `ORNAMENTS`, `FLAG`), fonts in `sketches.ts`.
 - `help-data.ts` is code: it puts together modes, first steps and experiments; app and help page take
   the list `EXPERIMENTS` from there.
 - `derivation.ts`, `derivation-text.ts`, `text.ts` compose sentences from computed parts.
@@ -268,8 +318,7 @@ issues; what is missing does not become a calculation in the app.
   values in `plane-groups-intro` do not count.
 - **Link addresses** are an interface, not yet stable: a break is allowed (MINOR, CHANGELOG “Changed” with a
   note), old code for converting is dropped. The values are in `src/state.ts` (`TOGGLES`, `SHAPES`,
-  `ZOOM_RANGE`, `ZOOM_A_RANGE`, `OBJECT_RANGE`). The app links to the stereo app with `blick=1–3` for the 10 polar
-  point groups.
+  `ZOOM_RANGE`, `ZOOM_A_RANGE`, `OBJECT_RANGE`).
 - **Numbers from link and storage:** slider values (lattice, “Lattice and basis”, zoom, object and motif size) are set to
   the nearest valid value, rotation angles to 0° up to below 360°. `step` and `build` are integer choices:
   outside 0 … 25 and 0 … 20 respectively the start value. Coordinates beyond ±10⁶ (basis ±10³) likewise. New fields belong

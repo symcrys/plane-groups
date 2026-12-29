@@ -1,13 +1,13 @@
-// View of a unit: on the left the app as otherwise (calculates along), below it key data, operations, positions or
+// View of a unit (area “Learn”; its start page is in learn.ts): on the left the app as otherwise (calculates along), below it key data, operations, positions or
 // basis as tabs; on the right Read (the notes, restricted to the sections of the unit), Try (the experiments for it)
 // and Check (the questions for it, with the same learning progress as in the quiz).
 
 import { t } from 'crystallography-shared/js/language.ts';
 import { onThemeChange } from 'crystallography-shared/js/theme.ts';
 import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
-import { candidates, pose, check, progressFrom, record, shuffle, priority } from 'crystallography-shared/js/quiz-core.ts';
-import { $, element } from 'crystallography-shared/js/page.ts';
-import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit } from './units.ts';
+import { candidates, pose, check, progressFrom, record, shuffle, priority, LEVELS } from 'crystallography-shared/js/quiz-core.ts';
+import { $, element, graphic } from 'crystallography-shared/js/page.ts';
+import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit, levelsOfUnit, startLevel } from './units.ts';
 import { EXPERIMENTS } from './help-data.ts';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
 
@@ -52,34 +52,30 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   let frame: HTMLIFrameElement | null = null;
   let notesReady = false;
 
-  // ------------------------------------------------------------------ list of the units
-  const list = $('e-list');
-  list.innerHTML = CHAPTERS.map((k) => {
-    const owned = UNITS.map((e, i) => ({ e, n: i + 1 })).filter(({ e }) => e.chapter === k.no);
-    return `<div class="e-ch"><b>${k.no} ${k.short}</b>${owned.map(({ e, n }) => `<button type="button" data-unit="${n}" data-tip="${t('Zeichnung und Lesetext dieser Einheit öffnen.', 'Open the drawing and the text of this unit.')}">${n}. ${e.title}</button>`).join('')}</div>`;
-  }).join('') + t('<button type="button" class="button e-free" data-unit="0" data-tip="Alle Modi und Werkzeuge ohne Einheit.">Freie App (ohne Einheit)</button>', '<button type="button" class="button e-free" data-unit="0" data-tip="All modes and tools without a unit.">Full app (without a unit)</button>');
+  // ------------------------------------------------------------------ open a unit
+  /** On the phone a unit shows either its text (right side) or the drawing. */
+  function view(shows: 'text' | 'drawing') {
+    body_.dataset.unitShow = shows;
+    for (const b of $('e-switch').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.show === shows));
+  }
+  $('e-switch').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button[data-show]');
+    if (b instanceof HTMLElement) view(b.dataset.show as 'text' | 'drawing');
+  });
 
-  /** Open a unit (0: free app). Shows the first figure of the unit as soon as the notes are loaded. */
+  /** Open a unit. Shows the first figure of the unit as soon as the notes are loaded. */
   function open_(n: number) {
-    z.unit = n;
+    z.unit = n; z.learn = false;
+    levelOf.delete(n);
     part = 0; tabList = 'read'; dataTabs = 'keyData';
-    const menu = element('#m-units', HTMLDetailsElement);
-    const vanishes = menu.contains(document.activeElement) || document.activeElement === $('e-free');
-    menu.open = false;
-    startImage = n > 0;
+    startImage = true;
+    view('text');
     update();
-    // the button has disappeared with the menu or the unit; on the phone “Units” is behind “Menu”
-    if (vanishes) [menu.querySelector('summary'), $('menu-button')].find((x) => x && x.getClientRects().length > 0)?.focus();
   }
   let startImage = false;
 
-  $('m-units').addEventListener('click', (e) => {
-    const b = (e.target as Element).closest('button[data-unit]');
-    if (b instanceof HTMLElement) open_(Number(b.dataset.unit));
-  });
   $('e-back').addEventListener('click', () => open_(Math.max(1, z.unit - 1)));
   $('e-forward').addEventListener('click', () => open_(Math.min(UNITS.length, z.unit + 1)));
-  $('e-free').addEventListener('click', () => open_(0));
 
   // ------------------------------------------------------------------ key data and basis as tabs
   // The cards of the free app move into the field of the unit and back on leaving (the same elements, the same
@@ -134,18 +130,41 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     notesField.append(frame);
   }
 
-  /** Links in the embedded notes stay in the unit. */
+  /** “Show in the drawing”: the state of the link, and the drawing comes into view. */
+  function showInDrawing(hash: string) {
+    applyTo(hash);
+    view('drawing');
+    // on the phone the text with the button just used is gone: on to the switch that leads back to it
+    const other = element('#e-switch [data-show="drawing"]');
+    if (other.getClientRects().length) other.focus({ preventScroll: true });
+    if (window.matchMedia('(max-width: 999px)').matches) graphic('image-a').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  /** A quiz link of the notes: “Test” of the unit, at the level it names; a level the unit has no question of is
+   *  in the quiz of the chapter, so the link leads there. */
+  async function quizLink(href: string) {
+    const n = z.unit;
+    const level = Number(new URLSearchParams(href.slice(href.indexOf('?'))).get('level'));
+    if (level === 1 || level === 2 || level === 3) {
+      const { questions } = await loadQuiz();
+      if (z.unit !== n) return;
+      if (!(questions.get(n) ?? []).some((k) => k.level === level)) { location.href = href; return; }
+      levelOf.set(n, level);
+    }
+    tabList = 'check'; right_();
+  }
+
+  /** Links in the embedded notes stay in the unit, except a level the unit does not have. */
   function notesClick(e: MouseEvent) {
     const a = (e.target as Element).closest?.('a[href]');
     if (!a) return;
     const href = a.getAttribute('href') ?? '';
     if (href.startsWith('index.html#')) { // figure: show in the drawing
       e.preventDefault();
-      applyTo(href.slice('index.html'.length));
-      if (window.matchMedia('(max-width: 999px)').matches) $('image-a').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      showInDrawing(href.slice('index.html'.length));
     } else if (href.startsWith('quiz.html')) {
       e.preventDefault();
-      tabList = 'check'; right_();
+      quizLink(href);
     } else if (href.startsWith('#')) {
       const anchor = href.slice(1);
       const d = (frame?.contentDocument as Document);
@@ -230,18 +249,21 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
 
   // ------------------------------------------------------------------ try out: experiments
   const withExperiment = () => EXPERIMENTS.some((x) => unitOfExperiment(x) === z.unit);
-  const cards: Map<number, HTMLElement> = new Map();
-  function tryOut() {
-    const owned = EXPERIMENTS.filter((x) => unitOfExperiment(x) === z.unit);
-    let card = cards.get(z.unit);
-    if (!card) {
-      card = document.createElement('div');
-      cards.set(z.unit, card);
+  const cards: Map<number, { el: HTMLElement, startIt: (id: string) => void }> = new Map();
+  function card() {
+    let c = cards.get(z.unit);
+    if (!c) {
+      const el = document.createElement('div');
+      const owned = EXPERIMENTS.filter((x) => unitOfExperiment(x) === z.unit);
       // without mode: all experiments of the unit are there; their first step sets the mode itself
-      walkthroughCard(card, owned.map((x) => ({ ...x, mode: undefined })), { applyTo, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS }).mode(z.mode);
+      const w = walkthroughCard(el, owned.map((x) => ({ ...x, mode: undefined })), { applyTo, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS });
+      w.mode(z.mode);
+      c = { el, startIt: (id) => w.startIt(id) };
+      cards.set(z.unit, c);
     }
-    content.replaceChildren(card);
+    return c;
   }
+  const tryOut = () => content.replaceChildren(card().el);
 
   // ------------------------------------------------------------------ Check: questions
   let quiz: Promise<{ questions: ReturnType<typeof questionsPerUnit>, image: (spec: string, alt: string | undefined, opt: import('crystallography-shared/js/quiz-core.ts').ImageOptions) => string }> | null = null;
@@ -257,8 +279,38 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     return quiz;
   }
   const readSnapshot = () => { try { return progressFrom(localStorage.getItem(QUIZ_PROGRESS)); } catch { return progressFrom(null); } };
-  /** Order per unit: never answered, last wrong, then the rest. */
-  const roundIt: Map<number, { i: number, sequence: import('crystallography-shared/js/quiz-core.ts').Candidate[] }> = new Map();
+  /** Order per unit and level: never answered, last wrong, then the rest. */
+  const roundIt: Map<string, { i: number, sequence: import('crystallography-shared/js/quiz-core.ts').Candidate[] }> = new Map();
+  /** Level shown per unit; chosen anew (startLevel) when the unit is opened. */
+  const levelOf: Map<number, import('crystallography-shared/js/quiz-core.ts').Level> = new Map();
+
+  /** Tooltip of a switch: here level 3 asks the in-depth questions alone, without the “also” of a quiz. */
+  const levelText = (s: 1 | 2 | 3) => (s === 3 ? t('Die Vertiefungen des Skripts.', 'The in-depth parts of the notes.') : LEVELS[s].text);
+
+  /** The switches of the levels with their progress, above the question. */
+  function levelSwitches(n: number, levels: ReturnType<typeof levelsOfUnit>) {
+    const group = document.createElement('div');
+    group.className = 'e-lv';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', t('Stufe', 'Level'));
+    group.innerHTML = levels.map((l) => `<button type="button" data-l="${l.level}" aria-pressed="${levelOf.get(n) === l.level}" data-tip="${levelText(l.level)}">${LEVELS[l.level].name} <span></span></button>`).join('');
+    countLevels(group, levels);
+    group.addEventListener('click', async (e) => {
+      const b = (e.target as Element).closest('button[data-l]');
+      if (!(b instanceof HTMLElement) || Number(b.dataset.l) === levelOf.get(n)) return;
+      levelOf.set(n, Number(b.dataset.l) as import('crystallography-shared/js/quiz-core.ts').Level);
+      await question();
+      content.querySelector<HTMLElement>(`.e-lv button[data-l="${b.dataset.l}"]`)?.focus(); // the switches are built anew
+    });
+    return group;
+  }
+  /** “3/5” on each switch, ✓ when the level is complete. */
+  function countLevels(group: HTMLElement, levels: ReturnType<typeof levelsOfUnit>) {
+    for (const l of levels) {
+      const span = group.querySelector(`[data-l="${l.level}"] span`) as HTMLElement;
+      span.innerHTML = `<span aria-hidden="true">${l.done === l.list.length ? '✓' : `${l.done}/${l.list.length}`}</span><span class="sr">${t(`${l.done} von ${l.list.length} richtig`, `${l.done} of ${l.list.length} right`)}</span>`;
+    }
+  }
 
   /** Draws the pictures of the shown question again (light or dark changed); answers and marks stay. */
   let redrawQuestion = () => {};
@@ -271,11 +323,15 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     if (z.unit !== n || tabList !== 'check') return;
     const all = questions.get(n) ?? [];
     if (!all.length) { content.innerHTML = t('<p class="e-empty">Zu dieser Einheit gibt es keine Frage.</p>', '<p class="e-empty">There is no question for this unit.</p>'); return; }
-    let roundNo = roundIt.get(n);
+    const snapshot = readSnapshot();
+    const levels = levelsOfUnit(all, (key) => Boolean(snapshot.questions[key]?.lastOne));
+    if (!levels.some((l) => l.level === levelOf.get(n))) levelOf.set(n, startLevel(levels));
+    const level = levelOf.get(n)!;
+    let roundNo = roundIt.get(`${n}:${level}`);
     if (!roundNo) {
-      const snapshot = readSnapshot();
-      roundNo = { i: 0, sequence: shuffle(all, Math.random).sort((a, b) => priority(snapshot, a.key) - priority(snapshot, b.key)) };
-      roundIt.set(n, roundNo);
+      const list = levels.find((l) => l.level === level)!.list;
+      roundNo = { i: 0, sequence: shuffle(list, Math.random).sort((a, b) => priority(snapshot, a.key) - priority(snapshot, b.key)) };
+      roundIt.set(`${n}:${level}`, roundNo);
     }
     const r = roundNo;
     const cand = r.sequence[r.i];
@@ -284,12 +340,12 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     const images = q.type === 'text-image' || q.type === 'image-image';
     const box = document.createElement('div');
     box.className = 'e-question';
-    box.innerHTML = t(`<p class="e-counter">Frage ${r.i + 1} von ${r.sequence.length} · Stufe ${q.level}${mehr ? ' · mehrere Antworten möglich' : ''}</p>
+    box.innerHTML = t(`<p class="e-counter">Frage ${r.i + 1} von ${r.sequence.length}${mehr ? ' · mehrere Antworten möglich' : ''}</p>
       <div class="e-text">${q.question}</div>
       ${q.image ? `<div class="e-image">${image(q.image, q.imageAlt, q.imageOpt ?? {})}</div>` : ''}
       <div class="e-answers${images ? ' images' : ''}">${q.answers.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : image(a.app, a.alt, { ...q.imageOpt, small: true })}</button>`).join('')}</div>
       <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Prüfen</button><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Nächste Frage' : 'Von vorn'}</button></div>
-      <div class="e-back" role="status" hidden></div>`, `<p class="e-counter">Question ${r.i + 1} of ${r.sequence.length} · level ${q.level}${mehr ? ' · several answers possible' : ''}</p>
+      <div class="e-back" role="status" hidden></div>`, `<p class="e-counter">Question ${r.i + 1} of ${r.sequence.length}${mehr ? ' · several answers possible' : ''}</p>
       <div class="e-text">${q.question}</div>
       ${q.image ? `<div class="e-image">${image(q.image, q.imageAlt, q.imageOpt ?? {})}</div>` : ''}
       <div class="e-answers${images ? ' images' : ''}">${q.answers.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : image(a.app, a.alt, { ...q.imageOpt, small: true })}</button>`).join('')}</div>
@@ -310,7 +366,9 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     const evaluate = () => {
       done = true;
       const ok = check(q, [...choice]);
-      try { localStorage.setItem(QUIZ_PROGRESS, JSON.stringify(record(readSnapshot(), cand.key, ok))); } catch { /* go on without storage */ }
+      const after = record(readSnapshot(), cand.key, ok);
+      try { localStorage.setItem(QUIZ_PROGRESS, JSON.stringify(after)); } catch { /* go on without storage */ }
+      countLevels(switches, levelsOfUnit(all, (key) => Boolean(after.questions[key]?.lastOne)));
       buttons.forEach((b, i) => {
         b.disabled = true;
         if (q.correct.includes(i)) b.classList.add('correct');
@@ -336,7 +394,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         (box.querySelector('[data-do="check"]') as HTMLButtonElement).disabled = !choice.size;
       } else if (b.dataset.do === 'check') evaluate();
       else if (b.dataset.do === 'next') { r.i = (r.i + 1) % r.sequence.length; question(); }
-      else if (b.dataset.app) applyTo(b.dataset.app);
+      else if (b.dataset.app) showInDrawing(b.dataset.app);
       else if (b.dataset.read) {
         const target_ = unitOfSection(b.dataset.read);
         if (target_ !== z.unit) open_(target_);
@@ -345,7 +403,8 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         update(); right_();
       }
     });
-    content.replaceChildren(box);
+    const switches = levelSwitches(n, levels);
+    content.replaceChildren(switches, box);
     content.scrollTop = 0;
   }
 
@@ -356,9 +415,14 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   });
   function right_() {
     if (tabList === 'tryOut' && !withExperiment()) tabList = 'read';
+    let step = 0;
     for (const b of $('e-tabList').querySelectorAll('button')) {
       b.setAttribute('aria-selected', String(b.dataset.r === tabList));
       b.hidden = b.dataset.r === 'tryOut' && !withExperiment();
+      // the tabs are the steps of the unit; without an experiment there are two
+      let number = b.querySelector('.e-step');
+      if (!number) { number = document.createElement('span'); number.className = 'e-step'; b.prepend(number); }
+      number.textContent = b.hidden ? '' : String((step += 1));
     }
     notesField.hidden = tabList !== 'read';
     content.hidden = tabList === 'read';
@@ -368,6 +432,16 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   }
 
   return {
+    open: open_,
+    /** “Try in the app” of the help page: the experiment in its unit, step “Try”. */
+    openExperiment(id: string) {
+      const x = EXPERIMENTS.find((e) => e.id === id);
+      if (!x) return;
+      open_(unitOfExperiment(x));
+      startImage = false; // the experiment sets the drawing
+      tabList = 'tryOut'; right_();
+      card().startIt(id);
+    },
     /** Align the view with the state (at every update). */
     reconcile() {
       const n = z.unit;
@@ -377,15 +451,16 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         return;
       }
       if (!shown) indent();
+      if (!body_.dataset.unitShow) view('text'); // opened by a link or restored
       showData();
       if (shown !== n) {
         shown = n;
+        z.lastUnit = n;
         const e = UNITS[n - 1];
         $('e-title').textContent = e.title;
         $('e-meta').textContent = t(`Einheit ${n} von ${UNITS.length} · Kapitel ${e.chapter}`, `Unit ${n} of ${UNITS.length} · chapter ${e.chapter}`);
         ($('e-back') as HTMLButtonElement).disabled = n === 1;
         ($('e-forward') as HTMLButtonElement).disabled = n === UNITS.length;
-        for (const b of list.querySelectorAll('button[data-unit]')) b.setAttribute('aria-current', String(Number((b as HTMLElement).dataset.unit) === n));
         loadNotes();
         right_();
         firstFigure();

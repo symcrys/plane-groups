@@ -1,4 +1,5 @@
-// Cloudflare: serves only the static files from dist/, without code of its own (instructions: docs/cloudflare.md).
+// Cloudflare: serves only the static files from dist/, without code of its own
+// (instructions: docs/cloudflare.md); the one exception is tools/test-address.ts on the test address.
 // The top level is the test address, uploaded from GitHub (job “test-site” in .github/workflows/ci.yml). The
 // environment “production” is symcrys.org/plane-groups/, uploaded on a release tag (.github/workflows/deploy.yml).
 {

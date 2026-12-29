@@ -27,6 +27,56 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* The two areas “Explore” and “Learn”, next to the name */
+.areas { display: inline-flex; flex: none; border: 1.5px solid var(--ctl); border-radius: 999px; padding: 2px; margin-left: 2px; }
+.areas button { border: 0; background: none; color: var(--ink); border-radius: 999px; min-height: var(--target, 30px); padding: 3px 14px; font: 600 13px var(--font-ui); cursor: pointer; }
+.areas button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); }
+/* A phone (the device, phone.ts) has the notes and the quiz in place of “Learn” */
+.areas a { display: none; align-items: center; border-radius: 999px; min-height: var(--target, 30px); padding: 3px 9px; font: 600 13px var(--font-ui); color: var(--ink); text-decoration: none; }
+html[data-phone] .areas a { display: inline-flex; }
+html[data-phone] #area-learn { display: none; }
+/* A phone shows drawings; it does not build or design them (GUIDE.md, “Phone”). Switches and options are one menu
+   “View” (phone-view.ts). */
+html:not([data-phone]) .only-phone, html[data-phone] .not-phone { display: none; }
+html[data-phone] :is(#m-elements, #m-object, #m-au, #m-lattice, #fullscreen-on, #ctl-design, #m-share, .large, .toolbar, .construction) { display: none !important; }
+html[data-phone] body:not(.mode-design) #tab-design { display: none; }
+/* wraps also above 720 px: a foldable opened after loading stays a phone */
+html[data-phone] .bars > .line.modes { flex-wrap: wrap; row-gap: 6px; column-gap: 4px; }
+html[data-phone] .modes .groupChoice > summary { min-width: 72px; padding-inline: 8px; }
+/* one line for the mode, the group and “View”, from 360 px width in both languages */
+html[data-phone] .modes :is(#m-mode, #m-view) > summary { padding-inline: 8px; }
+html[data-phone] #m-view { margin-left: auto; }
+html[data-phone] #m-view > summary { min-width: var(--target, 40px); }
+html[data-phone] #m-view > summary::after { display: none; }
+html[data-phone] #m-view > summary svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+/* the preset takes a line of its own below the mode and “View” */
+html[data-phone] #ctl-structure { order: 2; flex: 1 0 100%; }
+html[data-phone] #view-list .chips { order: 0; flex: none; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+html[data-phone] #view-list .chip.check { border-radius: 7px; min-height: var(--target, 40px); font-size: 13px; padding-inline: 10px; }
+html[data-phone] #view-list #tool-snap { display: inline-flex; align-items: center; gap: 6px; }
+html[data-phone] #view-list #tool-snap svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-phone] #view-list #tool-snap[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+html[data-phone] #view-list > .sect { border-top: 1px solid var(--line); padding-top: 8px; }
+@media (max-width: 719px) and (orientation: portrait) {
+  html[data-phone] body:has(#m-view[open]) .image { width: min(100%, 36svh); }
+}
+/* narrow lines: the name stays for screen readers only */
+@media (max-width: 1099px) {
+  .appName h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 719px) {
+  .appName { gap: 6px; }
+  .areas { margin-left: 0; }
+  .areas button { padding-inline: 9px; }
+}
+/* narrow phones: name, areas and “Menu” in one line, the mode below them */
+@media (max-width: 479px) {
+  .header { display: flex; flex-wrap: wrap; row-gap: 4px; }
+  .header .headerEnd { margin-left: auto; }
+  .header .modeSlot { order: 1; flex: 1 0 100%; display: flex; justify-content: center; }
+  body.in-unit .header .modeSlot, body.learn-home .header .modeSlot { display: none; }
+}
+
 /* Buttons and menus */
 .button, .expand > summary, .header a.linkcopy, .header button.linkcopy {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: var(--target, 32px); padding: 4px 11px;
@@ -46,9 +96,9 @@ h1, h2, h3 { text-wrap: balance; }
 .menu.free { overflow: visible; }
 .menu .stack { gap: 10px; }
 .menu .sect + .sect, .menu .sect ~ .sect { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
-/* “Practise”: side sheet on the right below the toolbar, stays open while the drawing is being used */
-#m-practise > .menu { z-index: 29; position: fixed; top: calc(var(--header) + 60px); right: 0; bottom: 0; width: 360px; max-height: none; border-radius: 0; border-width: 0 0 0 1px; }
-#m-practise .intro { margin: 0 0 12px; padding: 10px 12px; }
+/* “First steps”: side sheet on the right below the toolbar, stays open while the drawing is being used */
+#m-steps > .menu { z-index: 29; position: fixed; top: calc(var(--header) + 60px); right: 0; bottom: 0; width: 360px; max-height: none; border-radius: 0; border-width: 0 0 0 1px; }
+#m-steps .intro { margin: 0 0 12px; padding: 10px 12px; }
 .sheet-to { display: flex; justify-content: flex-end; margin: -2px 0 6px; }
 .groupChoice .sheet-to { display: none; } /* only where the menu covers the screen */
 
@@ -81,12 +131,10 @@ h1, h2, h3 { text-wrap: balance; }
 .modes .right { flex-wrap: nowrap; }
 .choice { position: relative; flex: none; flex-wrap: nowrap; gap: 4px; }
 .choice h2 { display: flex; align-items: center; margin: 0; font: 600 11px var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-.choice > .helpbox, .choice > h2 + .helpbox { position: absolute; top: calc(100% + 4px); left: 0; z-index: 25; width: min(560px, calc(100vw - 32px)); max-height: 60vh; overflow: auto; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); background: var(--card); }
 .step { min-width: 34px; font-size: 17px; }
 .groupChoice > summary { justify-content: space-between; gap: 8px; min-width: 96px; font: 600 17px var(--font-display); }
 .groupChoice > .menu { left: -40px; right: auto; width: 470px; }
 .groupChoice .menu h2 { margin-bottom: 8px; }
-.groupChoice .menu .helpbox { margin-bottom: 8px; }
 #picker, #e-picker { display: grid; gap: 10px; }
 #picker .sysrow, #e-picker .sysrow { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; }
 #picker .sys, #e-picker .sys { font: 600 10.5px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -105,6 +153,19 @@ h1, h2, h3 { text-wrap: balance; }
   /* not pinned: the pinned drawing would cover the text */
   body.explaining:not(.fullscreen) .figs { order: -2; position: static; box-shadow: none; }
   body.explaining:not(.fullscreen) .info { order: -1; }
+}
+/* a phone as a device is different: its drawing stays at the top while the text of the explanation scrolls under it,
+   smaller so that there is room for the text; the switch and the legend scroll away */
+@media (max-width: 719px) {
+  html[data-phone] body.explaining:not(.fullscreen) .figs { display: contents; }
+  html[data-phone] body.explaining:not(.fullscreen) .figs > * { order: -2; }
+  html[data-phone] body.explaining:not(.fullscreen) .figs > .figswitch { margin-bottom: -6px; }
+  /* square at the top: nothing shows through the corners while the text passes under it */
+  html[data-phone] body.explaining:not(.fullscreen) .figs > .panel { position: sticky; top: 0; z-index: 5; border-radius: 0 0 12px 12px; box-shadow: 0 8px 10px -10px rgb(0 0 0 / 0.35); }
+  html[data-phone] body.explaining:not(.fullscreen) .figs > .legend { margin-top: -6px; }
+  html[data-phone] body.explaining:not(.fullscreen) .image { width: min(100%, 36svh); }
+  /* a control that gets the focus scrolls to below the drawing, not under it */
+  html[data-phone] body.explaining:not(.fullscreen) :is(.info, .cards) :is(button, a, input, select, summary, [tabindex]) { scroll-margin-top: calc(36svh + 80px); }
 }
 /* a phone lying flat: no export and “Copy link” either */
 @media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
@@ -160,6 +221,12 @@ body.explain-alone.large-a .cards { display: none; }
 .panel-head .t { font-size: 13px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .panel-head .t small { font-size: 12px; }
 .panel-head .headerButtons { display: flex; gap: 4px; margin-left: auto; }
+/* The ⓘ of a drawing stands after its title; its explanations lie over the drawing */
+.panel-head { position: relative; }
+.panel-head > .helpbox.overlay { position: absolute; top: calc(100% + 2px); right: 0; z-index: 25; width: max(100%, min(360px, calc(100vw - 32px))); max-height: 60vh; overflow: auto; margin: 0; text-align: left; white-space: normal; background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
+/* The ⓘ of the key data at the right of its head */
+.info-head { position: relative; padding-right: 40px; }
+.info-head > .infobtn { position: absolute; top: 0; right: 0; }
 .panel-head .button, .panel-head .expand > summary { min-height: var(--target, 28px); padding: 2px 9px; font-size: 12px; }
 .panel-head button.sym { min-width: var(--target, 30px); padding: 2px 4px; }
 .panel-head button.sym svg, .zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -230,6 +297,8 @@ body.shifts #image-a { cursor: grabbing; }
 /* a control that gets the focus is scrolled out from under the heads */
 .cards > .card, #e-data-content { scroll-padding-top: 40px; }
 .itatab .coords { display: flex; flex-wrap: wrap; gap: 1px 10px; }
+.itatab .opno { color: var(--muted); font-size: 11px; }
+.itatab .coords > span { white-space: nowrap; }
 .itatab tr.active td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .itatab tr.active td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .itatab .place { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; padding: 0 8px; font: inherit; font-size: 12px; cursor: pointer; min-height: var(--target, 22px); }
@@ -281,6 +350,9 @@ body.shifts #image-a { cursor: grabbing; }
 /* key data */
 .info { overflow: auto; padding: 10px 12px; }
 .info .facts { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+/* key data of a plane group: entries in pairs, so always an even number of columns */
+.info .facts.pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 720px) and (max-width: 999px) { .info .facts.pairs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .explainBox { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--accent); border-radius: 8px; font-size: 0.92rem; }
 .info .explainBox h3 { margin: 0 0 6px; color: var(--accent); font: 600 1rem var(--font-ui); text-transform: none; letter-spacing: 0; }
 .explainBox p { margin: 6px 0 0; }
@@ -371,7 +443,7 @@ body:not(.mode-structure):not(.mode-design) .only-construction { display: none !
   .wz { min-width: 0; }
   .wz span { display: none; }
   .large { display: none; }
-  #m-practise > .menu { width: 100%; }
+  #m-steps > .menu { width: 100%; }
 }
 @media (min-width: 720px) { .figs > .figswitch { display: none; } }
 @media (min-width: 1000px) and (max-width: 1100px) { .panel-head .t small { display: none; } }
@@ -408,6 +480,7 @@ body.fullscreen .image { flex: 1; min-height: 0; height: 0; max-height: none; as
   body.fullscreen:not(.large-a):not(.large-b) .figs > .panel { display: flex !important; position: relative; }
   body.fullscreen:not(.large-a):not(.large-b) .figs > .p-b { grid-row: 2; }
   body.fullscreen .figs > .panel > .panel-head { top: 4px; right: 4px; bottom: auto; z-index: 3; }
+  body.fullscreen .figs > .panel > .panel-head:has(> .helpbox) { z-index: 25; } /* above the other panel’s buttons */
   body.fullscreen .image { width: 100%; }
   body.fullscreen .back { min-width: 30px; justify-content: center; padding-inline: 8px; font-size: 0; }
   body.fullscreen .back::before { content: '✕'; font-size: 16px; line-height: 1; } /* not ‹: that steps through the groups */
@@ -451,13 +524,13 @@ body.in-unit .e-panel { display: flex; flex-direction: column; gap: 6px; padding
 #e-data-content[data-shows="keyData"] > [data-tab-list="keyData"], #e-data-content[data-shows="operations"] > [data-tab-list="operations"], #e-data-content[data-shows="positions"] > [data-tab-list="positions"] { display: block !important; }
 #e-data-content[data-shows="basis"] > [data-tab-list="basis"] { display: grid !important; }
 #e-data-content > .card { border: 0; padding: 8px 0 0; background: transparent; }
-#e-data-content > .card > h2 { display: none; }
+#e-data-content > .card > h2 { font-size: 0; margin: 0; justify-content: flex-end; } /* the tab names the card; only its ⓘ stays */
 #e-data-content > .construction { padding-top: 8px; }
 .e-notes, .e-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .e-notes[hidden], .e-content[hidden] { display: none; }
 .e-notes iframe { flex: 1; min-height: 0; width: 100%; border: 0; order: 2; }
 .e-sections { order: 1; display: flex; flex-wrap: wrap; gap: 4px; padding: 0 10px 6px; }
-.e-sections button, .e-answers button, .e-links button, .e-ch button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 7px; cursor: pointer; font: inherit; }
+.e-sections button, .e-answers button, .e-links button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 7px; cursor: pointer; font: inherit; }
 .e-sections button { font-size: 12px; min-height: var(--target, 28px); padding: 2px 9px; }
 .e-sections button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
 #e-next { order: 3; margin: 6px 10px 0; }
@@ -479,13 +552,9 @@ body.in-unit .e-panel { display: flex; flex-direction: column; gap: 6px; padding
 .e-back p { margin: 4px 0; }
 .e-links { display: flex; flex-wrap: wrap; gap: 6px; }
 .e-links button { padding: 4px 9px; min-height: var(--target, 30px); }
-#m-units > .menu { width: 380px; }
-.e-ch { display: grid; gap: 4px; margin-bottom: 10px; }
-.e-ch > b { font: 600 11px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.e-ch button { text-align: left; padding: 6px 10px; min-height: var(--target, 32px); font-size: 13px; }
-.e-ch button[aria-current="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
 @media (min-width: 1000px) {
-  body.in-unit .workspace { grid-template-columns: minmax(0, 1fr) 400px; }
+  /* a third each for the reading column and the two drawings; the gap is that between the drawings; never under 400px */
+  body.in-unit:not(.fullscreen) .workspace { gap: 8px; grid-template-columns: minmax(0, 1fr) max(400px, calc((100% - 16px) / 3)); }
   body.in-unit:not(.fullscreen) .links { min-height: 0; }
 }
 @media (min-width: 1000px) and (min-height: 620px) {
@@ -542,8 +611,7 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
     border-radius: 14px 14px 0 0; border-width: 1px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .menu.free { overflow: auto; }
   #m-explanation > .menu { width: auto; }
-  #m-units > .menu { width: auto; top: var(--header); max-height: none; border-radius: 0; }
-  #m-practise > .menu { top: auto; left: 0; width: auto; max-height: 55dvh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
+  #m-steps > .menu { top: auto; left: 0; width: auto; max-height: 55dvh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
   .split .options > .menu { width: auto; }
   .groupChoice > .menu { left: 0; right: 0; width: auto; }
 }
@@ -576,6 +644,9 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   /* The buttons of the left panel sit next to the switch instead of in a row of their own */
   .figs > .figswitch { margin: 0 0 6px; justify-self: start; }
   .figs > .panel > .panel-head { position: absolute; right: 0; bottom: calc(100% + 6px); padding: 0; border: 0; }
+  /* no room beside the switch: the ⓘ stands in the corner of the drawing, its explanations below it */
+  body:not(.fullscreen) .figs > .panel > .panel-head > .infobtn { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; z-index: 4; }
+  body:not(.fullscreen) .figs > .panel > .panel-head > .helpbox.overlay { top: calc(100% + 54px); }
   #m-share { display: none; } /* export and “Copy link” are dropped on the phone (shared guide §5.1) */
 }
 /* narrow phones: switch and “Explanation” share the line */
@@ -587,16 +658,66 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   .figs > .figswitch button { padding-inline: 4px; }
 }
 @media (max-width: 719px) and (orientation: portrait) {
-  body:has(#m-practise[open], #m-elements[open], #m-object[open], #m-au[open]) .image { width: min(100%, 36svh); }
+  body:has(#m-steps[open], #m-elements[open], #m-object[open], #m-au[open]) .image { width: min(100%, 36svh); }
 }
 /* landscape: menus as a sheet on the right, so that the drawing stays visible; the drawing fills the height and is not
    pinned */
 @media (max-height: 500px) and (orientation: landscape) {
-  .menu, #m-units > .menu, #m-practise > .menu { top: 0; left: auto; right: 0; bottom: 0; width: min(340px, 60%); max-height: none;
+  .menu, #m-steps > .menu { top: 0; left: auto; right: 0; bottom: 0; width: min(340px, 60%); max-height: none;
     border-radius: 0; border-width: 0 0 0 1px; }
   .figs { position: static; }
   .groupChoice .sheet-to { display: flex; }
   .image { width: 100%; max-height: calc(100dvh - 20px); }
   /* the lists of the group scroll with the page instead of inside their card */
   body:not(.in-unit) .cards, body:not(.in-unit) .cards > .card { height: auto; }
+}
+
+/* Start page of “Learn” (learn.ts) */
+.learn-home[hidden] { display: none; }
+body.learn-home #content { display: none; }
+body.learn-home .modeSlot { visibility: hidden; }
+body.learn-home #reset-all, body.learn-home .header.opened .headtools #reset-all { display: none; }
+.learn-home { max-width: 1180px; width: 100%; box-sizing: border-box; margin-inline: auto; padding: 12px 14px 16px; }
+.lh-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.lh-top > * { display: grid; gap: 2px; align-content: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 9px 14px; text-align: left; color: var(--ink); font: 13px/1.35 var(--font-ui); text-decoration: none; cursor: pointer; }
+.lh-top b { font-size: 16px; }
+.lh-top span { color: var(--muted); font-size: 12.5px; }
+.lh-top .lh-go { background: var(--ctl); border-color: var(--ctl); color: var(--ctl-ink); }
+.lh-top .lh-go span { color: inherit; }
+.lh-chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lh-chapter { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 8px 8px 4px; }
+.lh-chapter h3 { display: flex; gap: 8px; margin: 0 4px 5px; font: 600 13.5px/1.3 var(--font-ui); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.lh-unit { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: baseline; column-gap: 6px; width: 100%; min-height: var(--target, 32px); border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); padding: 5px 4px; text-align: left; font: 13px/1.3 var(--font-ui); cursor: pointer; }
+.lh-no { color: var(--muted); }
+.lh-state { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.lh-state.done { color: var(--ink); font-weight: 700; }
+.lh-meta { grid-column: 2 / 4; color: var(--muted); font-size: 11.5px; }
+.lh-depth { display: inline-block; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font-size: 10.5px; margin-left: 6px; padding: 0 4px; white-space: nowrap; }
+.lh-depth[hidden] { display: none; }
+.lh-note { margin: 10px 4px 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 999px) { .lh-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 719px) { .lh-chapters, .lh-top { grid-template-columns: minmax(0, 1fr); } .learn-home { padding-inline: 8px; } }
+
+/* Unit: its own header line above the toolbar; the steps as numbered tabs; on the phone text or drawing */
+body.in-unit .bars > .line.modes { flex-wrap: wrap; row-gap: 6px; }
+body.in-unit .bars > .line.modes > .right { margin-left: auto; }
+body.in-unit .e-header { order: -1; flex: 1 0 100%; }
+.e-header .e-name { flex: 1; }
+.e-panel > .e-tabList button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1; }
+.e-panel > .e-tabList button[hidden] { display: none; }
+.e-step { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 11px; }
+.e-tabList button[aria-selected="true"] .e-step { background: var(--ctl); border-color: var(--ctl); color: var(--ctl-ink); }
+.e-lv { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.e-lv button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 3px 11px; min-height: var(--target, 30px); font: 500 12.5px var(--font-ui); cursor: pointer; }
+.e-lv button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.e-lv button > span { margin-left: 3px; opacity: 0.75; font-size: 11.5px; }
+.e-switch { display: none; }
+@media (max-width: 719px) {
+  #e-explore { display: none; }
+  body.in-unit:not(.fullscreen) .e-switch { display: flex; order: -1; flex: 1 0 100%; border: 1px solid var(--line); border-radius: 9px; padding: 2px; }
+  .e-switch button { flex: 1; min-height: 34px; border: 0; border-radius: 7px; background: none; color: var(--ink); font: 600 13px var(--font-ui); cursor: pointer; }
+  .e-switch button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); }
+  body.in-unit:not(.fullscreen)[data-unit-show="text"] .links, body.in-unit:not(.fullscreen)[data-unit-show="text"] .modes > :not(.e-header, .e-switch) { display: none; }
+  body.in-unit:not(.fullscreen)[data-unit-show="text"] .e-panel { height: calc(100dvh - 165px); min-height: 360px; }
+  body.in-unit:not(.fullscreen)[data-unit-show="drawing"] .e-panel { display: none; }
 }

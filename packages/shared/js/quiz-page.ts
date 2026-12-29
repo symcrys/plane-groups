@@ -5,7 +5,7 @@
 import { LANG, t } from './language.ts';
 import {
   LEVELS, candidates, count_, draw, pose, check,
-  progressFrom, emptyProgress, record, tally, storedRun, runFrom,
+  progressFrom, emptyProgress, record, tally, storedRun, runFrom, levelProgress, openLevel,
 } from './quiz-core.ts';
 import { $, input_, button, limitEnterKey } from './page.ts';
 
@@ -55,6 +55,8 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
 
   // ------------------------------------------------------------------ selection
   const choice = { level: ALL_LEVELS.find((s) => s === startLevel) ?? 1, n: 10 };
+  /** Level given by the link or picked by hand; otherwise the first level not yet complete. */
+  let levelChosen = ALL_LEVELS.some((s) => s === startLevel);
 
   function count(level: Level, ch: number[] | null) {
     let n = 0;
@@ -71,13 +73,26 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
       lab.className = 'level';
       lab.innerHTML = t(`<input type="radio" name="level" value="${s}"${owned ? '' : ' disabled'}>
         <span class="no">Stufe ${s}</span><b>${LEVELS[s].name}</b><span class="t">${LEVELS[s].text}</span>
-        <span class="n">${owned ? `${owned} ${owned === 1 ? 'Frage' : 'Fragen'}${s > 1 ? `, dazu die der Stufe${s > 2 ? 'n 1 und 2' : ' 1'}` : ''}` : 'folgt'}</span>`, `<input type="radio" name="level" value="${s}"${owned ? '' : ' disabled'}>
+        <span class="n">${owned ? `${owned} ${owned === 1 ? 'Frage' : 'Fragen'}${s > 1 ? `, dazu die der Stufe${s > 2 ? 'n 1 und 2' : ' 1'}` : ''}` : 'folgt'}</span><span class="done"></span>`, `<input type="radio" name="level" value="${s}"${owned ? '' : ' disabled'}>
         <span class="no">Level ${s}</span><b>${LEVELS[s].name}</b><span class="t">${LEVELS[s].text}</span>
-        <span class="n">${owned ? `${owned} ${owned === 1 ? 'question' : 'questions'}${s > 1 ? `, plus those of level${s > 2 ? 's 1 and 2' : ' 1'}` : ''}` : 'to come'}</span>`);
+        <span class="n">${owned ? `${owned} ${owned === 1 ? 'question' : 'questions'}${s > 1 ? `, plus those of level${s > 2 ? 's 1 and 2' : ' 1'}` : ''}` : 'to come'}</span><span class="done"></span>`);
       box.append(lab);
     }
+    if (!levelChosen) choice.level = openLevel(CANDIDATES, progress, startChapter);
     if (!CHAPTERS.some((k) => COUNT[k.no]?.[choice.level])) choice.level = ALL_LEVELS.find((s) => CHAPTERS.some((k) => COUNT[k.no]?.[s])) || 1;
     inputs('levels', `input[value="${choice.level}"]`)[0].checked = true;
+  }
+
+  /** “12 of 114 answered correctly” on each level: the questions of that level alone. */
+  function showLevelProgress() {
+    for (const s of ALL_LEVELS) {
+      const line = $('levels').querySelector(`input[value="${s}"] ~ .done`);
+      if (!line) continue;
+      const { total, correct } = levelProgress(CANDIDATES, progress, s);
+      line.classList.toggle('complete', total > 0 && correct === total);
+      line.textContent = !total ? '' : correct === total ? t(`✓ alle ${total} richtig beantwortet`, `✓ all ${total} answered correctly`)
+        : t(`${correct} von ${total} richtig beantwortet`, `${correct} of ${total} answered correctly`);
+    }
   }
 
   /** Switch “Also show unreviewed questions”: candidates, counts and selection anew. */
@@ -124,6 +139,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
 
   /** Status per chapter for the chosen level (with the lower ones), counted as in the selection above. */
   function showSnapshot() {
+    showLevelProgress();
     const st = tally(CANDIDATES.filter((k) => k.level <= choice.level), progress);
     $('tally-level').textContent = choice.level === 1 ? t('Stufe 1', 'Level 1') : t(`Stufen 1–${choice.level}`, `Levels 1–${choice.level}`);
     const ul = $('tally');
@@ -366,7 +382,7 @@ export function initQuiz({ bank, generatorList = [], chapter: chapter, storage: 
     try { localStorage.setItem(DRAFTS_KEY, showDrafts ? '1' : '0'); } catch { /* go on without storage */ }
     showDesign();
   });
-  $('levels').addEventListener('change', (e) => { choice.level = (Number((e.target as HTMLInputElement).value) as Level); showChapters(); showSnapshot(); });
+  $('levels').addEventListener('change', (e) => { levelChosen = true; choice.level = (Number((e.target as HTMLInputElement).value) as Level); showChapters(); showSnapshot(); });
   $('chapter').addEventListener('change', updateStart);
   $('selection').addEventListener('change', (e) => { const t = (e.target as HTMLInputElement); if (t.name === 'count') choice.n = Number(t.value); });
   $('selection').addEventListener('submit', (e) => { e.preventDefault(); focusAfter('question', () => startRun()); });

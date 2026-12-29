@@ -72,7 +72,7 @@ test('laptop with mouse: tooltip on hover, texts for the mouse, ⓘ with a small
   // the ⓘ has a tooltip of its own (shared guide §5.3)
   await hover_(p, '#sect-lang .infobtn');
   await awaitTip(p);
-  assert.match(String(await tip(p)), /Erklärungen zu diesem Abschnitt/);
+  assert.match(String(await tip(p)), /Erklärungen zu diesem Bereich/);
   // open with the mouse: introduction and tooltips of the section
   await p.click('#sect-lang .infobtn');
   assert.match(await p.locator('#sect-lang .helpbox').innerText(), /Einleitung des Abschnitts\.[\s\S]*Tooltip 2\.[\s\S]*Mehr in der Hilfe/);
@@ -215,4 +215,32 @@ test('ⓘ never breaks alone into a new line, with mouse and touch (#140)', asyn
     assert.ok(r[1].rows >= 2, 'precondition: this title wraps too');
     await close_(p);
   }
+});
+
+test('ⓘ of a heading that is rendered again, per mode, over the content', async () => {
+  const p = await page();
+  const box = p.locator('#drawn .helpbox');
+  const render = (title: string) => p.evaluate((t) => { (document.querySelector('#drawn') as Element).innerHTML = `<div class="head"><span>${t}</span></div>`; }, title);
+  await p.click('#drawn .infobtn');
+  assert.equal(await box.locator('p').count(), 3);
+  assert.equal(await p.locator('#now').innerText(), 'Gezeichnet');
+  // rendered again: ⓘ and explanations are back, with what they read from the page now
+  await render('Neu');
+  assert.equal(await p.locator('#now').innerText(), 'Neu');
+  assert.equal(await p.locator('#drawn .infobtn').getAttribute('aria-expanded'), 'true');
+  // closed by Escape and by a click elsewhere
+  await p.keyboard.press('Escape');
+  assert.equal(await box.count(), 0);
+  await p.click('#drawn .infobtn');
+  await p.click('#fine');
+  assert.equal(await box.count(), 0);
+  // another mode: its own explanations; a mode without any has no ⓘ
+  await p.evaluate(() => { document.body.dataset.mode = 'b'; });
+  await p.click('#drawn .infobtn');
+  assert.match(await box.innerText(), /Im Modus b\./);
+  await p.click('#drawn .infobtn');
+  await p.evaluate(() => { document.body.dataset.mode = 'c'; });
+  await render('Ohne');
+  assert.equal(await visible(p, '#drawn .infobtn'), false);
+  await close_(p);
 });

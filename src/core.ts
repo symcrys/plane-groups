@@ -45,6 +45,11 @@ export function coreOperations(symbol: string): { ops: Op[], all: Op[], centr: V
   return { ops: all.slice(0, all.length / centr.length), all: all, centr };
 }
 
+/** Short symbol of the Patterson symmetry (ITA sec. 2.2.5), e.g. 'p2mm' for p2mg. @param symbol short symbol */
+export function corePatterson(symbol: string): string {
+  return from(symbol).group.pattersonSymmetry().toString();
+}
+
 /**
  * Generators according to ITA (“Generators selected”) from symcrys, in the order of the app: first the operations of
  * the point group, then the centring (symcrys, like ITA, names it first).

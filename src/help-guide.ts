@@ -74,16 +74,22 @@ export const CONCEPTS: HelpText[] = [
       groups that would give more are disabled.</p>`),
   },
   {
-    id: 'units',
-    title: t('Einheiten', 'Units'),
-    text: t(`<p>Unter „Einheiten“ ist der Stoff in 18 Portionen geteilt. In einer Einheit bleibt die Zeichnung wie gewohnt
-      bedienbar; Kenndaten, Operationen, Lagen oder Basis stehen als Reiter darunter. Daneben (im Hochformat darunter)
-      hat jede Einheit <b>Lesen</b> (die Abschnitte des Skripts), <b>Ausprobieren</b> (ihre Experimente, sofern es
-      welche gibt) und <b>Prüfen</b> (ihre Quizfragen, mit demselben Lernstand wie im Quiz). „Freie App“ schliesst die
-      Einheit; die Zeichnung bleibt stehen.</p>`, `<p>“Units” divides the material into 18 portions. In a unit the drawing works as usual; key data, operations,
-      positions or basis are tabs below it. Next to it (below it in portrait format) each unit has <b>Read</b> (the
-      sections of the notes), <b>Try</b> (its experiments, if there are any) and <b>Test</b> (its quiz questions, with
-      the same progress as in the quiz). “Full app” closes the unit; the drawing stays.</p>`),
+    id: 'areas',
+    title: t('Erkunden und Lernen', 'Explore and Learn'),
+    text: t(`<p>Die App hat zwei Bereiche, gewählt in der Kopfzeile. <b>Erkunden</b> sind die Zeichnungen mit den drei Modi.
+      <b>Lernen</b> beginnt mit einer Übersicht: „Weiterlernen“, der Stoff in 18 Einheiten mit ihrem Stand, das ganze
+      Skript und das Quiz über mehrere Kapitel. In einer Einheit bleibt die Zeichnung wie gewohnt bedienbar; Kenndaten,
+      Operationen, Lagen oder Basis stehen als Reiter darunter. Daneben (im Hochformat darunter) hat jede Einheit ihre
+      Schritte: <b>Lesen</b> (die Abschnitte des Skripts), <b>Ausprobieren</b> (ihre Experimente, sofern es welche gibt)
+      und <b>Prüfen</b> (ihre Quizfragen je Stufe: Grundlagen, Anwendung, Vertiefung, mit demselben Lernstand wie im Quiz; vorgewählt ist die erste, die noch nicht vollständig ist). „‹ Übersicht“ führt zurück, „In Erkunden
+      öffnen“ (in einem schmalen Fenster der Knopf „Erkunden“) zeigt dieselbe Zeichnung in „Erkunden“. In einem schmalen Fenster schaltet man in einer Einheit zwischen „Lernen“ und
+      „Zeichnung“.</p>`, `<p>The app has two areas, chosen in the header. <b>Explore</b> is the drawings with the three modes.
+      <b>Learn</b> starts with an overview: “Continue”, the material in 18 units with their progress, the whole notes and
+      the quiz across chapters. In a unit the drawing works as usual; key data, operations, positions or basis are tabs
+      below it. Next to it (below it in portrait format) each unit has its steps: <b>Read</b> (the sections of the notes),
+      <b>Try</b> (its experiments, if there are any) and <b>Test</b> (its quiz questions by level: basics, application, in depth, with the same
+      progress as in the quiz; the first level not yet complete is preselected). “‹ Overview” leads back, “Open in Explore” (in a narrow window the “Explore” button) shows the same drawing in “Explore”. In a narrow window a unit switches
+      between “Text” and “Drawing”.</p>`),
   },
   {
     id: 'transitions',
@@ -99,7 +105,6 @@ export const CONCEPTS: HelpText[] = [
 ];
 
 /** Entries that are the same in several modes. */
-const EXPERIMENTS_E = { id: 'experiments', showIt: '#sec-experiments > summary', name: t('Experimente', 'Experiments'), text: t('Kleine Versuche zum Modus: erst vermuten, dann ausprobieren. Das Blatt bleibt offen, während man die Zeichnung bedient.', 'Small trials for this mode: guess first, then try it out. The sheet stays open while you work with the drawing.') };
 const RESET_E = { showIt: '#reset-all', name: t('Zurücksetzen', 'Reset'), text: t('Alle Einstellungen auf den Startzustand der App; ein zweiter Klick bestätigt. Quiz und Experimente bleiben. Auf dem Handy und in einer Einheit steht der Knopf in der Kopfzeile bzw. im ☰-Menü.', 'All settings back to the start state of the app; a second click confirms. Quiz and experiments are kept. On the phone and in a unit the button is in the header or the ☰ menu.') };
 const SHARE_E = { showIt: '#m-share > summary', name: t('Menü „Teilen“', '“Share” menu'), text: t('Link auf diese Ansicht und die Zeichnungen als Bild.', 'Link to this view and the drawings as images.') };
 const MODES_E = { showIt: '.header .tabs', name: t('Modi', 'Modes'), text: t('Ebenengruppen, Gitter und Basis, Muster entwerfen. Jeder Modus behält seinen Stand.', 'Plane groups, Lattice and basis, Design a pattern. Each mode keeps its state.') };
@@ -112,7 +117,6 @@ const DESIGN = '#m=design&g=p4mm&basis=flag,0,1/10,1/5,0';
 
 /** Sheets and menus, one area per mode. */
 const menus = (mode: 'group' | 'structure' | 'design'): HelpArea[] => [
-  { id: 'practise', mode: mode, title: t('Blatt „Üben“', '“Practise” sheet'), viewport: '#m-practise > .menu', entryList: [EXPERIMENTS_E] },
   {
     id: 'menu-elements', mode: mode, title: t('Optionen „Elemente“', '“Elements” options'), viewport: '#m-elements > .menu',
     entryList: [{ id: 'elements', showIt: '#sec-elements > summary', name: t('Elemente', 'Elements'), text: t('Gleich in allen Modi: nach Blickrichtung färben, Symmetrieelemente auch im Muster.', 'The same in all modes: colour by viewing direction, symmetry elements in the pattern too.') }],
@@ -149,8 +153,8 @@ export const AREAS: HelpArea[] = [
     id: 'header', mode: 'group', title: t('Kopfzeile', 'Header'), viewport: '.header',
     entryList: [
       MODES_E,
-      { showIt: '#m-units > summary', name: t('Einheiten', 'Units'), text: t('Der Stoff in 18 Portionen (siehe Bedienkonzepte).', 'The material in 18 portions (see “How the controls work”).') },
-      { showIt: '#m-practise > summary', name: t('Üben', 'Practise'), text: t('Experimente zum Modus.', 'Experiments for the mode.') },
+      { showIt: '#areas', name: t('Erkunden und Lernen', 'Explore and Learn'), text: t('Die zwei Bereiche der App (siehe Bedienkonzepte).', 'The two areas of the app (see “How the controls work”).') },
+      { showIt: '#m-steps > summary', name: t('Erste Schritte', 'First steps'), text: t('Öffnet die ersten Schritte des Modus; verschwindet, sobald die Karte geschlossen ist.', 'Opens the first steps of the mode; gone once the card is closed.') },
       { showIt: '.header [data-theme-switch]', name: t('Hell oder Dunkel', 'Light or dark'), text: t('Wechselt zwischen heller und dunkler Darstellung; ohne Wahl gilt die Einstellung des Geräts.', 'Switches between light and dark; without a choice the setting of the device applies.') },
     ],
   },
@@ -172,7 +176,7 @@ export const AREAS: HelpArea[] = [
     id: 'panel-a', mode: 'group', title: t('Symmetriegerüst', 'Symmetry diagram'), viewport: '.figs', urlState: '#m=group&step=2',
     entryList: [
       { showIt: '#m-explanation > summary', name: t('Erklärung', 'Explanation'), text: t('„Schritt für Schritt“, „Aufbau aus Erzeugenden“, „Herkunft der Elemente“; höchstens eine ist gewählt (siehe Bedienkonzepte).', '“Step by step”, “Build from generators”, “Origin of the elements”; at most one is selected (see “How the controls work”).') },
-      { showIt: '.p-a .headChip', name: '2 × 2', text: t('Vier Elementarzellen statt einer. Auf dem Handy unter ▾ neben „Elemente“.', 'Four unit cells instead of one. On the phone under ▾ next to “Elements”.') },
+      { showIt: '.p-a .headChip', name: '2 × 2', text: t('Vier Elementarzellen statt einer. In einem schmalen Fenster unter ▾ neben „Elemente“, am Handy im Menü „Ansicht“.', 'Four unit cells instead of one. In a narrow window under ▾ next to “Elements”, on a phone in the menu “View”.') },
       SNAP, LARGE_A,
       { showIt: '#image-a', name: t('Symmetriegerüst', 'Symmetry diagram'), text: t('Eine Elementarzelle mit allen Symmetrieelementen und dem Objekt mit seinen Bildern. Das Objekt lässt sich ziehen; eine Stelle antippen setzt es dorthin.', 'One unit cell with all symmetry elements and the object with its images. The object can be dragged; tapping a place puts it there.') },
       { showIt: '#explain-bar', name: t('Leiste der Erklärung', 'Bar of the explanation'), text: t('Schritt zurück und weiter, die Nummer des Schritts, „Abspielen“ und Schliessen; nur, solange eine Erklärung gewählt ist.', 'Step back and forward, the number of the step, “Play” and close; only while an explanation is selected.') },
@@ -186,16 +190,15 @@ export const AREAS: HelpArea[] = [
     entryList: [
       { showIt: '#info .info-head', name: t('Symbol', 'Symbol'), text: t('Hermann-Mauguin-Symbol, Nummer und Kristallsystem der Gruppe.', 'Hermann–Mauguin symbol, number and crystal system of the group.') },
       { showIt: '#info .posBox', name: t('Lage des Objekts', 'Position of the object'), text: t('Wyckoff-Lage, Lagesymmetrie und wie oft das Objekt je Zelle erscheint.', 'Wyckoff position, site symmetry and how often the object appears per cell.') },
-      { showIt: '#info .facts', name: t('Eckdaten', 'Basic data'), text: t('Bravais-Gitter, Punktgruppe (Link in die App „Stereographische Projektion“), Signatur nach Conway, Operationen je Zelle, Ursprung, asymmetrische Einheit.', 'Bravais lattice, point group (link to the app “Stereographic Projection”), Conway signature, operations per cell, origin, asymmetric unit.') },
+      { showIt: '#info .facts', name: t('Eckdaten', 'Basic data'), text: t('Bravais-Gitter, Punktgruppe, Patterson-Symmetrie, Signatur nach Conway, Operationen je Zelle, Ursprung, asymmetrische Einheit.', 'Bravais lattice, point group, Patterson symmetry, Conway signature, operations per cell, origin, asymmetric unit.') },
       { showIt: '#info .auParts', name: t('Bedingungen der asymmetrischen Einheit', 'Conditions of the asymmetric unit'), text: t('Eine Bedingung antippen: Das Symmetriegerüst zeigt, wo sie erfüllt ist; alle zusammen ergeben die asymmetrische Einheit.', 'Tap a condition: the symmetry diagram shows where it holds; all together give the asymmetric unit.') },
-      { showIt: '#info .explain > summary', name: t('Erläuterungen', 'Explanations'), text: t('Ausführlichere Erklärungen zu den Angaben, eingeklappt.', 'More detailed explanations of the entries, collapsed.') },
     ],
   },
   {
     id: 'cards', mode: 'group', title: t('Operationen und Lagen', 'Operations and positions'), viewport: '.cards',
     entryList: [
       { showIt: '#card-ops', name: t('Symmetrieoperationen', 'Symmetry operations'), text: t('Jede Operation mit ihrer Nummer nach den International Tables: ihre Art und, falls vorhanden, der Ort ihres Symmetrieelements, daneben ihre Wirkung auf einen Punkt, also wohin sie den Punkt <i>x</i>, <i>y</i> bringt.', 'Each operation with its number as in the International Tables: its kind and, where it has one, the location of its symmetry element, next to it its effect on a point, that is, where it takes the point <i>x</i>, <i>y</i>.') },
-      { showIt: '#card-positions', name: t('Lagen', 'Positions'), text: t('Die Wyckoff-Lagen; „setzen“ legt das Objekt auf eine Lage.', 'The Wyckoff positions; “set” puts the object at a position.') },
+      { showIt: '#card-positions', name: t('Lagen', 'Positions'), text: t('Die Wyckoff-Lagen mit den Koordinaten äquivalenter Punkte; in der allgemeinen Lage tragen sie die Nummern der Symmetrieoperationen. „setzen“ legt das Objekt auf eine Lage.', 'The Wyckoff positions with the coordinates of equivalent points; in the general position they carry the numbers of the symmetry operations. “set” puts the object at a position.') },
     ],
   },
   // Lattice and basis
@@ -236,7 +239,7 @@ export const AREAS: HelpArea[] = [
     entryList: [
       { showIt: '#info .info-head', name: t('Bestimmte Gruppe', 'Determined group'), text: t('Symbol, Nummer und Kristallsystem der Gruppe, die die App aus Gitter und Basis bestimmt; „im Modus „Ebenengruppen“ ansehen“.', 'Symbol, number and crystal system of the group that the app determines from lattice and basis; “view in the mode “Plane groups””.') },
       { showIt: '#info #s-next', name: t('In „Muster entwerfen“ weiterbearbeiten', 'Continue in “Design a pattern”'), text: t('Übernimmt die Struktur mit ihrer Gruppe in den Entwurf und ersetzt ihn; darunter, was dabei geschieht oder warum es nicht geht.', 'Takes the structure with its group into the design and replaces it; below, what happens in doing so or why it is not possible.') },
-      { showIt: '#info .facts', name: t('Eckdaten', 'Basic data'), text: t('Bravais-Gitter, Punktgruppe, Operationen je Zelle, konventionelle Zelle und Ursprung nach den International Tables.', 'Bravais lattice, point group, operations per cell, conventional cell and origin as in the International Tables.') },
+      { showIt: '#info .facts', name: t('Eckdaten', 'Basic data'), text: t('Bravais-Gitter, Punktgruppe, Operationen je Zelle, konventionelle Zelle und Ursprung.', 'Bravais lattice, point group, operations per cell, conventional cell and origin.') },
       { showIt: '#info > .tabwrap', name: t('Basis', 'Basis'), text: t('Je Motiv seine Lage in beiden Zellen, Wyckoff-Lage und Lagesymmetrie; nach einer Änderung auch, wie sich die Gruppe geändert hat.', 'For each motif its position in both cells, Wyckoff position and site symmetry; after a change also how the group has changed.') },
     ],
   },
@@ -293,7 +296,7 @@ export const GUIDES: Walkthrough[] = [
     steps: [
       { question: t('<b>„Schritt für Schritt“ wählen.</b> Schritt 1 zeigt das Objekt selbst (Identität); jeder weitere bildet es mit der nächsten Operation der Liste ab, zuletzt mit den Gittertranslationen.', '<b>Choose “Step by step”.</b> Step 1 shows the object itself (identity); each further step maps it with the next operation of the list, finally with the lattice translations.'), action: { text: t('In <i>p</i>4<i>mm</i> starten', 'Start in <i>p</i>4<i>mm</i>'), hash: '#m=group&g=p4mm&step=1' }, showIt: '#explain-step' },
       { question: t('<b>Durchschalten.</b> ◀ und ▶ auf der Zeichnung gehen einen Schritt zurück oder weiter, „Abspielen“ läuft alle ab. Die Kenndaten markieren die Zeile der Operation.', '<b>Step through.</b> ◀ and ▶ on the drawing go one step back or forward, “Play” runs through all of them. The key data mark the row of the operation.'), action: { text: t('Schritt 4 zeigen', 'Show step 4'), hash: '#m=group&g=p4mm&step=4' }, showIt: '#explain-bar' },
-      { question: t('<b>„Herkunft der Elemente“.</b> Ein Symmetrieelement antippen: Die App zeigt, aus welchen zwei Operationen es folgt, und das Fähnchen läuft die Schritte ab.', '<b>“Origin of the elements”.</b> Tap a symmetry element: the app shows from which two operations it follows, and the flag goes through the steps.'), action: { text: t('Herkunft eines Drehpunkts', 'Origin of a rotation point'), hash: '#m=group&g=p4mm&derivation=1&explain=4;1/2,1/2' }, showIt: '#explain-derivation' },
+      { question: t('<b>„Herkunft der Elemente“.</b> Ein Symmetrieelement antippen: Die App zeigt, aus welchen zwei Operationen es folgt, und das Objekt läuft die Schritte ab.', '<b>“Origin of the elements”.</b> Tap a symmetry element: the app shows from which two operations it follows, and the object goes through the steps.'), action: { text: t('Herkunft eines Drehpunkts', 'Origin of a rotation point'), hash: '#m=group&g=p4mm&derivation=1&explain=4;1/2,1/2' }, showIt: '#explain-derivation' },
       { question: t('<b>Beenden.</b> × in der Leiste schliesst die Erklärung, ebenso ein zweiter Klick auf den gewählten Knopf.', '<b>Finish.</b> × in the bar closes the explanation, and so does a second click on the selected button.'), showIt: '#explain-bar' },
     ],
   },
@@ -368,5 +371,6 @@ export const QUESTIONS: HelpQuestion[] = [
 
 /** Additions to the shared texts (by id in help-shared.ts). */
 export const ADDENDA = {
+  devices: t('<p>Am Handy bietet diese App weniger an: Sie wird nur hochkant gehalten, hat keine Einheiten und keine Experimente, und oben stehen an Stelle von „Lernen“ das Skript und das Quiz. „Gitter und Basis“ zeigt die Vorgaben, ohne eigene Strukturen zu bauen; „Muster entwerfen“ und das Vollbild fehlen (Entwürfe aus Skript und Quiz lassen sich ansehen). Schalter und Optionen öffnet der Knopf mit den zwei Reglern („Ansicht“). Der Modus wird über der Zeichnung gewählt. Alles andere gibt es auf Tablet und Computer.</p>', '<p>On a phone this app offers less: it is held upright only, has no units and no experiments, and the header leads to the notes and the quiz in place of “Learn”. “Lattice and basis” shows the presets, without building your own structures; “Design a pattern” and full screen are missing (designs from the notes and the quiz can be viewed). The button with the two sliders (“View”) opens the switches and options. The mode is chosen above the drawing. Everything else is there on a tablet or computer.</p>'),
   keyboard: t('<p>Tafel A nimmt den Fokus an: Dann verschieben die Pfeiltasten bei Zoom den Ausschnitt, + und − zoomen, 0 zeigt wieder die ganze Zeichnung. Das Objekt in „Ebenengruppen“ stellen statt des Ziehens die Regler x und y im Abschnitt „Objekt“ ein.</p>', '<p>Panel A takes the focus: then, when zoomed, the arrow keys move the view, + and − zoom, 0 shows the whole drawing again. The object in “Plane groups” can be set with the sliders x and y in the section “Object” instead of dragging.</p>'),
 };

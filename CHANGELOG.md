@@ -8,6 +8,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Added
 
+- **Phone:** the app is held upright (sideways a notice asks to turn the phone). In place of “Learn” the header leads
+  to the notes and the quiz; units and experiments are left to tablet and computer, and links to them open the text
+  in the notes. The quiz shows no progress there. “Lattice and basis” only shows the presets, “Design a pattern” and
+  full screen are left out (a design opened by a link is still shown), and one line above the drawing holds the mode, the
+  choice of group and the menu “View” with all switches and options. While an explanation runs, the drawing stays at the
+  top and its text scrolls under it.
+
+- **Levels in sight:** “Test” in a unit has a switch for basics, application and in depth with the progress of each;
+  the quiz page shows the progress per level. Both start with the first level not yet complete.
+- **Two areas, “Explore” and “Learn”,** chosen in the header. “Learn” opens a start page with the 18 units by chapter,
+  the progress per unit, “Continue”, and the ways to the whole notes and the quiz (link `learn=1`).
+- **Patterson symmetry** in the key data of the plane groups, explained in its ⓘ and in the notes.
+- **Short explanations on hover** for every menu button, header link and entry of the key data.
 - **English and German:** the app starts in English, the button in the header switches to German, under the same
   address; `?lang=de` chooses the language with the link. Interface, units, help, quiz, notes and help pictures
   exist in both languages.
@@ -19,6 +32,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 
+- **Units** are reached through “Learn” instead of a menu; their steps are numbered, “Overview” leads back to the start
+  page and “Open in Explore” (on the phone “Explore”) carries the drawing over. On the phone a unit shows its text or its drawing.
+- **The menus “Practise” and “Units” and the header links to notes and quiz are gone.** Experiments are in the units
+  and on the help page. The first steps still open by themselves at the first visit; a button “First steps” opens them
+  until the card is closed or its last step is used, also after a link or reload.
+- **One ⓘ per area** (each drawing, the key data, operations, positions, basis, lattice), none in the menus any more. It
+  explains the area and its controls, including those in menus and toolbars. The collapsible “Explanations” in the key
+  data are gone; their texts are with the areas they describe.
+- “Lattice and basis” no longer adds “of ITA” to the conventional cell and the origin, in the key data, the help
+  and the tooltip; the same for the note after the transfer to “Design a pattern”. The app names the International
+  Tables as its convention in the footer.
+- The key data no longer name the page of the International Tables. Texts on special positions, on “Step by step”
+  and on the origin of the elements name the chosen symbol, flag or circle with comma.
+- **Coordinates of equivalent points:** the column of the Wyckoff positions has this title, and the pairs of the
+  general position are numbered like the symmetry operations, as in the International Tables. The notes
+  (section 6.2) explain the rows: the operations of the site symmetry leave the first point in place, the others
+  give the other points. The German notes say “äquivalent” for equivalent points.
 - **Address:** the app will be published at `https://symcrys.org/plane-groups/`. Saved settings and learning
   progress do not move from the old address. The preview picture of shared links is in English and shows this address.
 - **Main language English:** the notes (`notes.html`, `notes.pdf`) are in English; the German ones are under
@@ -88,6 +118,12 @@ In this repository:
   symmetry directions), as in the English ones.
 - A running quiz is kept in the tab as the keys of its questions and numbers only, no texts; anything that does not
   match the questions of the app is discarded. A quiz that is running during the update starts over.
+
+### Removed
+
+- **Point group without a link:** the point group of a plane group no longer links into the app “Stereographic
+  Projection”. The outlines of the forms shown there mostly have a different symmetry, and the link mixed point
+  groups of the plane with point groups of space.
 
 ## [1.8.2] - 2026-12-24
 
