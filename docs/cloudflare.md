@@ -7,7 +7,10 @@ environment cannot produce the PDF; the repository is **not** connected there (W
 
 The app lives under the path `/plane-groups/`, on the test address as later on `symcrys.org` (`assets.base_path` in
 `wrangler.jsonc`; `public/_redirects` and `public/_headers` name the paths as visitors see them). The root of the test
-address answers “not found”. The environment `production` of `wrangler.jsonc` is prepared, but no workflow uploads it, and its worker, key and DNS
+address answers “not found”, except `/sw.js`: browsers that opened the app when it lived at the root still run that
+service worker, which shows the old start page under `/plane-groups/` without style or script. The job uploads
+`tools/test-address.ts` along with the files; it serves a service worker that removes the old one and its caches. The
+live site never had the app at its root and gets no code. The environment `production` of `wrangler.jsonc` is prepared, but no workflow uploads it, and its worker, key and DNS
 record are not set up.
 
 ## Set up once

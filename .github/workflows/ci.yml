@@ -59,7 +59,8 @@ jobs:
             echo "::notice::main is now at $head, this state is not uploaded."
             exit 0
           fi
-          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy --env=""
+          # tools/test-address.ts: removes the service worker that browsers still have from the root of the test address
+          "$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy tools/test-address.ts --env=""
 
   test:
     # Ubuntu 24.04: libraries for Chromium; ubuntu-latest moves to Ubuntu 26
