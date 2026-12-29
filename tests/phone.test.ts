@@ -65,6 +65,15 @@ test('phone: the first steps and the ⓘ explanations name no tool and no design
   assert.ok(!text.includes('Die Werkzeuge stehen') && !text.includes('weiterbearbeiten') && !text.includes('setzt Motive'), text);
 });
 
+test('phone: no text of the help speaks of experiments or of being in a unit', () => {
+  // the one sentence that says what a phone does not have
+  const html = helpHTML(phoneHelp(HELP)).replace('Es gibt keine Einheiten und keine Experimente', '');
+  for (const gone of [/Experiment/, /in einer Einheit/]) {
+    assert.match(helpHTML(HELP), gone);
+    assert.doesNotMatch(html, gone);
+  }
+});
+
 test('phone: the help says what is missing', () => {
   const html = helpHTML(phoneHelp(HELP));
   for (const gone of ['Radieren', 'Eine Struktur aufbauen und ihre Gruppe bestimmen lassen', 'Ein Muster in einer Gruppe zeichnen', 'Warum ist im Entwurf eine Gruppe gesperrt?']) {

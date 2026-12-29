@@ -55,14 +55,14 @@ export type HelpQuestion = { id: string, question: string, answer: string, app?:
  * area “layout of the app” (image of the whole app, anchor `buildUp`); concepts: operating concepts of the app (after
  * the shared ones); areas: for reference per mode; firstSteps and instructions: instructions per mode (same type, the
  * first steps also as a card in the app, the instructions only here); experiments: as in the app; questions: typical
- * questions. addenda: HTML that is appended to a shared text (js/help-shared.ts, by id); without: shared texts that do
- * not apply to the app. repo: GitHub repository (`owner/name`) for feedback. app: page of the app (default
+ * questions. addenda: HTML that is appended to a shared text (js/help-shared.ts, by id); replaced: HTML in place of the
+ * body of a shared text (by id; the heading stays); without: shared texts that do not apply to the app. repo: GitHub repository (`owner/name`) for feedback. app: page of the app (default
  * index.html), notes: page of the notes (default notes.html), images: folder of the images (default help/), chapters:
  * chapters of the notes as in the quiz (#107). parts: further parts after the modes.
  */
 export type HelpData = { modes: HelpMode[], firstStepsList: Walkthrough[], experiments: Experiment[], purpose?: string,
   overview?: HelpArea, concepts?: HelpText[], areas?: HelpArea[], guides?: Walkthrough[],
-  questions?: HelpQuestion[], addenda?: Record<string, string>, without?: string[], repo?: string, app?: string,
+  questions?: HelpQuestion[], addenda?: Record<string, string>, replaced?: Record<string, string>, without?: string[], repo?: string, app?: string,
   notes?: string, images?: string, chapter?: readonly Chapter[], parts?: HelpPart[] };
 /**
  * An image of the help page: file name (without folder), link address of the state, operating actions before it
@@ -139,7 +139,7 @@ const imageHTML = (src: string, alt: string) => `<figure class="help-image"><img
  */
 const textHTML = (d: HelpData, t: HelpText, prefix: string) => `<section class="help-text" id="${attr(prefix + t.id)}">
 <h3>${t.title}</h3>
-${t.text}${d.addenda?.[t.id] ?? ''}
+${d.replaced?.[t.id] ?? t.text}${d.addenda?.[t.id] ?? ''}
 </section>`;
 
 /**
@@ -489,10 +489,11 @@ export function checkHelp(d: HelpData, { html, files, links_ = [], pages = {} }:
   const anchor = helpAnchor(d);
   for (const a of new Set(anchor.filter((a, i) => anchor.indexOf(a) !== i))) error.push(`anchor ${a} twice`);
   const sharedIds = new Set([...OVERVIEW, ...CONCEPTS, ...TECHNOLOGY].map((t) => t.id));
-  for (const id of [...Object.keys(d.addenda ?? {}), ...(d.without ?? [])]) {
-    if (!sharedIds.has(id)) error.push(`no shared text ${id} (additions, without)`);
+  const changed = [...Object.keys(d.addenda ?? {}), ...Object.keys(d.replaced ?? {})];
+  for (const id of [...changed, ...(d.without ?? [])]) {
+    if (!sharedIds.has(id)) error.push(`no shared text ${id} (additions, replacements, without)`);
   }
-  for (const id of Object.keys(d.addenda ?? {})) if ((d.without ?? []).includes(id)) error.push(`${id}: added and left out`);
+  for (const id of new Set(changed)) if ((d.without ?? []).includes(id)) error.push(`${id}: changed and left out`);
   // References with {mode}: present in at least one mode (which modes show a section is known only to the app)
   const present = new Set(anchor);
   for (const v of links_) {
