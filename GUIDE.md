@@ -175,8 +175,11 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **Snapping** is one state for all modes; in “Plane groups” it is inactive without an object.
 - **Hints in menus and cards** only about the state, under locked elements only the reason in half a sentence
   (`LATTICE_FIXED` in `src/help-texts.ts`); explanations in ⓘ. What a tap on the drawing does is said by the legend.
-- No hint “filling and zoom suspended” in the legend. “Images around the cell” without “(as ITA)”; the tooltip
-  names ITA.
+- **One ⓘ per visible area** (each drawing, the key data, each card), none in menus and none on single elements.
+  It explains the area; the controls in menus and toolbars are with the drawing they act on. No collapsible blocks
+  of explanations in the cards (`SECTIONS` in `src/help-texts.ts`).
+- No hint “filling and zoom suspended” in the legend. “Images around the cell” without “(as ITA)”; the label
+  and its tooltip name no standard.
 
 ## Drawing, explanations, zoom
 

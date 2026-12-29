@@ -27,6 +27,8 @@
       <button id="button3" type="button">Knopf 3</button>
     </details>
   </section>
+  <!-- a heading that the app renders again; explanations per mode, lying over the content -->
+  <section class="card" id="drawn"><div class="head"><span>Gezeichnet</span></div></section>
   <!-- tooltips in the browser (tools/check-tooltips.ts, #114): disabled, without id, created in code, without tooltip,
        exceptions -->
   <section class="card" id="tip-probe">
@@ -44,6 +46,8 @@
       { heading: '#h-a', ids: ['button', 'field'] },
       { heading: '#sect-lang > summary', intro: 'Einleitung des Abschnitts.', ids: ['button2'], help: '{mode}-lang' },
       { heading: '#sect-symbol > summary', ids: ['button3'] },
+      { heading: '#drawn > .head', mode: 'a', overlay: true, intro: ['Erster Absatz.', 'Zweiter Absatz.'], body: () => `<p id="now">${document.querySelector('#drawn > .head span').textContent}</p>`, ids: [] },
+      { heading: '#drawn > .head', mode: 'b', overlay: true, intro: 'Im Modus b.', ids: [] },
     ],
     // mode when opening (reference to the help page, #114); switchable for the test via data-mode on body
     helpMode: () => document.body.dataset.mode ?? 'a',

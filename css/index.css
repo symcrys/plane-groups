@@ -81,12 +81,10 @@ h1, h2, h3 { text-wrap: balance; }
 .modes .right { flex-wrap: nowrap; }
 .choice { position: relative; flex: none; flex-wrap: nowrap; gap: 4px; }
 .choice h2 { display: flex; align-items: center; margin: 0; font: 600 11px var(--font-ui); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-.choice > .helpbox, .choice > h2 + .helpbox { position: absolute; top: calc(100% + 4px); left: 0; z-index: 25; width: min(560px, calc(100vw - 32px)); max-height: 60vh; overflow: auto; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); background: var(--card); }
 .step { min-width: 34px; font-size: 17px; }
 .groupChoice > summary { justify-content: space-between; gap: 8px; min-width: 96px; font: 600 17px var(--font-display); }
 .groupChoice > .menu { left: -40px; right: auto; width: 470px; }
 .groupChoice .menu h2 { margin-bottom: 8px; }
-.groupChoice .menu .helpbox { margin-bottom: 8px; }
 #picker, #e-picker { display: grid; gap: 10px; }
 #picker .sysrow, #e-picker .sysrow { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; }
 #picker .sys, #e-picker .sys { font: 600 10.5px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -160,6 +158,12 @@ body.explain-alone.large-a .cards { display: none; }
 .panel-head .t { font-size: 13px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .panel-head .t small { font-size: 12px; }
 .panel-head .headerButtons { display: flex; gap: 4px; margin-left: auto; }
+/* The ⓘ of a drawing stands after its title; its explanations lie over the drawing */
+.panel-head { position: relative; }
+.panel-head > .helpbox.overlay { position: absolute; top: calc(100% + 2px); right: 0; z-index: 25; width: max(100%, min(360px, calc(100vw - 32px))); max-height: 60vh; overflow: auto; margin: 0; text-align: left; white-space: normal; background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
+/* The ⓘ of the key data at the right of its head */
+.info-head { position: relative; padding-right: 40px; }
+.info-head > .infobtn { position: absolute; top: 0; right: 0; }
 .panel-head .button, .panel-head .expand > summary { min-height: var(--target, 28px); padding: 2px 9px; font-size: 12px; }
 .panel-head button.sym { min-width: var(--target, 30px); padding: 2px 4px; }
 .panel-head button.sym svg, .zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -413,6 +417,7 @@ body.fullscreen .image { flex: 1; min-height: 0; height: 0; max-height: none; as
   body.fullscreen:not(.large-a):not(.large-b) .figs > .panel { display: flex !important; position: relative; }
   body.fullscreen:not(.large-a):not(.large-b) .figs > .p-b { grid-row: 2; }
   body.fullscreen .figs > .panel > .panel-head { top: 4px; right: 4px; bottom: auto; z-index: 3; }
+  body.fullscreen .figs > .panel > .panel-head:has(> .helpbox) { z-index: 25; } /* above the other panel’s buttons */
   body.fullscreen .image { width: 100%; }
   body.fullscreen .back { min-width: 30px; justify-content: center; padding-inline: 8px; font-size: 0; }
   body.fullscreen .back::before { content: '✕'; font-size: 16px; line-height: 1; } /* not ‹: that steps through the groups */
@@ -456,7 +461,7 @@ body.in-unit .e-panel { display: flex; flex-direction: column; gap: 6px; padding
 #e-data-content[data-shows="keyData"] > [data-tab-list="keyData"], #e-data-content[data-shows="operations"] > [data-tab-list="operations"], #e-data-content[data-shows="positions"] > [data-tab-list="positions"] { display: block !important; }
 #e-data-content[data-shows="basis"] > [data-tab-list="basis"] { display: grid !important; }
 #e-data-content > .card { border: 0; padding: 8px 0 0; background: transparent; }
-#e-data-content > .card > h2 { display: none; }
+#e-data-content > .card > h2 { font-size: 0; margin: 0; justify-content: flex-end; } /* the tab names the card; only its ⓘ stays */
 #e-data-content > .construction { padding-top: 8px; }
 .e-notes, .e-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .e-notes[hidden], .e-content[hidden] { display: none; }
@@ -581,6 +586,9 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   /* The buttons of the left panel sit next to the switch instead of in a row of their own */
   .figs > .figswitch { margin: 0 0 6px; justify-self: start; }
   .figs > .panel > .panel-head { position: absolute; right: 0; bottom: calc(100% + 6px); padding: 0; border: 0; }
+  /* no room beside the switch: the ⓘ stands in the corner of the drawing, its explanations below it */
+  body:not(.fullscreen) .figs > .panel > .panel-head > .infobtn { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; z-index: 4; }
+  body:not(.fullscreen) .figs > .panel > .panel-head > .helpbox.overlay { top: calc(100% + 54px); }
   #m-share { display: none; } /* export and “Copy link” are dropped on the phone (shared guide §5.1) */
 }
 /* narrow phones: switch and “Explanation” share the line */

@@ -18,7 +18,7 @@ import { structurePanelA, structurePanelB, structureHTML, designHTML, fixedDeter
 import { PLANE_GROUPS, SYSTEMS, planeGroup } from './plane-groups.ts';
 import { symbolHTML, decimal, directionsLegend } from './text.ts';
 import { $, input_, selection, button, graphic, element, elements, modeTabs } from 'crystallography-shared/js/page.ts';
-import { setTip } from 'crystallography-shared/js/help.ts';
+import { placeHelp, setTip } from 'crystallography-shared/js/help.ts';
 import { TIPS, LATTICE_FIXED } from './help-texts.ts';
 
 import type { Vec2, Degrees } from 'crystallography-shared/js/types.ts';
@@ -387,6 +387,7 @@ export function structureUI({ z, colors: colors, update, svgPoint, coarse, field
     graphic('image-b').innerHTML = b.svg;
     legend(f, r);
     $('info').innerHTML = isDesign() ? designHTML(en(), f, conversion) : structureHTML(gz, r, previous, f, nextHTML());
+    placeHelp(); // the ⓘ and open explanations back at once, so that the scroll position stays
     if (!isDesign()) showNext();
   }
 

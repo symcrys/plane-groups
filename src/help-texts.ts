@@ -36,6 +36,8 @@ export const TIPS = {
   's-ba': t('Verhältnis der Achsenlängen.', 'Ratio of the axis lengths.'),
   's-gamma': t('Winkel zwischen a und b.', 'Angle between a and b.'),
   's-metric': t('Quadratische oder hexagonale Metrik setzen.', 'Set a square or hexagonal metric.'),
+  'export-a': t('Die linke Zeichnung als Bilddatei speichern.', 'Save the left drawing as an image file.'),
+  'export-b': t('Das Muster als Bilddatei speichern.', 'Save the pattern as an image file.'),
   'copy-link': t('Link auf diese Ansicht kopieren.', 'Copy a link to this view.'),
   'e-back': t('Vorige Einheit.', 'Previous unit.'),
   'e-forward': t('Nächste Einheit.', 'Next unit.'),
@@ -45,12 +47,12 @@ export const TIPS = {
   'fullscreen-on': t('Die Zeichnungen so gross wie möglich, mit der Werkzeugzeile.', 'The drawings as large as possible, with the toolbar.'),
   'motif-button': t('Basis und Gitter ein- und ausblenden.', 'Show or hide basis and lattice.'),
   'fullscreen-off': t('Zurück zur ganzen App (auch mit Esc).', 'Back to the whole app (also with Esc).'),
-  'opt-elements': t('Drehpunkte, Spiegel- und Gleitspiegellinien mit den Symbolen der ITA.', 'Rotation points, mirror and glide lines with the ITA symbols.'),
+  'opt-elements': t('Drehpunkte, Spiegel- und Gleitspiegellinien.', 'Rotation points, mirror and glide lines.'),
   'opt-object': t('Objekt ohne eigene Symmetrie mit allen Bildern; das Ausgangsobjekt ist umkreist.', 'An object without symmetry of its own with all its images; the original object is circled.'),
   'opt-au': t('Kleinster Teil der Zelle, aus dem die Operationen die ganze Zelle erzeugen.', 'Smallest part of the cell from which the operations generate the whole cell.'),
   'opt-cells': t('Vier Elementarzellen statt einer.', 'Four unit cells instead of one.'),
-  'seg-form': t('Spiegelbild: Komma im Kreis (ITA) bzw. Fahne auf der anderen Seite.', 'Mirror image: comma in a circle (ITA) or flag on the other side.'),
-  'opt-orbit': t('Bilder in einem Rand von ⅓ der Zelle, wie in den International Tables.', 'Images in a margin of ⅓ of the cell, as in the International Tables.'),
+  'seg-form': t('Spiegelbild: Komma im Kreis bzw. Fahne auf der anderen Seite.', 'Mirror image: comma in a circle or flag on the other side.'),
+  'opt-orbit': t('Auch die Bilder in einem Rand von ⅓ der Zelle zeigen.', 'Also show the images in a margin of ⅓ of the cell.'),
   'obj-x': t('In Bruchteilen von a.', 'In fractions of a.'),
   'obj-y': t('In Bruchteilen von b.', 'In fractions of b.'),
   'obj-size': t('Grösse des Objekts im Verhältnis zur Zelle.', 'Size of the object relative to the cell.'),
@@ -59,7 +61,7 @@ export const TIPS = {
   'lat-gamma': t('Frei nur im schiefwinkligen System.', 'Free only in the oblique system.'),
   'reset-lattice': t('Startwerte des Kristallsystems.', 'Start values of the crystal system.'),
   'v-colors': t('Blickrichtung: Position im Hermann-Mauguin-Symbol.', 'Viewing direction: position in the Hermann–Mauguin symbol.'),
-  'v-pattern-el': t('In „Gitter und Basis“ die der bestimmten, im Entwurf die der gewählten Gruppe.', 'In “Lattice and basis” that of the determined group, in the design that of the chosen group.'),
+  'v-pattern-el': t('Die Symmetrieelemente auch im Muster einzeichnen.', 'Draw the symmetry elements in the pattern too.'),
   'v-wallpaper': t('Ohne Zelle und Symmetrieelemente.', 'Without cell and symmetry elements.'),
   's-tool-draw': t('Zeichnen: Ziehen zeichnet einen Strich in der Farbe der Atomsorte, mit allen Operationen.', 'Draw: dragging draws a stroke in the colour of the atom type, with all operations.'),
   'zoom-a-in': t('Vergrössern (auch Mausrad oder zwei Finger).', 'Zoom in (also mouse wheel or two fingers).'),
@@ -71,12 +73,27 @@ export const TIPS = {
   's-tool-erase': t('Radieren: Ziehen radiert die überfahrenen Stücke der Striche, an allen Kopien zugleich.', 'Erase: dragging erases the parts of the strokes you pass over, in all copies at once.'),
   'opt-fill': t('Asymmetrische Einheit füllen und mit allen Operationen vervielfältigen.', 'Fill the asymmetric unit and reproduce it with all operations.'),
   'explain-derivation': t('Zeigt zu einem gewählten Symmetrieelement, aus welchen zwei Operationen es folgt.', 'Shows from which two operations a chosen symmetry element follows.'),
-  'explain-step': t('Das Objekt Operation für Operation abbilden, in der Reihenfolge der ITA.', 'Map the object operation by operation, in the order of ITA.'),
+  'explain-step': t('Das Objekt Operation für Operation abbilden, in der Reihenfolge der Liste der Operationen.', 'Map the object operation by operation, in the order of the list of operations.'),
   'explain-buildUp': t('Symmetrieelemente schrittweise aus den Erzeugenden aufbauen.', 'Build up the symmetry elements step by step from the generators.'),
   'explain-back': t('Einen Schritt zurück.', 'One step back.'),
   'explain-forward': t('Einen Schritt weiter.', 'One step forward.'),
   'explain-play': t('Alle Schritte nacheinander zeigen.', 'Show all steps one after another.'),
   'reset-all': t('Alles löschen und neu starten (ein zweiter Klick bestätigt); Quiz und Experimente bleiben.', 'Delete everything and start afresh (a second click confirms); quiz and experiments stay.'),
+};
+
+/** Tooltips on the entries of the key data (`data-tip` on the entry), in all modes. */
+export const FACT_TIPS = {
+  full: t('Das Symbol mit allen Stellen, auch denen ohne Symmetrie (1).', 'The symbol with all its positions, also those without symmetry (1).'),
+  system: t('Legt fest, welche Bedingungen a, b und γ erfüllen.', 'Fixes which conditions a, b and γ fulfil.'),
+  bravais: t('Art des Gitters im Kristallsystem: primitiv (p) oder zentriert (c).', 'Kind of lattice within the crystal system: primitive (p) or centred (c).'),
+  pointGroup: t('Die Operationen ohne ihre Verschiebungen; in Klammern das Schoenflies-Symbol.', 'The operations without their translations; in brackets the Schoenflies symbol.'),
+  patterson: t('Symmetrie der Karte aller Abstandsvektoren zwischen den Atomen (Patterson-Funktion).', 'Symmetry of the map of all distance vectors between the atoms (Patterson function).'),
+  conway: t('Conways Symbol: * Spiegellinie, Ziffern Drehpunkte, × Spiegelbild ohne Spiegellinie, o nur Translationen.', 'Conway’s symbol: * mirror line, digits rotation points, × mirror image without a mirror line, o translations only.'),
+  operations: t('Zahl der Symmetrieoperationen je Zelle; Verschiebungen um die Zellvektoren zählen nicht.', 'Number of symmetry operations per cell; shifts by the cell vectors do not count.'),
+  origin: t('Wo der Nullpunkt der Zelle zwischen den Symmetrieelementen liegt.', 'Where the origin of the cell lies among the symmetry elements.'),
+  au: t('Kleinster Teil der Zelle, aus dem die Operationen die ganze Zelle erzeugen.', 'Smallest part of the cell from which the operations generate the whole cell.'),
+  cell: t('Die Zelle a′, b′, die die Symmetrie am besten zeigt, ausgedrückt in a und b.', 'The cell a′, b′ that shows the symmetry best, expressed in a and b.'),
+  givenOrigin: t('Nullpunkt der konventionellen Zelle, angegeben in der gegebenen Zelle.', 'Origin of the conventional cell, stated in the given cell.'),
 };
 
 /**
@@ -90,17 +107,76 @@ export const LATTICE_FIXED: Record<string, string> = {
   hexagonal: t('<i>b</i>/<i>a</i> und γ im hexagonalen System festgelegt.', '<i>b</i>/<i>a</i> and γ are fixed in the hexagonal system.'),
 };
 
-/** ⓘ explanations: per section an introductory sentence and the elements whose texts are shown. */
-export const SECTIONS = [
-  { heading: '#ctl-structure > h2', help: '{mode}-structure', intro: t('Eine Struktur ist Gitter plus Basis. Die App bestimmt aus beiden die Ebenengruppe und zeigt sie mit konventioneller Zelle und Symmetrieelementen. In den Kenndaten lässt sich die Struktur mit ihrer Gruppe in „Muster entwerfen“ weiterbearbeiten; dort bleiben Gruppe und Zelle fest, einen Weg zurück gibt es nicht.', 'A structure is lattice plus basis. From both the app determines the plane group and shows it with the conventional cell and the symmetry elements. In the key data the structure can be taken over, with its group, to “Design a pattern”; group and cell stay fixed there, and there is no way back.'), ids: ['s-preset', 's-reset', 's-elements', 's-cell', 's-au', 's-bonds', 'v-wallpaper', 'zoom-b-in', 'zoom-b-out', 'zoom-b-fit'] },
-  { heading: '#sec-basis > summary', help: '{mode}-basis', intro: t('Die Basis: Motive mit eigener Symmetrie an Lagen in der Zelle. Die Einstellungen gelten für das gewählte Motiv (im Entwurf für seine ganze Bahn), ohne Wahl für das nächste neue. Was man auf der Zeichnung tut, steht unter den Zeichnungen: Werkzeuge, dann Rückgängig, Entfernen und Löschen; Einrasten steht über der linken Zeichnung. Mit Zoom verschiebt Ziehen ins Leere (Pfeil), Leertaste + Ziehen oder zwei Finger den Ausschnitt. Im Entwurf zeichnet man mit dem Stift Striche: Die Gruppe macht daraus ein Muster, in der Farbe der gewählten Atomsorte; Spiegelbilder haben dieselbe Farbe.', 'The basis: motifs with their own symmetry at positions in the cell. The settings apply to the selected motif (in the design to its whole orbit), without a selection to the next new one. What you do on the drawing is below the drawings: tools, then Undo, Remove and Delete; snapping is above the left drawing. When zoomed, dragging an empty spot (arrow), space + drag or two fingers move the view. In the design you draw strokes with the pen: the group turns them into a pattern, in the colour of the chosen atom type; mirror images have the same colour.'), ids: ['s-tool-shift', 's-tool-add', 's-tool-draw', 's-tool-erase', 'undo', 's-remove', 'motifs-remove', 'strokes-remove', 'tool-snap', 'zoom-a-in', 'zoom-a-out', 'zoom-a-fit', 's-motif', 's-color', 's-angle', 's-mirror', 's-joint', 's-size'] },
+/**
+ * Longer texts in the ⓘ of the key data, in place of the tooltip of an entry (by its text, so that entry and text
+ * cannot drift apart).
+ */
+const FACT_MORE = new Map<string, string>([
+  [FACT_TIPS.pointGroup, t('Die Operationen ohne ihren Translationsanteil. Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen im Raum: Drehachsen stehen senkrecht auf der Ebene, Spiegelebenen enthalten ihre Normale. In Klammern steht das Symbol nach Schoenflies (für die Ebenengruppen selbst geben die International Tables keines an).', 'The operations without their translation parts. The 10 point groups of the plane correspond to the 10 polar point groups in space: rotation axes are perpendicular to the plane, mirror planes contain its normal. In brackets is the Schoenflies symbol (for the plane groups themselves the International Tables give none).')],
+  [FACT_TIPS.patterson, t('Die Symmetrie der Patterson-Funktion, anschaulich der Karte aller Abstandsvektoren zwischen den Atomen; sie ist wichtig für die Beugung und die Strukturbestimmung. Man erhält sie aus der Ebenengruppe, indem man in deren Symbol <i>g</i> durch <i>m</i> ersetzt und, falls er fehlt, den 2-zähligen Drehpunkt hinzunimmt; das Gitter bleibt (aus <i>p</i>2<i>gg</i> wird so <i>p</i>2<i>mm</i>, aus <i>p</i>3 wird <i>p</i>6). Gleitspiegellinien, die zwischen den Spiegellinien ohnehin entstehen, etwa in <i>c</i>2<i>mm</i>, bleiben (International Tables, Vol. A (2006), Abschn. 2.2.5).', 'The symmetry of the Patterson function, in plain words of the map of all distance vectors between the atoms; it matters for diffraction and structure determination. It follows from the plane group by replacing <i>g</i> with <i>m</i> in its symbol and by adding the 2-fold rotation point if it is missing; the lattice stays the same (<i>p</i>2<i>gg</i> gives <i>p</i>2<i>mm</i>, <i>p</i>3 gives <i>p</i>6). Glide lines that arise between the mirror lines anyway, as in <i>c</i>2<i>mm</i>, remain (International Tables, Vol. A (2006), sec. 2.2.5).')],
+  [FACT_TIPS.conway, t('Die Signatur nach Conway (Orbifold-Symbol; Conway, Burgiel und Goodman-Strauss, <i>The Symmetries of Things</i>) beschreibt dieselbe Symmetrie mit vier Merkmalen: * steht für Spiegellinien, Ziffern vor dem * für Drehpunkte, die auf keiner Spiegellinie liegen, Ziffern nach einem * für Schnittpunkte von Spiegellinien (Zahl der Linien), × dafür, dass man eine spiegelbildliche Kopie erreicht, ohne eine Spiegellinie zu überqueren, und o dafür, dass es nur Translationen gibt.', 'The Conway signature (orbifold symbol; Conway, Burgiel and Goodman-Strauss, <i>The Symmetries of Things</i>) describes the same symmetry with four features: * stands for mirror lines, digits before the * for rotation points that lie on no mirror line, digits after a * for intersections of mirror lines (number of lines), × for the fact that a mirror-image copy is reached without crossing a mirror line, and o for the fact that there are only translations.')],
+]);
+
+/** The entries of the key data as they are shown now, each with its explanation: with touch there is no tooltip. */
+function factsHelp() {
+  const rows = [...document.querySelectorAll<HTMLElement>('#info .facts > [data-tip]')].map((d) => {
+    const tip = d.dataset.tip ?? '';
+    const n = d.dataset.order; // of the point group
+    const count = n ? t(` (${n} Operationen)`, ` (${n} operations)`) : '';
+    return `<dt>${d.querySelector('dt')?.innerHTML ?? ''}${count}</dt><dd>${FACT_MORE.get(tip) ?? tip}</dd>`;
+  }).join('');
+  return rows ? `<dl>${rows}</dl>` : '';
+}
+
+const OBJECT_HELP = t('Das Objekt lässt sich im Symmetriegerüst ziehen; nahe einem Drehpunkt oder einer Spiegellinie springt es dabei auf das Element (Einrasten). Zoom mit Mausrad oder zwei Fingern; verschieben mit Leertaste + Ziehen, zwei Fingern oder den Pfeiltasten. Der Zoom ruht, solange eine Erklärung läuft.', 'The object can be dragged in the symmetry diagram; near a rotation point or a mirror line it jumps onto the element (snapping). Zoom with the mouse wheel or two fingers; move with space + drag, two fingers or the arrow keys. Zoom is paused while an explanation is running.');
+const EXPLAIN_HELP = t('Unter „Erklärung“: „Schritt für Schritt“ wendet die Symmetrieoperationen einzeln auf das Objekt an, „Aufbau aus Erzeugenden“ zeigt, welche Elemente zwangsläufig aus wenigen Erzeugenden folgen, „Herkunft der Elemente“ zeigt zu einem Element, aus welchen Operationen es entsteht. Es wirkt immer nur eine; die Leiste auf dem Gerüst schaltet ihre Schritte durch bzw. spielt die Herkunft eines Elements ab.', 'Under “Explanation”: “Step by step” applies the symmetry operations to the object one at a time, “Build from generators” shows which elements necessarily follow from a few generators, “Origin of the elements” shows from which operations an element arises. Only one is active at a time; the bar on the diagram steps through it or plays the origin of an element.');
+const DRAW_HELP = t('Die Werkzeuge stehen unter den Zeichnungen, daneben Rückgängig, Entfernen und Löschen. Mit Zoom verschiebt Ziehen ins Leere (Pfeil), Leertaste + Ziehen oder zwei Finger den Ausschnitt.', 'The tools are below the drawings, next to them Undo, Remove and Delete. When zoomed, dragging an empty spot (arrow), space + drag or two fingers move the view.');
+const AU_HELP = t('„Asymmetrische Einheit füllen“ zeigt sie kräftig: Ihre Bilder füllen die Zelle ohne Lücken und Überlappungen, was in ihr gezeichnet ist, ergibt also das ganze Muster.', '“Fill the asymmetric unit” shows it boldly: its images fill the cell without gaps or overlaps, so whatever is drawn in it yields the whole pattern.');
+const ELEMENTS_HELP = t('Die Einstellungen unter „Elemente“ gelten in allen Modi.', 'The settings under “Elements” apply in all modes.');
+const DRAWING_IDS = ['v-colors', 'v-pattern-el'];
+const ZOOM_A = ['tool-snap', 'zoom-a-in', 'zoom-a-out', 'zoom-a-fit'];
+const PANEL_A = '.p-a > .panel-head';
+const PANEL_B = '.p-b > .panel-head';
+const KEY_DATA = '#info > .info-head';
+const COORDINATES = t('Koordinaten in Bruchteilen von <i>a</i> und <i>b</i>; <span class="ov"><i>x</i></span> steht für −<i>x</i>.', 'Coordinates in fractions of <i>a</i> and <i>b</i>; <span class="ov"><i>x</i></span> stands for −<i>x</i>.');
+
+/**
+ * ⓘ explanations: one per visible area (drawing, pattern, key data, the cards), none in menus. Per area its
+ * introductory paragraphs and the controls whose texts are shown; controls in menus and toolbars are with the drawing
+ * they act on.
+ */
+export const SECTIONS: Section[] = [
+  { heading: PANEL_A, mode: 'group', overlay: true, help: '{mode}-panel-a', intro: [
+      t('Das Symmetriegerüst zeigt eine Elementarzelle der gewählten Gruppe mit ihren Symmetrieelementen und dem Objekt mit seinen Bildern.', 'The symmetry diagram shows one unit cell of the chosen group with its symmetry elements and the object with its images.'),
+      OBJECT_HELP, EXPLAIN_HELP, ELEMENTS_HELP, t('Die Gitterparameter dürfen sich innerhalb des Kristallsystems frei ändern; die Symmetrie bleibt dabei erhalten. Was das System festlegt, ist gesperrt (quadratisch und hexagonal b = a, γ = 90° bzw. 120°; rechteckig γ = 90°). Bei besonderen Werten (z. B. b = a) kann die Metrik zufällig höher sein; die Gruppe bleibt die gewählte.', 'The lattice parameters may be changed freely within the crystal system; the symmetry is preserved. What the system fixes is locked (square and hexagonal b = a, γ = 90° or 120°; rectangular γ = 90°). For special values (e.g. b = a) the metric may happen to be higher; the group stays the chosen one.'),
+    ], ids: ['opt-elements', ...DRAWING_IDS, 'opt-object', 'seg-form', 'obj-x', 'obj-y', 'obj-size', 'opt-orbit', 'opt-au', 'opt-fill', 'lat-ba', 'lat-gamma', 'opt-cells', 'explain-step', 'explain-buildUp', 'explain-derivation', 'explain-back', 'explain-forward', 'explain-play', ...ZOOM_A, 'export-a'] },
+  { heading: PANEL_A, mode: 'structure', overlay: true, help: '{mode}-panel-a', intro: [
+      t('Eine Struktur ist Gitter plus Basis. Die App bestimmt aus beiden die Ebenengruppe und zeigt sie mit konventioneller Zelle und Symmetrieelementen.', 'A structure is lattice plus basis. From both the app determines the plane group and shows it with the conventional cell and the symmetry elements.'),
+      DRAW_HELP, AU_HELP, ELEMENTS_HELP,
+    ], ids: ['s-preset', 's-reset', 's-elements', ...DRAWING_IDS, 's-cell', 's-au', 'opt-fill', 's-bonds', 's-tool-shift', 's-tool-add', 'undo', 's-remove', 'motifs-remove', ...ZOOM_A, 'export-a'] },
+  { heading: PANEL_A, mode: 'design', overlay: true, help: '{mode}-panel-a', intro: [
+      t('Muster entwerfen: Man wählt die Gruppe, setzt Motive und zeichnet Striche; jedes erscheint mit allen Operationen der Gruppe. Gruppe und Zelle bleiben fest, die App bestimmt die Symmetrie nicht. Bei der Wahl einer anderen Gruppe bleiben Motive und Striche; ihre Bilder entstehen unter der neuen Gruppe neu. Höchstens 48 Bilder: Jede Bahn zählt mit der Zähligkeit der allgemeinen Lage; Gruppen, mit denen es mehr würden, sind gesperrt.', 'Design a pattern: you choose the group, place motifs and draw strokes; each appears with all operations of the group. Group and cell stay fixed, the app does not determine the symmetry. When you choose another group, motifs and strokes stay; their images are made anew under the new group. At most 48 images: each orbit counts with the multiplicity of the general position; groups that would give more are locked.'),
+      DRAW_HELP, AU_HELP, ELEMENTS_HELP,
+    ], ids: ['e-picker', 'e-elements', ...DRAWING_IDS, 'e-au', 'opt-fill', 'e-bonds', 's-tool-shift', 's-tool-add', 's-tool-draw', 's-tool-erase', 'undo', 's-remove', 'motifs-remove', 'strokes-remove', ...ZOOM_A, 'export-a'] },
+  { heading: PANEL_B, overlay: true, help: '{mode}-panel-b', intro: t('Ausschnitt des unendlichen Musters; hervorgehoben ist die Elementarzelle bzw. in „Gitter und Basis“ die konventionelle Zelle.', 'Part of the infinite pattern; the unit cell is highlighted, or in “Lattice and basis” the conventional cell.'), ids: ['v-wallpaper', 'zoom-b-in', 'zoom-b-out', 'zoom-b-fit', 'export-b'] },
+  { heading: KEY_DATA, mode: 'group', help: '{mode}-keyData', intro: t('Aufgebaut wie eine Seite in den International Tables for Crystallography, Vol. A, Part 6.', 'Laid out like a page of the International Tables for Crystallography, Vol. A, Part 6.'), body: factsHelp, ids: [] },
+  { heading: KEY_DATA, mode: 'structure', help: '{mode}-keyData', intro: t('Die aus Gitter und Basis bestimmte Ebenengruppe. Die Struktur lässt sich mit ihrer Gruppe in „Muster entwerfen“ weiterbearbeiten; dort bleiben Gruppe und Zelle fest, einen Weg zurück gibt es nicht.', 'The plane group determined from lattice and basis. The structure can be taken over, with its group, to “Design a pattern”; group and cell stay fixed there, and there is no way back.'), body: factsHelp, ids: [] },
+  { heading: KEY_DATA, mode: 'design', help: '{mode}-keyData', intro: t('Die gewählte Gruppe und je Motiv seine Lage. Die App bestimmt die Symmetrie hier nicht.', 'The chosen group and for each motif its position. The app does not determine the symmetry here.'), body: factsHelp, ids: [] },
+  { heading: '#card-ops > h2', help: '{mode}-cards', intro: [
+      t('Die Liste nennt zu jeder Nummer die Operation und ihre Wirkung auf einen Punkt: Operation (<i>n</i>) bringt <i>x</i>, <i>y</i> auf das <i>n</i>-te Koordinatenpaar der allgemeinen Lage. Bei zentrierten Gittern (<i>c</i>) ist der zweite Block zusätzlich um (½, ½) verschoben.', 'The list gives for each number the operation and its effect on a point: operation (<i>n</i>) takes <i>x</i>, <i>y</i> to the <i>n</i>-th coordinate pair of the general position. For centred lattices (<i>c</i>) the second block is additionally shifted by (½, ½).'),
+      COORDINATES,
+    ], ids: [] },
+  { heading: '#card-positions > h2', help: '{mode}-cards', intro: [
+      t('Jede Zeile der Wyckoff-Lagen nennt die Koordinaten äquivalenter Punkte: Die Operationen der Lagesymmetrie lassen den ersten Punkt fest, die übrigen führen ihn auf die anderen Punkte der Zeile; Verschiebungen um die Zellvektoren zählen dabei nicht. In der allgemeinen Lage lässt ihn nur die Identität fest. Bei zentrierten Gittern (<i>c</i>) steht jeder genannte Punkt auch für den um (½, ½) verschobenen.', 'Each row of the Wyckoff positions gives the coordinates of equivalent points: the operations of the site symmetry leave the first point in place, the others take it to the other points of the row; shifts by the cell vectors do not count. In the general position only the identity leaves it in place. For centred lattices (<i>c</i>) each listed point also stands for the one shifted by (½, ½).'),
+      t('Die Lagesymmetrie ist orientiert: Die erste Stelle nennt die Drehung, die zweite und dritte die Spiegellinien, deren Normale in der jeweiligen Blickrichtung liegt; ein Punkt heisst „keine“.', 'The site symmetry is oriented: the first position gives the rotation, the second and third the mirror lines whose normal lies along the respective viewing direction; a dot means “none”.'),
+      COORDINATES,
+      t('„setzen“ legt das Objekt auf eine Lage.', '“set” puts the object on a position.'),
+    ], ids: [] },
+  { heading: '#sec-basis > summary', help: '{mode}-basis', intro: [
+      t('Die Basis: Motive mit eigener Symmetrie an Lagen in der Zelle. Die Einstellungen gelten für das gewählte Motiv (im Entwurf für seine ganze Bahn), ohne Wahl für das nächste neue.', 'The basis: motifs with their own symmetry at positions in the cell. The settings apply to the selected motif (in the design to its whole orbit), without a selection to the next new one.'),
+      t('Im Entwurf zeichnet man mit dem Stift Striche: Die Gruppe macht daraus ein Muster, in der Farbe der gewählten Atomsorte; Spiegelbilder haben dieselbe Farbe.', 'In the design you draw strokes with the pen: the group turns them into a pattern, in the colour of the chosen atom type; mirror images have the same colour.'),
+    ], ids: ['s-motif', 's-color', 's-angle', 's-mirror', 's-joint', 's-size'] },
   { heading: '#sec-sLattice > summary', help: '{mode}-sLattice', intro: t('Gitter der gegebenen Zelle; in „Gitter und Basis“ ohne Bindung an ein Kristallsystem, im Entwurf innerhalb des Kristallsystems der Gruppe (dort bleibt die Symmetrie erhalten). Die Motive behalten ihre Lage in Bruchkoordinaten und ihre Form; in „Gitter und Basis“ folgt die Symmetrie aus Gitter und Basis zusammen.', 'Lattice of the given cell; in “Lattice and basis” without being tied to a crystal system, in the design within the crystal system of the group (there the symmetry is preserved). The motifs keep their position in fractional coordinates and their shape; in “Lattice and basis” the symmetry follows from lattice and basis together.'), ids: ['s-ba', 's-gamma', 's-metric'] },
-  { heading: '#m-design-group .menu > h2', help: '{mode}-designGroup', intro: t('Muster entwerfen: Man wählt die Gruppe, setzt Motive und zeichnet Striche; jedes erscheint mit allen Operationen der Gruppe. Gruppe und Zelle bleiben fest, die App bestimmt die Symmetrie nicht. Bei der Wahl einer anderen Gruppe bleiben Motive und Striche; ihre Bilder entstehen unter der neuen Gruppe neu. Höchstens 48 Bilder: Jede Bahn zählt mit der Zähligkeit der allgemeinen Lage; Gruppen, mit denen es mehr würden, sind gesperrt.', 'Design a pattern: you choose the group, place motifs and draw strokes; each appears with all operations of the group. Group and cell stay fixed, the app does not determine the symmetry. When you choose another group, motifs and strokes stay; their images are made anew under the new group. At most 48 images: each orbit counts with the multiplicity of the general position; groups that would give more are locked.'), ids: ['e-picker', 'e-elements', 'e-au', 'e-bonds', 'v-wallpaper', 'zoom-b-in', 'zoom-b-out', 'zoom-b-fit'] },
-  { heading: '#m-group .menu > h2', help: '{mode}-group', intro: t('Nach der Wahl einer Gruppe erscheint links das Symmetriegerüst einer Elementarzelle, rechts ein Ausschnitt des Musters. Das Objekt lässt sich im Symmetriegerüst ziehen. Über dem Gerüst stehen unter „Erklärung“: „Schritt für Schritt“ wendet die Symmetrieoperationen einzeln auf das Objekt an, „Aufbau aus Erzeugenden“ zeigt, welche Elemente zwangsläufig aus wenigen Erzeugenden folgen; „Herkunft der Elemente“ zeigt zu einem Element, aus welchen Operationen es entsteht. Es wirkt immer nur eine; die Leiste auf dem Gerüst schaltet ihre Schritte durch bzw. spielt die Herkunft eines Elements ab.', 'After choosing a group, the symmetry diagram of one unit cell appears on the left and a part of the pattern on the right. The object can be dragged in the diagram. Above the diagram, under “Explanation”: “Step by step” applies the symmetry operations to the object one at a time, “Build from generators” shows which elements necessarily follow from a few generators; “Origin of the elements” shows from which operations an element arises. Only one is active at a time; the bar on the diagram steps through it or plays the origin of an element.'), ids: ['opt-elements', 'opt-object', 'opt-au', 'opt-cells', 'seg-form', 'opt-orbit', 'explain-step', 'explain-buildUp', 'explain-derivation', 'explain-back', 'explain-forward', 'explain-play', 'v-wallpaper', 'zoom-b-in', 'zoom-b-out', 'zoom-b-fit'] },
-  { heading: '#sec-object > summary', help: '{mode}-object', intro: t('Lage des Ausgangsobjekts in Bruchkoordinaten. Über dem Symmetriegerüst: Einrasten (nahe einem Drehpunkt oder einer Spiegellinie springt das Objekt beim Ziehen auf das Element). Zoom zum genauen Setzen mit Mausrad oder zwei Fingern; verschieben mit Leertaste + Ziehen, zwei Fingern oder den Pfeiltasten. Der Zoom ruht, solange „Schritt für Schritt“, der Aufbau oder „Herkunft der Elemente“ aktiv ist.', 'Position of the original object in fractional coordinates. Above the symmetry diagram: snapping (near a rotation point or a mirror line the object jumps onto the element while being dragged). Zoom for placing it precisely with the mouse wheel or two fingers; move with space + drag, two fingers or the arrow keys. Zoom is paused while “Step by step”, the build-up or “Origin of the elements” is active.'), ids: ['obj-x', 'obj-y', 'obj-size', 'tool-snap', 'zoom-a-in', 'zoom-a-out', 'zoom-a-fit'] },
-  { heading: '#sec-lattice > summary', help: '{mode}-lattice', intro: t('Die Gitterparameter dürfen sich innerhalb des Kristallsystems frei ändern; die Symmetrie bleibt dabei erhalten. Was das System festlegt, ist gesperrt (quadratisch und hexagonal b = a, γ = 90° bzw. 120°; rechteckig γ = 90°). Bei besonderen Werten (z. B. b = a) kann die Metrik zufällig höher sein; die Gruppe bleibt die gewählte.', 'The lattice parameters may be changed freely within the crystal system; the symmetry is preserved. What the system fixes is locked (square and hexagonal b = a, γ = 90° or 120°; rectangular γ = 90°). For special values (e.g. b = a) the metric may happen to be higher; the group stays the chosen one.'), ids: ['lat-ba', 'lat-gamma'] },
-  { heading: '#sec-elements > summary', help: '{mode}-elements', intro: t('Wie die Symmetrieelemente dargestellt werden; die Einstellungen gelten in allen Modi.', 'How the symmetry elements are shown; the settings apply in all modes.'), ids: ['v-colors', 'v-pattern-el'] },
-  { heading: '#sec-au > summary', help: '{mode}-au', intro: t('„Asymmetrische Einheit füllen“ zeigt sie kräftig: Ihre Bilder füllen die Zelle ohne Lücken und Überlappungen, was in ihr gezeichnet ist, ergibt also das ganze Muster. In „Gitter und Basis“ ist es die asymmetrische Einheit der bestimmten, im Entwurf die der gewählten Gruppe.', '“Fill the asymmetric unit” shows it boldly: its images fill the cell without gaps or overlaps, so whatever is drawn in it yields the whole pattern. In “Lattice and basis” it is the asymmetric unit of the determined group, in the design that of the chosen one.'), ids: ['opt-fill'] },
 ];
 
 /** Tooltips of the switches of the panels (phone), by `data-fig`; they have no id (crystallography-common#114). */
@@ -108,6 +184,8 @@ export const FIG_TIPS = { a: t('Zelle zeigen: Symmetriegerüst, Struktur bzw. En
 
 /** Label in the ⓘ explanation where the text of the element does not fit. */
 export const LABELS = {
+  's-preset': t('Vorgabe', 'Preset'),
+  's-reset': t('Vorgabe wiederherstellen (↺)', 'Restore the preset (↺)'),
   'zoom-a-in': t('Vergrössern (+)', 'Zoom in (+)'),
   'zoom-a-out': t('Verkleinern (−)', 'Zoom out (−)'),
   'zoom-a-fit': t('Ganze Zeichnung zeigen', 'Show the whole drawing'),
@@ -140,6 +218,7 @@ export const LABELS = {
 
 import { t } from 'crystallography-shared/js/language.ts';
 import type { Walkthrough } from 'crystallography-shared/js/walkthrough.ts';
+import type { Section } from 'crystallography-shared/js/help.ts';
 /**
  * First steps (packages/shared/js/walkthrough.ts with list: false, shared guide §5.3): per mode a few short steps on
  * the operation, without a guess; the last one opens the experiments. Panels by name, not “left/right” (on the phone
