@@ -347,14 +347,12 @@ function makeSlot(heading: string, list: Section[]): Slot {
     },
   };
   const show = (h: HTMLElement, sec: Section) => {
-    const top = slot.box?.scrollTop ?? 0;
     slot.box?.remove();
     const box = slot.box = buildHelpBox(sec);
     slot.open = sec;
     box.setAttribute('aria-live', 'off'); // not read out again with every rendering of a live region around it
     // the explanations of a panel lie inside its head, so that they can hang below it
-    if (sec.overlay) { box.classList.add('overlay'); h.append(box); keepInside(box); } else h.after(box);
-    box.scrollTop = top;
+    if (sec.overlay) { box.classList.add('overlay'); btn.after(box); keepInside(box); } else h.after(box);
   };
   btn.addEventListener('click', (e) => {
     e.preventDefault(); e.stopPropagation(); // click on ⓘ in <summary>: do not count as opening or closing

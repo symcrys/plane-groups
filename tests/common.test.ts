@@ -59,8 +59,8 @@ test('tooltips: every control with an id has one, short (checkTooltips, shared g
 
 test('tooltips: every menu button and every link of the header has one, also without an id', () => {
   const html = read('index.html');
-  // headings of the sections inside a menu or sidebar (with a hint), of the boxes “Basis” and “Lattice” (not clickable,
-  // explained by their ⓘ) and the empty summary of the mode menu are no controls
+  // headings of the sections inside a menu or sidebar (with a hint), of the boxes “Basis” and “Lattice” (the mouse does
+  // not reach them; their ⓘ explains the box) and the empty summary of the mode menu need none
   const summaries = (html.match(/<summary[^>]*>.*?<\/summary>/g) ?? []).filter((s) => !s.includes('sumhint') && s !== '<summary></summary>' && !/>(Basis|Lattice)<\/summary>$/.test(s) || /data-tip/.test(s));
   assert.ok(summaries.length >= 10);
   for (const s of [...summaries, ...(html.match(/<a class="linkcopy"[^>]*>/g) ?? [])]) assert.match(s, /data-tip="[^"]+" data-de-data-tip="[^"]+"/, s);
