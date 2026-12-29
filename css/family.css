@@ -10,13 +10,18 @@
 }
 body { --accent: var(--ctl); }
 a { color: var(--link); }
-/* Headers of the notes, quiz and help page: the app icon left of the name, as in the app, and “?” to the help page. */
-.top .brand { flex-wrap: nowrap; align-items: center; gap: 10px; }
+/* Headers of the notes, quiz and help page: the app icon left of the name, as in the app, and “?” to the help page.
+   The subtitle moves below the name first; the buttons move below both only when the name has no room beside them.
+   Narrow windows: the buttons have a line of their own, and a name too long for its line may wrap. */
+.top .brand { flex: 1 1 0; min-width: min-content; flex-wrap: nowrap; align-items: center; gap: 10px; }
 .brand > img { flex: none; display: block; width: 32px; height: 32px; }
 .brandText { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
-/* the name stays in one line, so that on a phone the buttons move below it */
-.brandText h1 { white-space: nowrap; }
+@media (min-width: 40em) { .brandText h1 { white-space: nowrap; } }
+@media (max-width: 39.99em) { .top .brand { flex-basis: 100%; min-width: 0; } }
+/* sizes with touch as in the app (crystallography-shared/css/app.css, not used by these pages) */
+@media (pointer: coarse) { .top { --target: 40px; } }
 .top .headtools a.helpbtn { display: inline-grid; place-items: center; align-self: center; width: var(--target, 28px); height: var(--target, 28px);
   border: 1.5px solid var(--line); border-radius: 50%; background: var(--card); color: var(--accent); font: 600 0.9rem/1 var(--font-ui); text-decoration: none; }
 .top .headtools a.helpbtn:hover { border-color: var(--accent); }
-@media (max-width: 380px) { .top .headtools { gap: 4px; } .top .headtools .linkcopy { padding-inline: 7px; } }
+@media (max-width: 460px) { .top .headtools { gap: 4px; } .top .headtools .linkcopy { padding-inline: 7px; } }
+@media (max-width: 380px) { .top .headtools .linkcopy { padding-inline: 5px; min-width: 36px; box-sizing: border-box; text-align: center; justify-content: center; } }
