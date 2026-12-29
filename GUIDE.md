@@ -155,7 +155,8 @@ appears with all operations; the app does not determine the symmetry of the patt
   for a unit with only level 3 those (marked “In depth”).
 - **Unit:** the steps are numbered (Read, Try, Test; Try only with experiments). On the phone a switch shows either
   the text or the drawing; a link to a figure or “Show in the drawing” switches to the drawing, an action of an
-  experiment does not, so that its observation stays in view.
+  experiment does not, so that its observation stays in view. From 1000 px width the reading column takes a third,
+  like each of the two drawings, and at least 400 px.
 
 ## Toolbar, drawings and key data (family guide, section 5.1)
 

@@ -468,6 +468,13 @@ try {
   check_(await shown() === 'false,true', 'phone: the switch shows the drawing instead');
   await page.setViewportSize({ width: 1280, height: 900 });
 
+  // unit on a wide screen: the two drawings and the reading column a third each
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('about:blank'); await open_('#m=group&g=p4&u=2');
+  const widths = await page.evaluate(() => ['.p-a', '.p-b', '.e-panel'].map((s) => document.querySelector(s)!.getBoundingClientRect().width));
+  check_(Math.max(...widths) - Math.min(...widths) < 2, `unit: drawings and reading column a third each (${widths.map(Math.round).join(', ')})`);
+  await page.setViewportSize({ width: 1280, height: 900 });
+
   // quiz: the chosen number of questions counts
   await page.goto(`${basis}quiz.html`); await page.waitForTimeout(500);
   await page.locator('#selection input[type="radio"][value="5"] + span').click();

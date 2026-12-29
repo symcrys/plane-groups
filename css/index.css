@@ -511,7 +511,8 @@ body.in-unit .e-panel { display: flex; flex-direction: column; gap: 6px; padding
 .e-links { display: flex; flex-wrap: wrap; gap: 6px; }
 .e-links button { padding: 4px 9px; min-height: var(--target, 30px); }
 @media (min-width: 1000px) {
-  body.in-unit .workspace { grid-template-columns: minmax(0, 1fr) 400px; }
+  /* a third each for the reading column and the two drawings; the gap is that between the drawings; never under 400px */
+  body.in-unit .workspace { gap: 8px; grid-template-columns: minmax(0, 1fr) max(400px, calc((100% - 16px) / 3)); }
   body.in-unit:not(.fullscreen) .links { min-height: 0; }
 }
 @media (min-width: 1000px) and (min-height: 620px) {
