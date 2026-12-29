@@ -559,7 +559,7 @@ try {
   await phone.goto(`${basis}index.html#m=group&g=p4gm`); await phone.waitForSelector('#image-a *', { state: 'attached' });
   check_(!(await visible('#area-learn')) && await visible('#area-notes') && await visible('#area-quiz'), 'phone: notes and quiz in place of “Learn”');
   check_((await phone.locator('#area-notes').getAttribute('href')) === 'notes.de.html', 'phone: the notes of the language');
-  check_(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'phone: the header does not widen the page');
+  check_(await phone.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'phone: the header does not widen the page');
   await phone.setViewportSize({ width: 844, height: 390 });
   await phone.locator('dialog.upright').waitFor();
   check_(!(await phone.locator('#area-notes').click({ trial: true, timeout: 500 }).then(() => true, () => false)), 'phone held sideways: a notice covers the page');
@@ -614,7 +614,8 @@ try {
   await phone.goto('about:blank');
   await phone.goto(`${basis}index.html#m=structure&p=triangle1`); await phone.waitForSelector('#image-a *', { state: 'attached' });
   await phone.setViewportSize({ width: 840, height: 1000 }); await phone.waitForTimeout(400);
-  check_(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && await visible('#s-preset'), 'phone unfolded: the line of controls wraps');
+  check_(await phone.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth) && await visible('#s-preset'), 'phone unfolded: the line of controls wraps');
+  check_(!(await visible('#m-share > summary')) && !(await visible('.p-a [data-large]')), 'phone unfolded: still no “Share” and no single drawing');
   await phone.setViewportSize({ width: 390, height: 664 });
   // a tablet held upright and a narrow window with a mouse are no phones
   const uctx = await browser.newContext({ viewport: { width: 744, height: 1133 }, screen: { width: 744, height: 1133 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });

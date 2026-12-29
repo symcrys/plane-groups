@@ -38,7 +38,7 @@ html[data-phone] #area-learn { display: none; }
 /* A phone shows drawings; it does not build or design them (GUIDE.md, “Phone”). Switches and options are one menu
    “View” (phone-view.ts). */
 html:not([data-phone]) .only-phone, html[data-phone] .not-phone { display: none; }
-html[data-phone] :is(#m-elements, #m-object, #m-au, #m-lattice, #fullscreen-on, #ctl-design, .toolbar, .construction) { display: none !important; }
+html[data-phone] :is(#m-elements, #m-object, #m-au, #m-lattice, #fullscreen-on, #ctl-design, #m-share, .large, .toolbar, .construction) { display: none !important; }
 html[data-phone] body:not(.mode-design) #tab-design { display: none; }
 /* wraps also above 720 px: a foldable opened after loading stays a phone */
 html[data-phone] .bars > .line.modes { flex-wrap: wrap; row-gap: 6px; column-gap: 4px; }

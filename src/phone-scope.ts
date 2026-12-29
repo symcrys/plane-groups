@@ -82,10 +82,14 @@ export function phoneHelp(help: HelpData): HelpData {
       : m.id === 'design' ? { ...m, purpose: t('Am Handy nur zum Ansehen: Entwürfe aus dem Skript und dem Quiz. Entworfen wird auf Tablet oder Computer.', 'On a phone to look at only: designs from the notes and the quiz. Patterns are designed on a tablet or computer.') } : m)),
     guides: help.guides?.filter((g) => g.id !== 'determine' && g.id !== 'draw'),
     experiments: [],
-    without: [...(help.without ?? []), 'firstSteps'],
+    // “devices” too: the shared text on narrow windows puts the mode into the header
+    without: [...(help.without ?? []), 'firstSteps', 'devices'],
     firstStepsList: phoneSteps(help.firstStepsList),
     // in place of the shared text on the first steps, which also explains the experiments
     concepts: [...(help.concepts ?? []).filter((c) => c.id !== 'orbit').map((c) => ({ ...c, ...concept[c.id] })), {
+      id: 'devices-phone', title: t('Touch und Handy', 'Touch and phone'),
+      text: t('<p>Mit Touch steht die Erklärung zu einem Bedienelement im ⓘ seines Bereichs. „Zurücksetzen“, Sprache, Hell oder Dunkel und die Hilfe liegen im Menü „☰“. Es ist eine Zeichnung zu sehen; der Umschalter darüber wechselt zur anderen.</p>', '<p>With touch, the explanation of a control is in the ⓘ of its area. “Reset”, language, light or dark and help are in the “☰” menu. One drawing is shown; the switch above it changes to the other.</p>') + (help.addenda?.devices ?? ''),
+    }, {
       id: 'firstSteps-phone', title: t('Erste Schritte', 'First steps'),
       text: t('<p>„Ebenengruppen“ und „Gitter und Basis“ haben ein paar erste Schritte: im Menü „☰“ unter „Erste Schritte“, bis du die Karte schliesst. Nach „Zurücksetzen“ sind sie wieder da.</p>', '<p>“Plane groups” and “Lattice and basis” have a few first steps: in the “☰” menu under “First steps”, until you close the card. After “Reset” they are there again.</p>'),
     }],
