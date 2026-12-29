@@ -358,10 +358,12 @@ export function levelProgress(cands: readonly Candidate[], progress: Progress, l
   return { total: list.length, correct: list.filter((k) => progress.questions[k.key]?.lastOne).length };
 }
 
-/** The first level with a question not yet answered correctly (in the given chapters, empty: all); else level 1. */
+/** The first level with a question not yet answered correctly (in the given chapters, empty: all); if there is
+ *  none, the first level that has a question there. */
 export function openLevel(cands: readonly Candidate[], progress: Progress, chapter: readonly number[] = []): Level {
   const list = chapter.length ? cands.filter((k) => chapter.includes(k.chapter)) : cands;
-  return ([1, 2, 3] as const).find((s) => { const p = levelProgress(list, progress, s); return p.correct < p.total; }) ?? 1;
+  const levels = ([1, 2, 3] as const).map((level) => ({ level, ...levelProgress(list, progress, level) }));
+  return (levels.find((p) => p.correct < p.total) ?? levels.find((p) => p.total))?.level ?? 1;
 }
 
 /**

@@ -150,6 +150,9 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
       showInDrawing(href.slice('index.html'.length));
     } else if (href.startsWith('quiz.html')) {
       e.preventDefault();
+      // “level 2” in the notes opens that level of the unit
+      const level = Number(new URLSearchParams(href.slice(href.indexOf('?'))).get('level'));
+      if (level === 1 || level === 2 || level === 3) levelOf.set(z.unit, level);
       tabList = 'check'; right_();
     } else if (href.startsWith('#')) {
       const anchor = href.slice(1);
@@ -270,13 +273,16 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   /** Level shown per unit; chosen anew (startLevel) when the unit is opened. */
   const levelOf: Map<number, import('crystallography-shared/js/quiz-core.ts').Level> = new Map();
 
+  /** Tooltip of a switch: here level 3 asks the in-depth questions alone, without the “also” of a quiz. */
+  const levelText = (s: 1 | 2 | 3) => (s === 3 ? t('Die Vertiefungen des Skripts.', 'The in-depth parts of the notes.') : LEVELS[s].text);
+
   /** The switches of the levels with their progress, above the question. */
   function levelSwitches(n: number, levels: ReturnType<typeof levelsOfUnit>) {
     const group = document.createElement('div');
     group.className = 'e-lv';
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', t('Niveau', 'Level'));
-    group.innerHTML = levels.map((l) => `<button type="button" data-l="${l.level}" aria-pressed="${levelOf.get(n) === l.level}" data-tip="${LEVELS[l.level].text}">${LEVELS[l.level].name} <span></span></button>`).join('');
+    group.setAttribute('aria-label', t('Stufe', 'Level'));
+    group.innerHTML = levels.map((l) => `<button type="button" data-l="${l.level}" aria-pressed="${levelOf.get(n) === l.level}" data-tip="${levelText(l.level)}">${LEVELS[l.level].name} <span></span></button>`).join('');
     countLevels(group, levels);
     group.addEventListener('click', async (e) => {
       const b = (e.target as Element).closest('button[data-l]');

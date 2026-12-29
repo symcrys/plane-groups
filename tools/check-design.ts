@@ -478,6 +478,18 @@ try {
   check_(free < 2, `unit: full screen leaves no empty column (${Math.round(free)} px free)`);
   await page.setViewportSize({ width: 1280, height: 900 });
 
+  // the levels of a unit: the first one preselected, keyboard, and the “level” links of the notes
+  await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await open_('#m=group&g=p4&u=2');
+  await page.locator('#e-tabList [data-r="check"]').click(); await page.locator('.e-lv').waitFor();
+  const levelChosen = () => page.locator('.e-lv button[aria-pressed="true"]').getAttribute('data-l');
+  check_(await levelChosen() === '1', 'levels: a unit starts with the first level not yet complete');
+  await page.locator('.e-lv button[data-l="2"]').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  check_(await levelChosen() === '2' && await page.evaluate(() => (document.activeElement as HTMLElement)?.dataset.l) === '2', 'levels: chosen by keyboard, the focus stays on the switch');
+  await page.locator('#e-tabList [data-r="read"]').click();
+  const levelLink = page.frameLocator('.e-notes iframe').locator('a[href^="quiz.html"][href*="level=3"]').first();
+  await levelLink.waitFor({ state: 'attached' }); await levelLink.evaluate((a: HTMLElement) => a.click()); await page.waitForTimeout(500);
+  check_(await levelChosen() === '3', 'levels: “level 3” in the notes opens that level');
+
   // quiz: the chosen number of questions counts
   await page.goto(`${basis}quiz.html`); await page.waitForTimeout(500);
   await page.locator('#selection input[type="radio"][value="5"] + span').click();

@@ -210,4 +210,5 @@ test('quiz: progress per level and the first level not yet complete', () => {
   assert.equal(openLevel(cands, p, [1]), 3); // chapter 1 is complete up to level 2
   for (const key of ['c', 'd']) p = record(p, key, true);
   assert.equal(openLevel(cands, p), 1); // everything complete
+  assert.equal(openLevel([k('d', 3, 9), ...cands], p, [9]), 3); // a complete chapter keeps a level it has
 });
