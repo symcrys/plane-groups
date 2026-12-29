@@ -610,6 +610,21 @@ try {
     const tops = await phone.locator('#m-mode > summary, #m-group > summary, #m-view > summary').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     check_(new Set(tops).size === 1, `phone ${width}: mode, group and “View” in one line`);
   }
+  // an explanation: the drawing stays at the top, its text can be read under it
+  await phone.goto('about:blank');
+  await phone.goto(`${basis}index.html#m=group&g=p4gm&step=2`); await phone.waitForSelector('#stepBox', { state: 'attached' });
+  await phone.evaluate(() => scrollBy(0, document.getElementById('stepBox')!.getBoundingClientRect().top - innerHeight * 0.6));
+  await phone.waitForTimeout(300);
+  const pinned = await phone.evaluate(() => {
+    const drawing = document.querySelector('.figs > .p-a')!.getBoundingClientRect();
+    const text = document.getElementById('stepBox')!.getBoundingClientRect();
+    return { top: Math.round(drawing.top), free: text.top >= drawing.bottom, room: innerHeight - drawing.bottom };
+  });
+  check_(pinned.top === 0 && pinned.free && pinned.room >= 300, `phone: an explanation is read under the drawing (top ${pinned.top}, room ${Math.round(pinned.room)})`);
+  await phone.evaluate(() => scrollTo(0, 0));
+  await phone.locator('#m-view > summary').click(); await phone.waitForTimeout(400);
+  check_(await phone.evaluate(() => Math.abs(document.querySelector('.figs > .p-a')!.getBoundingClientRect().top) < 2), 'phone: “View” brings the drawing into sight during an explanation');
+  await phone.locator('[data-close="m-view"]').click();
   // a foldable opened after loading stays a phone: nothing leaves the page
   await phone.goto('about:blank');
   await phone.goto(`${basis}index.html#m=structure&p=triangle1`); await phone.waitForSelector('#image-a *', { state: 'attached' });
