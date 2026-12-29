@@ -39,7 +39,7 @@ export type HelpEntry = { id?: string, showIt?: string, name: string, text: stri
  * open: clicks that lead to the view, before the elements are looked for.
  */
 export type HelpArea = { id: string, mode?: string, title: string, text?: string, viewport?: string, urlState?: string,
-  page?: string, open?: ImageAction[], entryList: HelpEntry[] };
+  page?: string, open?: Extract<ImageAction, { click: string }>[], entryList: HelpEntry[] };
 /**
  * Further part of the page after the modes, for something that is no mode (e.g. a learning area); anchor `id`, its
  * areas like those of a mode (`<id>-<area>`). purpose: HTML without block elements; urlState: address that the images
@@ -71,7 +71,7 @@ export type HelpData = { modes: HelpMode[], firstStepsList: Walkthrough[], exper
  * open as in `HelpArea`.
  */
 export type HelpImage = { file: string, urlState: string, previous?: ImageAction[], showIt: string[], numbers: boolean, viewport?: string,
-  source: string, page?: string, open?: ImageAction[] };
+  source: string, page?: string, open?: HelpArea['open'] };
 
 /** Name of the parameter with which the help page starts an experiment in the app (`index.html?experiment=<id>#…`). */
 export const EXPERIMENT_PARAM = 'experiment';
@@ -449,6 +449,7 @@ export function checkHelp(d: HelpData, { html, files, links_ = [], pages = {} }:
     if (a.mode !== undefined && !modes.has(a.mode)) error.push(`${a.id}: unknown mode ${a.mode}`);
   }
   for (const m of d.modes) if (!m.hash.startsWith('#')) error.push(`Mode ${m.id}: address has to start with #`);
+  for (const p of d.parts ?? []) if (!p.urlState.startsWith('#')) error.push(`Part ${p.id}: address has to start with #`);
   for (const f of d.questions ?? []) if (f.app !== undefined && !f.app.startsWith('#')) error.push(`Question ${f.id}: address has to start with #`);
   const idsOf = (page: string) => new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((x) => x[1]));
   const ids = idsOf(html);
@@ -464,7 +465,7 @@ export function checkHelp(d: HelpData, { html, files, links_ = [], pages = {} }:
     const known = b.page === undefined ? ids : b.page in pages ? idsOf(pages[b.page]) : null;
     b.showIt.forEach((z) => element(z, b.source, !b.numbers, known));
     if (b.viewport) element(b.viewport, b.source, false, known);
-    for (const h of b.open ?? []) element('click' in h ? h.click : h.drag, `${b.source}, open`, false, known);
+    for (const h of b.open ?? []) element(h.click, `${b.source}, open`, false, known);
     if (!files.includes(b.file)) error.push(`${b.source}: image ${b.file} is missing (node packages/shared/tools/help-images.ts)`);
     for (const h of b.previous ?? []) {
       if ('click' in h) { element(h.click, `${b.source}, vorher`, true); continue; }

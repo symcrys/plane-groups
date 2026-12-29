@@ -77,10 +77,7 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
         await page.goto(urlState.href, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
         // clicks that lead to the view (e.g. a step of a unit); what they load (notes, questions) has to be there
-        for (const h of b.open ?? []) {
-          if (!('click' in h)) throw new Error('open: only clicks');
-          await page.click(h.click, { timeout: 10000 });
-        }
+        for (const h of b.open ?? []) await page.click(h.click, { timeout: 10000 });
         if (b.open) {
           await page.waitForLoadState('networkidle');
           await page.mouse.move(0, 0);

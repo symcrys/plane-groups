@@ -342,14 +342,14 @@ export const PARTS: HelpPart[] = [
       },
       {
         id: 'unit', title: t('Eine Einheit: Zeile oben und Zeichnung', 'A unit: top line and drawing'), viewport: '.bars',
-        text: t('<p>Beim Öffnen zeigt die Zeichnung die erste Abbildung der Einheit und lässt sich bedienen wie in „Erkunden“. Darunter stehen Kenndaten, Operationen und Lagen bzw. Kenndaten und „Basis und Gitter“ als Reiter. Daneben (in einem Fenster unter 1000 px Breite darunter) stehen die Schritte der Einheit.</p>', '<p>When a unit opens, the drawing shows the first figure of the unit and works as in “Explore”. Below it, key data, operations and positions, or key data and “Basis and lattice”, are tabs. Next to it (below it in a window narrower than 1000 px) are the steps of the unit.</p>'),
+        text: t('<p>Beim Öffnen zeigt die Zeichnung die erste Abbildung der Einheit, sofern sie eine zur App hat, und lässt sich bedienen wie in „Erkunden“. Darunter stehen Kenndaten, Operationen und Lagen bzw. Kenndaten und „Basis und Gitter“ als Reiter. Daneben (in einem Fenster unter 1000 px Breite darunter) stehen die Schritte der Einheit.</p>', '<p>When a unit opens, the drawing shows the first figure of the unit, if it has one for the app, and works as in “Explore”. Below it, key data, operations and positions, or key data and “Basis and lattice”, are tabs. Next to it (below it in a window narrower than 1000 px) are the steps of the unit.</p>'),
         entryList: [
           { showIt: '#e-overview', name: t('‹ Übersicht', '‹ Overview'), text: t('Zurück zur Übersicht.', 'Back to the overview page.') },
           { showIt: '.e-pick', name: t('Einheit', 'Unit'), text: t('‹ und › gehen zur vorigen bzw. nächsten Einheit, ▾ öffnet die Liste nach Kapiteln.', '‹ and › go to the previous or next unit, ▾ opens the list by chapter.') },
           { showIt: '#m-group > summary', name: t('Gruppe', 'Group'), text: t('Die gezeigte Ebenengruppe wechseln, etwa zum Vergleich. Zeigt die Einheit eine Struktur oder einen Entwurf, steht hier die Vorgabe bzw. die Gruppe des Entwurfs.', 'Change the plane group shown, for example to compare. If the unit shows a structure or a design, the preset or the group of the design is here.') },
-          { showIt: '#content .chips', name: t('Elemente, Objekt', 'Elements, Object'), text: t('Symmetrieelemente und Objekt ein- und ausblenden. Alle weiteren Schalter und Optionen stehen in „Erkunden“.', 'Show and hide symmetry elements and object. All other switches and options are in “Explore”.') },
+          { showIt: '#content .chips', name: t('Elemente, Objekt', 'Elements, Object'), text: t('Symmetrieelemente und Objekt ein- und ausblenden. Die übrigen Schalter und Optionen dieser Zeile stehen in „Erkunden“; die Knöpfe an den Zeichnungen bleiben.', 'Show and hide symmetry elements and object. The other switches and options of this line are in “Explore”; the buttons at the drawings stay.') },
           { showIt: '#e-explore', name: t('Erkunden ↗', 'Explore ↗'), text: t('Dieselbe Zeichnung in „Erkunden“, mit allen Schaltern, „Teilen“ und „Vollbild“.', 'The same drawing in “Explore”, with all switches, “Share” and “Full screen”.') },
-          { name: t('Schmales Fenster', 'Narrow window'), text: t('Unter 720 px Breite sieht man entweder den Lernteil oder die Zeichnung; „Lernen“ und „Zeichnung“ schalten um.', 'Below 720 px width you see either the learning part or the drawing; “Text” and “Drawing” switch.') },
+          { name: t('Schmales Fenster', 'Narrow window'), text: t('Unter 720 px Breite sieht man entweder den Lernteil oder die Zeichnung; „Lernen“ und „Zeichnung“ schalten um. „Erkunden ↗“ fehlt dort; nach „Erkunden“ führt der Bereich in der Kopfzeile.', 'Below 720 px width you see either the learning part or the drawing; “Text” and “Drawing” switch. “Explore ↗” is not there; the area in the header leads to “Explore”.') },
         ],
       },
       {
@@ -380,7 +380,7 @@ export const PARTS: HelpPart[] = [
         entryList: [
           { showIt: '#e-content .e-lv', name: t('Stufe', 'Level'), text: t('Grundlagen, Anwendung oder Vertiefung, soweit die Einheit Fragen dazu hat; daran, wie viele davon zuletzt richtig waren, ✓ wenn alle. Vorgewählt ist die erste Stufe, die noch nicht vollständig ist.', 'Basics, application or in depth, as far as the unit has questions of them; with each, how many of them were last right, ✓ when all. The first level not yet complete is preselected.') },
           { showIt: '#e-content .e-answers', name: t('Antworten', 'Answers'), text: t('Antippen antwortet sofort. Sind mehrere Antworten möglich, erst wählen, dann „Prüfen“.', 'Tapping answers at once. If several answers are possible, choose them first, then “Check”.') },
-          { name: t('Rückmeldung', 'Feedback'), text: t('Ob richtig, mit Erklärung und Quelle; „Im Skript nachlesen“ springt zum Abschnitt, „In der Zeichnung zeigen“ (wo es das gibt) stellt die Zeichnung ein. Weiter mit „Nächste Frage“.', 'Whether it was right, with explanation and source; “Read it up in the notes” jumps to the section, “Show in the drawing” (where there is one) sets the drawing. Go on with “Next question”.') },
+          { name: t('Rückmeldung', 'Feedback'), text: t('Ob richtig, mit Erklärung und Quelle; Wo angeboten, springt „Im Skript nachlesen“ zum Abschnitt und „In der Zeichnung zeigen“ stellt die Zeichnung ein. Weiter mit „Nächste Frage“.', 'Whether it was right, with explanation and source; Where offered, “Read it up in the notes” jumps to the section and “Show in the drawing” sets the drawing. Go on with “Next question”.') },
         ],
       },
       {
@@ -418,7 +418,7 @@ export const QUESTIONS: HelpQuestion[] = [
   },
   {
     id: 'unit-switches', question: t('Wo sind in einer Einheit die übrigen Schalter?', 'Where are the other switches in a unit?'),
-    answer: t('<p>Eine Einheit hat nur „Elemente“ und „Objekt“ und die Wahl der Gruppe. „Erkunden ↗“ zeigt dieselbe Zeichnung mit allen Schaltern und Optionen.</p>', '<p>A unit only has “Elements”, “Object” and the choice of the group. “Explore ↗” shows the same drawing with all switches and options.</p>'),
+    answer: t('<p>In der Zeile über den Zeichnungen hat eine Einheit nur die Wahl der Gruppe bzw. Vorgabe, „Elemente“ und je nach Zeichnung „Objekt“. „Erkunden ↗“ zeigt dieselbe Zeichnung mit allen Schaltern und Optionen; in einem Fenster unter 720 px führt stattdessen „Erkunden“ in der Kopfzeile dorthin.</p>', '<p>In the line above the drawings a unit only has the choice of the group or preset, “Elements” and, depending on the drawing, “Object”. “Explore ↗” shows the same drawing with all switches and options; in a window below 720 px, “Explore” in the header leads there instead.</p>'),
     app: UNIT,
   },
   {
