@@ -3,6 +3,8 @@
 // Fonts for the image export: the build inserts the address of the built file
 import { initLanguage, searchWithoutLanguage, t } from 'crystallography-shared/js/language.ts';
 import { initTheme, onThemeChange } from 'crystallography-shared/js/theme.ts';
+import { initPhone } from 'crystallography-shared/js/phone.ts';
+import { phoneRedirect } from './phone-scope.ts';
 import sans400 from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import sans600 from 'crystallography-shared/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
@@ -38,6 +40,10 @@ import type { ElementSpec } from './derivation-text.ts';
 
 initLanguage(); // before everything that reads or sets texts of the page
 initTheme();
+// A phone has neither units nor experiments (GUIDE.md, “Phone”): their links lead to the reading text
+const phone = initPhone();
+const away = phone ? phoneRedirect(location.hash, location.search) : null;
+if (away) location.replace(away);
 
 // Elements of the page (index.html) through the checked helpers from packages/shared/js/page.ts ($, input_, button,
 // element, elements, graphic)
@@ -53,6 +59,7 @@ try { stored = JSON.parse(localStorage.getItem(STORAGE) || 'null'); } catch { /*
 // Storage and link through the same checks (state.ts, shared guide §5.2)
 const z = fromStorage(stored);
 if (location.hash.length > 1) applyHash(z, location.hash); // the link takes precedence
+if (phone) { z.unit = 0; z.learn = false; }
 
 let lastHash = '';
 let hashActive = location.hash.length > 1;
@@ -943,7 +950,9 @@ function init() {
       focusOn([document.querySelector('#learn-home .lh-go'), $('area-learn')]);
     },
   };
-  const firstSteps = walkthroughCard($('walkthrough'), FIRST_STEPS, { applyTo, urlState, acts, notesUrl, list: false, onCompletion: () => closeIntro() });
+  // on a phone without the step that leads to “Learn”
+  const steps = phone ? FIRST_STEPS.map((a) => ({ ...a, steps: a.steps.filter((s) => s.action?.act !== 'learn') })) : FIRST_STEPS;
+  const firstSteps = walkthroughCard($('walkthrough'), steps, { applyTo, urlState, acts, notesUrl, list: false, onCompletion: () => closeIntro() });
   firstSteps.mode(z.mode);
   syncIntro = () => {
     const now = inExplore() ? z.mode : '';
@@ -967,13 +976,15 @@ function init() {
   unit = setUpUnit({ z, applyTo, urlState, acts, update: () => update() });
   learn = setUpLearn({ z, openUnit: (n) => unit?.open(n), update: () => update() });
   // From the help page: “Try in the app” starts an experiment (index.html?experiment=<id>#…) in its unit
-  experimentFromUrl({ startIt: (id) => unit?.openExperiment(id) }, EXPERIMENTS, {
+  if (!phone) experimentFromUrl({ startIt: (id) => unit?.openExperiment(id) }, EXPERIMENTS, {
     selectMode: (m) => { if (m === 'group' || m === 'structure' || m === 'design') { z.mode = m; update(); } },
   });
   initHelp({ tips: TIPS, sections: SECTIONS, labels: LABELS, helpMode: () => z.mode });
   for (const b of elements('.figswitch button')) { const t = FIG_TIPS[(b.dataset.fig as 'a' | 'b')]; if (t) setTip(b, t); }
   // draw at once, not only in the next frame: the print snapshot does not wait for it
   onThemeChange(() => { update(); draw(); });
+  // the phone’s way to the notes and the quiz (index.html); German has its own file of the notes
+  ($('area-notes') as HTMLAnchorElement).href = t('notes.de.html', 'notes.html');
   $('app-version').innerHTML = `<a href="${REPO}">Version ${VERSION}</a>`;
   update();
 }

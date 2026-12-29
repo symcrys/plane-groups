@@ -371,5 +371,6 @@ export const QUESTIONS: HelpQuestion[] = [
 
 /** Additions to the shared texts (by id in help-shared.ts). */
 export const ADDENDA = {
+  devices: t('<p>Auf dem Handy bietet diese App weniger an: Sie wird nur hochkant gehalten, hat keine Einheiten und keine Experimente, und oben stehen an Stelle von „Lernen“ das Skript und das Quiz. Alles andere gibt es auf Tablet und Computer.</p>', '<p>On a phone this app offers less: it is held upright only, has no units and no experiments, and the header leads to the notes and the quiz in place of “Learn”. Everything else is there on a tablet or computer.</p>'),
   keyboard: t('<p>Tafel A nimmt den Fokus an: Dann verschieben die Pfeiltasten bei Zoom den Ausschnitt, + und − zoomen, 0 zeigt wieder die ganze Zeichnung. Das Objekt in „Ebenengruppen“ stellen statt des Ziehens die Regler x und y im Abschnitt „Objekt“ ein.</p>', '<p>Panel A takes the focus: then, when zoomed, the arrow keys move the view, + and − zoom, 0 shows the whole drawing again. The object in “Plane groups” can be set with the sliders x and y in the section “Object” instead of dragging.</p>'),
 };

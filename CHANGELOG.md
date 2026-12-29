@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Added
 
+- **Phone:** the app is held upright (sideways a notice asks to turn the phone). In place of “Learn” the header leads
+  to the notes and the quiz; units and experiments are left to tablet and computer, and links to them open the text
+  in the notes. The quiz shows no progress there.
+
 - **Levels in sight:** “Test” in a unit has a switch for basics, application and in depth with the progress of each;
   the quiz page shows the progress per level. Both start with the first level not yet complete.
 - **Two areas, “Explore” and “Learn”,** chosen in the header. “Learn” opens a start page with the 18 units by chapter,

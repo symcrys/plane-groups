@@ -2,6 +2,7 @@
 // overbars as in the notes (packages/shared/js/notes-core.ts).
 
 import { initLanguage } from 'crystallography-shared/js/language.ts';
+import { initPhone } from 'crystallography-shared/js/phone.ts';
 import { initTheme } from 'crystallography-shared/js/theme.ts';
 import { helpPage } from 'crystallography-shared/js/help-page.ts';
 import { toc } from 'crystallography-shared/js/notes-core.ts';
@@ -11,6 +12,7 @@ import { VERSION } from './version.ts';
 
 initLanguage();
 initTheme();
+initPhone();
 insertVersion(VERSION);
 helpPage($('help'), HELP, $('help-content'));
 toc();

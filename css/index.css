@@ -31,6 +31,10 @@ h1, h2, h3 { text-wrap: balance; }
 .areas { display: inline-flex; flex: none; border: 1.5px solid var(--ctl); border-radius: 999px; padding: 2px; margin-left: 2px; }
 .areas button { border: 0; background: none; color: var(--ink); border-radius: 999px; min-height: var(--target, 30px); padding: 3px 14px; font: 600 13px var(--font-ui); cursor: pointer; }
 .areas button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); }
+/* A phone (the device, phone.ts) has the notes and the quiz in place of “Learn” */
+.areas a { display: none; align-items: center; border-radius: 999px; min-height: var(--target, 30px); padding: 3px 9px; font: 600 13px var(--font-ui); color: var(--ink); text-decoration: none; }
+html[data-phone] .areas a { display: inline-flex; }
+html[data-phone] #area-learn { display: none; }
 /* narrow lines: the name stays for screen readers only */
 @media (max-width: 1099px) {
   .appName h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

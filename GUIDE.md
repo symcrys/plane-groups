@@ -162,6 +162,20 @@ appears with all operations; the app does not determine the symmetry of the patt
   experiment does not, so that its observation stays in view. From 1000 px width the reading column takes a third,
   like each of the two drawings, and at least 400 px.
 
+## Phone
+
+A phone has less room, so it gets less, not a squeezed copy.
+
+- **What a phone is:** the device, not the width of the window: touch is the primary pointer and the shorter side of
+  the screen is below 600 px (`packages/shared/js/phone.ts`; pages carry `<html data-phone>`). A tablet held upright
+  and a narrow window on a laptop keep everything. Layout by width stays with media queries.
+- **Upright only,** on every page: held sideways, a notice covers the page. Browsers on the iPhone cannot lock the
+  orientation; the notice is used on all phones, and the web manifest sets none, as it would bind tablets too.
+- **No units, no experiments:** “Learn” gives way to the notes and the quiz in the header; the first steps lose the
+  step to “Learn”; the help page hides its experiments. A link to a unit or an experiment leads to the unit’s first
+  section of the notes (`src/phone-scope.ts`).
+- **Quiz:** questions and results; no card of progress and no counts on the levels (answers are still stored).
+
 ## Toolbar, drawings and key data (family guide, section 5.1)
 
 - **Heights:** from 720 px width the legend below the drawings has room for two lines and the cards below them have a

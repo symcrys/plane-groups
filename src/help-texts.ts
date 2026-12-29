@@ -43,6 +43,8 @@ export const TIPS = {
   'e-forward': t('Nächste Einheit.', 'Next unit.'),
   'area-explore': t('Die Zeichnungen mit allen Modi und Werkzeugen.', 'The drawings with all modes and tools.'),
   'area-learn': t('Die Einheiten mit Skript, Experimenten und Fragen; das ganze Skript und das Quiz.', 'The units with notes, experiments and questions; the whole notes and the quiz.'),
+  'area-notes': t('Das ganze Skript zum Lesen.', 'The whole notes to read.'),
+  'area-quiz': t('Fragen aus mehreren Kapiteln.', 'Questions across chapters.'),
   'e-overview': t('Zurück zur Übersicht der Einheiten.', 'Back to the overview of the units.'),
   'e-explore': t('Die Einheit verlassen; dieselbe Zeichnung im Bereich „Erkunden“.', 'Leave the unit; the same drawing in “Explore”.'),
   'menu-button': t('Hell oder Dunkel, Sprache und Hilfe; auf dem Handy auch Zurücksetzen.', 'Light or dark, language and help; on the phone also Reset.'),

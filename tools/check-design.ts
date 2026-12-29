@@ -549,6 +549,44 @@ try {
     check_(missing.length === 0, `${m}: every control has a tooltip${missing.length ? ` (missing: ${missing.join(', ')})` : ''}`);
   }
 
+  // ---------------------------------------------------------------- a phone (GUIDE.md, “Phone”)
+  const pctx = await browser.newContext({ viewport: { width: 390, height: 664 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  await pctx.addInitScript(() => { (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = 'de'; });
+  const phone = await pctx.newPage();
+  phone.on('pageerror', (e) => console_.push(String(e)));
+  phone.on('console', (m) => { if (m.type() === 'error') console_.push(m.text()); });
+  const visible = (sel: string) => phone.locator(sel).first().isVisible();
+  await phone.goto(`${basis}index.html#m=group&g=p4gm`); await phone.waitForSelector('#image-a *', { state: 'attached' });
+  check_(!(await visible('#area-learn')) && await visible('#area-notes') && await visible('#area-quiz'), 'phone: notes and quiz in place of “Learn”');
+  check_((await phone.locator('#area-notes').getAttribute('href')) === 'notes.de.html', 'phone: the notes of the language');
+  check_(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'phone: the header does not widen the page');
+  await phone.setViewportSize({ width: 844, height: 390 });
+  await phone.locator('dialog.upright').waitFor();
+  check_(!(await phone.locator('#area-notes').click({ trial: true, timeout: 500 }).then(() => true, () => false)), 'phone held sideways: a notice covers the page');
+  await phone.keyboard.press('Escape'); await phone.keyboard.press('Escape'); await phone.waitForTimeout(300);
+  check_(await visible('dialog.upright'), 'phone held sideways: Escape keeps the notice');
+  await phone.setViewportSize({ width: 390, height: 664 });
+  await phone.locator('dialog.upright').waitFor({ state: 'detached' });
+  check_(true, 'phone upright again: the notice is gone');
+  await phone.goto('about:blank');
+  await phone.goto(`${basis}index.html#m=group&u=9`); await phone.waitForURL(/notes\.de\.html#seventeen$/);
+  check_(await visible('#seventeen'), 'phone: the link of a unit leads to its text');
+  await phone.goto(`${basis}index.html?experiment=pos#m=group`); await phone.waitForURL(/notes\.de\.html#/);
+  check_(true, 'phone: the link of an experiment leads to the text');
+  await phone.goto(`${basis}quiz.html`); await phone.locator('#go').waitFor();
+  check_(await visible('#levels') && !(await visible('#tally-card')), 'phone: the quiz asks without the card of progress');
+  await phone.goto(`${basis}help.html`); await phone.locator('.help-experiments').first().waitFor({ state: 'attached' });
+  check_(!(await visible('.help-experiments')), 'phone: no experiments on the help page');
+  // a tablet held upright and a narrow window with a mouse are no phones
+  const uctx = await browser.newContext({ viewport: { width: 744, height: 1133 }, screen: { width: 744, height: 1133 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  for (const [c, name] of [[uctx, 'tablet upright'], [ctx, 'narrow window with a mouse']] as const) {
+    const q = await c.newPage();
+    if (c === ctx) await q.setViewportSize({ width: 390, height: 844 });
+    await q.goto(`${basis}index.html#m=group&u=9`); await q.waitForSelector('#image-a *', { state: 'attached' });
+    check_(q.url().includes('u=9') && await q.locator('#area-learn').isVisible() && await q.locator('#area-notes').isHidden() && await q.locator('dialog.upright').count() === 0, `${name}: the whole app, no phone`);
+    await q.close();
+  }
+
   check_(console_.length === 0, `no errors in the console${console_.length ? `: ${console_.join(' | ')}` : ''}`);
 } finally {
   await browser.close();

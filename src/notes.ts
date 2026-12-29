@@ -5,6 +5,7 @@
 // packages/shared/js/notes-core.ts.
 
 import { initLanguage, t } from 'crystallography-shared/js/language.ts';
+import { initPhone } from 'crystallography-shared/js/phone.ts';
 import { initTheme, onThemeChange } from 'crystallography-shared/js/theme.ts';
 import { appLink, toc, overbars, sections } from 'crystallography-shared/js/notes-core.ts';
 import { insertVersion, offline, elements } from 'crystallography-shared/js/page.ts';
@@ -367,6 +368,7 @@ function trim(svg: SVGSVGElement) {
 
 initLanguage();
 initTheme();
+initPhone();
 insertVersion(VERSION);
 figures();
 sections();

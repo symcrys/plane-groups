@@ -2,6 +2,7 @@
 // packages/shared/js/quiz-page.ts (shared with the other apps of the family).
 
 import { initLanguage, t } from 'crystallography-shared/js/language.ts';
+import { initPhone } from 'crystallography-shared/js/phone.ts';
 import { initTheme } from 'crystallography-shared/js/theme.ts';
 import { initQuiz } from 'crystallography-shared/js/quiz-page.ts';
 import { insertVersion, offline } from 'crystallography-shared/js/page.ts';
@@ -26,6 +27,7 @@ function image(spec: string, alt: string | undefined, opt: import('crystallograp
 
 initLanguage();
 initTheme();
+initPhone();
 insertVersion(VERSION);
 initQuiz({ bank: BANK, generatorList: GENERATORS, chapter: CHAPTERS, storage: STORAGE, image: image });
 offline();
