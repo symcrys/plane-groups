@@ -157,7 +157,7 @@ body.explain-alone.large-a .cards { display: none; }
 .panel-head { min-height: 0; padding: 4px 6px 4px 10px; gap: 6px; flex-wrap: nowrap; background: transparent; border-bottom: 1px solid var(--line); }
 .panel-head .t { font-size: 13px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .panel-head .t small { font-size: 12px; }
-.panel-head .headerButtons { display: flex; gap: 4px; margin-left: auto; order: 1; }
+.panel-head .headerButtons { display: flex; gap: 4px; margin-left: auto; }
 /* The ⓘ of a drawing stands after its title; its explanations lie over the drawing */
 .panel-head { position: relative; }
 .panel-head > .helpbox.overlay { position: absolute; top: calc(100% + 2px); right: 0; z-index: 25; width: max(100%, min(360px, calc(100vw - 32px))); max-height: 60vh; overflow: auto; margin: 0; text-align: left; white-space: normal; background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
@@ -585,6 +585,9 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel { display: non
   /* The buttons of the left panel sit next to the switch instead of in a row of their own */
   .figs > .figswitch { margin: 0 0 6px; justify-self: start; }
   .figs > .panel > .panel-head { position: absolute; right: 0; bottom: calc(100% + 6px); padding: 0; border: 0; }
+  /* no room beside the switch: the ⓘ stands in the corner of the drawing, its explanations below it */
+  body:not(.fullscreen) .figs > .panel > .panel-head > .infobtn { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; z-index: 4; }
+  body:not(.fullscreen) .figs > .panel > .panel-head > .helpbox.overlay { top: calc(100% + 54px); }
   #m-share { display: none; } /* export and “Copy link” are dropped on the phone (shared guide §5.1) */
 }
 /* narrow phones: switch and “Explanation” share the line */

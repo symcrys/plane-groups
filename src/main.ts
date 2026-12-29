@@ -7,7 +7,7 @@ import sans400 from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-normal
 import sans400italic from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import sans600 from 'crystallography-shared/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
 import serif500 from 'crystallography-shared/fonts/source-serif-4-latin-500-normal.woff2?url';
-import { initHelp, setTip } from 'crystallography-shared/js/help.ts';
+import { initHelp, placeHelp, setTip } from 'crystallography-shared/js/help.ts';
 import { setUpZoom } from './zoom.ts';
 import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
 import { offline, limitEnterKey, resetAllSettings, $, input_, button, section, element, elements, graphic, exportMenu, download, toClipboard } from 'crystallography-shared/js/page.ts';
@@ -524,12 +524,14 @@ function keyData() {
       <div data-tip="${FACT_TIPS.origin}"><dt>Origin</dt><dd>${originHTML(d.origin)}</dd></div>
       <div class="wide" data-tip="${FACT_TIPS.au}"><dt>Asymmetric unit</dt><dd>${aeConditions(g)}</dd></div>
     </dl>`);
+  placeHelp(); // the ⓘ and open explanations back at once, so that the scroll position stays
   // the list is briefly shorter while it is made (joinHalves): keep the place to which it was scrolled
   const box = scrollBox($('card-ops')), at = box.scrollTop;
   $('card-ops').innerHTML = t(`<h2>Symmetrieoperationen</h2>${opsTab}
     <p class="note">Erzeugende: ${g.generatorNo.length ? g.generatorNo.map((i) => `(${i})`).join(', ') : 'nur'} ${g.generatorNo.length ? 'und die' : 'die'} Gittertranslationen <i>t</i>(1, 0), <i>t</i>(0, 1)${centred ? ' sowie <i>t</i>(½, ½)' : ''}.</p>`, `<h2>Symmetry operations</h2>${opsTab}
     <p class="note">Generators: ${g.generatorNo.length ? g.generatorNo.map((i) => `(${i})`).join(', ') : 'only'} ${g.generatorNo.length ? 'and the' : 'the'} lattice translations <i>t</i>(1, 0), <i>t</i>(0, 1)${centred ? ' as well as <i>t</i>(½, ½)' : ''}.</p>`);
   $('card-positions').innerHTML = t(`<h2>Lagen (Wyckoff-Lagen)</h2>${wyTab}`, `<h2>Positions (Wyckoff positions)</h2>${wyTab}`);
+  placeHelp(); // before anything measures, so that scroll positions are kept
   joinHalves($('card-ops'));
   box.scrollTop = at;
   focusOn(focusEl.map((sel) => document.querySelector(sel)));
