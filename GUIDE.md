@@ -154,6 +154,11 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **Two areas,** chosen in the header: “Explore” (German “Erkunden”: the three modes) and “Learn” (“Lernen”: start page
   and units). Which one is shown follows from the state: a unit or `learn` is “Learn”. The link of a unit opens the
   unit. The part “Explore” is not named after the International Tables.
+- **Header of the other pages** (notes, quiz, help): the app icon left of the name, as in the app; notes and quiz end
+  with the “?” to the help page.
+- **Help:** “Learn”, the notes and the quiz have their own part of the help page after the modes (`PARTS` in
+  `src/help-guide.ts`); “?” leads there from each of them (`help.html#learn`, `#learn-notes`, `#learn-quiz`). A
+  change of their controls changes that part and its pictures.
 - **Start page** (`src/learn.ts`): the units by chapter, “Continue” with the unit last shown (only in storage,
   `lastUnit`), the whole notes and the quiz. Progress counts the questions of levels 1 and 2 last answered correctly,
   for a unit with only level 3 those (marked “In depth”).
@@ -161,6 +166,12 @@ appears with all operations; the app does not determine the symmetry of the patt
   the text or the drawing; a link to a figure or “Show in the drawing” switches to the drawing, an action of an
   experiment does not, so that its observation stays in view. From 1000 px width the reading column takes a third,
   like each of the two drawings, and at least 400 px.
+- **Toolbar of a unit:** one line from 720 px: “‹ Overview”, the choice of the unit (built like that of the group: ‹,
+  list by chapter, ›), group or preset, “Elements”, “Object”, “Explore ↗”. No other switches, menus, “Share” or “Full
+  screen” in a unit: they are in “Explore”.
+- **⤢ in the reading column** (from 720 px): the column alone over the whole width. It stays from unit to unit, is
+  neither in the link nor in storage, and ends when something acts in the drawing: a figure link, “Show in the
+  drawing”, an experiment.
 
 ## Phone
 
@@ -170,9 +181,14 @@ a window below 720 px; this section is about the phone as a device.
 - **What a phone is:** the device, not the width of the window: touch is the primary pointer and the shorter side of
   the screen is below 600 px (`packages/shared/js/phone.ts`; pages carry `<html data-phone>`). A tablet held upright
   and a narrow window on a laptop keep everything. Layout by width stays with media queries.
-- **Upright only,** on every page: held sideways, a notice covers the page. Browsers on the iPhone cannot lock the
-  orientation; the notice is used on all phones, and the web manifest sets none, as it would bind tablets too.
-  Whether the device is a phone is decided when a page loads (a foldable keeps it until the next load).
+- **Held sideways: two columns** in “Explore” (`<html data-sideways>`, also checked against the orientation of the
+  device, so a narrow split screen of a phone held upright stays upright). The drawing with its step buttons is fixed on
+  the left at the full height; everything else scrolls on the right: header, controls, switch of the drawing, legend and
+  texts. Panel A or B as chosen, no two drawings; “Explanation” and “Wallpaper” stand beside that switch; menus open as
+  a sheet over the right column, ⓘ of the drawing over the left. Below 600 px width the logo is left out and the
+  controls are smaller. Notes, quiz and help are read as upright.
+  The web manifest sets no orientation, as it would bind tablets too. Whether the device is a phone is decided when a
+  page loads (a foldable keeps it until the next load).
 - **No units, no experiments:** “Learn” gives way to the notes and the quiz in the header; the first steps lose the
   step to “Learn”; the help page leaves both out (`phoneHelp`). A link to a unit or an experiment leads to the unit’s first
   section of the notes (`src/phone-scope.ts`).
@@ -180,12 +196,12 @@ a window below 720 px; this section is about the phone as a device.
   tools, no basis and lattice cards, no dragging, no transition into the design); “Design a pattern” is not offered,
   but a link with `m=design` (notes, quiz) shows its design without the choice of group. A stored design without a link
   opens “Plane groups”. No full screen.
-- **One line of controls** above the drawing: the mode (menu), the choice of group (in the same line from 360 px width)
+- **One line of controls** above the drawing (upright): the mode (menu), the choice of group (in the same line from 360 px width)
   or preset (on a line of its own), and “View” with the switches, their options, “Lattice” and “Snap”
   (`src/phone-view.ts`).
   This menu is the exception to “there is no display menu”.
-- **An explanation is read under its drawing:** while one runs, the drawing with its step buttons stays at the top and is
-  smaller; the switch, the legend and the text scroll (`css/index.css`).
+- **An explanation is read under its drawing** (upright): while one runs, the drawing with its step buttons stays at the
+  top and is smaller; the switch, the legend and the text scroll (`css/index.css`).
 - **Texts follow:** first steps, ⓘ explanations and help leave out what is missing or say that it is
   (`src/phone-scope.ts`). The pictures of the help are those of the larger screens.
 - **Quiz:** questions and results; no progress per chapter and no counts on the levels. Answers are still stored, and
@@ -226,6 +242,9 @@ a window below 720 px; this section is about the phone as a device.
 - **One ⓘ per visible area** (each drawing, the key data, each card), none in menus and none on single elements.
   It explains the area; the controls in menus and toolbars are with the drawing they act on. No collapsible blocks
   of explanations in the cards (`SECTIONS` in `src/help-texts.ts`).
+- **Menus:** the options stand openly under a plain heading; only the menu “View” of a phone folds its sections.
+- **“Fill the asymmetric unit”** colours the unit and all its images alike; the unit itself is highlighted only by the
+  switch “Asym. unit”.
 - No hint “filling and zoom suspended” in the legend. “Images around the cell” without “(as ITA)”; the label
   and its tooltip name no standard.
 

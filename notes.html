@@ -53,8 +53,11 @@
 <body>
 <header class="top">
   <div class="brand">
-    <h1>Symmetry in the Plane</h1>
-    <p>Notes for an introduction to crystallography</p>
+    <img src="icons/favicon.svg" alt="" width="32" height="32">
+    <div class="brandText">
+      <h1>Symmetry in the Plane</h1>
+      <p>Notes for an introduction to crystallography</p>
+    </div>
   </div>
   <div class="headtools">
     <a class="linkcopy" href="notes.pdf" title="The notes as a PDF (A4), for printing or reading offline">PDF</a>
@@ -62,6 +65,7 @@
     <a class="linkcopy" href="index.html">To the app</a>
     <button type="button" class="linkcopy theme" data-theme-switch aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.5 3.5a8.8 8.8 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="themeName"></span></button>
     <button type="button" class="linkcopy language" data-lang-switch lang="de" aria-label="Deutsch">DE</button>
+    <a class="helpbtn" href="help.html#learn-notes" aria-label="Help" title="Help: what you can do with the app, and how">?</a>
   </div>
 </header>
 
@@ -269,7 +273,7 @@
           <h4>Remember</h4>
           <p>Fractional coordinates (<i>x</i>,&nbsp;<i>y</i>) describe a point as <i>x a</i> + <i>y b</i>. They do not depend on the metric. In a primitive cell lattice points have integer coordinates; points that differ by integers are related by a lattice translation.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In the app</h4>
           <p>In the mode “Plane groups” the sliders under “Object” set the fractional coordinates <i>x</i> and <i>y</i> of the flag. In the mode “Lattice and basis” the key data give the position of every motif in fractional coordinates.</p>
         </div>
@@ -304,7 +308,7 @@
           <h4>Remember</h4>
           <p>Crystal structure = lattice + basis. The lattice says how the structure repeats, the basis what repeats. Atoms that look alike form a lattice only if their surroundings are also equally oriented.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In the app</h4>
           <p>The mode “Lattice and basis” builds a structure from a lattice (<i>b</i>/<i>a</i> and γ under “Lattice”) and a basis of motifs. “Preset” loads ready-made structures, among them graphene. “Add” places further motifs, “Select and drag” moves them; under “Basis” they can be rotated and, where it makes a difference (flags, ornaments, pinwheels), reflected. “Bonds” connects atoms at the smallest distance (nearest neighbours).</p>
         </div>
@@ -483,7 +487,7 @@
           <h4>Remember</h4>
           <p>Four crystal systems of the plane: oblique (no condition, 2), rectangular (γ = 90°, 2<i>mm</i>), square (<i>a</i> = <i>b</i>, γ = 90°, 4<i>mm</i>), hexagonal (<i>a</i> = <i>b</i>, γ = 120°, 6<i>mm</i>). The symmetry forces the metric.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In the app</h4>
           <p>In the mode “Plane groups” only the parameters that the crystal system leaves free can be changed under “Lattice”. The chosen group is preserved; for special values (for instance <i>b</i> = <i>a</i> in the rectangular system) the metric happens to have more symmetry than the group requires. How the symmetry changes when the lattice is altered without being tied to a crystal system is shown by the mode “Lattice and basis”.</p>
         </div>
@@ -539,7 +543,7 @@
           <h4>Remember</h4>
           <p>The conventional cell is the smallest cell that shows the symmetry best; it is primitive or centred and has a fixed origin. The given cell is the one in which the structure was built. Both describe the same structure.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In the app</h4>
           <p>In the mode “Lattice and basis” the app draws the conventional cell with <i>a</i>′ and <i>b</i>′; the given cell is then dashed. Under “Conventional cell” the key data give the lattice vectors <i>a</i>′, <i>b</i>′ in terms of <i>a</i> and <i>b</i>, and under “Bravais lattice” the abbreviation, for instance <i>oc</i>. To try it out: choose the preset “Square” and change the angle γ under “Lattice”; for <i>b</i>/<i>a</i> = 1 and an angle that is neither 90° nor 60° or 120°, the lattice becomes rectangular centred.</p>
         </div>
@@ -1214,7 +1218,7 @@
           <h4>Remember</h4>
           <p>Symbol = cell (<i>p</i>, <i>c</i>) + highest order + element perpendicular to the 2nd viewing direction (secondary direction) + element perpendicular to the 3rd viewing direction (tertiary direction). A 1 holds a place open; <i>m</i> takes precedence over <i>g</i>. The symbol names one sign per viewing direction, not all elements.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In the app</h4>
           <p>In the mode “Plane groups” the 17 groups are in the menu at the left of the toolbar, under the symbol of the chosen group, ordered by crystal system; ‹ and › step to the neighbouring group. Under ▾ next to “Elements”, “Colour by viewing direction” colours the symmetry elements by their viewing direction: rotation points (1st) violet, the 2nd green, the 3rd ochre. The key data give the full symbol, number, crystal system, Bravais lattice and point group.</p>
         </div>
@@ -1239,7 +1243,7 @@
         </div>
         <p class="fig-note"><b>Fig. 5.4</b> The two diagrams of <i>p</i>2<i>mg</i> as the app draws them (after the International Tables, p. 98). No rotation point lies on a mirror line.</p>
         <p>Below the diagrams follow the origin, the asymmetric unit, the list of operations (section 4.3), the generators and the positions (chapter 6). The app shows all of this in the key data.</p>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In the app</h4>
           <p>Under ▾ next to “Object”, “Circle with comma” draws the object like the International Tables, and “Images around the cell” also shows the images just outside the cell. If “Elements” is switched off and “Object” on (the default), one obtains the second diagram. The colours of the circles distinguish image and mirror image, like the comma.</p>
         </div>
@@ -1423,7 +1427,7 @@
           <h4>Remember</h4>
           <p>The asymmetric unit is a smallest part of the cell from which the operations produce the whole pattern. Area = area of the cell / multiplicity of the general position. Mirror lines and rotation points lie on its boundary, glide lines may cross it. Every inequality of the International Tables is a line that cuts off part of the cell.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In the app</h4>
           <p>Switch on “Asym. unit”. If one of its conditions in the key data is tapped, the symmetry diagram shows the region in which it holds. Under ▾ next to “Asym. unit”, “Fill the asymmetric unit” colours it and shows its copies. In the mode “Design a pattern” one can also draw in it: strokes drawn with the tool “Draw” appear with all operations of the group, and one sees the pattern arise.</p>
         </div>
@@ -1590,7 +1594,7 @@
           <h4>Remember</h4>
           <p>The plane group of a pattern depends on how the copies of a motif lie relative to each other. As long as the motif itself has no symmetry, its shape does not change the group. Such a motif in general position shows all operations of the group.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In the app</h4>
           <p>In the mode “Design a pattern” one chooses the plane group and sets an ornament (leaf, drop or tendril) as motif; “Wallpaper” above the pattern leaves out cell and symmetry elements. The zoom of the pattern (mouse wheel or two fingers) and the “Size” of the motif (basis) set the section; the links under the figures open exactly this view. With the tool “Draw” one can also draw strokes instead of a motif, which the group multiplies with all operations; “Erase”, “Undo” and “Delete all strokes” correct them. Under “Share” in the toolbar each drawing can be copied or saved as SVG or PNG.</p>
         </div>

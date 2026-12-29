@@ -8,17 +8,18 @@
 // written once as a constant and as an area per mode (order of the page).
 
 import { t } from 'crystallography-shared/js/language.ts';
-import type { HelpArea, HelpEntry, HelpQuestion, HelpText } from 'crystallography-shared/js/help-page.ts';
+import type { HelpArea, HelpEntry, HelpPart, HelpQuestion, HelpText } from 'crystallography-shared/js/help-page.ts';
 import type { Walkthrough, ImageAction } from 'crystallography-shared/js/walkthrough.ts';
 
 /** Purpose of the app (overview). */
 export const PURPOSE = t(`<p>Die App zeigt, wie sich ein ebenes Muster aus Gitter und Motiv aufbaut und welche Symmetrie es hat. Man kann
   damit die 17 Ebenengruppen mit ihren Symmetrieelementen, Lagen und Operationen erkunden, die Gruppe einer selbst
   gebauten Struktur bestimmen lassen und Muster in einer gewählten Gruppe entwerfen. Neben jeder Zelle steht ein
-  Ausschnitt des unendlichen Musters.</p>`, `<p>The app shows how a plane pattern is built from a lattice and a motif and which symmetry it has. You can use it
+  Ausschnitt des unendlichen Musters. Der Bereich <a href="#learn">„Lernen“</a> führt in 18 Einheiten durch den
+  Stoff.</p>`, `<p>The app shows how a plane pattern is built from a lattice and a motif and which symmetry it has. You can use it
   to explore the 17 plane groups with their symmetry elements, positions and operations, to have the group of a structure
   you built determined, and to design patterns in a chosen group. Next to each cell there is a part of the infinite
-  pattern.</p>`);
+  pattern. The area <a href="#learn">“Learn”</a> leads through the subject in 18 units.</p>`);
 
 /** What the modes are for (id as in help-data.ts). */
 export const MODE_PURPOSE = {
@@ -76,20 +77,11 @@ export const CONCEPTS: HelpText[] = [
   {
     id: 'areas',
     title: t('Erkunden und Lernen', 'Explore and Learn'),
-    text: t(`<p>Die App hat zwei Bereiche, gewählt in der Kopfzeile. <b>Erkunden</b> sind die Zeichnungen mit den drei Modi.
-      <b>Lernen</b> beginnt mit einer Übersicht: „Weiterlernen“, der Stoff in 18 Einheiten mit ihrem Stand, das ganze
-      Skript und das Quiz über mehrere Kapitel. In einer Einheit bleibt die Zeichnung wie gewohnt bedienbar; Kenndaten,
-      Operationen, Lagen oder Basis stehen als Reiter darunter. Daneben (im Hochformat darunter) hat jede Einheit ihre
-      Schritte: <b>Lesen</b> (die Abschnitte des Skripts), <b>Ausprobieren</b> (ihre Experimente, sofern es welche gibt)
-      und <b>Prüfen</b> (ihre Quizfragen je Stufe: Grundlagen, Anwendung, Vertiefung, mit demselben Lernstand wie im Quiz; vorgewählt ist die erste, die noch nicht vollständig ist). „‹ Übersicht“ führt zurück, „In Erkunden
-      öffnen“ (in einem schmalen Fenster der Knopf „Erkunden“) zeigt dieselbe Zeichnung in „Erkunden“. In einem schmalen Fenster schaltet man in einer Einheit zwischen „Lernen“ und
-      „Zeichnung“.</p>`, `<p>The app has two areas, chosen in the header. <b>Explore</b> is the drawings with the three modes.
-      <b>Learn</b> starts with an overview: “Continue”, the material in 18 units with their progress, the whole notes and
-      the quiz across chapters. In a unit the drawing works as usual; key data, operations, positions or basis are tabs
-      below it. Next to it (below it in portrait format) each unit has its steps: <b>Read</b> (the sections of the notes),
-      <b>Try</b> (its experiments, if there are any) and <b>Test</b> (its quiz questions by level: basics, application, in depth, with the same
-      progress as in the quiz; the first level not yet complete is preselected). “‹ Overview” leads back, “Open in Explore” (in a narrow window the “Explore” button) shows the same drawing in “Explore”. In a narrow window a unit switches
-      between “Text” and “Drawing”.</p>`),
+    text: t(`<p>Die App hat zwei Bereiche, gewählt in der Kopfzeile. <b>Erkunden</b> sind die Zeichnungen mit den drei
+      Modi: Hier stellt man ein, was man sehen will. <b>Lernen</b> führt durch den Stoff, mit Lesetext, Experimenten und
+      Fragen neben der Zeichnung; was man dort tun kann, steht unter <a href="#learn">„Lernen“</a>.</p>`, `<p>The app has two areas, chosen in the header. <b>Explore</b> is the drawings with the three modes: here you set up
+      what you want to see. <b>Learn</b> leads through the subject, with reading text, experiments and questions next to
+      the drawing; what you can do there is described under <a href="#learn">“Learn”</a>.</p>`),
   },
   {
     id: 'transitions',
@@ -328,8 +320,107 @@ export const GUIDES: Walkthrough[] = [
   },
 ];
 
+/** A unit whose pictures show all three steps (it has experiments and questions of several levels). */
+const UNIT = '#m=group&g=p4mm&u=8';
+
+/** The learning area as its own part of the page, after the modes: it is no mode. */
+export const PARTS: HelpPart[] = [
+  {
+    id: 'learn', title: t('Lernen', 'Learn'), urlState: UNIT,
+    purpose: t('Der Stoff in 18 Einheiten: lesen, ausprobieren, prüfen, mit der Zeichnung daneben. Dazu das ganze Skript und das Quiz über mehrere Kapitel.', 'The subject in 18 units: read, try, test, with the drawing next to you. In addition the whole notes and the quiz across chapters.'),
+    areas: [
+      {
+        id: 'start', title: t('Übersicht', 'Overview page'), urlState: '#m=group&learn=1',
+        text: t('<p>„Lernen“ in der Kopfzeile öffnet die Übersicht, aus einer Einheit heraus „‹ Übersicht“.</p>', '<p>“Learn” in the header opens the overview page; from a unit, “‹ Overview” does.</p>'),
+        entryList: [
+          { showIt: '#learn-home .lh-go', name: t('Anfangen bzw. Weiterlernen', 'Start or Continue'), text: t('Öffnet die Einheit 1 bzw. die zuletzt geöffnete.', 'Opens unit 1, or the one you opened last.') },
+          { showIt: '#learn-home .lh-top a[href^="notes"]', name: t('Ganzes Skript', 'Whole notes'), text: t('Alle Lesetexte am Stück (siehe unten).', 'All reading texts in one piece (see below).') },
+          { showIt: '#learn-home .lh-top a[href="quiz.html"]', name: t('Quiz über mehrere Kapitel', 'Quiz across chapters'), text: t('Gemischte Fragen, etwa zur Prüfungsvorbereitung (siehe unten).', 'Mixed questions, for example to prepare for an exam (see below).') },
+          { showIt: '#learn-home .lh-unit[data-unit="1"]', name: t('Einheiten', 'Units'), text: t('Nach Kapiteln geordnet; antippen öffnet die Einheit. Jede Karte nennt, was in ihr steckt. Rechts steht, sobald Fragen richtig beantwortet sind, wie viele von wie vielen, und ✓, wenn alle gezählten es sind. „Vertiefung“ kennzeichnet Einheiten, die nur Fragen der Stufe 3 haben.', 'Ordered by chapter; tap one to open it. Each card says what is in it. Once questions are answered correctly, the right side says how many of how many, and ✓ when all counted ones are. “In depth” marks units that only have questions of level 3.') },
+          { showIt: '#learn-home .lh-note', name: t('Stand', 'Progress'), text: t('Gezählt werden die zuletzt richtig beantworteten Fragen der Stufen 1 und 2, bei Einheiten zur Vertiefung die der Stufe 3. Der Stand bleibt auf diesem Gerät.', 'Counted are the questions of levels 1 and 2 last answered correctly, for in-depth units those of level 3. Progress stays on this device.') },
+        ],
+      },
+      {
+        id: 'unit', title: t('Eine Einheit: Zeile oben und Zeichnung', 'A unit: top line and drawing'), viewport: '.bars',
+        text: t('<p>Beim Öffnen zeigt die Zeichnung die erste Abbildung der Einheit, sofern sie eine zur App hat, und lässt sich bedienen wie in „Erkunden“. Darunter stehen Kenndaten, Operationen und Lagen bzw. Kenndaten und „Basis und Gitter“ als Reiter. Daneben (in einem Fenster unter 1000 px Breite darunter) stehen die Schritte der Einheit.</p>', '<p>When a unit opens, the drawing shows the first figure of the unit, if it has one for the app, and works as in “Explore”. Below it, key data, operations and positions, or key data and “Basis and lattice”, are tabs. Next to it (below it in a window narrower than 1000 px) are the steps of the unit.</p>'),
+        entryList: [
+          { showIt: '#e-overview', name: t('‹ Übersicht', '‹ Overview'), text: t('Zurück zur Übersicht.', 'Back to the overview page.') },
+          { showIt: '.e-pick', name: t('Einheit', 'Unit'), text: t('‹ und › gehen zur vorigen bzw. nächsten Einheit, ▾ öffnet die Liste nach Kapiteln.', '‹ and › go to the previous or next unit, ▾ opens the list by chapter.') },
+          { showIt: '#m-group > summary', name: t('Gruppe', 'Group'), text: t('Die gezeigte Ebenengruppe wechseln, etwa zum Vergleich. Zeigt die Einheit eine Struktur oder einen Entwurf, steht hier die Vorgabe bzw. die Gruppe des Entwurfs.', 'Change the plane group shown, for example to compare. If the unit shows a structure or a design, the preset or the group of the design is here.') },
+          { showIt: '#content .chips', name: t('Elemente, Objekt', 'Elements, Object'), text: t('Symmetrieelemente und Objekt ein- und ausblenden. Die übrigen Schalter und Optionen dieser Zeile stehen in „Erkunden“; die Knöpfe an den Zeichnungen bleiben.', 'Show and hide symmetry elements and object. The other switches and options of this line are in “Explore”; the buttons at the drawings stay.') },
+          { showIt: '#e-explore', name: t('Erkunden ↗', 'Explore ↗'), text: t('Dieselbe Zeichnung in „Erkunden“, mit allen Schaltern, „Teilen“ und „Vollbild“.', 'The same drawing in “Explore”, with all switches, “Share” and “Full screen”.') },
+          { name: t('Schmales Fenster', 'Narrow window'), text: t('Unter 720 px Breite sieht man entweder den Lernteil oder die Zeichnung; „Lernen“ und „Zeichnung“ schalten um. „Erkunden ↗“ fehlt dort; nach „Erkunden“ führt der Bereich in der Kopfzeile.', 'Below 720 px width you see either the learning part or the drawing; “Text” and “Drawing” switch. “Explore ↗” is not there; the area in the header leads to “Explore”.') },
+        ],
+      },
+      {
+        id: 'read', title: t('Schritt 1: Lesen', 'Step 1: Read'), viewport: '.e-panel',
+        entryList: [
+          { showIt: '#e-tabList', name: t('Schritte', 'Steps'), text: t('<b>Lesen</b>, <b>Ausprobieren</b> und <b>Prüfen</b>; ohne Experimente sind es zwei Schritte. Man kann jederzeit zwischen ihnen wechseln.', '<b>Read</b>, <b>Try</b> and <b>Test</b>; without experiments there are two steps. You can switch between them at any time.') },
+          { showIt: '#e-large', name: '⤢', text: t('Text, Experimente oder Fragen über die ganze Breite, ein zweiter Klick wieder mit Zeichnung. Es bleibt von Einheit zu Einheit, bis man in der Zeichnung etwas zeigen lässt oder ein Experiment wählt. In schmalen Fenstern (unter 720 px) gibt es den Knopf nicht.', 'Text, experiments or questions over the whole width, a second click with the drawing again. It stays from unit to unit until you have something shown in the drawing or choose an experiment. Narrow windows (below 720 px) do not have the button.') },
+          { showIt: '#e-sections', name: t('Abschnitte', 'Sections'), text: t('Die Abschnitte des Skripts, die zur Einheit gehören, je nach Einheit mit „Einstieg“ und „Rückblick“ des Kapitels.', 'The sections of the notes that belong to the unit, depending on the unit with the “Introduction” and “Review” of the chapter.') },
+          { showIt: '#e-notes iframe', name: t('Text', 'Text'), text: t('„In der Zeichnung zeigen“ unter einer Abbildung stellt die Zeichnung darauf ein. „Stufe 1“ usw. am Ende eines Kapitels öffnet die Fragen der Einheit auf dieser Stufe, oder das Quiz, wenn die Einheit dort keine hat.', '“Show in the drawing” below a figure sets the drawing accordingly. “level 1” and so on at the end of a chapter opens the questions of the unit at this level, or the quiz if the unit has none there.') },
+          { showIt: '#e-next', name: t('Weiter', 'Next'), text: t('Zum nächsten Abschnitt, nach dem letzten zum nächsten Schritt.', 'On to the next section, after the last one to the next step.') },
+        ],
+      },
+      {
+        id: 'try', title: t('Schritt 2: Ausprobieren', 'Step 2: Try'), viewport: '.e-panel',
+        open: [{ click: '#e-tabList [data-r="tryOut"]' }, { click: '#e-content [data-walkthrough]' }],
+        text: t('<p>Die Experimente der Einheit: erst vermuten, dann ausprobieren. Zuerst steht die Liste; antippen öffnet eines. ✓ in der Liste heisst, dass die Vermutungen zuletzt zutrafen, ○, dass es durchgespielt wurde; ↻ stellt jedes Mal eine neue Aufgabe.</p>', '<p>The experiments of the unit: guess first, then try. First there is the list; tap one to open it. In the list, ✓ means that your guesses were right last time, ○ that you have played it through; ↻ sets a new task each time.</p>'),
+        entryList: [
+          { showIt: '.e-panel .walkthrough-question', name: t('Frage', 'Question'), text: t('Worum es in diesem Schritt geht.', 'What this step is about.') },
+          { showIt: '.e-panel .walkthrough-guess', name: t('Vermutung', 'Guess'), text: t('Eine Antwort wählen, bevor man ausprobiert.', 'Choose an answer before you try.') },
+          { showIt: '.e-panel .walkthrough-do', name: t('Ausprobieren', 'Try it'), text: t('Stellt die Zeichnung entsprechend ein. Danach stehen darunter Beobachtung und Erklärung, und die richtige Vermutung ist markiert.', 'Sets the drawing accordingly. Then observation and explanation appear below, and the right guess is marked.') },
+          { showIt: '.e-panel .walkthrough-nav', name: t('Blättern', 'Moving on'), text: t('Zurück, zur Liste aller Experimente der Einheit, weiter bzw. „Fertig“.', 'Back, to the list of all experiments of the unit, next or “Done”.') },
+        ],
+      },
+      {
+        id: 'test', title: t('Schritt 3: Prüfen', 'Step 3: Test'), viewport: '#e-content',
+        open: [{ click: '#e-tabList [data-r="check"]' }],
+        text: t('<p>Die Fragen zur Einheit, eine nach der anderen: zuerst die noch nie beantworteten, dann die zuletzt falschen. Der Stand ist derselbe wie im Quiz.</p>', '<p>The questions on the unit, one after the other: first those never answered, then those last answered wrongly. The progress is the same as in the quiz.</p>'),
+        entryList: [
+          { showIt: '#e-content .e-lv', name: t('Stufe', 'Level'), text: t('Grundlagen, Anwendung oder Vertiefung, soweit die Einheit Fragen dazu hat; daran, wie viele davon zuletzt richtig waren, ✓ wenn alle. Vorgewählt ist die erste Stufe, die noch nicht vollständig ist.', 'Basics, application or in depth, as far as the unit has questions of them; with each, how many of them were last right, ✓ when all. The first level not yet complete is preselected.') },
+          { showIt: '#e-content .e-answers', name: t('Antworten', 'Answers'), text: t('Antippen antwortet sofort. Sind mehrere Antworten möglich, erst wählen, dann „Prüfen“.', 'Tapping answers at once. If several answers are possible, choose them first, then “Check”.') },
+          { name: t('Rückmeldung', 'Feedback'), text: t('Ob richtig, mit Erklärung und Quelle; Wo angeboten, springt „Im Skript nachlesen“ zum Abschnitt und „In der Zeichnung zeigen“ stellt die Zeichnung ein. Weiter mit „Nächste Frage“.', 'Whether it was right, with explanation and source; Where offered, “Read it up in the notes” jumps to the section and “Show in the drawing” sets the drawing. Go on with “Next question”.') },
+        ],
+      },
+      {
+        id: 'notes', title: t('Ganzes Skript', 'Whole notes'),
+        text: t('<p><a href="notes.de.html">Das Skript</a> enthält alle Lesetexte auf einer Seite.</p>', '<p><a href="notes.html">The notes</a> contain all reading texts on one page.</p>'),
+        entryList: [
+          { name: t('Inhalt', 'Contents'), text: t('Das Verzeichnis führt zu jedem Kapitel und Abschnitt.', 'The table of contents leads to every chapter and section.') },
+          { name: t('Abbildungen', 'Figures'), text: t('„In der App öffnen“ zeigt in der App, was die Abbildung zeigt.', '“Open in the app” shows in the app what the figure shows.') },
+          { name: t('Kennzeichnung', 'Markings'), text: t('„Vertiefung“ geht über den Grundstoff hinaus, „Grundlagen“ fasst Vorwissen zusammen, „In der App“ ist ein Hinweis zur Bedienung.', '“In depth” goes beyond the basic material, “Basics” summarises background, “In the app” is a note on using the app.') },
+          { name: t('Lernziele prüfen', 'Checking the learning goals'), text: t('Am Ende eines Kapitels öffnen „Stufe 1“ usw. das Quiz zu diesem Kapitel in einem neuen Tab.', 'At the end of a chapter, “level 1” and so on open the quiz on this chapter in a new tab.') },
+          { name: 'PDF', text: t('Der Knopf „PDF“ oben lädt das Skript zum Drucken oder Lesen ohne Netz.', 'The button “PDF” at the top gives the notes for printing or reading offline.') },
+        ],
+      },
+      {
+        id: 'quiz', title: t('Quiz über mehrere Kapitel', 'Quiz across chapters'), viewport: 'main.quiz', page: 'quiz.html',
+        text: t('<p>Im <a href="quiz.html">Quiz</a> stellt man eine Runde selbst zusammen.</p>', '<p>In the <a href="quiz.html">quiz</a> you put a round together yourself.</p>'),
+        entryList: [
+          { showIt: '#levels', name: t('Stufe', 'Level'), text: t('1 Grundlagen, 2 Anwendung, 3 Vertiefung; eine höhere Stufe nimmt die darunter dazu. Jede Karte nennt, wie viele Fragen sie hat und wie viele davon zuletzt richtig waren. Vorgewählt ist die erste Stufe, die noch nicht vollständig ist.', '1 basics, 2 application, 3 in depth; a higher level includes those below. Each card says how many questions it has and how many of them were last answered correctly. The first level not yet complete is preselected.') },
+          { showIt: '#chapter', name: t('Kapitel', 'Chapters'), text: t('Aus welchen Kapiteln die Fragen kommen; die Zahl nennt die Fragen bis zur gewählten Stufe. Ausgegraute haben dort noch keine.', 'Which chapters the questions come from; the number counts the questions up to the chosen level. Greyed-out ones have none there yet.') },
+          { showIt: '#selection .seg', name: t('Anzahl', 'Number'), text: t('5, 10 oder 20 Fragen.', '5, 10 or 20 questions.') },
+          { showIt: '#go', name: t('Quiz starten', 'Start quiz'), text: t('Nach jeder Antwort folgen Erklärung und Links ins Skript und, wo sinnvoll, in die App. „Quiz beenden“ bricht ab.', 'After each answer come an explanation and links into the notes and, where useful, into the app. “End quiz” stops the round.') },
+          { showIt: '#tally-card', name: t('Stand', 'Progress'), text: t('Je Kapitel, wie viele Fragen bis zur gewählten Stufe zuletzt richtig beantwortet sind. „Zurücksetzen“ löscht den Stand, auch den der Einheiten.', 'For each chapter, how many questions up to the chosen level were last answered correctly. “Reset” deletes the progress, that of the units too.') },
+          { name: t('Auswertung', 'Results'), text: t('Am Ende: das Ergebnis je Kapitel, die falsch beantworteten Fragen zum Nachlesen, „Falsch beantwortete wiederholen“ und „Neues Quiz“.', 'At the end: the result by chapter, the wrongly answered questions to read up, “Repeat the wrong ones” and “New quiz”.') },
+        ],
+      },
+    ],
+  },
+];
+
 /** Typical questions. */
 export const QUESTIONS: HelpQuestion[] = [
+  {
+    id: 'level', question: t('Wie wähle ich die Stufe der Fragen?', 'How do I choose the level of the questions?'),
+    answer: t('<p>Im Quiz mit den drei Karten „Stufe“ vor dem Start: Eine höhere Stufe nimmt die darunter dazu. In einer Einheit mit den Knöpfen über der Frage: Jede Stufe fragt nur ihre eigenen Fragen. Vorgewählt ist beide Male die erste Stufe, die noch nicht vollständig ist.</p>', '<p>In the quiz with the three cards “Level” before the start: a higher level includes those below. In a unit with the buttons above the question: each level asks only its own questions. In both, the first level not yet complete is preselected.</p>'),
+  },
+  {
+    id: 'unit-switches', question: t('Wo sind in einer Einheit die übrigen Schalter?', 'Where are the other switches in a unit?'),
+    answer: t('<p>In der Zeile über den Zeichnungen hat eine Einheit nur die Wahl der Gruppe bzw. Vorgabe, „Elemente“ und je nach Zeichnung „Objekt“. „Erkunden ↗“ zeigt dieselbe Zeichnung mit allen Schaltern und Optionen; in einem Fenster unter 720 px führt stattdessen „Erkunden“ in der Kopfzeile dorthin.</p>', '<p>In the line above the drawings a unit only has the choice of the group or preset, “Elements” and, depending on the drawing, “Object”. “Explore ↗” shows the same drawing with all switches and options; in a window below 720 px, “Explore” in the header leads there instead.</p>'),
+    app: UNIT,
+  },
   {
     id: 'less-images', question: t('Warum sehe ich weniger Bilder des Objekts als erwartet?', 'Why do I see fewer images of the object than expected?'),
     answer: t('<p>Das Objekt liegt auf einem Symmetrieelement (spezielle Lage); dann fallen Bilder zusammen. Die Kenndaten nennen Wyckoff-Lage, Lagesymmetrie und Zähligkeit.</p>', '<p>The object lies on a symmetry element (special position); images then coincide. The key data name Wyckoff position, site symmetry and multiplicity.</p>'),
@@ -371,6 +462,6 @@ export const QUESTIONS: HelpQuestion[] = [
 
 /** Additions to the shared texts (by id in help-shared.ts). */
 export const ADDENDA = {
-  devices: t('<p>Am Handy bietet diese App weniger an: Sie wird nur hochkant gehalten, hat keine Einheiten und keine Experimente, und oben stehen an Stelle von „Lernen“ das Skript und das Quiz. „Gitter und Basis“ zeigt die Vorgaben, ohne eigene Strukturen zu bauen; „Muster entwerfen“ und das Vollbild fehlen (Entwürfe aus Skript und Quiz lassen sich ansehen). Schalter und Optionen öffnet der Knopf mit den zwei Reglern („Ansicht“). Der Modus wird über der Zeichnung gewählt. Alles andere gibt es auf Tablet und Computer.</p>', '<p>On a phone this app offers less: it is held upright only, has no units and no experiments, and the header leads to the notes and the quiz in place of “Learn”. “Lattice and basis” shows the presets, without building your own structures; “Design a pattern” and full screen are missing (designs from the notes and the quiz can be viewed). The button with the two sliders (“View”) opens the switches and options. The mode is chosen above the drawing. Everything else is there on a tablet or computer.</p>'),
+  devices: t('<p>Am Handy bietet diese App weniger an: Es gibt keine Einheiten und keine Experimente, und oben stehen an Stelle von „Lernen“ das Skript und das Quiz. „Gitter und Basis“ zeigt die Vorgaben, ohne eigene Strukturen zu bauen; „Muster entwerfen“ und das Vollbild fehlen (Entwürfe aus Skript und Quiz lassen sich ansehen). Schalter und Optionen öffnet der Knopf mit den zwei Reglern („Ansicht“). Der Modus wird in der Zeile der Auswahlknöpfe gewählt. Alles andere gibt es auf Tablet und Computer. Im Querformat steht die Zeichnung links und bleibt stehen, rechts läuft alles andere.</p>', '<p>On a phone this app offers less: there are no units and no experiments, and the header leads to the notes and the quiz in place of “Learn”. “Lattice and basis” shows the presets, without building your own structures; “Design a pattern” and full screen are missing (designs from the notes and the quiz can be viewed). The button with the two sliders (“View”) opens the switches and options. The mode is chosen in the line of controls. Everything else is there on a tablet or computer. Held sideways, the drawing stays on the left and everything else scrolls on the right.</p>'),
   keyboard: t('<p>Tafel A nimmt den Fokus an: Dann verschieben die Pfeiltasten bei Zoom den Ausschnitt, + und − zoomen, 0 zeigt wieder die ganze Zeichnung. Das Objekt in „Ebenengruppen“ stellen statt des Ziehens die Regler x und y im Abschnitt „Objekt“ ein.</p>', '<p>Panel A takes the focus: then, when zoomed, the arrow keys move the view, + and − zoom, 0 shows the whole drawing again. The object in “Plane groups” can be set with the sliders x and y in the section “Object” instead of dragging.</p>'),
 };

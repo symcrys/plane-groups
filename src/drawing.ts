@@ -587,8 +587,9 @@ function inImage(A: View, pts: Vec2[]) {
 
 /**
  * The asymmetric unit of the group and its images in the region [lo, hi]², as SVG elements: they tile the plane
- * without gaps and overlaps. The original is stronger. Same handedness in `colors.upper`, mirror images in
- * `colors.accent2`, or all in one colour (single colour, e.g. for the wallpaper). Shared by “plane groups”
+ * without gaps and overlaps. All look alike: the unit itself is highlighted by its own switch, not by the filling. Same
+ * handedness in `colors.upper`, mirror images in `colors.accent2`, or all in one colour (single colour, e.g. for the
+ * wallpaper). Shared by “plane groups”
  * (drawingSVG) and “lattice and basis” (structure.ts, there with the view of the conventional cell). @param
  * visibleOnly omit copies completely outside the image
  */
@@ -598,7 +599,7 @@ export function aeFilling(g: Group, A: View, lo: number, hi: number, colors: Col
   for (const k of copies(g, g.au, lo, hi, 0)) {
     if (visibleOnly && !inImage(A, k.points)) continue;
     const color = monochrome ?? (k.proper ? colors.upper : colors.accent2);
-    parts.push(`<path d="${path_(k.points)}Z" fill="${color}" fill-opacity="${k.preimage ? 0.45 : 0.16}" stroke="${color}" stroke-width="${k.preimage ? 2 : 0.8}" stroke-linejoin="round"/>`);
+    parts.push(`<path d="${path_(k.points)}Z" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="0.8" stroke-linejoin="round"/>`);
   }
   return parts;
 }

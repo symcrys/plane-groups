@@ -25,7 +25,7 @@ import { derivation, elementKey, classKeys } from './derivation.ts';
 import { explanationHTML, elementName } from './derivation-text.ts';
 import { startState, hashOf, applyHash, FREE, LATTICE_START, LATTICE_RANGE, likePreset, fromStorage, storageState, introSeen } from './state.ts';
 import { structureUI } from './structure-ui.ts';
-import { setUpFrame, confirmTwice, diagramAlone, openUnasked } from './frame.ts';
+import { setUpFrame, confirmTwice, diagramAlone, openUnasked, plainSectionHeads } from './frame.ts';
 import { setUpUnit } from './unit.ts';
 import { setUpLearn } from './learn.ts';
 import { aeHTML, coordHTML, opHTML, posHTML, symbolHTML, numberText, coordText, decimal, directionsLegend } from './text.ts';
@@ -416,10 +416,10 @@ function aeConditions(g: Group) {
   const choice = z.aeParts ?? [];
   const buttons = parts.map((part, i) => t(`<button type="button" class="auPart" data-au-part="${i}" aria-pressed="${choice.includes(i)}" data-tip="Zeigen, wo diese Bedingung erfüllt ist.">${aeHTML(part)}</button>`, `<button type="button" class="auPart" data-au-part="${i}" aria-pressed="${choice.includes(i)}" data-tip="Show where this condition is fulfilled.">${aeHTML(part)}</button>`)).join('<span class="sep">;</span> ');
   const note_ = !choice.length
-    ? t('Bedingung antippen: Das Symmetriegerüst zeigt, wo sie erfüllt ist.', 'Tap a condition: the symmetry diagram shows where it is fulfilled.')
+    ? t('<span class="only-fine">Bedingung anklicken</span><span class="only-coarse">Bedingung antippen</span>: Das Symmetriegerüst zeigt, wo sie erfüllt ist.', '<span class="only-fine">Click a condition</span><span class="only-coarse">Tap a condition</span>: the symmetry diagram shows where it is fulfilled.')
     : choice.length === parts.length
       ? t('Alle Bedingungen zusammen: Das ist die asymmetrische Einheit.', 'All conditions together: that is the asymmetric unit.')
-      : t(`Schattiert: wo ${choice.length === 1 ? 'diese Bedingung' : 'diese Bedingungen zusammen'} erfüllt ${choice.length === 1 ? 'ist' : 'sind'}. Weitere antippen, bis alle gewählt sind.`, `Shaded: where ${choice.length === 1 ? 'this condition is' : 'these conditions together are'} fulfilled${choice.length === 1 ? '' : ''}. Tap further ones until all are selected.`);
+      : t(`Schattiert: wo ${choice.length === 1 ? 'diese Bedingung' : 'diese Bedingungen zusammen'} erfüllt ${choice.length === 1 ? 'ist' : 'sind'}. Weitere <span class="only-fine">anklicken</span><span class="only-coarse">antippen</span>, bis alle gewählt sind.`, `Shaded: where ${choice.length === 1 ? 'this condition is' : 'these conditions together are'} fulfilled. <span class="only-fine">Click</span><span class="only-coarse">Tap</span> further ones until all are selected.`);
   return `<span class="auParts">${buttons}</span><span class="note auNote">${note_}${choice.length ? t(' <button type="button" class="linkbtn" data-au-part-clear data-tip="Auswahl der Bedingungen aufheben.">keine</button>', ' <button type="button" class="linkbtn" data-au-part-clear data-tip="Clear the selected conditions.">none</button>') : ''}</span>`;
 }
 
@@ -876,19 +876,19 @@ function init() {
     }
     if (nextEntry('[data-au-part-clear]')) { z.aeParts = []; update(); }
     const ph = nextEntry('[data-phase]');
-    if (ph) { clearTimeout(walkthrough); phase = Number(ph.dataset.phase); update(); }
-    if (nextEntry('[data-play]')) play();
+    if (ph) { clearTimeout(walkthrough); phase = Number(ph.dataset.phase); showPanel('a'); update(); }
+    if (nextEntry('[data-play]')) { showPanel('a'); play(); }
     if (nextEntry('[data-explain-close]')) { clearTimeout(walkthrough); z.explain = null; phase = 3; update(); }
     const choice = nextEntry('[data-explain]');
-    if (choice) { z.explain = (choice.dataset.explain as string); stopSteps(); play(); }
+    if (choice) { z.explain = (choice.dataset.explain as string); stopSteps(); showPanel('a'); play(); }
   });
   $('opt-fill').addEventListener('change', () => { z.aeFill = input_('opt-fill').checked; update(); });
   // explanations in panel A (#162): at most one, a second click deselects
   /** All explanations off, also the chosen element and running sequences. */
   const explanationsOff = () => { stopSteps(); clearTimeout(walkthrough); phase = 3; z.step = 0; z.buildUp = 0; z.derivation = false; z.explain = null; };
-  $('explain-step').addEventListener('click', () => { const an = z.step === 0; explanationsOff(); if (an) z.step = 1; update(); });
-  $('explain-buildUp').addEventListener('click', () => { const an = z.buildUp === 0; explanationsOff(); if (an) z.buildUp = 1; update(); });
-  $('explain-derivation').addEventListener('click', () => { const an = !z.derivation; explanationsOff(); z.derivation = an; update(); });
+  $('explain-step').addEventListener('click', () => { const an = z.step === 0; explanationsOff(); if (an) { z.step = 1; showPanel('a'); } update(); });
+  $('explain-buildUp').addEventListener('click', () => { const an = z.buildUp === 0; explanationsOff(); if (an) { z.buildUp = 1; showPanel('a'); } update(); });
+  $('explain-derivation').addEventListener('click', () => { const an = !z.derivation; explanationsOff(); z.derivation = an; if (an) showPanel('a'); update(); });
   /** @param d change the step of the chosen explanation by d */
   const explainStep = (d: number) => {
     stopSteps();
@@ -929,7 +929,7 @@ function init() {
     // the button of the sheet is there as long as the card is offered; on the phone the sheet opens only through it
     $('intro').hidden = section('m-steps').hidden = !show;
     if (!show) { firstSteps.list(); section('m-steps').open = false; return; }
-    if (byItself && window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-steps'));
+    if (byItself && !phone && window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-steps'));
   };
   const closeIntro = () => {
     const withFocusInside = $('intro').contains(document.activeElement);
@@ -978,6 +978,7 @@ function init() {
     copyBack = window.setTimeout(() => { $('copy-link').textContent = t('Link kopieren', 'Copy link'); $('copy-status').textContent = ''; }, 1600);
   });
   if (phone) setUpPhoneView();
+  else plainSectionHeads();
   setUpFrame(update);
   unit = setUpUnit({ z, applyTo, urlState, acts, update: () => update() });
   learn = setUpLearn({ z, openUnit: (n) => unit?.open(n), update: () => update() });

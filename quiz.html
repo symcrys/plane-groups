@@ -53,14 +53,18 @@
 <body>
 <header class="top">
   <div class="brand">
-    <h1 data-de="Symmetrie in der Ebene">Symmetry in the Plane</h1>
-    <p data-de="Quiz zur Einführung in die Kristallographie">Quiz for an introduction to crystallography</p>
+    <img src="icons/favicon.svg" alt="" width="32" height="32">
+    <div class="brandText">
+      <h1 data-de="Symmetrie in der Ebene">Symmetry in the Plane</h1>
+      <p data-de="Quiz zur Einführung in die Kristallographie">Quiz for an introduction to crystallography</p>
+    </div>
   </div>
   <div class="headtools">
     <a class="linkcopy" href="notes.html" data-de="Skript">Notes</a>
     <a class="linkcopy" href="index.html" data-de="Zur App">To the app</a>
     <button type="button" class="linkcopy theme" data-theme-switch aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.5 3.5a8.8 8.8 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="themeName"></span></button>
     <button type="button" class="linkcopy language" data-lang-switch lang="de" data-de-lang="en" data-de="EN" aria-label="Deutsch" data-de-aria-label="English">DE</button>
+    <a class="helpbtn" href="help.html#learn-quiz" aria-label="Help" data-de-aria-label="Hilfe" title="Help: what you can do with the app, and how" data-de-title="Hilfe: was man mit der App machen kann und wie">?</a>
   </div>
 </header>
 
@@ -156,7 +160,7 @@
 </main>
 
 <footer>
-  <p><span data-de="Symmetrie in der Ebene, Version">Symmetry in the Plane, version</span> <span data-version></span> <span data-de="· Quellen je Frage ·">· sources for each question ·</span> <a href="https://github.com/manganite/crystallography-common" data-de="Quelltext auf GitHub">Source code on GitHub</a></p>
+  <p><span data-de="Symmetrie in der Ebene, Version">Symmetry in the Plane, version</span> <span data-version></span> <span data-de="· Quellen je Frage ·">· sources for each question ·</span> <a href="https://github.com/symcrys/plane-groups" data-de="Quellcode">Source code</a></p>
 </footer>
 <script type="module" src="src/quiz.ts"></script>
 </body>

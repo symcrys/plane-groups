@@ -91,6 +91,23 @@
 <div class="work" id="content" role="tabpanel">
   <div class="bars card">
   <div class="line modes">
+    <div class="e-header">
+      <button type="button" class="button" id="e-overview" data-de="‹ Übersicht">‹ Overview</button>
+      <div class="e-pick">
+        <button type="button" class="button step" id="e-back" aria-label="Previous unit" data-de-aria-label="Vorige Einheit">‹</button>
+        <details class="expand unitChoice" id="m-unit">
+          <summary data-tip="Choose a unit." data-de-data-tip="Einheit wählen."><span class="e-name"><h2 id="e-title"></h2><span id="e-meta"></span></span></summary>
+          <div class="menu card">
+            <div class="sheet-to"><button type="button" class="button" data-close="m-unit" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
+            <div id="e-units" role="group" aria-label="Choose unit" data-de-aria-label="Einheit wählen"></div>
+          </div>
+        </details>
+        <button type="button" class="button step" id="e-forward" aria-label="Next unit" data-de-aria-label="Nächste Einheit">›</button>
+      </div>
+    </div>
+    <div class="e-switch" id="e-switch" role="group" aria-label="View of the unit" data-de-aria-label="Ansicht der Einheit">
+      <button type="button" data-show="text" aria-pressed="true" data-de="Lernen">Text</button><button type="button" data-show="drawing" aria-pressed="false" data-de="Zeichnung">Drawing</button>
+    </div>
     <div class="line choice only-group" id="ctl-group">
       <button type="button" class="button step" data-step="-1" data-picker="picker" aria-label="Previous group" data-de-aria-label="Vorige Gruppe" data-tip="Previous plane group." data-de-data-tip="Vorige Ebenengruppe.">‹</button>
       <details class="expand groupChoice" id="m-group">
@@ -119,16 +136,6 @@
       <h2><span class="srOnly" data-de="Vorgabe">Preset</span></h2>
       <select id="s-preset" aria-label="Preset" data-de-aria-label="Vorgabe"></select>
       <button class="button" id="s-reset" type="button" aria-label="Restore preset" data-de-aria-label="Vorgabe wiederherstellen">↺</button>
-    </div>
-    <div class="e-header">
-      <button type="button" class="button" id="e-overview" data-de="‹ Übersicht">‹ Overview</button>
-      <div class="e-name"><h2 id="e-title"></h2><span id="e-meta"></span></div>
-      <button type="button" class="button" id="e-back" aria-label="Previous unit" data-de-aria-label="Vorige Einheit">‹</button>
-      <button type="button" class="button" id="e-forward" aria-label="Next unit" data-de-aria-label="Nächste Einheit">›</button>
-      <button type="button" class="button" id="e-explore" data-de="In Erkunden öffnen ↗">Open in Explore ↗</button>
-    </div>
-    <div class="e-switch" id="e-switch" role="group" aria-label="View of the unit" data-de-aria-label="Ansicht der Einheit">
-      <button type="button" data-show="text" aria-pressed="true" data-de="Lernen">Text</button><button type="button" data-show="drawing" aria-pressed="false" data-de="Zeichnung">Drawing</button>
     </div>
     <div class="right">
       <div class="chips">
@@ -241,6 +248,7 @@
       </details>
       <button type="button" class="button" id="fullscreen-on" aria-label="Full screen: drawings only" data-de-aria-label="Vollbild: nur die Zeichnungen"><span class="wide" data-de="Vollbild">Full screen</span><span class="narrow" aria-hidden="true">⛶</span></button>
       <button type="button" class="button back" id="fullscreen-off" aria-label="Back" data-de-aria-label="Zurück" data-de="‹ Zurück">‹ Back</button>
+      <button type="button" class="button" id="e-explore" data-de="Erkunden ↗">Explore ↗</button>
     </div>
   </div>
 
@@ -288,18 +296,6 @@
         <div class="legend" id="legend"></div>
       </div>
 
-      <div class="card e-data" id="e-data">
-        <div class="e-tabList" id="e-data-tabList" role="group" aria-label="Details of the drawing" data-de-aria-label="Angaben zur Zeichnung">
-          <button type="button" data-data="keyData" data-de="Kenndaten">Key data</button><button type="button" data-data="operations" data-de="Operationen">Operations</button><button type="button" data-data="positions" data-de="Lagen">Positions</button><button type="button" data-data="basis" data-de="Basis und Gitter">Basis and lattice</button>
-        </div>
-        <div id="e-data-content"></div>
-      </div>
-
-      <div class="cards only-group">
-        <section class="card" id="card-ops" aria-label="Symmetry operations" data-de-aria-label="Symmetrieoperationen"></section>
-        <section class="card" id="card-positions" aria-label="Wyckoff positions" data-de-aria-label="Wyckoff-Lagen"></section>
-      </div>
-
       <div class="toolbar only-construction" role="group" aria-label="Tools" data-de-aria-label="Werkzeuge">
         <button type="button" class="wz" id="s-tool-shift" aria-pressed="true" aria-label="Select and drag" data-de-aria-label="Wählen und ziehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 7.5-5.4 1.3L9.8 18z"/></svg><span data-de="Wählen">Select</span></button>
         <button type="button" class="wz" id="s-tool-add" aria-pressed="false" aria-label="Add" data-de-aria-label="Hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-de="Hinzufügen">Add</span></button>
@@ -310,6 +306,18 @@
         <button type="button" class="wz" id="s-remove" aria-label="Remove the selected motif" data-de-aria-label="Gewähltes Motiv entfernen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span data-de="Entfernen">Remove</span></button>
         <button type="button" class="wz" id="motifs-remove" aria-label="Delete all motifs" data-de-aria-label="Alle Motive löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M12 11l-2.2 5h4.4z"/></svg><span data-de="Alle Motive">All motifs</span></button>
         <button type="button" class="wz only-design" id="strokes-remove" aria-label="Delete all strokes" data-de-aria-label="Alle Striche löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M9.3 14c1-2 1.8 2 2.7 0s1.8-2 2.7 0"/></svg><span data-de="Alle Striche">All strokes</span></button>
+      </div>
+
+      <div class="card e-data" id="e-data">
+        <div class="e-tabList" id="e-data-tabList" role="group" aria-label="Details of the drawing" data-de-aria-label="Angaben zur Zeichnung">
+          <button type="button" data-data="keyData" data-de="Kenndaten">Key data</button><button type="button" data-data="operations" data-de="Operationen">Operations</button><button type="button" data-data="positions" data-de="Lagen">Positions</button><button type="button" data-data="basis" data-de="Basis und Gitter">Basis and lattice</button>
+        </div>
+        <div id="e-data-content"></div>
+      </div>
+
+      <div class="cards only-group">
+        <section class="card" id="card-ops" aria-label="Symmetry operations" data-de-aria-label="Symmetrieoperationen"></section>
+        <section class="card" id="card-positions" aria-label="Wyckoff positions" data-de-aria-label="Wyckoff-Lagen"></section>
       </div>
 
       <div class="construction only-construction">
@@ -362,8 +370,11 @@
     <section class="info card" id="info" aria-live="polite"></section>
 
     <section class="card e-panel" aria-label="Read, try, test" data-de-aria-label="Lesen, ausprobieren, prüfen">
-      <div class="e-tabList" id="e-tabList" role="group" aria-label="Read, try, test" data-de-aria-label="Lesen, ausprobieren, prüfen">
-        <button type="button" data-r="read" data-de="Lesen">Read</button><button type="button" data-r="tryOut" data-de="Ausprobieren">Try</button><button type="button" data-r="check" data-de="Prüfen">Test</button>
+      <div class="e-top">
+        <div class="e-tabList" id="e-tabList" role="group" aria-label="Read, try, test" data-de-aria-label="Lesen, ausprobieren, prüfen">
+          <button type="button" data-r="read" data-de="Lesen">Read</button><button type="button" data-r="tryOut" data-de="Ausprobieren">Try</button><button type="button" data-r="check" data-de="Prüfen">Test</button>
+        </div>
+        <button type="button" class="button sym" id="e-large" aria-pressed="false" aria-label="Show text and questions only" data-de-aria-label="Nur Text und Fragen zeigen">⤢</button>
       </div>
       <div class="e-notes" id="e-notes">
         <div class="e-sections" id="e-sections"></div>

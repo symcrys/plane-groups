@@ -66,14 +66,23 @@ export async function makeHelpImages({ root, target_ = root, data, chrome = proc
     for (const b of helpImages(data)) {
       // a new context per image: empty storage, so that no state from the previous image remains
       const ctx = await browser.newContext({ colorScheme: 'light', viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 2, serviceWorkers: 'block', reducedMotion: 'reduce' });
+      // the same “random” order in every run, so that pictures with shuffled questions do not change by chance
+      await ctx.addInitScript(() => { let x = 1; Math.random = () => (x = (x * 48271) % 2147483647) / 2147483647; });
       const page = await ctx.newPage();
       const console_: string[] = [];
       page.on('pageerror', (e) => console_.push(e.message));
       try {
-        const urlState = new URL(app + b.urlState, basis);
+        const urlState = new URL((b.page ?? app) + b.urlState, basis);
         urlState.searchParams.set('lang', lang);
         await page.goto(urlState.href, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
+        // clicks that lead to the view (e.g. a step of a unit); what they load (notes, questions) has to be there
+        for (const h of b.open ?? []) await page.click(h.click, { timeout: 10000 });
+        if (b.open) {
+          await page.waitForLoadState('networkidle');
+          await page.mouse.move(0, 0);
+          await page.waitForTimeout(800);
+        }
         // the app only draws after the calculation core has loaded; if the element is still missing then, the step
         // below reports it
         for (const sel of b.showIt) await page.waitForSelector(sel, { state: 'attached', timeout: 5000 }).catch(() => {});

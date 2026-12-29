@@ -53,8 +53,11 @@
 <body>
 <header class="top">
   <div class="brand">
-    <h1>Symmetrie in der Ebene</h1>
-    <p>Skript zur Einführung in die Kristallographie</p>
+    <img src="icons/favicon.svg" alt="" width="32" height="32">
+    <div class="brandText">
+      <h1>Symmetrie in der Ebene</h1>
+      <p>Skript zur Einführung in die Kristallographie</p>
+    </div>
   </div>
   <div class="headtools">
     <a class="linkcopy" href="notes.de.pdf" title="Das Skript als PDF (A4), zum Ausdrucken oder offline Lesen">PDF</a>
@@ -62,6 +65,7 @@
     <a class="linkcopy" href="index.html">Zur App</a>
     <button type="button" class="linkcopy theme" data-theme-switch aria-label="Dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.5 3.5a8.8 8.8 0 1 0 11 11z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="themeName"></span></button>
     <button type="button" class="linkcopy language" data-lang-switch lang="en" aria-label="English">EN</button>
+    <a class="helpbtn" href="help.html#learn-notes" aria-label="Hilfe" title="Hilfe: was man mit der App machen kann und wie">?</a>
   </div>
 </header>
 
@@ -269,7 +273,7 @@
           <h4>Merke</h4>
           <p>Bruchkoordinaten (<i>x</i>,&nbsp;<i>y</i>) beschreiben einen Punkt als <i>x a</i> + <i>y b</i>. Sie hängen nicht von der Metrik ab. In einer primitiven Zelle haben Gitterpunkte ganzzahlige Koordinaten; Punkte, die sich um ganze Zahlen unterscheiden, gehen durch eine Gittertranslation auseinander hervor.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In der App</h4>
           <p>Im Modus „Ebenengruppen“ stellen die Regler unter „Objekt“ die Bruchkoordinaten <i>x</i> und <i>y</i> des Fähnchens ein. Im Modus „Gitter und Basis“ nennen die Kenndaten die Lage jedes Motivs in Bruchkoordinaten.</p>
         </div>
@@ -304,7 +308,7 @@
           <h4>Merke</h4>
           <p>Kristallstruktur = Gitter + Basis. Das Gitter sagt, wie sich die Struktur wiederholt, die Basis, was sich wiederholt. Gleich aussehende Atome bilden nur dann ein Gitter, wenn auch ihre Umgebung gleich ausgerichtet ist.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In der App</h4>
           <p>Der Modus „Gitter und Basis“ baut eine Struktur aus einem Gitter (<i>b</i>/<i>a</i> und γ unter „Gitter“) und einer Basis aus Motiven auf. „Vorgabe“ lädt fertige Strukturen, darunter Graphen. Mit „Hinzufügen“ setzt man weitere Motive, mit „Wählen und ziehen“ verschiebt man sie; unter „Basis“ lassen sie sich drehen und, wo es einen Unterschied macht (Fähnchen, Ornamente, Windräder), spiegeln. „Bindungen“ verbindet Atome im kleinsten Abstand (nächste Nachbarn).</p>
         </div>
@@ -483,7 +487,7 @@
           <h4>Merke</h4>
           <p>Vier Kristallsysteme der Ebene: schiefwinklig (keine Bedingung, 2), rechteckig (γ = 90°, 2<i>mm</i>), quadratisch (<i>a</i> = <i>b</i>, γ = 90°, 4<i>mm</i>), hexagonal (<i>a</i> = <i>b</i>, γ = 120°, 6<i>mm</i>). Die Symmetrie erzwingt die Metrik.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In der App</h4>
           <p>Im Modus „Ebenengruppen“ lassen sich unter „Gitter“ nur die Parameter verändern, die das Kristallsystem frei lässt. Die gewählte Gruppe bleibt dabei erhalten; bei besonderen Werten (etwa <i>b</i> = <i>a</i> im rechteckigen System) hat die Metrik zufällig mehr Symmetrie als die Gruppe verlangt. Wie sich die Symmetrie ändert, wenn man das Gitter ohne die Bindung an ein Kristallsystem verändert, zeigt der Modus „Gitter und Basis“.</p>
         </div>
@@ -539,7 +543,7 @@
           <h4>Merke</h4>
           <p>Die konventionelle Zelle ist die kleinste Zelle, die die Symmetrie am besten zeigt; sie ist primitiv oder zentriert und hat einen festgelegten Ursprung. Die gegebene Zelle ist die, in der man die Struktur aufgebaut hat. Beide beschreiben dieselbe Struktur.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In der App</h4>
           <p>Im Modus „Gitter und Basis“ zeichnet die App die konventionelle Zelle mit <i>a</i>′ und <i>b</i>′ ein; die gegebene Zelle ist dann gestrichelt. Die Kenndaten nennen unter „Konventionelle Zelle“ die Gittervektoren <i>a</i>′, <i>b</i>′ in <i>a</i> und <i>b</i> und unter „Bravais-Gitter“ das Kürzel, etwa <i>oc</i>. Zum Ausprobieren: Vorgabe „Quadratisch“ wählen und unter „Gitter“ den Winkel γ verändern; bei <i>b</i>/<i>a</i> = 1 und einem Winkel, der weder 90° noch 60° oder 120° ist, wird das Gitter rechteckig zentriert.</p>
         </div>
@@ -1214,7 +1218,7 @@
           <h4>Merke</h4>
           <p>Symbol = Zelle (<i>p</i>, <i>c</i>) + höchste Zähligkeit + Element senkrecht zur 2. Blickrichtung (Hauptrichtung) + Element senkrecht zur 3. Blickrichtung (Nebenrichtung). Eine 1 hält eine Stelle frei; <i>m</i> geht vor <i>g</i>. Das Symbol nennt je Blickrichtung ein Zeichen, nicht alle Elemente.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In der App</h4>
           <p>Im Modus „Ebenengruppen“ stehen die 17 Gruppen im Menü links in der Werkzeugzeile, unter dem Symbol der gewählten Gruppe, nach Kristallsystem geordnet; ‹ und › gehen zur benachbarten Gruppe. Unter ▾ neben „Elemente“ färbt „Nach Blickrichtung färben“ die Symmetrieelemente nach ihrer Blickrichtung: Drehpunkte (1.) violett, die 2. grün, die 3. ocker. Die Kenndaten nennen das vollständige Symbol, Nummer, Kristallsystem, Bravais-Gitter und Punktgruppe.</p>
         </div>
@@ -1239,7 +1243,7 @@
         </div>
         <p class="fig-note"><b>Abb. 5.4</b> Die beiden Diagramme von <i>p</i>2<i>mg</i>, wie sie die App zeichnet (nach den International Tables, S. 98). Kein Drehpunkt liegt auf einer Spiegellinie.</p>
         <p>Unter den Diagrammen folgen der Ursprung, die asymmetrische Einheit, die Liste der Operationen (Abschnitt 4.3), die Erzeugenden und die Lagen (Kapitel 6). Die App zeigt alle diese Angaben in den Kenndaten.</p>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In der App</h4>
           <p>Unter ▾ neben „Objekt“ zeichnet „Kreis mit Komma“ das Objekt wie die International Tables, und „Bilder rund um die Zelle“ zeigt auch die Bilder knapp ausserhalb der Zelle. Schaltet man „Elemente“ aus und „Objekt“ ein (voreingestellt), erhält man das zweite Diagramm. Die Farben der Kreise unterscheiden Bild und Spiegelbild, wie das Komma.</p>
         </div>
@@ -1423,7 +1427,7 @@
           <h4>Merke</h4>
           <p>Die asymmetrische Einheit ist ein kleinster Teil der Zelle, aus dem die Operationen das ganze Muster erzeugen. Fläche = Zellfläche / Zähligkeit der allgemeinen Lage. Spiegellinien und Drehpunkte liegen auf ihrem Rand, Gleitspiegellinien dürfen sie durchqueren. Jede Ungleichung der International Tables ist eine Linie, die die Zelle abschneidet.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In der App</h4>
           <p>Den Schalter „Asym. Einheit“ einschalten. Tippt man in den Kenndaten eine ihrer Bedingungen an, zeigt das Symmetriegerüst den Bereich, in dem sie erfüllt ist. Unter ▾ neben „Asym. Einheit“ färbt „Asymmetrische Einheit füllen“ sie ein und zeigt ihre Kopien. Im Modus „Muster entwerfen“ lässt sich auch in ihr zeichnen: Mit dem Werkzeug „Zeichnen“ gezogene Striche erscheinen mit allen Operationen der Gruppe, und man sieht das Muster entstehen.</p>
         </div>
@@ -1590,7 +1594,7 @@
           <h4>Merke</h4>
           <p>Die Ebenengruppe eines Musters hängt davon ab, wie die Kopien eines Motivs zueinander liegen. Solange das Motiv selbst keine Symmetrie hat, ändert seine Gestalt die Gruppe nicht. Ein solches Motiv in allgemeiner Lage zeigt alle Operationen der Gruppe.</p>
         </div>
-        <div class="box app">
+        <div class="box app" data-explore>
           <h4>In der App</h4>
           <p>Im Modus „Muster entwerfen“ wählt man die Ebenengruppe und setzt ein Ornament (Blatt, Tropfen oder Ranke) als Motiv; „Tapete“ über dem Muster lässt Zelle und Symmetrieelemente weg. Der Zoom des Musters (Mausrad oder zwei Finger) und die „Grösse“ des Motivs (Basis) stellen den Ausschnitt ein; die Links unter den Abbildungen öffnen genau diese Ansicht. Mit dem Werkzeug „Zeichnen“ lassen sich statt eines Motivs auch Striche ziehen, die die Gruppe mit allen Operationen vervielfältigt; „Radieren“, „Rückgängig“ und „Alle Striche löschen“ korrigieren sie. Unter „Teilen“ in der Werkzeugzeile lässt sich jede Zeichnung kopieren oder als SVG oder PNG speichern.</p>
         </div>

@@ -65,6 +65,15 @@ test('phone: the first steps and the ⓘ explanations name no tool and no design
   assert.ok(!text.includes('Die Werkzeuge stehen') && !text.includes('weiterbearbeiten') && !text.includes('setzt Motive'), text);
 });
 
+test('phone: no text of the help speaks of experiments or of being in a unit', () => {
+  // the one sentence that says what a phone does not have
+  const html = helpHTML(phoneHelp(HELP)).replace('Es gibt keine Einheiten und keine Experimente', '');
+  for (const gone of [/Experiment/, /in einer Einheit/]) {
+    assert.match(helpHTML(HELP), gone);
+    assert.doesNotMatch(html, gone);
+  }
+});
+
 test('phone: the help says what is missing', () => {
   const html = helpHTML(phoneHelp(HELP));
   for (const gone of ['Radieren', 'Eine Struktur aufbauen und ihre Gruppe bestimmen lassen', 'Ein Muster in einer Gruppe zeichnen', 'Warum ist im Entwurf eine Gruppe gesperrt?']) {
@@ -73,6 +82,8 @@ test('phone: the help says what is missing', () => {
   }
   assert.ok(html.includes('Am Handy nicht vorhanden.'));
   for (const gone of ['▾ neben jedem', '▾ neben „Elemente“ und', 'selbst gebauten Struktur', 'ist das Gitter frei', 'mit den drei Modi', 'Zu jedem Modus', 'in einem Menü in der Kopfzeile']) assert.ok(!html.includes(gone), gone);
+  // of the learning area a phone has the notes and the quiz
+  assert.deepEqual(phoneHelp(HELP).parts?.map((p) => p.areas.map((a) => a.id)), [['notes', 'quiz']]);
   // the pictures carry numbered markers: a list keeps every entry that has one
   const marks = (d: typeof HELP) => (d.areas ?? []).filter((a) => a.id !== 'tools' && a.id !== 'construction').map((a) => a.entryList.filter((e) => e.showIt).length);
   assert.deepEqual(marks(phoneHelp(HELP)), marks(HELP));

@@ -43,7 +43,7 @@ test('help page: modes, shown controls and images fit the app (checkHelp)', asyn
   // every ⓘ explanation refers to the help page (guide 5.3), and the targets (`help` in SECTIONS) are there
   assert.deepEqual(SECTIONS.filter((s) => !s.help).map((s) => s.heading), []);
   const links_ = SECTIONS.flatMap((s) => (s.help ? [s.help] : []));
-  assert.deepEqual(checkHelp(HELP, { html: read('index.html'), files, links_ }), []);
+  assert.deepEqual(checkHelp(HELP, { html: read('index.html'), files, links_, pages: { 'quiz.html': read('quiz.html') } }), []);
   // “?” leads to the help page (shared guide §5.3)
   assert.match(read('index.html'), /<a class="helpbtn" id="help-open" href="help\.html"/);
 });

@@ -4,7 +4,7 @@
 
 import { t } from 'crystallography-shared/js/language.ts';
 import { onThemeChange } from 'crystallography-shared/js/theme.ts';
-import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
+import { chapterTitle, walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
 import { candidates, pose, check, progressFrom, record, shuffle, priority, LEVELS } from 'crystallography-shared/js/quiz-core.ts';
 import { $, element, graphic } from 'crystallography-shared/js/page.ts';
 import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit, levelsOfUnit, startLevel } from './units.ts';
@@ -29,6 +29,7 @@ const EMBEDDING = `
   article h2, article h3 { margin-top: 10px !important; }
   .fig-row3, .fig-grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .to-app { display: inline-block; }
+  .in-explore { color: var(--muted); font-size: 0.85em; }
 `;
 
 export type Context = {
@@ -77,6 +78,30 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   $('e-back').addEventListener('click', () => open_(Math.max(1, z.unit - 1)));
   $('e-forward').addEventListener('click', () => open_(Math.min(UNITS.length, z.unit + 1)));
 
+  // ------------------------------------------------------------------ choice of the unit: a menu like that of the group
+  const unitMenu = $('m-unit') as HTMLDetailsElement;
+  const unitList = $('e-units');
+  unitList.innerHTML = CHAPTERS.map((k) => `<p class="e-ch">${chapterTitle(k)}</p>${UNITS.map((u, i) => (u.chapter === k.no ? `<button type="button" data-unit="${i + 1}" aria-pressed="false" data-tip="${t('Einheit öffnen.', 'Open the unit.')}"><span>${i + 1}</span>${u.title}</button>` : '')).join('')}`).join('');
+  unitList.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button[data-unit]');
+    if (!(b instanceof HTMLElement)) return;
+    const inside = unitMenu.contains(document.activeElement);
+    unitMenu.open = false;
+    if (Number(b.dataset.unit) !== z.unit) open_(Number(b.dataset.unit));
+    if (inside) unitMenu.querySelector('summary')?.focus();
+  });
+  unitMenu.addEventListener('toggle', () => { if (unitMenu.open) unitList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' }); });
+
+  // ------------------------------------------------------------------ ⤢: text and questions over the whole width
+  /** Without the drawings. Kept from unit to unit; neither in the link nor in storage. */
+  let enlarged = false;
+  function enlarge(on: boolean) {
+    if (enlarged === on) return;
+    enlarged = on;
+    update();
+  }
+  $('e-large').addEventListener('click', () => enlarge(!enlarged));
+
   // ------------------------------------------------------------------ key data and basis as tabs
   // The cards of the free app move into the field of the unit and back on leaving (the same elements, the same
   // operation).
@@ -115,12 +140,22 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     frame = document.createElement('iframe');
     frame.title = t('Skript', 'Notes');
     frame.src = t('notes.de.html', 'notes.html');
+    // until the style below is in, the frame holds the whole page with header and contents
+    frame.style.visibility = 'hidden';
     frame.addEventListener('load', () => {
       const d = frame?.contentDocument;
       if (!d) return;
       const style_ = d.createElement('style');
       style_.textContent = EMBEDDING;
       d.head.append(style_);
+      if (frame) frame.style.visibility = '';
+      // boxes of the notes that name switches or menus a unit leaves out (data-explore)
+      for (const box of d.querySelectorAll('.box.app[data-explore]')) {
+        const p = d.createElement('p');
+        p.className = 'in-explore';
+        p.textContent = t('In der Einheit fehlen Teile der Werkzeugzeile; sie stehen in „Erkunden“.', 'The unit leaves out parts of the toolbar; they are in “Explore”.');
+        box.append(p);
+      }
       for (const a of d.querySelectorAll('.to-app')) a.textContent = t('In der Zeichnung zeigen', 'Show in the drawing');
       d.addEventListener('click', notesClick);
       notesReady = true;
@@ -132,6 +167,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
 
   /** “Show in the drawing”: the state of the link, and the drawing comes into view. */
   function showInDrawing(hash: string) {
+    enlarge(false);
     applyTo(hash);
     view('drawing');
     // on the phone the text with the button just used is gone: on to the switch that leads back to it
@@ -256,8 +292,20 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
       const el = document.createElement('div');
       const owned = EXPERIMENTS.filter((x) => unitOfExperiment(x) === z.unit);
       // without mode: all experiments of the unit are there; their first step sets the mode itself
-      const w = walkthroughCard(el, owned.map((x) => ({ ...x, mode: undefined })), { applyTo, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS });
+      const show = (hash: string) => { enlarge(false); applyTo(hash); };
+      const w = walkthroughCard(el, owned.map((x) => ({ ...x, mode: undefined })), { applyTo: show, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS });
       w.mode(z.mode);
+      // starting an experiment does so as well; stacked, the drawings then stand above: the place that was read stays in view
+      let before = false;
+      el.addEventListener('click', (e) => {
+        before = enlarged;
+        if ((e.target as Element).closest('button[data-walkthrough]')) enlarge(false);
+      }, true);
+      el.addEventListener('click', () => {
+        if (!before || enlarged) return;
+        const at = el.contains(document.activeElement) ? document.activeElement as HTMLElement : el;
+        requestAnimationFrame(() => at.scrollIntoView({ block: window.matchMedia('(max-width: 999px)').matches ? 'center' : 'nearest' }));
+      });
       c = { el, startIt: (id) => w.startIt(id) };
       cards.set(z.unit, c);
     }
@@ -344,13 +392,15 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
       <div class="e-text">${q.question}</div>
       ${q.image ? `<div class="e-image">${image(q.image, q.imageAlt, q.imageOpt ?? {})}</div>` : ''}
       <div class="e-answers${images ? ' images' : ''}">${q.answers.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : image(a.app, a.alt, { ...q.imageOpt, small: true })}</button>`).join('')}</div>
-      <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Prüfen</button><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Nächste Frage' : 'Von vorn'}</button></div>
-      <div class="e-back" role="status" hidden></div>`, `<p class="e-counter">Question ${r.i + 1} of ${r.sequence.length}${mehr ? ' · several answers possible' : ''}</p>
+      <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Prüfen</button></div>
+      <div class="e-after"><div class="e-back" role="status" hidden></div>
+      <div class="e-buttons"><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Nächste Frage' : 'Von vorn'}</button></div></div>`, `<p class="e-counter">Question ${r.i + 1} of ${r.sequence.length}${mehr ? ' · several answers possible' : ''}</p>
       <div class="e-text">${q.question}</div>
       ${q.image ? `<div class="e-image">${image(q.image, q.imageAlt, q.imageOpt ?? {})}</div>` : ''}
       <div class="e-answers${images ? ' images' : ''}">${q.answers.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : image(a.app, a.alt, { ...q.imageOpt, small: true })}</button>`).join('')}</div>
-      <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Check</button><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Next question' : 'Start over'}</button></div>
-      <div class="e-back" role="status" hidden></div>`);
+      <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Check</button></div>
+      <div class="e-after"><div class="e-back" role="status" hidden></div>
+      <div class="e-buttons"><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Next question' : 'Start over'}</button></div></div>`);
     const choice: Set<number> = new Set();
     let done = false;
     const buttons = ([...box.querySelectorAll('.e-answers button')] as HTMLButtonElement[]);
@@ -375,13 +425,19 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         else if (choice.has(i)) b.classList.add('wrong');
       });
       const why = [...choice].sort().filter((i) => !q.correct.includes(i) && q.answerNotes?.[i]).map((i) => `<p><b>${BU[i]}:</b> ${q.answerNotes?.[i]}</p>`).join('');
-      const correct = ok ? '' : t(`<p>Richtig ${q.correct.length === 1 ? 'ist' : 'sind'} ${q.correct.map((i) => BU[i]).join(' und ')}.</p>`, `<p>${q.correct.length === 1 ? 'The correct answer is' : 'The correct answers are'} ${q.correct.map((i) => BU[i]).join(' and ')}.</p>`);
+      const part = !ok && q.correct.some((i) => choice.has(i));
+      const missed = q.correct.filter((i) => !choice.has(i));
+      const also = q.correct.length > missed.length;
+      const correct = ok || !missed.length ? '' : t(`<p>Richtig ${missed.length === 1 ? 'ist' : 'sind'} ${missed.map((i) => BU[i]).join(' und ')}${also ? ' ebenfalls' : ''}.</p>`, `<p>${missed.map((i) => BU[i]).join(' and ')} ${missed.length === 1 ? 'is' : 'are'}${also ? ' also' : ''} correct.</p>`);
       const back_ = (box.querySelector('.e-back') as HTMLElement);
-      back_.innerHTML = `<p><b>${ok ? t('Richtig.', 'Correct.') : t('Nicht richtig.', 'Not correct.')}</b></p>${why}${correct}<p>${q.explanation}</p>
+      back_.innerHTML = `<p><b>${ok ? t('Richtig.', 'Right.') : part ? t('Teilweise richtig.', 'Partly right.') : t('Nicht richtig.', 'Not right.')}</b></p>${why}${correct}<p>${q.explanation}</p>
         <p class="e-links">${q.notes && unitOfSection(q.notes) ? t(`<button type="button" data-read="${q.notes}">Im Skript nachlesen</button>`, `<button type="button" data-read="${q.notes}">Read it up in the notes</button>`) : ''}${q.app ? t(`<button type="button" data-app="${q.app.replace(/&/g, '&amp;')}">In der Zeichnung zeigen</button>`, `<button type="button" data-app="${q.app.replace(/&/g, '&amp;')}">Show in the drawing</button>`) : ''}</p>
         ${q.source ? t(`<p class="e-source">Quelle: ${q.source}</p>`, `<p class="e-source">Source: ${q.source}</p>`) : ''}`;
       back_.hidden = false;
       (box.querySelector('[data-do="check"]') as HTMLElement).hidden = true;
+      // as on the quiz page: on to “Next question”, which follows the feedback, and the feedback in view
+      (box.querySelector('[data-do="next"]') as HTMLElement).focus({ preventScroll: true });
+      (box.querySelector('.e-after') as HTMLElement).scrollIntoView({ block: 'nearest' }); // too tall: from its top
     };
     box.addEventListener('click', (e) => {
       const b = (e.target as Element).closest('button');
@@ -437,6 +493,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     openExperiment(id: string) {
       const x = EXPERIMENTS.find((e) => e.id === id);
       if (!x) return;
+      enlarge(false);
       open_(unitOfExperiment(x));
       startImage = false; // the experiment sets the drawing
       tabList = 'tryOut'; right_();
@@ -446,6 +503,8 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     reconcile() {
       const n = z.unit;
       body_.classList.toggle('in-unit', n > 0);
+      body_.classList.toggle('unit-large', n > 0 && enlarged);
+      $('e-large').setAttribute('aria-pressed', String(enlarged));
       if (!n) {
         if (shown) { pullOut(); shown = 0; }
         return;
@@ -461,6 +520,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         $('e-meta').textContent = t(`Einheit ${n} von ${UNITS.length} · Kapitel ${e.chapter}`, `Unit ${n} of ${UNITS.length} · chapter ${e.chapter}`);
         ($('e-back') as HTMLButtonElement).disabled = n === 1;
         ($('e-forward') as HTMLButtonElement).disabled = n === UNITS.length;
+        for (const b of unitList.querySelectorAll('button')) b.setAttribute('aria-pressed', String(Number(b.dataset.unit) === n));
         loadNotes();
         right_();
         firstFigure();

@@ -50,16 +50,21 @@ export function phoneHelp(help: HelpData): HelpData {
   const add = (e: HelpEntry, sentence: string): HelpEntry => ({ ...e, text: `${e.text} ${sentence}` });
   const entry = (e: HelpEntry, mode: string | undefined): HelpEntry => {
     switch (e.showIt) {
+      // the shared entry names the header and the unit
+      case '#reset-all': return { ...e, text: t('Alle Einstellungen auf den Startzustand der App; ein zweiter Klick bestätigt. Der Stand des Quiz bleibt. Am Handy steht der Knopf im Menü „☰“.', 'All settings back to the start state of the app; a second click confirms. The quiz progress is kept. On a phone the button is in the “☰” menu.') };
       case '#areas': return { ...e, name, text: t('Die Zeichnungen, das Skript zum Lesen und das Quiz.', 'The drawings, the notes to read and the quiz.') };
       // the texts of the larger screens name ▾ beside the switches, which a phone does not have
       case '#content .chips': return { ...e, text: mode === 'group'
         ? t('Die Schalter und ihre Optionen, dazu das Gitter und „Einrasten“: am Handy alle im Menü „Ansicht“.', 'The switches and their options, also the lattice and “Snap”: on a phone all in the menu “View”.')
         : t('Die Schalter und ihre Optionen: am Handy im Menü „Ansicht“.', 'The switches and their options: on a phone in the menu “View”.') };
-      case '.header .tabs': return add(e, t('Am Handy in der Zeile über der Zeichnung, ohne „Muster entwerfen“.', 'On a phone in the line above the drawing, without “Design a pattern”.'));
+      case '.header .tabs': return add(e, t('Am Handy in der Zeile der Auswahlknöpfe, ohne „Muster entwerfen“.', 'On a phone in the line of controls, without “Design a pattern”.'));
       case '#m-lattice > summary': return add(e, inView);
       case '#tool-snap': return add(e, mode === 'group' ? inView : missing);
       case '#fullscreen-on': case '#info #s-next': case '#m-design-group > summary': case '#m-share > summary':
       case '.p-a [data-large]': case '.p-b [data-large]': return add(e, missing);
+      // the quiz of a phone shows no progress
+      case '#levels': return add(e, t('Am Handy ohne die Zahl der richtig beantworteten.', 'On a phone without the number of correct answers.'));
+      case '#tally-card': return { ...e, text: t('Am Handy nicht vorhanden. „Gespeicherten Stand löschen“ gibt es auch dort.', 'Not available on a phone. “Delete saved progress” is there too.') };
       default: return e;
     }
   };
@@ -82,18 +87,31 @@ export function phoneHelp(help: HelpData): HelpData {
       : m.id === 'design' ? { ...m, purpose: t('Am Handy nur zum Ansehen: Entwürfe aus dem Skript und dem Quiz. Entworfen wird auf Tablet oder Computer.', 'On a phone to look at only: designs from the notes and the quiz. Patterns are designed on a tablet or computer.') } : m)),
     guides: help.guides?.filter((g) => g.id !== 'determine' && g.id !== 'draw'),
     experiments: [],
+    // the shared texts on storage and “Reset” name experiments and units
+    replaced: {
+      ...help.replaced,
+      storage: t('<p>Die App merkt sich im Browser die letzte Ansicht, weitere Einstellungen der Seite und den Stand des Quiz. Nichts davon verlässt das Gerät; es gibt kein Konto. Ein anderer Browser oder ein anderes Gerät beginnt leer. Ändert sich in der Entwicklung das Format, geht der gespeicherte Stand verloren.</p>', '<p>The app remembers in the browser the last view, further settings of the page and the quiz progress. None of this leaves your device; there is no account. Another browser or another device starts empty. If the format changes during development, the saved progress is lost.</p>'),
+      reset: t('<p>Ein Zurücksetzen in einem Abschnitt („Objekt zurücksetzen“, „Gitter zurücksetzen“) stellt nur dessen Einstellungen zurück. „Zurücksetzen“ im Menü „☰“ löscht nach einem zweiten Klick alles, was die App gespeichert hat, ausser dem Stand des Quiz, der Sprache und Hell oder Dunkel, und lädt sie im Startzustand neu; die ersten Schritte erscheinen wieder.</p>', '<p>A reset in a section (“Reset object”, “Reset lattice”) restores only the settings of that section. “Reset” in the “☰” menu deletes, after a second click, everything the app has saved, except the quiz progress, the language and light or dark, and loads it anew in its start state; the first steps appear again.</p>'),
+    },
     // “devices” too: the shared text on narrow windows puts the mode into the header
     without: [...(help.without ?? []), 'firstSteps', 'devices'],
     firstStepsList: phoneSteps(help.firstStepsList),
     // in place of the shared text on the first steps, which also explains the experiments
     concepts: [...(help.concepts ?? []).filter((c) => c.id !== 'orbit').map((c) => ({ ...c, ...concept[c.id] })), {
       id: 'devices-phone', title: t('Touch und Handy', 'Touch and phone'),
-      text: t('<p>Mit Touch steht die Erklärung zu einem Bedienelement im ⓘ seines Bereichs. „Zurücksetzen“, Sprache, Hell oder Dunkel und die Hilfe liegen im Menü „☰“. Es ist eine Zeichnung zu sehen; der Umschalter darüber wechselt zur anderen.</p>', '<p>With touch, the explanation of a control is in the ⓘ of its area. “Reset”, language, light or dark and help are in the “☰” menu. One drawing is shown; the switch above it changes to the other.</p>') + (help.addenda?.devices ?? ''),
+      text: t('<p>Mit Touch steht die Erklärung zu einem Bedienelement im ⓘ seines Bereichs. „Zurücksetzen“, Sprache, Hell oder Dunkel und die Hilfe liegen im Menü „☰“. Es ist eine Zeichnung zu sehen; ein Umschalter wechselt zur anderen.</p>', '<p>With touch, the explanation of a control is in the ⓘ of its area. “Reset”, language, light or dark and help are in the “☰” menu. One drawing is shown; a switch changes to the other.</p>') + (help.addenda?.devices ?? ''),
     }, {
       id: 'firstSteps-phone', title: t('Erste Schritte', 'First steps'),
       text: t('<p>„Ebenengruppen“ und „Gitter und Basis“ haben ein paar erste Schritte: im Menü „☰“ unter „Erste Schritte“, bis du die Karte schliesst. Nach „Zurücksetzen“ sind sie wieder da.</p>', '<p>“Plane groups” and “Lattice and basis” have a few first steps: in the “☰” menu under “First steps”, until you close the card. After “Reset” they are there again.</p>'),
     }],
     areas: help.areas?.filter((a) => a.id !== 'tools' && a.id !== 'construction').map(area),
+    // of the learning area a phone has the notes and the quiz
+    parts: help.parts?.map((p) => ({
+      ...p,
+      title: t('Skript und Quiz', 'Notes and quiz'),
+      purpose: t('Das Skript zum Lesen und das Quiz zum Üben.', 'The notes to read and the quiz to practise.'),
+      areas: p.areas.filter((a) => a.id === 'notes' || a.id === 'quiz').map(area),
+    })),
     overview: help.overview && { ...help.overview, entryList: help.overview.entryList.map((e) => {
       if (e.showIt === 'header.header') return { ...e, text: t('Erkunden, Skript und Quiz, Hell oder Dunkel, die Sprache und die Hilfe („?“).', 'Explore, notes and quiz, light or dark, the language and help (“?”).') };
       if (e.showIt === '.bars') return { ...e, text: t('Der Modus, die Wahl der Gruppe bzw. Vorgabe und „Ansicht“ mit den Schaltern und Optionen.', 'The mode, the choice of group or preset and “View” with the switches and options.') };
@@ -101,10 +119,14 @@ export function phoneHelp(help: HelpData): HelpData {
       return e;
     }) },
     // the questions on building and designing, and the sentence that sends to an experiment
-    questions: help.questions?.filter((q) => !['group-switches', 'stacked', 'group-locked'].includes(q.id)).map((q) => ({
+    questions: help.questions?.filter((q) => !['group-switches', 'stacked', 'group-locked', 'unit-switches'].includes(q.id)).map((q) => ({
       ...q,
-      answer: q.id === 'lattice-locked'
+      answer: q.id === 'level'
+        ? t('<p>Im Quiz mit den drei Karten „Stufe“ vor dem Start: Eine höhere Stufe nimmt die darunter dazu.</p>', '<p>In the quiz with the three cards “Level” before the start: a higher level includes those below.</p>')
+        : q.id === 'lattice-locked'
         ? t('<p>Das Kristallsystem der Gruppe legt den Wert fest (z. B. γ = 90° im rechteckigen System); der Grund steht unter dem Regler.</p>', '<p>The crystal system of the group fixes the value (e.g. γ = 90° in the rectangular system); the reason is given below the slider.</p>')
+        : q.id === 'back'
+        ? t('<p>„Ganze Zeichnung zeigen“ bzw. „Startgrösse“ unten rechts in einer Zeichnung setzt den Zoom zurück. „Objekt zurücksetzen“, „Gitter zurücksetzen“ und „Vorgabe wiederherstellen“ wirken auf ihren Abschnitt, „Zurücksetzen“ im Menü „☰“ auf die ganze App.</p>', '<p>“Show the whole drawing” or “Initial size” at the bottom right of a drawing resets the zoom. “Reset object”, “Reset lattice” and “Restore preset” act on their section, “Reset” in the “☰” menu on the whole app.</p>')
         : q.answer.replace(/ (Das Experiment|The experiment) [^<]*/, ''),
     })),
   };

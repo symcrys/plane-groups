@@ -35,10 +35,17 @@ export type HelpEntry = { id?: string, showIt?: string, name: string, text: stri
  * text: introduction (HTML with paragraphs `<p>`); name and text of an entry without block elements. Anchor on the
  * page `<mode>-<id>`. The image shows the section `viewport` (selector; without: the block around the markers, e.g.
  * card or panel) in the state `urlState` (without: the address of the mode), the entries with `showIt` numbered in
- * their order.
+ * their order. page: page of the app that the image shows, if not `app` (then `urlState` without a value is empty);
+ * open: clicks that lead to the view, before the elements are looked for.
  */
 export type HelpArea = { id: string, mode?: string, title: string, text?: string, viewport?: string, urlState?: string,
-  entryList: HelpEntry[] };
+  page?: string, open?: Extract<ImageAction, { click: string }>[], entryList: HelpEntry[] };
+/**
+ * Further part of the page after the modes, for something that is no mode (e.g. a learning area); anchor `id`, its
+ * areas like those of a mode (`<id>-<area>`). purpose: HTML without block elements; urlState: address that the images
+ * of its areas start from.
+ */
+export type HelpPart = { id: string, title: string, purpose?: string, urlState: string, areas: HelpArea[] };
 /**
  * Typical question: answer (HTML), app: link address that shows it in the app, notes: anchor in the notes.
  */
@@ -48,22 +55,23 @@ export type HelpQuestion = { id: string, question: string, answer: string, app?:
  * area “layout of the app” (image of the whole app, anchor `buildUp`); concepts: operating concepts of the app (after
  * the shared ones); areas: for reference per mode; firstSteps and instructions: instructions per mode (same type, the
  * first steps also as a card in the app, the instructions only here); experiments: as in the app; questions: typical
- * questions. addenda: HTML that is appended to a shared text (js/help-shared.ts, by id); without: shared texts that do
- * not apply to the app. repo: GitHub repository (`owner/name`) for feedback. app: page of the app (default
+ * questions. addenda: HTML that is appended to a shared text (js/help-shared.ts, by id); replaced: HTML in place of the
+ * body of a shared text (by id; the heading stays); without: shared texts that do not apply to the app. repo: GitHub repository (`owner/name`) for feedback. app: page of the app (default
  * index.html), notes: page of the notes (default notes.html), images: folder of the images (default help/), chapters:
- * chapters of the notes as in the quiz (#107).
+ * chapters of the notes as in the quiz (#107). parts: further parts after the modes.
  */
 export type HelpData = { modes: HelpMode[], firstStepsList: Walkthrough[], experiments: Experiment[], purpose?: string,
   overview?: HelpArea, concepts?: HelpText[], areas?: HelpArea[], guides?: Walkthrough[],
-  questions?: HelpQuestion[], addenda?: Record<string, string>, without?: string[], repo?: string, app?: string,
-  notes?: string, images?: string, chapter?: readonly Chapter[] };
+  questions?: HelpQuestion[], addenda?: Record<string, string>, replaced?: Record<string, string>, without?: string[], repo?: string, app?: string,
+  notes?: string, images?: string, chapter?: readonly Chapter[], parts?: HelpPart[] };
 /**
  * An image of the help page: file name (without folder), link address of the state, operating actions before it
  * (`previous` of the step: click on a selector or drag over points in fractions of its width and height), selectors of
- * the marked elements (numbered if `numbers`, otherwise framed), section (selector) and origin for messages.
+ * the marked elements (numbered if `numbers`, otherwise framed), section (selector) and origin for messages; page and
+ * open as in `HelpArea`.
  */
 export type HelpImage = { file: string, urlState: string, previous?: ImageAction[], showIt: string[], numbers: boolean, viewport?: string,
-  source: string };
+  source: string, page?: string, open?: HelpArea['open'] };
 
 /** Name of the parameter with which the help page starts an experiment in the app (`index.html?experiment=<id>#…`). */
 export const EXPERIMENT_PARAM = 'experiment';
@@ -81,6 +89,9 @@ const experimentsIn = (d: HelpData, m: HelpMode) => d.experiments.filter((e) => 
 /** Shared texts of a group without the omitted ones. */
 const shared = (d: HelpData, list: readonly HelpText[]) => list.filter((t) => !(d.without ?? []).includes(t.id));
 
+/** A further part, where the functions for areas expect a mode (anchors and file names). */
+const asMode = (p: HelpPart): HelpMode => ({ id: p.id, name: p.title, hash: p.urlState });
+
 /** Anchor of an area or entry in a mode. */
 const inMode = (m: HelpMode, id: string) => `${m.id}-${id}`;
 /** File name of the image of an area (without mode: the overview). */
@@ -97,10 +108,11 @@ export function helpImages(d: HelpData): HelpImage[] {
   const images: HelpImage[] = [];
   const range = (b: HelpArea, m: HelpMode, imm?: HelpMode) => {
     const showIt = b.entryList.flatMap((e) => (e.showIt ? [e.showIt] : []));
-    if (showIt.length) images.push({ file: areaFile(b, imm), urlState: b.urlState ?? m.hash, showIt, numbers: true, ...(b.viewport ? { viewport: b.viewport } : {}), source: imm ? inMode(imm, b.id) : b.id });
+    if (showIt.length) images.push({ file: areaFile(b, imm), urlState: b.urlState ?? (b.page ? '' : m.hash), showIt, numbers: true, ...(b.viewport ? { viewport: b.viewport } : {}), ...(b.page ? { page: b.page } : {}), ...(b.open ? { open: b.open } : {}), source: imm ? inMode(imm, b.id) : b.id });
   };
   if (d.overview) range(d.overview, d.modes[0]);
   for (const m of d.modes) for (const b of areasIn(d, m)) range(b, m, m);
+  for (const p of d.parts ?? []) for (const b of p.areas) range(b, asMode(p), asMode(p));
   for (const a of [...d.firstStepsList, ...(d.guides ?? [])]) {
     let urlState = modeOf(d, a.mode)?.hash ?? '';
     a.steps.forEach((s, i) => {
@@ -127,7 +139,7 @@ const imageHTML = (src: string, alt: string) => `<figure class="help-image"><img
  */
 const textHTML = (d: HelpData, t: HelpText, prefix: string) => `<section class="help-text" id="${attr(prefix + t.id)}">
 <h3>${t.title}</h3>
-${t.text}${d.addenda?.[t.id] ?? ''}
+${d.replaced?.[t.id] ?? t.text}${d.addenda?.[t.id] ?? ''}
 </section>`;
 
 /**
@@ -282,6 +294,13 @@ ${content.join('\n')}
 </section>`);
   }
 
+  // further parts
+  for (const p of d.parts ?? []) parts.push(`<section class="help-mode" id="${attr(p.id)}">
+<h2>${p.title}</h2>
+${p.purpose ? `<p>${p.purpose}</p>` : ''}
+${p.areas.map((b) => areaHTML(d, b, asMode(p))).join('\n')}
+</section>`);
+
   // typical questions
   if (d.questions?.length) parts.push(t(`<section class="help-part" id="questions">
 <h2>Typische Fragen</h2>
@@ -347,6 +366,7 @@ export function helpContent(d: HelpData) {
     ];
     if (under.length) points.push(point(`mode-${m.id}`, m.name, under));
   }
+  for (const p of d.parts ?? []) points.push(point(p.id, p.title, p.areas.map((b) => a(inMode(asMode(p), b.id), b.title))));
   if (d.questions?.length) points.push(point('questions', t('Typische Fragen', 'Common questions'), []));
   const technique = shared(d, TECHNOLOGY);
   if (technique.length) points.push(point('technique', t('Link, Speicher, offline und Geräte', 'Link, storage, offline and devices'), technique.map((t) => a(`technique-${t.id}`, t.title))));
@@ -419,28 +439,33 @@ export function experimentFromUrl(card: { startIt: (id: string) => void }, exper
  * tools/help-images.ts), a file for every image, no surplus images, no anchor twice, addenda and omissions only for
  * shared texts, addresses of the questions, generated experiments with parameters, every anchor from `links_` (e.g.
  * the targets of the ⓘ, `Section.help`; with `{mode}` in at least one mode) on the page. Returns: list of errors.
- * html: content of index.html; files: names of the files in the image folder.
+ * html: content of index.html; files: names of the files in the image folder; pages: content of the other pages that
+ * areas show (`HelpArea.page`), without it their selectors are not checked.
  */
-export function checkHelp(d: HelpData, { html, files, links_ = [] }: { html: string, files: string[], links_?: string[] }) {
+export function checkHelp(d: HelpData, { html, files, links_ = [], pages = {} }: { html: string, files: string[], links_?: string[], pages?: Record<string, string> }) {
   const error: string[] = [];
   const modes = new Set(d.modes.map((m) => m.id));
-  for (const a of [...d.firstStepsList, ...(d.guides ?? []), ...d.experiments, ...(d.areas ?? [])]) {
+  for (const a of [...d.firstStepsList, ...(d.guides ?? []), ...d.experiments, ...(d.areas ?? []), ...(d.parts ?? []).flatMap((p) => p.areas)]) {
     if (a.mode !== undefined && !modes.has(a.mode)) error.push(`${a.id}: unknown mode ${a.mode}`);
   }
   for (const m of d.modes) if (!m.hash.startsWith('#')) error.push(`Mode ${m.id}: address has to start with #`);
+  for (const p of d.parts ?? []) if (!p.urlState.startsWith('#')) error.push(`Part ${p.id}: address has to start with #`);
   for (const f of d.questions ?? []) if (f.app !== undefined && !f.app.startsWith('#')) error.push(`Question ${f.id}: address has to start with #`);
-  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((x) => x[1]));
+  const idsOf = (page: string) => new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((x) => x[1]));
+  const ids = idsOf(html);
   // Instructions: selector starts with #id (shared guide §5.3); areas may also mark blocks without an ID (e.g.
   // header.top), then only the ID at the start is checked, where there is one
-  const element = (sel: string, where_: string, strict: boolean) => {
+  const element = (sel: string, where_: string, strict: boolean, known: Set<string> | null = ids) => {
     const id = sel.match(/^#([\w-]+)/)?.[1];
     if (!id) { if (strict) error.push(`${where_}: selector has to start with #id (${sel})`); }
-    else if (!ids.has(id)) error.push(`${where_}: element #${id} is missing in the app`);
+    else if (known && !known.has(id)) error.push(`${where_}: element #${id} is missing in the app`);
   };
   const images = helpImages(d);
   for (const b of images) {
-    b.showIt.forEach((z) => element(z, b.source, !b.numbers));
-    if (b.viewport) element(b.viewport, b.source, false);
+    const known = b.page === undefined ? ids : b.page in pages ? idsOf(pages[b.page]) : null;
+    b.showIt.forEach((z) => element(z, b.source, !b.numbers, known));
+    if (b.viewport) element(b.viewport, b.source, false, known);
+    for (const h of b.open ?? []) element(h.click, `${b.source}, open`, false, known);
     if (!files.includes(b.file)) error.push(`${b.source}: image ${b.file} is missing (node packages/shared/tools/help-images.ts)`);
     for (const h of b.previous ?? []) {
       if ('click' in h) { element(h.click, `${b.source}, vorher`, true); continue; }
@@ -464,10 +489,11 @@ export function checkHelp(d: HelpData, { html, files, links_ = [] }: { html: str
   const anchor = helpAnchor(d);
   for (const a of new Set(anchor.filter((a, i) => anchor.indexOf(a) !== i))) error.push(`anchor ${a} twice`);
   const sharedIds = new Set([...OVERVIEW, ...CONCEPTS, ...TECHNOLOGY].map((t) => t.id));
-  for (const id of [...Object.keys(d.addenda ?? {}), ...(d.without ?? [])]) {
-    if (!sharedIds.has(id)) error.push(`no shared text ${id} (additions, without)`);
+  const changed = [...Object.keys(d.addenda ?? {}), ...Object.keys(d.replaced ?? {})];
+  for (const id of [...changed, ...(d.without ?? [])]) {
+    if (!sharedIds.has(id)) error.push(`no shared text ${id} (additions, replacements, without)`);
   }
-  for (const id of Object.keys(d.addenda ?? {})) if ((d.without ?? []).includes(id)) error.push(`${id}: added and left out`);
+  for (const id of new Set(changed)) if ((d.without ?? []).includes(id)) error.push(`${id}: changed and left out`);
   // References with {mode}: present in at least one mode (which modes show a section is known only to the app)
   const present = new Set(anchor);
   for (const v of links_) {

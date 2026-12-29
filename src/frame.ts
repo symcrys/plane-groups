@@ -10,6 +10,17 @@ function close_(keep: Node | null = null, alsoStaying = false) {
   for (const m of menus()) if (m.open && !(keep && m.contains(keep)) && (alsoStaying || !m.classList.contains('stays'))) m.open = false;
 }
 
+/**
+ * The summaries of the sections in menus and cards are headings only: not in the tab order, and nothing folds. Not for a
+ * phone, whose menu “View” opens the sections one by one (phone-view.ts).
+ */
+export function plainSectionHeads() {
+  for (const s of document.querySelectorAll<HTMLElement>('.menu .sect > summary, .construction .sect > summary')) {
+    s.tabIndex = -1;
+    s.addEventListener('click', (e) => e.preventDefault());
+  }
+}
+
 /** Sheets that the app opens by itself: the page stays where it is, so that the header is seen on arrival. */
 const unasked = new Set<Element>();
 export function openUnasked(m: HTMLDetailsElement) {
@@ -205,7 +216,9 @@ function setUpGroupMenus() {
  * In a unit “Reset” lies in the header as well: the toolbar is full there.
  */
 function setUpPhonePlacement() {
-  const phone = matchMedia('(max-width: 719px)');
+  // a narrow window, and a phone however it is held
+  const narrow = matchMedia('(max-width: 719px)');
+  const compact = () => narrow.matches || document.documentElement.hasAttribute('data-phone');
   const slot = $('mode-slot');
   const menu = element('#m-mode', HTMLDetailsElement);
   const tabs = element('#mode-slot .tabs', HTMLElement);
@@ -215,7 +228,7 @@ function setUpPhonePlacement() {
   const cellsHome = (cells.parentElement as HTMLElement);
   const cellsNext = cells.nextSibling;
   const placeReset = () => {
-    const target = phone.matches || document.body.classList.contains('in-unit') ? headtools : $('reset-slot');
+    const target = compact() || document.body.classList.contains('in-unit') ? headtools : $('reset-slot');
     if (reset.parentElement !== target) target.append(reset);
   };
   new MutationObserver(placeReset).observe(document.body, { attributeFilter: ['class'] });
@@ -230,19 +243,19 @@ function setUpPhonePlacement() {
     if (inside) summary.focus();
   });
   const place = () => {
-    if (phone.matches) (menu.querySelector('.menu') as HTMLElement).append(tabs);
+    if (compact()) (menu.querySelector('.menu') as HTMLElement).append(tabs);
     else slot.append(tabs);
-    menu.hidden = !phone.matches;
+    menu.hidden = !compact();
     menu.open = false;
     placeReset();
     // next to the drawing there is no room for it on the phone
-    if (phone.matches) element('#sec-elements .stack', HTMLElement).append(cells);
+    if (compact()) element('#sec-elements .stack', HTMLElement).append(cells);
     else cellsHome.insertBefore(cells, cellsNext);
-    cells.classList.toggle('chip', !phone.matches);
-    cells.classList.toggle('headChip', !phone.matches);
+    cells.classList.toggle('chip', !compact());
+    cells.classList.toggle('headChip', !compact());
     show();
   };
-  phone.addEventListener('change', place);
+  narrow.addEventListener('change', place);
   place();
 }
 

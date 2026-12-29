@@ -8,15 +8,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Added
 
-- **Phone:** the app is held upright (sideways a notice asks to turn the phone). In place of “Learn” the header leads
+- **Help on “Learn”:** a part of its own with numbered pictures: overview page, unit, the steps Read, Try and Test,
+  the whole notes and the quiz. “?” leads there from “Learn”, the notes and the quiz.
+- **Phone:** in place of “Learn” the header leads
   to the notes and the quiz; units and experiments are left to tablet and computer, and links to them open the text
   in the notes. The quiz shows no progress there. “Lattice and basis” only shows the presets, “Design a pattern” and
   full screen are left out (a design opened by a link is still shown), and one line above the drawing holds the mode, the
   choice of group and the menu “View” with all switches and options. While an explanation runs, the drawing stays at the
-  top and its text scrolls under it.
+  top and its text scrolls under it. Held sideways, the drawing stays on the left and everything else scrolls on the
+  right.
 
+- **App icon and help in the headers:** notes, quiz and help page carry the app icon; notes and quiz have the “?” to
+  the help page.
+- **Help on a phone:** the texts on “Reset”, storage and the way back no longer name experiments or units.
 - **Levels in sight:** “Test” in a unit has a switch for basics, application and in depth with the progress of each;
   the quiz page shows the progress per level. Both start with the first level not yet complete.
+- **⤢ in a unit:** text, experiments and questions over the whole width; a figure shown in the drawing or an
+  experiment brings the drawings back.
 - **Two areas, “Explore” and “Learn”,** chosen in the header. “Learn” opens a start page with the 18 units by chapter,
   the progress per unit, “Continue”, and the ways to the whole notes and the quiz (link `learn=1`).
 - **Patterson symmetry** in the key data of the plane groups, explained in its ⓘ and in the notes.
@@ -33,7 +41,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 ### Changed
 
 - **Units** are reached through “Learn” instead of a menu; their steps are numbered, “Overview” leads back to the start
-  page and “Open in Explore” (on the phone “Explore”) carries the drawing over. On the phone a unit shows its text or its drawing.
+  page and “Explore ↗” carries the drawing over. The unit is chosen like a group (‹, list by chapter, ›); the toolbar
+  of a unit is one line with group, “Elements” and “Object”, everything else is in “Explore”. In a narrow window a
+  unit shows its text or its drawing.
 - **The menus “Practise” and “Units” and the header links to notes and quiz are gone.** Experiments are in the units
   and on the help page. The first steps still open by themselves at the first visit; a button “First steps” opens them
   until the card is closed or its last step is used, also after a link or reload.
@@ -82,6 +92,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 
+- **Menus of the toolbar:** the options stand under a plain heading; the arrow that hid them again is gone.
+- **Fill the asymmetric unit:** all copies look alike. The unit itself is highlighted only by the switch “Asym. unit”.
+- The titles of the drawings are no longer cut off (for example on a tablet held sideways).
+- In a unit the tools stand directly below the drawings, as in “Explore”; in “Test” the next question follows the
+  feedback, worded as in the quiz.
+- The notes of a unit no longer show the header and contents of the whole page while they load.
+- With a mouse the hint on the asymmetric unit says “click”; the quiz links to the source code of this app.
+- **Narrow window and phone:** choosing an explanation, one of its elements or “Play” while the pattern is shown now
+  brings back the diagram it is drawn in.
 - **Phone:** the text of an explanation follows the drawings; the group menu has a “Close” button in landscape, where
   “Share” is hidden as in portrait; the help page no longer scrolls sideways at 320 px.
 - **Copy link** says whether the link was copied.
