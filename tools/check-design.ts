@@ -518,6 +518,33 @@ try {
   await page.locator('#e-explore').click(); await page.waitForTimeout(400);
   check_(await page.locator('.p-a').isVisible() && await page.locator('#m-group').isVisible() && !(await page.locator('#e-explore').isVisible()), '⤢: “Explore” shows the drawings, whatever was enlarged');
   await page.goto('about:blank'); await open_('#m=group&g=p4&u=11');
+  // stacked: an experiment started from the enlarged column stays in view below the returning drawings, and “Back”
+  // (which changes the drawing) brings them back as well
+  await page.setViewportSize({ width: 999, height: 700 });
+  await page.goto('about:blank'); await open_('#m=group&u=1');
+  await page.locator('#e-tabList [data-r="tryOut"]').click();
+  await page.locator('#e-large').click(); await page.waitForTimeout(300);
+  await page.locator('#e-content [data-walkthrough]').first().click(); await page.waitForTimeout(500);
+  const question = await page.locator('#e-content .walkthrough-question').boundingBox();
+  check_(await page.locator('.p-a').isVisible() && question!.y >= 0 && question!.y + question!.height <= 700, `⤢ stacked: the experiment stays in view (${Math.round(question!.y)} px)`);
+  for (let i = 0; i < 2; i++) {
+    await page.locator('#e-content [data-answer="0"]').click();
+    await page.locator('#e-content [data-do]').first().click(); await page.waitForTimeout(400);
+    if (!i) { await page.locator('#e-content [data-nav="next"]').click(); await page.waitForTimeout(300); }
+  }
+  await page.locator('#e-large').click(); await page.waitForTimeout(300);
+  await page.locator('#e-content [data-nav="back"]').click(); await page.waitForTimeout(400);
+  check_(await page.locator('.p-a').isVisible(), '⤢: “Back” in an experiment brings the drawings back');
+  // the list of units stays in the window, also as a sheet
+  for (const [width, height] of [[900, 480], [600, 800]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('about:blank'); await open_('#m=group&g=p4&u=3');
+    await page.locator('#m-unit > summary').click(); await page.waitForTimeout(300);
+    const menu = (await page.locator('#m-unit .menu').boundingBox())!;
+    check_(menu.x >= 0 && menu.x + menu.width <= width + 1 && menu.y >= 0 && menu.y + menu.height <= height + 1, `unit: the list of units lies in the window at ${width} × ${height}`);
+  }
+  await page.setViewportSize({ width: 1180, height: 750 });
+  await page.goto('about:blank'); await open_('#m=group&g=p4&u=11');
   // the tabs and the section buttons: issue #54
   const missing = await missingTooltips(page, { without: ['#e-tabList', '#e-data-tabList', '#e-sections'] });
   check_(missing.length === 0, `unit: every control has a tooltip${missing.length ? ` (missing: ${missing.join(', ')})` : ''}`);

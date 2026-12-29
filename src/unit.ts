@@ -4,7 +4,7 @@
 
 import { t } from 'crystallography-shared/js/language.ts';
 import { onThemeChange } from 'crystallography-shared/js/theme.ts';
-import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
+import { chapterTitle, walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
 import { candidates, pose, check, progressFrom, record, shuffle, priority, LEVELS } from 'crystallography-shared/js/quiz-core.ts';
 import { $, element, graphic } from 'crystallography-shared/js/page.ts';
 import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit, levelsOfUnit, startLevel } from './units.ts';
@@ -29,6 +29,7 @@ const EMBEDDING = `
   article h2, article h3 { margin-top: 10px !important; }
   .fig-row3, .fig-grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .to-app { display: inline-block; }
+  .in-explore { color: var(--muted); font-size: 0.85em; }
 `;
 
 export type Context = {
@@ -80,7 +81,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   // ------------------------------------------------------------------ choice of the unit: a menu like that of the group
   const unitMenu = $('m-unit') as HTMLDetailsElement;
   const unitList = $('e-units');
-  unitList.innerHTML = CHAPTERS.map((k) => `<p class="e-ch">${k.no} ${k.short}</p>${UNITS.map((u, i) => (u.chapter === k.no ? `<button type="button" data-unit="${i + 1}" aria-pressed="false" data-tip="${t('Einheit öffnen.', 'Open the unit.')}"><span>${i + 1}</span>${u.title}</button>` : '')).join('')}`).join('');
+  unitList.innerHTML = CHAPTERS.map((k) => `<p class="e-ch">${chapterTitle(k)}</p>${UNITS.map((u, i) => (u.chapter === k.no ? `<button type="button" data-unit="${i + 1}" aria-pressed="false" data-tip="${t('Einheit öffnen.', 'Open the unit.')}"><span>${i + 1}</span>${u.title}</button>` : '')).join('')}`).join('');
   unitList.addEventListener('click', (e) => {
     const b = (e.target as Element).closest('button[data-unit]');
     if (!(b instanceof HTMLElement)) return;
@@ -145,6 +146,13 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
       const style_ = d.createElement('style');
       style_.textContent = EMBEDDING;
       d.head.append(style_);
+      // boxes of the notes that name switches or menus a unit leaves out (data-explore)
+      for (const box of d.querySelectorAll('.box.app[data-explore]')) {
+        const p = d.createElement('p');
+        p.className = 'in-explore';
+        p.textContent = t('In der Einheit fehlen Teile der Werkzeugzeile; sie stehen in „Erkunden“.', 'The unit leaves out parts of the toolbar; they are in “Explore”.');
+        box.append(p);
+      }
       for (const a of d.querySelectorAll('.to-app')) a.textContent = t('In der Zeichnung zeigen', 'Show in the drawing');
       d.addEventListener('click', notesClick);
       notesReady = true;
@@ -281,12 +289,20 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
       const el = document.createElement('div');
       const owned = EXPERIMENTS.filter((x) => unitOfExperiment(x) === z.unit);
       // without mode: all experiments of the unit are there; their first step sets the mode itself
-      const w = walkthroughCard(el, owned.map((x) => ({ ...x, mode: undefined })), { applyTo, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS });
+      const show = (hash: string) => { enlarge(false); applyTo(hash); };
+      const w = walkthroughCard(el, owned.map((x) => ({ ...x, mode: undefined })), { applyTo: show, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS });
       w.mode(z.mode);
-      // whatever starts or acts in the drawing brings the drawings back first
+      // starting an experiment does so as well; stacked, the drawings then stand above: the place that was read stays in view
+      let before = false;
       el.addEventListener('click', (e) => {
-        if ((e.target as Element).closest('button[data-walkthrough], button[data-do]:not(:disabled), button[data-comparison]')) enlarge(false);
+        before = enlarged;
+        if ((e.target as Element).closest('button[data-walkthrough]')) enlarge(false);
       }, true);
+      el.addEventListener('click', () => {
+        if (!before || enlarged) return;
+        const at = el.contains(document.activeElement) ? document.activeElement as HTMLElement : el;
+        requestAnimationFrame(() => at.scrollIntoView({ block: window.matchMedia('(max-width: 999px)').matches ? 'center' : 'nearest' }));
+      });
       c = { el, startIt: (id) => w.startIt(id) };
       cards.set(z.unit, c);
     }
