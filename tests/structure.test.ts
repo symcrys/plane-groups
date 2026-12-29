@@ -406,12 +406,12 @@ test('filling: panel A and B show the asymmetric unit of the determined group wi
     const without = structurePanelA(s, an, COLORS);
     const with_ = structurePanelA(s, { ...an, fill: true }, COLORS);
     assert.ok(!with_.svg.includes('NaN'), v.id);
-    // one original (bold) in the image; altogether at least as many images as the group has operations per cell
-    assert.equal(count(with_.svg, /fill-opacity="0\.45"/g) - count(without.svg, /fill-opacity="0\.45"/g), 1, `${v.id}: one original`);
-    assert.ok(count(with_.svg, /fill-opacity="0\.16"/g) >= r.order - 1, `${v.id}: ${r.order} images per conventional cell`);
+    // all images alike (the unit itself is highlighted by its own switch), at least as many as operations per cell
+    assert.equal(count(with_.svg, /fill-opacity="0\.45"/g), count(without.svg, /fill-opacity="0\.45"/g), `${v.id}: none bold`);
+    assert.ok(count(with_.svg, /fill-opacity="0\.16"/g) >= r.order, `${v.id}: ${r.order} images per conventional cell`);
     const b = structurePanelB(s, COLORS, r, 1, { fill: true });
     assert.ok(!b.svg.includes('NaN'), v.id);
-    assert.ok(count(b.svg, /fill-opacity="0\.16"/g) >= r.order - 1, `${v.id}: panel B`);
+    assert.ok(count(b.svg, /fill-opacity="0\.16"/g) >= r.order, `${v.id}: panel B`);
   }
 });
 
@@ -426,7 +426,7 @@ test('filling: same handedness and mirror image in two colours, in the wallpaper
 });
 
 test('filling: the images lie in the conventional cell, also if it differs from the given one', () => {
-  // centred cell: the conventional cell has twice the area; the original lies in its origin cell
+  // centred cell: the conventional cell has twice the area; the unit lies in its origin cell
   const s = st('centred');
   const r = symmetry(s);
   assert.notEqual(r.primitive, 1);

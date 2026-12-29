@@ -91,6 +91,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 
+- **Menus of the toolbar:** the options stand under a plain heading; the arrow that hid them again is gone.
+- **Fill the asymmetric unit:** all copies look alike. The unit itself is highlighted only by the switch “Asym. unit”.
 - The titles of the drawings are no longer cut off (for example on a tablet held sideways).
 - In a unit the tools stand directly below the drawings, as in “Explore”; in “Test” the next question follows the
   feedback, worded as in the quiz.

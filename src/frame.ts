@@ -10,6 +10,17 @@ function close_(keep: Node | null = null, alsoStaying = false) {
   for (const m of menus()) if (m.open && !(keep && m.contains(keep)) && (alsoStaying || !m.classList.contains('stays'))) m.open = false;
 }
 
+/**
+ * The summaries of the sections in menus and cards are headings only: not in the tab order, and nothing folds. Not for a
+ * phone, whose menu “View” opens the sections one by one (phone-view.ts).
+ */
+export function plainSectionHeads() {
+  for (const s of document.querySelectorAll<HTMLElement>('.menu .sect > summary, .construction .sect > summary')) {
+    s.tabIndex = -1;
+    s.addEventListener('click', (e) => e.preventDefault());
+  }
+}
+
 /** Sheets that the app opens by itself: the page stays where it is, so that the header is seen on arrival. */
 const unasked = new Set<Element>();
 export function openUnasked(m: HTMLDetailsElement) {
