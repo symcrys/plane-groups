@@ -217,7 +217,7 @@ body.explain-alone.large-a .cards { display: none; }
 }
 .figs > .panel { position: relative; display: flex; flex-direction: column; background: var(--paper); border-radius: 12px; overflow: visible; }
 .panel-head { min-height: 0; padding: 4px 6px 4px 10px; gap: 6px; flex-wrap: nowrap; background: transparent; border-bottom: 1px solid var(--line); }
-.panel-head .t { font-size: 13px; line-height: 1.15; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* two lines rather than cut off */
+.panel-head .t { font-size: 13px; line-height: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* two lines rather than cut off */
 /* the touch target of ⓘ is wider than its circle: it overlaps the gaps, so that the title keeps its room */
 @media (min-width: 720px) { .figs .panel-head > .infobtn { margin-inline: -5px; } }
 .panel-head .t small { font-size: 12px; }
