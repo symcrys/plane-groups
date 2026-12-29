@@ -153,7 +153,8 @@ export const AREAS: HelpArea[] = [
     id: 'header', mode: 'group', title: t('Kopfzeile', 'Header'), viewport: '.header',
     entryList: [
       MODES_E,
-      { showIt: '#area-learn', name: t('Erkunden und Lernen', 'Explore and Learn'), text: t('Die zwei Bereiche der App (siehe Bedienkonzepte).', 'The two areas of the app (see “How the controls work”).') },
+      { showIt: '#areas', name: t('Erkunden und Lernen', 'Explore and Learn'), text: t('Die zwei Bereiche der App (siehe Bedienkonzepte).', 'The two areas of the app (see “How the controls work”).') },
+      { showIt: '#m-steps > summary', name: t('Erste Schritte', 'First steps'), text: t('Öffnet die ersten Schritte des Modus; verschwindet, sobald die Karte geschlossen ist.', 'Opens the first steps of the mode; gone once the card is closed.') },
       { showIt: '.header [data-theme-switch]', name: t('Hell oder Dunkel', 'Light or dark'), text: t('Wechselt zwischen heller und dunkler Darstellung; ohne Wahl gilt die Einstellung des Geräts.', 'Switches between light and dark; without a choice the setting of the device applies.') },
     ],
   },

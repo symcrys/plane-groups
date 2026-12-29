@@ -901,7 +901,7 @@ function init() {
   };
   elements('.figswitch button').forEach((b) => b.addEventListener('click', () => showPanel(b.dataset.fig ?? 'a')));
   // First steps per mode: offered in the area “Explore” until the card is clicked away; the sheet opens by itself,
-  // except for the mode in which a link (or a reload) opens the app (for the session, not stored). Stored: the modes
+  // except for the mode in which a link (or the reload of a changed view) opens the app (for the session, not stored). Stored: the modes
   // seen (introSeen in state.ts). “?” leads to the help page (help.html), where they are a guide.
   const INTRO = 'plane-groups-intro';
   let seen: Set<string> = new Set();

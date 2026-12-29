@@ -6,7 +6,7 @@ import { t } from 'crystallography-shared/js/language.ts';
 import { onThemeChange } from 'crystallography-shared/js/theme.ts';
 import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
 import { candidates, pose, check, progressFrom, record, shuffle, priority } from 'crystallography-shared/js/quiz-core.ts';
-import { $, element } from 'crystallography-shared/js/page.ts';
+import { $, element, graphic } from 'crystallography-shared/js/page.ts';
 import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit } from './units.ts';
 import { EXPERIMENTS } from './help-data.ts';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
@@ -136,7 +136,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     // on the phone the text with the button just used is gone: on to the switch that leads back to it
     const other = element('#e-switch [data-show="drawing"]');
     if (other.getClientRects().length) other.focus({ preventScroll: true });
-    if (window.matchMedia('(max-width: 999px)').matches) $('image-a').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (window.matchMedia('(max-width: 999px)').matches) graphic('image-a').scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   /** Links in the embedded notes stay in the unit. */

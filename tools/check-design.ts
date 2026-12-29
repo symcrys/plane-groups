@@ -438,6 +438,14 @@ try {
   check_(await page.locator('#intro').isVisible(), 'phone: the first steps open through “Menu”');
   await page.locator('#intro-close').click(); await page.waitForTimeout(300);
   check_(await page.locator('#m-steps').isHidden(), 'phone: a closed card leaves no button');
+  // narrow window: “Show in the drawing” brings the drawing into view
+  await page.setViewportSize({ width: 800, height: 700 });
+  await page.goto('about:blank'); await open_('#m=group&g=p4&u=3');
+  const link = page.frameLocator('.e-notes iframe').locator('a[href*="#m="]').first();
+  await link.waitFor({ state: 'attached' }); await page.waitForTimeout(500); await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await link.evaluate((a: HTMLElement) => a.click()); await page.waitForTimeout(900);
+  const top = await page.locator('#image-a').evaluate((e) => e.getBoundingClientRect().top);
+  check_(top >= 0 && top < 700, `narrow window: a link into the drawing scrolls to it (top ${Math.round(top)})`);
   // the last of the first steps closes the card and goes to the start page, with the focus
   await page.evaluate(() => localStorage.clear()); await page.goto('about:blank');
   await page.setViewportSize({ width: 1280, height: 900 }); await open_('');
