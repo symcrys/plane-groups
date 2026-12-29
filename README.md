@@ -76,7 +76,7 @@ Design a pattern of your own in a given plane group. You choose the group (butto
 
 ### Learn
 
-The start page of “Learn” lists the 18 units by chapter, each with its number of experiments and questions and the progress stored in the browser; from there “Continue” leads back to the unit last shown, and links lead to the whole notes and to the quiz across chapters. A unit shows the drawing with its key data and beside it two or three numbered steps: **Read**, **Try** (where the unit has experiments) and **Test**. On the phone a switch shows either the text or the drawing. “Overview” leads back to the start page, “Open in Explore” (on the phone the button “Explore”) carries the drawing over.
+The start page of “Learn” lists the 18 units by chapter, each with its number of experiments and questions and the progress stored in the browser; from there “Continue” leads back to the unit last shown, and links lead to the whole notes and to the quiz across chapters. A unit shows the drawing with its key data and beside it two or three numbered steps: **Read**, **Try** (where the unit has experiments) and **Test**. “Test” has a switch per level (basics, application, in depth) with its progress and starts with the first level not yet complete. On the phone a switch shows either the text or the drawing. “Overview” leads back to the start page, “Open in Explore” (on the phone the button “Explore”) carries the drawing over.
 
 ### Notes, quiz and help
 
@@ -86,7 +86,7 @@ The start page of “Learn” lists the 18 units by chapter, each with its numbe
 </table>
 
 - **[Notes](https://symcrys.org/plane-groups/notes.html)** in nine chapters: lattice, unit cell and basis; symmetry of the lattice; lattice and motif; glide reflection and composition; the 17 plane groups; positions; wallpapers, ornaments and art; determining plane groups; the Conway signature (in depth). The figures are drawn by the code of the app, each with a link into the app; in-depth parts are marked. Also as a [PDF](https://symcrys.org/plane-groups/notes.pdf) and attached to every release.
-- **[Quiz](https://symcrys.org/plane-groups/quiz.html)** on all chapters in three levels (1 basics, 2 application, 3 in depth; level 3 means more material, not necessarily harder questions): hand-written questions and question generators, pictures from the code of the app, immediate feedback with a link into the notes and into the matching view of the app. By default only questions whose subject matter has been reviewed appear; “Also show unreviewed questions” (or `quiz.html?draft`) adds the drafts. Progress stays in the browser only.
+- **[Quiz](https://symcrys.org/plane-groups/quiz.html)** on all chapters in three levels (1 basics, 2 application, 3 in depth; level 3 means more material, not necessarily harder questions): hand-written questions and question generators, pictures from the code of the app, immediate feedback with a link into the notes and into the matching view of the app. Each level shows how many of its questions were last answered correctly, and the first level not yet complete is chosen. By default only questions whose subject matter has been reviewed appear; “Also show unreviewed questions” (or `quiz.html?draft`) adds the drafts. Progress stays in the browser only.
 
 ## Use
 

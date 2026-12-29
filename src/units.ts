@@ -62,6 +62,19 @@ export function questionsPerUnit(candidates: readonly import('crystallography-sh
   return from_;
 }
 
+/** The questions of a unit by level, with the number last answered correctly; only levels that have questions. */
+export function levelsOfUnit(all: readonly import('crystallography-shared/js/quiz-core.ts').Candidate[], correct: (key: string) => boolean) {
+  return ([1, 2, 3] as const).map((level) => {
+    const list = all.filter((k) => k.level === level);
+    return { level, list, done: list.filter((k) => correct(k.key)).length };
+  }).filter((l) => l.list.length);
+}
+
+/** The level a unit starts with: the first that is not complete, else the first. */
+export function startLevel(levels: ReturnType<typeof levelsOfUnit>) {
+  return (levels.find((l) => l.done < l.list.length) ?? levels[0])?.level ?? 1;
+}
+
 /**
  * What counts as the progress of a unit (start page of “Learn”): the questions of levels 1 and 2, in a unit that has
  * only level 3 (in depth) those.

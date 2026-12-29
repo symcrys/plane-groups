@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   LEVELS, SHARES, GEN_SHARE, GEN_TOTAL, rng, shuffle, candidates, count_, draw, pose, check,
-  emptyProgress, progressFrom, record, tally, storedRun, runFrom,
+  emptyProgress, progressFrom, record, tally, levelProgress, openLevel, storedRun, runFrom,
 } from '../js/quiz-core.ts';
 
 import type { Question, Generator, Candidate, Level, Status, Round } from '../js/quiz-core.ts';
@@ -196,4 +196,19 @@ test('running quiz: rebuilt from keys and numbers; anything else is discarded', 
     'question not a pair': (s) => { s.questions[0] = 7; },
     'selected out of range': (s) => { s.selected = [9]; },
   } as Record<string, (s: Record<string, any>) => void>)) assert.equal(changed(f), null, name);
+});
+
+test('quiz: progress per level and the first level not yet complete', () => {
+  const k = (key: string, level: Level, chapter = 1): Candidate => ({ key, level, chapter });
+  const cands = [k('a', 1), k('b', 2), k('c', 2, 2), k('d', 3)];
+  let p = emptyProgress();
+  assert.equal(openLevel(cands, p), 1);
+  p = record(p, 'a', true);
+  p = record(p, 'b', true);
+  assert.deepEqual(levelProgress(cands, p, 2), { total: 2, correct: 1 });
+  assert.equal(openLevel(cands, p), 2);
+  assert.equal(openLevel(cands, p, [1]), 3); // chapter 1 is complete up to level 2
+  for (const key of ['c', 'd']) p = record(p, key, true);
+  assert.equal(openLevel(cands, p), 1); // everything complete
+  assert.equal(openLevel([k('d', 3, 9), ...cands], p, [9]), 3); // a complete chapter keeps a level it has
 });

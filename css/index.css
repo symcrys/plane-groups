@@ -665,6 +665,10 @@ body.in-unit .e-header { order: -1; flex: 1 0 100%; }
 .e-panel > .e-tabList button[hidden] { display: none; }
 .e-step { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 11px; }
 .e-tabList button[aria-selected="true"] .e-step { background: var(--ctl); border-color: var(--ctl); color: var(--ctl-ink); }
+.e-lv { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.e-lv button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 3px 11px; min-height: var(--target, 30px); font: 500 12.5px var(--font-ui); cursor: pointer; }
+.e-lv button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.e-lv button > span { margin-left: 3px; opacity: 0.75; font-size: 11.5px; }
 .e-switch { display: none; }
 @media (max-width: 719px) {
   #e-explore { display: none; }
