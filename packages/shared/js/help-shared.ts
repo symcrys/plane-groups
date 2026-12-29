@@ -142,10 +142,10 @@ export const TECHNOLOGY: readonly HelpText[] = [
     title: t('Zurücksetzen', 'Reset'),
     text: t(`<p>Ein Zurücksetzen in einem Abschnitt („Objekt zurücksetzen“, „Gitter zurücksetzen“) stellt nur dessen Einstellungen
       zurück. „Zurücksetzen“ in der Werkzeugzeile (auf dem Handy und in einer Einheit in der Kopfzeile bzw. im ☰-Menü)
-      löscht nach einem zweiten Klick alles, was die App gespeichert hat, ausser dem Stand von Quiz und Experimenten, und
+      löscht nach einem zweiten Klick alles, was die App gespeichert hat, ausser dem Stand von Quiz und Experimenten, der Sprache und Hell oder Dunkel, und
       lädt sie im Startzustand neu; die ersten Schritte erscheinen wieder.</p>`, `<p>A reset in a section (“Reset object”, “Reset lattice”) restores only the settings of that section. “Reset” in the
       toolbar (on the phone and in a unit in the header or the ☰ menu) deletes, after a second click, everything the app
-      has saved, except the progress of quiz and experiments, and loads it anew in its start state; the first steps appear
+      has saved, except the progress of quiz and experiments, the language and light or dark, and loads it anew in its start state; the first steps appear
       again.</p>`),
   },
   {
