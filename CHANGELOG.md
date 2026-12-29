@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 - **App icon and help in the headers:** notes, quiz and help page carry the app icon; notes and quiz have the “?” to
   the help page.
+- **Help on a phone:** the texts on “Reset”, storage and the way back no longer name experiments or units.
 - **Levels in sight:** “Test” in a unit has a switch for basics, application and in depth with the progress of each;
   the quiz page shows the progress per level. Both start with the first level not yet complete.
 - **⤢ in a unit:** text, experiments and questions over the whole width; a figure shown in the drawing or an

@@ -50,6 +50,8 @@ export function phoneHelp(help: HelpData): HelpData {
   const add = (e: HelpEntry, sentence: string): HelpEntry => ({ ...e, text: `${e.text} ${sentence}` });
   const entry = (e: HelpEntry, mode: string | undefined): HelpEntry => {
     switch (e.showIt) {
+      // the shared entry names the header and the unit
+      case '#reset-all': return { ...e, text: t('Alle Einstellungen auf den Startzustand der App; ein zweiter Klick bestätigt. Der Stand des Quiz bleibt. Am Handy steht der Knopf im Menü „☰“.', 'All settings back to the start state of the app; a second click confirms. The quiz progress is kept. On a phone the button is in the “☰” menu.') };
       case '#areas': return { ...e, name, text: t('Die Zeichnungen, das Skript zum Lesen und das Quiz.', 'The drawings, the notes to read and the quiz.') };
       // the texts of the larger screens name ▾ beside the switches, which a phone does not have
       case '#content .chips': return { ...e, text: mode === 'group'
@@ -85,6 +87,12 @@ export function phoneHelp(help: HelpData): HelpData {
       : m.id === 'design' ? { ...m, purpose: t('Am Handy nur zum Ansehen: Entwürfe aus dem Skript und dem Quiz. Entworfen wird auf Tablet oder Computer.', 'On a phone to look at only: designs from the notes and the quiz. Patterns are designed on a tablet or computer.') } : m)),
     guides: help.guides?.filter((g) => g.id !== 'determine' && g.id !== 'draw'),
     experiments: [],
+    // the shared texts on storage and “Reset” name experiments and units
+    replaced: {
+      ...help.replaced,
+      storage: t('<p>Die App merkt sich im Browser die letzte Ansicht, weitere Einstellungen der Seite und den Stand des Quiz. Nichts davon verlässt das Gerät; es gibt kein Konto. Ein anderer Browser oder ein anderes Gerät beginnt leer. Ändert sich in der Entwicklung das Format, geht der gespeicherte Stand verloren.</p>', '<p>The app remembers in the browser the last view, further settings of the page and the quiz progress. None of this leaves your device; there is no account. Another browser or another device starts empty. If the format changes during development, the saved progress is lost.</p>'),
+      reset: t('<p>Ein Zurücksetzen in einem Abschnitt („Objekt zurücksetzen“, „Gitter zurücksetzen“) stellt nur dessen Einstellungen zurück. „Zurücksetzen“ im Menü „☰“ löscht nach einem zweiten Klick alles, was die App gespeichert hat, ausser dem Stand des Quiz, und lädt sie im Startzustand neu; die ersten Schritte erscheinen wieder.</p>', '<p>A reset in a section (“Reset object”, “Reset lattice”) restores only the settings of that section. “Reset” in the “☰” menu deletes, after a second click, everything the app has saved, except the quiz progress, and loads it anew in its start state; the first steps appear again.</p>'),
+    },
     // “devices” too: the shared text on narrow windows puts the mode into the header
     without: [...(help.without ?? []), 'firstSteps', 'devices'],
     firstStepsList: phoneSteps(help.firstStepsList),
@@ -117,6 +125,8 @@ export function phoneHelp(help: HelpData): HelpData {
         ? t('<p>Im Quiz mit den drei Karten „Stufe“ vor dem Start: Eine höhere Stufe nimmt die darunter dazu.</p>', '<p>In the quiz with the three cards “Level” before the start: a higher level includes those below.</p>')
         : q.id === 'lattice-locked'
         ? t('<p>Das Kristallsystem der Gruppe legt den Wert fest (z. B. γ = 90° im rechteckigen System); der Grund steht unter dem Regler.</p>', '<p>The crystal system of the group fixes the value (e.g. γ = 90° in the rectangular system); the reason is given below the slider.</p>')
+        : q.id === 'back'
+        ? t('<p>„Ganze Zeichnung zeigen“ bzw. „Startgrösse“ unten rechts in einer Zeichnung setzt den Zoom zurück. „Objekt zurücksetzen“, „Gitter zurücksetzen“ und „Vorgabe wiederherstellen“ wirken auf ihren Abschnitt, „Zurücksetzen“ im Menü „☰“ auf die ganze App.</p>', '<p>“Show the whole drawing” or “Initial size” at the bottom right of a drawing resets the zoom. “Reset object”, “Reset lattice” and “Restore preset” act on their section, “Reset” in the “☰” menu on the whole app.</p>')
         : q.answer.replace(/ (Das Experiment|The experiment) [^<]*/, ''),
     })),
   };

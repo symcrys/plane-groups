@@ -235,8 +235,8 @@ test('check of the guide: duplicate anchors and images, shared texts, addresses 
     'fresh: unknown mode z',
     'Question x: address has to start with #',
     'anchor concept-snap twice',
-    'no shared text unknown (additions, without)',
-    'export: added and left out',
+    'no shared text unknown (additions, replacements, without)',
+    'export: changed and left out',
     'Reference to #{mode}-isMissing: no such anchor on the help page',
     'Reference to #isMissing: no such anchor on the help page',
   ]);
@@ -292,4 +292,12 @@ test('a further part after the modes: its areas with anchors, images, links and 
   assert.deepEqual(checkHelp(d, { html, files, pages: { 'quiz.html': '<div id="levels"></div><button id="go"></button>' } }), []);
   const f = checkHelp(d, { html, files, pages: { 'quiz.html': '<div></div>' } });
   assert.ok(f.some((m) => m.includes('learn-quiz: element #levels')) && f.some((m) => m.includes('open: element #go')), f.join(' | '));
+});
+
+test('replaced: in place of the body of a shared text; unknown or left-out ids are errors', () => {
+  const d = { ...DATA, replaced: { reset: '<p>Own text</p>' } };
+  assert.match(helpHTML(d), /id="technique-reset">\n<h3>[^<]*<\/h3>\n<p>Own text<\/p>\n<\/section>/);
+  const bad = checkHelp({ ...DATA, replaced: { nothing: 'x', reset: 'y' }, without: ['reset'] }, { html: '', files: [] });
+  assert.ok(bad.includes('no shared text nothing (additions, replacements, without)'), bad.join('\n'));
+  assert.ok(bad.includes('reset: changed and left out'), bad.join('\n'));
 });
