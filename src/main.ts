@@ -929,7 +929,7 @@ function init() {
     // the button of the sheet is there as long as the card is offered; on the phone the sheet opens only through it
     $('intro').hidden = section('m-steps').hidden = !show;
     if (!show) { firstSteps.list(); section('m-steps').open = false; return; }
-    if (byItself && window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-steps'));
+    if (byItself && !phone && window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-steps'));
   };
   const closeIntro = () => {
     const withFocusInside = $('intro').contains(document.activeElement);

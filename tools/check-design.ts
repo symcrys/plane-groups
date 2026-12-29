@@ -560,14 +560,6 @@ try {
   check_(!(await visible('#area-learn')) && await visible('#area-notes') && await visible('#area-quiz'), 'phone: notes and quiz in place of “Learn”');
   check_((await phone.locator('#area-notes').getAttribute('href')) === 'notes.de.html', 'phone: the notes of the language');
   check_(await phone.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'phone: the header does not widen the page');
-  await phone.setViewportSize({ width: 844, height: 390 });
-  await phone.locator('dialog.upright').waitFor();
-  check_(!(await phone.locator('#area-notes').click({ trial: true, timeout: 500 }).then(() => true, () => false)), 'phone held sideways: a notice covers the page');
-  await phone.keyboard.press('Escape'); await phone.keyboard.press('Escape'); await phone.waitForTimeout(300);
-  check_(await visible('dialog.upright'), 'phone held sideways: Escape keeps the notice');
-  await phone.setViewportSize({ width: 390, height: 664 });
-  await phone.locator('dialog.upright').waitFor({ state: 'detached' });
-  check_(true, 'phone upright again: the notice is gone');
   await phone.goto('about:blank');
   await phone.goto(`${basis}index.html#m=group&u=9`); await phone.waitForURL(/notes\.de\.html#seventeen$/);
   check_(await visible('#seventeen'), 'phone: the link of a unit leads to its text');
@@ -625,6 +617,48 @@ try {
   await phone.locator('#m-view > summary').click(); await phone.waitForTimeout(400);
   check_(await phone.evaluate(() => Math.abs(document.querySelector('.figs > .p-a')!.getBoundingClientRect().top) < 2), 'phone: “View” brings the drawing into sight during an explanation');
   await phone.locator('[data-close="m-view"]').click();
+  // held sideways: two columns, the drawing on the left stays while the rest scrolls on the right
+  for (const [width, height] of [[844, 390], [568, 320]] as const) {
+    await phone.goto('about:blank');
+    await phone.setViewportSize({ width, height });
+    await phone.goto(`${basis}index.html#m=group&g=p4gm`); await phone.waitForSelector('#image-a *', { state: 'attached' });
+    const columns = () => phone.evaluate(() => {
+      const drawing = document.querySelector('.figs > .p-a')!.getBoundingClientRect();
+      const text = document.getElementById('info')!.getBoundingClientRect();
+      const svg = document.getElementById('image-a')!.getBoundingClientRect();
+      return { top: Math.round(drawing.top), beside: text.left >= drawing.right, inView: svg.top >= 0 && svg.bottom <= innerHeight && svg.width >= 180,
+        wide: document.documentElement.scrollWidth > document.documentElement.clientWidth, second: getComputedStyle(document.querySelector('.figs > .p-b')!).display };
+    });
+    const before = await columns();
+    await phone.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await phone.waitForTimeout(300);
+    const after = await columns();
+    check_(before.top === 0 && after.top === 0 && before.beside && after.beside && before.inView && !before.wide && before.second === 'none',
+      `phone ${width}×${height}: the drawing stays beside the scrolling column (${JSON.stringify(before)})`);
+    await phone.evaluate(() => scrollTo(0, 0));
+    const switchRow = () => phone.locator('#m-explanation').evaluate((e) => e.parentElement!.classList[0]);
+    check_(await switchRow() === 'figs' && await visible('#m-explanation > summary'), `phone ${width}×${height}: “Explanation” stands beside the choice of the drawing`);
+    for (const menu of ['m-view', 'm-group', 'm-explanation']) {
+      await phone.locator(`#${menu} > summary`).click(); await phone.waitForTimeout(200);
+      const sheet = await phone.locator(`#${menu} > .menu`).evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return { inside: r.left >= document.querySelector('.figs > .p-a')!.getBoundingClientRect().right && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1 };
+      });
+      check_(sheet.inside, `phone ${width}×${height}: the menu ${menu} opens beside the drawing`);
+      await phone.evaluate((id) => { (document.getElementById(id) as HTMLDetailsElement).open = false; }, menu); await phone.waitForTimeout(150);
+    }
+    await phone.locator('.figswitch [data-fig="b"]').click(); await phone.waitForTimeout(300);
+    check_(await visible('.figs > .p-b') && !(await visible('.figs > .p-a')), `phone ${width}×${height}: the pattern takes the place of the diagram`);
+  }
+  await phone.setViewportSize({ width: 390, height: 664 }); await phone.waitForTimeout(300);
+  check_(await phone.evaluate(() => !document.documentElement.hasAttribute('data-sideways') && document.getElementById('m-explanation')!.parentElement!.classList.contains('headerButtons')
+    && document.getElementById('v-wallpaper')!.closest('label')!.parentElement!.classList.contains('headerButtons')), 'phone upright again: one column, the menus back in their place');
+  await phone.setViewportSize({ width: 568, height: 320 });
+  for (const [page_, ready] of [['notes.de.html', '#seventeen'], ['quiz.html', '#go'], ['help.html', '.help-mode']] as const) {
+    await phone.goto(`${basis}${page_}`); await phone.locator(ready).first().waitFor({ state: 'attached' }); await phone.waitForTimeout(300);
+    check_(await phone.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth && !document.querySelector('dialog[open]')), `phone sideways: ${page_} is read as upright`);
+  }
+  await phone.setViewportSize({ width: 390, height: 664 });
   // a foldable opened after loading stays a phone: nothing leaves the page
   await phone.goto('about:blank');
   await phone.goto(`${basis}index.html#m=structure&p=triangle1`); await phone.waitForSelector('#image-a *', { state: 'attached' });
@@ -638,7 +672,9 @@ try {
     const q = await c.newPage();
     if (c === ctx) await q.setViewportSize({ width: 390, height: 844 });
     await q.goto(`${basis}index.html#m=group&u=9`); await q.waitForSelector('#image-a *', { state: 'attached' });
-    check_(q.url().includes('u=9') && await q.locator('#area-learn').isVisible() && await q.locator('#area-notes').isHidden() && await q.locator('dialog.upright').count() === 0, `${name}: the whole app, no phone`);
+    check_(q.url().includes('u=9') && await q.locator('#area-learn').isVisible() && await q.locator('#area-notes').isHidden() && await q.evaluate(() => !document.documentElement.hasAttribute('data-sideways') && !document.documentElement.hasAttribute('data-phone')), `${name}: the whole app, no phone`);
+    await q.setViewportSize({ width: c === ctx ? 844 : 1133, height: c === ctx ? 390 : 744 }); await q.waitForTimeout(300);
+    check_(await q.evaluate(() => !document.documentElement.hasAttribute('data-sideways')), `${name} turned: no columns of a phone`);
     await q.close();
   }
 
