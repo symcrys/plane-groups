@@ -473,6 +473,9 @@ try {
   await page.goto('about:blank'); await open_('#m=group&g=p4&u=2');
   const widths = await page.evaluate(() => ['.p-a', '.p-b', '.e-panel'].map((s) => document.querySelector(s)!.getBoundingClientRect().width));
   check_(Math.max(...widths) - Math.min(...widths) < 2, `unit: drawings and reading column a third each (${widths.map(Math.round).join(', ')})`);
+  await page.locator('#fullscreen-on').click(); await page.waitForTimeout(400);
+  const free = await page.evaluate(() => document.querySelector('.workspace')!.getBoundingClientRect().right - document.querySelector('.p-b')!.getBoundingClientRect().right);
+  check_(free < 2, `unit: full screen leaves no empty column (${Math.round(free)} px free)`);
   await page.setViewportSize({ width: 1280, height: 900 });
 
   // quiz: the chosen number of questions counts
