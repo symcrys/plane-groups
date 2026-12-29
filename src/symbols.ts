@@ -35,5 +35,7 @@ export const CONWAY: Record<string, string> = {
   p3: '333', p3m1: '*333', p31m: '3*3', p6: '632', p6mm: '*632',
 };
 
+/** Tooltip on the Patterson symmetry. */
+export const PATTERSON_NOTE = t('Symmetrie der Karte aller Abstandsvektoren zwischen den Atomen (Patterson-Funktion)', 'Symmetry of the map of all distance vectors between the atoms (Patterson function)');
 /** Tooltip on the signature after Conway (orbifold symbol). */
 export const CONWAY_NOTE = t('Orbifold-Symbol nach Conway: * Spiegellinien (Kaleidoskop), Ziffern vor dem * Drehpunkte ohne Spiegellinie, Ziffern nach dem * Schnittpunkte von Spiegellinien, × eine spiegelbildliche Kopie ist erreichbar, ohne eine Spiegellinie zu überqueren, o nur Translationen', 'Orbifold symbol after Conway: * mirror lines (kaleidoscope), digits before the * rotation points without a mirror line, digits after the * intersections of mirror lines, × a mirror-image copy can be reached without crossing a mirror line, o translations only');

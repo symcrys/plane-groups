@@ -27,7 +27,8 @@ import { setUpFrame, confirmTwice, diagramAlone, openUnasked } from './frame.ts'
 import { setUpUnit } from './unit.ts';
 import { aeHTML, coordHTML, opHTML, posHTML, symbolHTML, numberText, coordText, decimal, directionsLegend } from './text.ts';
 import { stepHTML } from './steps.ts';
-import { schoenfliesHTML, CONWAY, CONWAY_NOTE } from './symbols.ts';
+import { corePatterson } from './core.ts';
+import { schoenfliesHTML, CONWAY, CONWAY_NOTE, PATTERSON_NOTE } from './symbols.ts';
 
 import type { Vec2 } from 'crystallography-shared/js/types.ts';
 import type { Colors, View, Explanation, VisibleRotationPoint, VisibleLine } from './drawing.ts';
@@ -438,20 +439,24 @@ function keyData() {
   // position of the object
   const p = l.point;
   const coord = coordText(p);
-  const fg = ['keiner', 'einer', 'zwei'][l.degreesOfFreedom];
+  const fg = [t('keiner', 'none'), t('einer', 'one'), t('zwei', 'two')][l.degreesOfFreedom];
+  // what the chosen symbol of the object shows on a special position
+  const onSpecial = z.form === 'comma'
+    ? t('. Der Kreis (mit Komma für das Spiegelbild) steht für ein Objekt ohne eigene Symmetrie; darum liegen hier Bilder aufeinander.', '. The circle (with a comma for the mirror image) stands for an object without symmetry of its own; so its images lie on top of one another here.')
+    : t('; das Fähnchen hat keine, darum überlagert es sich mit seinen Bildern.', '; the flag has none, so it overlaps with its images.');
   const posBox = !z.object ? '' : l.general
     ? t(`<div class="posBox"><strong>Allgemeine Lage ${g.wyckoff[0].n}<span class="wy">${l.letter}</span></strong>, Objekt bei ${coord}
       <p>Keine Operation ausser der Identität hält das Objekt fest (Lagesymmetrie 1). Deshalb erscheint es ${l.multiplicity}-mal je Elementarzelle, so oft wie die Gruppe Operationen je Zelle hat.</p></div>`, `<div class="posBox"><strong>General position ${g.wyckoff[0].n}<span class="wy">${l.letter}</span></strong>, object at ${coord}
       <p>No operation other than the identity leaves the object in place (site symmetry 1). That is why it appears ${l.multiplicity} times per unit cell, as often as the group has operations per cell.</p></div>`)
     : t(`<div class="posBox"><strong>Spezielle Lage ${l.multiplicity}<span class="wy">${l.letter}</span>, Lagesymmetrie ${posHTML(l.symbol)}</strong>, Objekt bei ${coord}
-      <p>Das Objekt liegt auf einem Symmetrieelement. ${g.order / l.multiplicity} der ${g.order} Operationen je Zelle halten es fest; deshalb fallen je ${g.order / l.multiplicity} Bilder zusammen, und es bleiben ${g.order}/${g.order / l.multiplicity} = ${l.multiplicity} Stellen je Zelle. Freie Parameter: ${fg}. Ein Objekt, das hier sitzen soll, muss selbst mindestens die Symmetrie ${posHTML(l.symbol)} haben; das Fähnchen hat keine, darum überlagert es sich mit seinen Bildern.</p></div>`, `<div class="posBox"><strong>Special position ${l.multiplicity}<span class="wy">${l.letter}</span>, site symmetry ${posHTML(l.symbol)}</strong>, object at ${coord}
-      <p>The object lies on a symmetry element. ${g.order / l.multiplicity} of the ${g.order} operations per cell leave it in place; so ${g.order / l.multiplicity} images coincide at a time, and ${g.order}/${g.order / l.multiplicity} = ${l.multiplicity} sites per cell remain. Free parameters: ${fg}. An object that is to sit here must itself have at least the symmetry ${posHTML(l.symbol)}; the flag has none, so it overlaps with its images.</p></div>`);
+      <p>Das Objekt liegt auf einem Symmetrieelement. ${g.order / l.multiplicity} der ${g.order} Operationen je Zelle halten es fest; deshalb fallen je ${g.order / l.multiplicity} Bilder zusammen, und es bleiben ${g.order}/${g.order / l.multiplicity} = ${l.multiplicity} Stellen je Zelle. Freie Parameter: ${fg}. Ein Objekt, das hier sitzen soll, muss selbst mindestens die Symmetrie ${posHTML(l.symbol)} haben${onSpecial}</p></div>`, `<div class="posBox"><strong>Special position ${l.multiplicity}<span class="wy">${l.letter}</span>, site symmetry ${posHTML(l.symbol)}</strong>, object at ${coord}
+      <p>The object lies on a symmetry element. ${g.order / l.multiplicity} of the ${g.order} operations per cell leave it in place; so ${g.order / l.multiplicity} images coincide at a time, and ${g.order}/${g.order / l.multiplicity} = ${l.multiplicity} sites per cell remain. Free parameters: ${fg}. An object that is to sit here must itself have at least the symmetry ${posHTML(l.symbol)}${onSpecial}</p></div>`);
   // operations
   // step by step: box and the line of the current operation
   const stepOn = stepActs(z);
   const sd = stepOn ? stepData(g, startPlace(z.point, z.cells), z.step) : null;
   const current = sd && !sd.translations ? sd.k - 1 : -1;
-  const stepBox = sd ? `<div class="explainBox stepBox" id="stepBox">${stepHTML(g, sd, l)}</div>` : '';
+  const stepBox = sd ? `<div class="explainBox stepBox" id="stepBox">${stepHTML(g, sd, l, z.form)}</div>` : '';
   // build-up from generators: explanation of the step (the bar below panel A steps through, #162)
   const maxBuildUp = derivation(g).maxDepth;
   const buildUpBox = z.buildUp > 0 && z.elements && maxBuildUp > 0 ? t(`<div class="explainBox" id="buildUpBox"><h3>Aufbau aus Erzeugenden, Schritt ${z.buildUp} von ${maxBuildUp}</h3><p>${z.buildUp === 1
@@ -483,17 +488,18 @@ function keyData() {
   $('info').innerHTML = t(`
     <div class="info-head">
       <div class="hm-big">${symbolHTML(d.symbol)}</div>
-      <div class="hm-meta"><span>Ebenengruppe Nr. ${d.no} · ${SYSTEMS[d.system].name}</span><span>International Tables, Vol. A, S. ${d.page}${d.no === 17 ? '–109' : ''}</span></div>
+      <div class="hm-meta"><span>Ebenengruppe Nr. ${d.no} · ${SYSTEMS[d.system].name}</span></div>
     </div>
-    ${explanation ? `<div class="explainBox" id="explainBox">${explanationHTML(g, explanation, metric(z.lattice[d.system]), phase)}</div>`
+    ${explanation ? `<div class="explainBox" id="explainBox">${explanationHTML(g, explanation, metric(z.lattice[d.system]), phase, z.form)}</div>`
     : derivationActive() ? `<div class="explainBox" id="explainBox"><h3>Herkunft der Elemente</h3><p>Ein Symmetrieelement im Symmetriegerüst oder hier wählen: Es erscheint, aus welchen zwei Operationen es folgt.</p>${elementList(g)}</div>` : ''}
     ${stepBox}${buildUpBox}
     ${explanation ? '' : posBox}
-    <dl class="facts">
+    <dl class="facts pairs">
       <div><dt>Vollständiges Symbol</dt><dd>${symbolHTML(d.lang)}</dd></div>
       <div><dt>Kristallsystem</dt><dd>${SYSTEMS[d.system].name}</dd></div>
       <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
+      <div><dt><a class="notes-term" href="notes.html#ita-page">Patterson-Symmetrie</a></dt><dd title="${PATTERSON_NOTE}">${symbolHTML(corePatterson(d.symbol))}</dd></div>
       <div><dt><a class="notes-term" href="notes.html#conway">Signatur nach Conway</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
       <div><dt>Operationen je Zelle</dt><dd class="num">${g.order}</dd></div>
       <div><dt>Ursprung</dt><dd>${originHTML(d.origin)}</dd></div>
@@ -503,22 +509,24 @@ function keyData() {
       <p class="note">Aufbau wie eine Seite in den International Tables for Crystallography, Vol. A, Part 6. Koordinaten in Bruchteilen von <i>a</i> und <i>b</i>; <span class="ov"><i>x</i></span> steht für −<i>x</i>. Die Lagesymmetrie ist orientiert: Die erste Stelle nennt die Drehung, die zweite und dritte die Spiegellinien, deren Normale in der jeweiligen Blickrichtung liegt; ein Punkt heisst „keine“.</p>
       <p class="note">Die Liste der Symmetrieoperationen nennt zu jeder Nummer die Operation und ihre Wirkung auf einen Punkt: Operation (<i>n</i>) bringt <i>x</i>, <i>y</i> auf das <i>n</i>-te Koordinatenpaar der allgemeinen Lage${centred ? ', im zweiten Block zusätzlich um (½, ½) verschoben' : ''}.</p>
       <p class="note">Jede Zeile der Wyckoff-Lagen nennt die Koordinaten äquivalenter Punkte: Die Operationen der Lagesymmetrie lassen den ersten Punkt fest, die übrigen führen ihn auf die anderen Punkte der Zeile; Verschiebungen um die Zellvektoren zählen dabei nicht. In der allgemeinen Lage lässt ihn nur die Identität fest.${centred ? ' In dieser zentrierten Zelle steht jeder genannte Punkt auch für den um (½, ½) verschobenen.' : ''}</p>
+      <p class="note">Die Patterson-Symmetrie ist die Symmetrie der Patterson-Funktion, anschaulich der Karte aller Abstandsvektoren zwischen den Atomen; sie ist wichtig für die Beugung und die Strukturbestimmung. Man erhält sie aus der Ebenengruppe, indem man in deren Symbol <i>g</i> durch <i>m</i> ersetzt und, falls er fehlt, den 2-zähligen Drehpunkt hinzunimmt; das Gitter bleibt (aus <i>p</i>2<i>gg</i> wird so <i>p</i>2<i>mm</i>, aus <i>p</i>3 wird <i>p</i>6). Gleitspiegellinien, die zwischen den Spiegellinien ohnehin entstehen, etwa in <i>c</i>2<i>mm</i>, bleiben (International Tables, Vol. A (2006), Abschn. 2.2.5).</p>
       <p class="note">Punktgruppe ${symbolHTML(d.pointGroup)} (${pg.order} Operationen): die Operationen ohne ihren Translationsanteil. Die 10 Punktgruppen der Ebene entsprechen den 10 polaren Punktgruppen im Raum: Drehachsen stehen senkrecht auf der Ebene, Spiegelebenen enthalten ihre Normale.</p>
       <p class="note">In Klammern hinter der Punktgruppe steht ihr Symbol nach Schoenflies (für die Ebenengruppen selbst geben die International Tables keines an). Die Signatur nach Conway (Orbifold-Symbol, Conway, Burgiel und Goodman-Strauss, <i>The Symmetries of Things</i>) beschreibt dieselbe Symmetrie mit vier Merkmalen: * steht für Spiegellinien, Ziffern vor dem * für Drehpunkte, die auf keiner Spiegellinie liegen, Ziffern nach einem * für Schnittpunkte von Spiegellinien (Zahl der Linien), × dafür, dass man eine spiegelbildliche Kopie erreicht, ohne eine Spiegellinie zu überqueren, und o dafür, dass es nur Translationen gibt.</p>
     </details>`, `
     <div class="info-head">
       <div class="hm-big">${symbolHTML(d.symbol)}</div>
-      <div class="hm-meta"><span>Plane group No. ${d.no} · ${SYSTEMS[d.system].name}</span><span>International Tables, Vol. A, p. ${d.page}${d.no === 17 ? '–109' : ''}</span></div>
+      <div class="hm-meta"><span>Plane group No. ${d.no} · ${SYSTEMS[d.system].name}</span></div>
     </div>
-    ${explanation ? `<div class="explainBox" id="explainBox">${explanationHTML(g, explanation, metric(z.lattice[d.system]), phase)}</div>`
+    ${explanation ? `<div class="explainBox" id="explainBox">${explanationHTML(g, explanation, metric(z.lattice[d.system]), phase, z.form)}</div>`
     : derivationActive() ? `<div class="explainBox" id="explainBox"><h3>Origin of the elements</h3><p>Choose a symmetry element in the symmetry diagram or here: it shows from which two operations it follows.</p>${elementList(g)}</div>` : ''}
     ${stepBox}${buildUpBox}
     ${explanation ? '' : posBox}
-    <dl class="facts">
+    <dl class="facts pairs">
       <div><dt>Full symbol</dt><dd>${symbolHTML(d.lang)}</dd></div>
       <div><dt>Crystal system</dt><dd>${SYSTEMS[d.system].name}</dd></div>
       <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
+      <div><dt><a class="notes-term" href="notes.html#ita-page">Patterson symmetry</a></dt><dd title="${PATTERSON_NOTE}">${symbolHTML(corePatterson(d.symbol))}</dd></div>
       <div><dt><a class="notes-term" href="notes.html#conway">Conway signature</a></dt><dd title="${CONWAY_NOTE}">${CONWAY[d.symbol]}</dd></div>
       <div><dt>Operations per cell</dt><dd class="num">${g.order}</dd></div>
       <div><dt>Origin</dt><dd>${originHTML(d.origin)}</dd></div>
@@ -528,6 +536,7 @@ function keyData() {
       <p class="note">Laid out like a page of the International Tables for Crystallography, Vol. A, Part 6. Coordinates in fractions of <i>a</i> and <i>b</i>; <span class="ov"><i>x</i></span> stands for −<i>x</i>. The site symmetry is oriented: the first position gives the rotation, the second and third the mirror lines whose normal lies along the respective viewing direction; a dot means “none”.</p>
       <p class="note">The list of symmetry operations gives for each number the operation and its effect on a point: operation (<i>n</i>) takes <i>x</i>, <i>y</i> to the <i>n</i>-th coordinate pair of the general position${centred ? ', in the second block additionally shifted by (½, ½)' : ''}.</p>
       <p class="note">Each row of the Wyckoff positions gives the coordinates of equivalent points: the operations of the site symmetry leave the first point in place, the others take it to the other points of the row; shifts by the cell vectors do not count. In the general position only the identity leaves it in place.${centred ? ' In this centred cell each listed point also stands for the one shifted by (½, ½).' : ''}</p>
+      <p class="note">The Patterson symmetry is the symmetry of the Patterson function, in plain words of the map of all distance vectors between the atoms; it matters for diffraction and structure determination. It follows from the plane group by replacing <i>g</i> with <i>m</i> in its symbol and by adding the 2-fold rotation point if it is missing; the lattice stays the same (<i>p</i>2<i>gg</i> gives <i>p</i>2<i>mm</i>, <i>p</i>3 gives <i>p</i>6). Glide lines that arise between the mirror lines anyway, as in <i>c</i>2<i>mm</i>, remain (International Tables, Vol. A (2006), sec. 2.2.5).</p>
       <p class="note">Point group ${symbolHTML(d.pointGroup)} (${pg.order} operations): the operations without their translation parts. The 10 point groups of the plane correspond to the 10 polar point groups in space: rotation axes are perpendicular to the plane, mirror planes contain its normal.</p>
       <p class="note">The symbol in brackets after the point group is its Schoenflies symbol (for the plane groups themselves the International Tables give none). The Conway signature (orbifold symbol; Conway, Burgiel and Goodman-Strauss, <i>The Symmetries of Things</i>) describes the same symmetry with four features: * stands for mirror lines, digits before the * for rotation points that lie on no mirror line, digits after a * for intersections of mirror lines (number of lines), × for the fact that a mirror-image copy is reached without crossing a mirror line, and o for the fact that there are only translations.</p>
     </details>`);

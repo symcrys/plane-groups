@@ -17,7 +17,10 @@ const spot = (p: Vec2) => coordText(p);
 /**
  * HTML of the box. g: group(); d: stepData(); l: position() of the object.
  */
-export function stepHTML(g: Group, d: ReturnType<typeof stepData>, l: Position) {
+export function stepHTML(g: Group, d: ReturnType<typeof stepData>, l: Position, form: string = 'flag') {
+  const overlaps = form === 'comma'
+    ? t('der Kreis steht für ein Objekt ohne eigene Symmetrie und liegt dort auf seinem Bild', 'the circle stands for an object without symmetry of its own and lies on its image there')
+    : t('ein Fähnchen überlagert sich dort mit seinem Bild', 'a flag overlaps there with its image');
   const N = d.N;
   const order = g.order;
   // Stepping through is done by the bar below panel A (#162), not here. The number of different places stands only
@@ -50,8 +53,8 @@ export function stepHTML(g: Group, d: ReturnType<typeof stepData>, l: Position) 
     case_ = b.lattice
       ? t(`<p>Das Bild liegt bis auf eine Gittertranslation an derselben Stelle wie Bild (${opNumber(j)}): Es kommt keine neue Stelle hinzu. Das Objekt liegt auf einer speziellen Lage. ${soFar}</p>`, `<p>Up to a lattice translation the image lies at the same site as image (${opNumber(j)}): no new site is added. The object is at a special position. ${soFar}</p>`)
       : b.equal !== 0
-        ? t(`<p>Das Bild fällt genau auf Bild (${opNumber(j)}): Die Operationen (${opNumber(j)}) und (${opNumber(b)}) bringen das Objekt an dieselbe Stelle, es kommt keine neue hinzu. Das Objekt liegt auf einer speziellen Lage; ein Fähnchen überlagert sich dort mit seinem Bild. ${soFar}</p>`, `<p>The image falls exactly on image (${opNumber(j)}): operations (${opNumber(j)}) and (${opNumber(b)}) take the object to the same site, so no new site is added. The object is at a special position; a flag overlaps there with its image. ${soFar}</p>`)
-        : t(`<p>Das Bild fällt genau auf Bild (${opNumber(j)}): Die Operation hält das Objekt an seiner Stelle fest. Das Objekt liegt auf einer speziellen Lage; ein Fähnchen überlagert sich dort mit seinem Bild. ${soFar}</p>`, `<p>The image falls exactly on image (${opNumber(j)}): the operation leaves the object in place. The object is at a special position; a flag overlaps there with its image. ${soFar}</p>`);
+        ? t(`<p>Das Bild fällt genau auf Bild (${opNumber(j)}): Die Operationen (${opNumber(j)}) und (${opNumber(b)}) bringen das Objekt an dieselbe Stelle, es kommt keine neue hinzu. Das Objekt liegt auf einer speziellen Lage; ${overlaps}. ${soFar}</p>`, `<p>The image falls exactly on image (${opNumber(j)}): operations (${opNumber(j)}) and (${opNumber(b)}) take the object to the same site, so no new site is added. The object is at a special position; ${overlaps}. ${soFar}</p>`)
+        : t(`<p>Das Bild fällt genau auf Bild (${opNumber(j)}): Die Operation hält das Objekt an seiner Stelle fest. Das Objekt liegt auf einer speziellen Lage; ${overlaps}. ${soFar}</p>`, `<p>The image falls exactly on image (${opNumber(j)}): the operation leaves the object in place. The object is at a special position; ${overlaps}. ${soFar}</p>`);
   }
   const header_ = d.k === 1
     ? t(`<h3>Schritt 1 von ${N + 1}: die Identität</h3><p>Operation (1): ${effect}. Das Objekt bleibt, wo es ist ${spot(b.point)}. Jeder weitere Schritt wendet die nächste Operation aus der Liste der Symmetrieoperationen an.${g.centr.length > 1 ? ' Die Operationen mit Strich (z. B. 2′) sind dieselben, zusätzlich um (½, ½) verschoben (Zentrierung).' : ''}</p>`, `<h3>Step 1 of ${N + 1}: the identity</h3><p>Operation (1): ${effect}. The object stays where it is ${spot(b.point)}. Each further step applies the next operation from the list of symmetry operations.${g.centr.length > 1 ? ' The primed operations (e.g. 2′) are the same ones, additionally shifted by (½, ½) (centring).' : ''}</p>`)

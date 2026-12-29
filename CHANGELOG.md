@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Added
 
+- **Patterson symmetry** in the key data of the plane groups, with a note in “Explanations” and in the notes.
 - **English and German:** the app starts in English, the button in the header switches to German, under the same
   address; `?lang=de` chooses the language with the link. Interface, units, help, quiz, notes and help pictures
   exist in both languages.
@@ -19,6 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 
+- The key data no longer name the page of the International Tables. Texts on special positions, on “Step by step”
+  and on the origin of the elements name the chosen symbol, flag or circle with comma.
 - **Coordinates of equivalent points:** the column of the Wyckoff positions has this title, and the pairs of the
   general position are numbered like the symmetry operations, as in the International Tables. The notes
   (section 6.2) explain the rows: the operations of the site symmetry leave the first point in place, the others
