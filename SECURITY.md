@@ -12,7 +12,8 @@ that show the problem.
 
 ## What the app assumes
 
-- A static web page: no server code, no account, no data sent anywhere. The web host receives the
+- A static web page: no server code (the test address alone has a few lines that remove an old service worker,
+  `tools/test-address.ts`), no account, no data sent anywhere. The web host receives the
   usual request data.
 - Settings, patterns and quiz progress stay in the browser.
 - Nothing is loaded from third parties: no fonts, scripts or analytics.
