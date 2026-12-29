@@ -145,6 +145,19 @@ appears with all operations; the app does not determine the symmetry of the patt
   pattern” (aim about 6; test). Figures in ch. 7 and 9 go through `m=design` with a motif in
   general position as wallpaper; Fig. 7.1a stays in “Plane groups”.
 
+## Areas “Explore” and “Learn”
+
+- **Two areas,** chosen in the header: “Explore” (German “Erkunden”: the three modes) and “Learn” (“Lernen”: start page
+  and units). Which one is shown follows from the state: a unit or `learn` is “Learn”. The link of a unit opens the
+  unit. The part “Explore” is not named after the International Tables.
+- **Start page** (`src/learn.ts`): the units by chapter, “Continue” with the unit last shown (only in storage,
+  `lastUnit`), the whole notes and the quiz. Progress counts the questions of levels 1 and 2 last answered correctly,
+  for a unit with only level 3 those (marked “In depth”).
+- **Unit:** the steps are numbered (Read, Try, Test; Try only with experiments). On the phone a switch shows either
+  the text or the drawing; a link to a figure or “Show in the drawing” switches to the drawing, an action of an
+  experiment does not, so that its observation stays in view. From 1000 px width the reading column takes a third,
+  like each of the two drawings, and at least 400 px.
+
 ## Toolbar, drawings and key data (family guide, section 5.1)
 
 - **Heights:** from 720 px width the legend below the drawings has room for two lines and the cards below them have a
@@ -163,9 +176,11 @@ appears with all operations; the app does not determine the symmetry of the patt
   right. Smaller windows scroll as a page, with the key data below. From 720 px the two drawings stand side by side.
 - **Full screen:** the drawings with toolbar and tools; in the modes with a basis “Motif” opens basis and lattice over
   the drawings. “Back” stands at the right of the toolbar, where “Full screen” was.
-- **First visit:** a sheet that the app opens by itself (“Practise”) does not scroll the page.
-- **Narrow windows:** below 1000 px width (or 500 px height) notes, quiz, units, practise, language and help are in
-  “☰ Menu”. On the phone (below 720 px) the mode is a menu, “Reset” is in “☰ Menu”, one drawing is shown with a switch
+- **First visit:** the sheet with the first steps of a mode opens by itself (only in “Explore”, not on the phone) and
+  does not scroll the page. The button “First steps” stays until the card is closed with × or its last step is used; after a link, or a reload of a
+  changed view, it offers the card without opening the sheet.
+- **Narrow windows:** below 1000 px width (or 500 px height) language, light or dark, help and the offered first steps are in “☰ Menu”; the
+  areas stay in the header. On the phone (below 720 px) the mode is a menu (below 480 px in a second line of the header), “Reset” is in “☰ Menu”, one drawing is shown with a switch
   above it, and “Share” (export, copy link) is absent.
 - **Undo** for motifs and strokes, one history per mode, only for the session; group, lattice and display options
   are not part of it. A history belongs to one state object; preset, transfer and link start a new one.

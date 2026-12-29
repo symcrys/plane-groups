@@ -101,15 +101,15 @@ export const CONCEPTS: readonly HelpText[] = [
     id: 'firstSteps',
     title: t('Erste Schritte und Experimente', 'First steps and experiments'),
     text: t(`<p>Beim ersten Aufruf eines Modus führt die Karte <b>„Erste Schritte“</b> in wenigen Schritten durch die
-      Bedienung; ein Knopf in jedem Schritt bringt die App in den passenden Zustand. Sie steht im Blatt <b>„Üben“</b>, das
-      sich dabei von selbst öffnet (auf dem Telefon nicht). Die Karte lässt sich schliessen und erscheint nach
-      „Zurücksetzen“ wieder. Im selben Blatt enthält der Abschnitt <b>„Experimente“</b> kleine Versuche: erst eine
-      Vermutung wählen, dann per Knopf ausprobieren und die Beobachtung mit der Erklärung vergleichen. In der Liste heisst
+      Bedienung; ein Knopf in jedem Schritt bringt die App in den passenden Zustand. Sie steht in einem Blatt, das
+      sich dabei von selbst öffnet (auf dem Telefon nicht) und über den Knopf „Erste Schritte“ wieder aufgeht. Die Karte
+      lässt sich schliessen und erscheint nach „Zurücksetzen“ wieder. Die <b>Experimente</b> sind kleine Versuche in den
+      Einheiten des Bereichs <b>„Lernen“</b>, Schritt „Ausprobieren“: erst eine Vermutung wählen, dann per Knopf ausprobieren und die Beobachtung mit der Erklärung vergleichen. In der Liste heisst
       ✓, dass die Vermutungen zuletzt zutrafen, ○, dass das Experiment durchgespielt wurde; mit ↻ markierte stellen jedes
       Mal eine neue Aufgabe.</p>`, `<p>When you first open a mode, the card <b>“First steps”</b> leads through the controls in a few steps; a button
-      in each step brings the app into the matching state. It is in the <b>“Practise”</b> sheet, which then opens by itself
-      (not on a phone). You can close the card, and it appears again after “Reset”. In the same sheet the section
-      <b>“Experiments”</b> contains small trials: choose a guess first, then try it with a button and compare what you see
+      in each step brings the app into the matching state. It is in a sheet which then opens by itself
+      (not on a phone) and opens again with the “First steps” button. You can close the card, and it appears again after
+      “Reset”. The <b>experiments</b> are small trials in the units of the area <b>“Learn”</b>, step “Try”: choose a guess first, then try it with a button and compare what you see
       with the explanation. In the list, ✓ means that your guesses were right last time, ○ that you have played the
       experiment through; those marked ↻ set a new task each time.</p>`),
   },
@@ -175,12 +175,12 @@ export const TECHNOLOGY: readonly HelpText[] = [
     text: t(`<p>Gedacht sind die Apps für Laptop und iPad; auf dem Telefon lassen sie sich ebenfalls bedienen. Mit der Maus
       erscheint der Tooltip nach kurzem Verweilen; mit Touch steht dieselbe Erklärung im ⓘ. Hinweise, die nur für Maus
       oder Touch gelten, richten sich nach dem zuletzt benutzten Gerät. In schmaleren Fenstern (etwa Tablet im
-      Hochformat) liegen Skript, Quiz, „Einheiten“, „Üben“, Sprache und Hilfe im Menü „☰“. Auf dem Telefon liegt dort auch
+      Hochformat) liegen Sprache, Hell/Dunkel, Hilfe und, solange angeboten, die ersten Schritte im Menü „☰“. Auf dem Telefon liegt dort auch
       „Zurücksetzen“, den Modus wählt man in einem Menü in der Kopfzeile, und es ist eine Zeichnung zu sehen: Der
       Umschalter darüber wechselt zur anderen. „Teilen“ (Export und „Link kopieren“) gibt es dort nicht.</p>`, `<p>The apps are meant for laptop and iPad; they can also be used on a phone. With the mouse the tooltip appears
       after resting briefly; with touch the same explanation is in the ⓘ. Hints that apply only to mouse or touch follow
-      the device used last. In narrower windows (such as a tablet in portrait format), notes, quiz, “Units”, “Practise”,
-      language and help are in the “☰” menu. On a phone “Reset” is there too, the mode is chosen in a menu in the header,
+      the device used last. In narrower windows (such as a tablet in portrait format), language,
+      light or dark, help and, while offered, the first steps are in the “☰” menu. On a phone “Reset” is there too, the mode is chosen in a menu in the header,
       and one drawing is shown: the switch above it changes to the other. “Share” (export and “Copy link”) is not available
       there.</p>`),
   },

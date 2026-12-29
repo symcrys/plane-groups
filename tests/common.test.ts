@@ -25,9 +25,8 @@ test('quiz: the storage in the browser is named as specified (renaming discards 
 });
 
 test('experiments: the storage in the browser is named as specified and starts with the prefix of the app', () => {
-  const main = read('src/main.ts');
-  assert.match(main, /walkthroughCard\(\$\('experiments'\), [^{]*\{[^}]*storage: 'plane-groups-experiments'/);
-  assert.match(main, /resetAllSettings\('plane-groups'\)/);
+  assert.match(read('src/unit.ts'), /walkthroughCard\(el, [\s\S]*?storage: 'plane-groups-experiments'/);
+  assert.match(read('src/main.ts'), /resetAllSettings\('plane-groups'\)/);
 });
 
 test('no copies of shared modules in js/ any more', () => {
@@ -62,7 +61,7 @@ test('tooltips: every menu button and every link of the header has one, also wit
   // headings of the sections inside a menu or sidebar (with a hint), of the boxes “Basis” and “Lattice” (the mouse does
   // not reach them; their ⓘ explains the box) and the empty summary of the mode menu need none
   const summaries = (html.match(/<summary[^>]*>.*?<\/summary>/g) ?? []).filter((s) => !s.includes('sumhint') && s !== '<summary></summary>' && !/>(Basis|Lattice)<\/summary>$/.test(s) || /data-tip/.test(s));
-  assert.ok(summaries.length >= 10);
+  assert.ok(summaries.length >= 9);
   for (const s of [...summaries, ...(html.match(/<a class="linkcopy"[^>]*>/g) ?? [])]) assert.match(s, /data-tip="[^"]+" data-de-data-tip="[^"]+"/, s);
 });
 

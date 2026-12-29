@@ -61,3 +61,13 @@ export function questionsPerUnit(candidates: readonly import('crystallography-sh
   }
   return from_;
 }
+
+/**
+ * What counts as the progress of a unit (start page of “Learn”): the questions of levels 1 and 2, in a unit that has
+ * only level 3 (in depth) those.
+ */
+export function progressOfUnit(all: readonly import('crystallography-shared/js/quiz-core.ts').Candidate[], correct: (key: string) => boolean) {
+  const core = all.filter((k) => k.level < 3);
+  const list = core.length ? core : all;
+  return { total: list.length, done: list.filter((k) => correct(k.key)).length, inDepth: all.length > 0 && !core.length };
+}

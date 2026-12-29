@@ -13,7 +13,6 @@ import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
 import { offline, limitEnterKey, resetAllSettings, $, input_, button, section, element, elements, graphic, exportMenu, download, toClipboard } from 'crystallography-shared/js/page.ts';
 import { TIPS, FACT_TIPS, SECTIONS, LABELS, FIRST_STEPS, LATTICE_FIXED, FIG_TIPS } from './help-texts.ts';
 import { EXPERIMENTS } from './help-data.ts';
-import { CHAPTERS } from './quiz-chapters.ts';
 import { experimentFromUrl } from 'crystallography-shared/js/help-page.ts';
 import { VERSION } from './version.ts';
 import { PLANE_GROUPS, planeGroup, SYSTEMS, BRAVAIS, ORIGIN } from './plane-groups.ts';
@@ -25,6 +24,7 @@ import { startState, hashOf, applyHash, FREE, LATTICE_START, LATTICE_RANGE, like
 import { structureUI } from './structure-ui.ts';
 import { setUpFrame, confirmTwice, diagramAlone, openUnasked } from './frame.ts';
 import { setUpUnit } from './unit.ts';
+import { setUpLearn } from './learn.ts';
 import { aeHTML, coordHTML, opHTML, posHTML, symbolHTML, numberText, coordText, decimal, directionsLegend } from './text.ts';
 import { stepHTML } from './steps.ts';
 import { corePatterson } from './core.ts';
@@ -738,6 +738,8 @@ let planned = false;
 let syncIntro = () => {};
 /** view of the units (set up after the start). */
 let unit: ReturnType<typeof setUpUnit> | null = null;
+/** the two areas and the start page of “Learn” (set up with the units). */
+let learn: ReturnType<typeof setUpLearn> | null = null;
 
 /**
  * Buttons that can lock themselves with their own action, and where the focus then goes: to the first free, visible
@@ -773,7 +775,7 @@ function withFocus(f: () => void) {
 }
 
 function update() {
-  withFocus(() => { unit?.reconcile(); syncControls(); sUI.reconcile(); });
+  withFocus(() => { unit?.reconcile(); learn?.reconcile(); syncControls(); sUI.reconcile(); });
   diagramAlone(z.mode === 'group' && !document.body.classList.contains('in-unit') && explaining(z), coarse.matches); // in a unit the text lies in its own box
   syncIntro();
   if (planned) return;
@@ -898,29 +900,34 @@ function init() {
     elements('.figswitch button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.fig === fig)));
   };
   elements('.figswitch button').forEach((b) => b.addEventListener('click', () => showPanel(b.dataset.fig ?? 'a')));
-  // First steps per mode: at the first visit of a mode, can be clicked away; not for the mode in which a link opens the
-  // app (for the session, not stored). Stored: the modes seen (introSeen in state.ts). “?” leads to the help page
-  // (help.html), where they are a guide.
+  // First steps per mode: offered in the area “Explore” until the card is clicked away; the sheet opens by itself,
+  // except for the mode in which a link (or the reload of a changed view) opens the app (for the session, not stored). Stored: the modes
+  // seen (introSeen in state.ts). “?” leads to the help page (help.html), where they are a guide.
   const INTRO = 'plane-groups-intro';
   let seen: Set<string> = new Set();
   try { seen = introSeen(localStorage.getItem(INTRO)); } catch { /* go on without storage */ }
-  const viaLink: Set<string> = new Set(location.hash.length > 1 ? [z.mode] : []);
+  const inExplore = () => !z.unit && !z.learn;
+  const viaLink: Set<string> = new Set(location.hash.length > 1 && inExplore() ? [z.mode] : []);
   /** Are there first steps for the mode? (“Design a pattern” gets them with 4c.) */
   const hasIntro = () => FIRST_STEPS.some((a) => a.mode === z.mode);
-  const intro = (an: boolean) => {
-    const show = an && !z.unit; // in a unit the unit itself guides
-    $('intro').hidden = !show; if (!show) firstSteps.list(); else if (window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-practise'));
+  const intro = (an: boolean, byItself = true) => {
+    const show = an && inExplore(); // in “Learn” the units guide
+    // the button of the sheet is there as long as the card is offered; on the phone the sheet opens only through it
+    $('intro').hidden = section('m-steps').hidden = !show;
+    if (!show) { firstSteps.list(); section('m-steps').open = false; return; }
+    if (byItself && window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-steps'));
   };
   const closeIntro = () => {
     const withFocusInside = $('intro').contains(document.activeElement);
     intro(false);
-    // the card is gone, below it the experiments begin
-    if (withFocusInside) focusOn([document.querySelector('#sec-experiments > summary'), document.querySelector('#m-practise > summary')]);
+    // the card is gone: to where it can be read again, else to the drawing
+    if (withFocusInside) focusOn([$('help-open'), document.getElementById('image-a')]);
     seen.add(z.mode);
     try { localStorage.setItem(INTRO, [...seen].join(',')); } catch { /* go on without storage */ }
   };
-  let introMode: string | null = location.hash.length > 1 ? z.mode : null;
-  // First steps (short, on the operation) and experiments (own section) with the same mechanics
+  /** Mode whose first steps were looked at last; '' in “Learn”. */
+  let introMode: string | null = null;
+  // First steps (short, on the operation) and experiments (in the units) with the same mechanics
   // (packages/shared/js/walkthrough.ts): actions set the state via the link address; on the phone the app then shows
   // the panel with the symmetry framework or the structure
   // Actions from experiments, notes and questions: the shown unit stays.
@@ -929,28 +936,24 @@ function init() {
   const notesUrl = (anchor: string) => `notes.html#${anchor}`;
   const acts = {
     add: () => { sUI.setTool('add'); showPanel('a'); update(); },
-    experiments: () => { section('m-practise').open = true; const d = section('sec-experiments'); d.open = true; d.scrollIntoView({ block: 'nearest' }); },
+    // the last of the first steps: done with the card, on to the start page of “Learn”
+    learn: () => {
+      closeIntro();
+      z.learn = true; update(); window.scrollTo({ top: 0 });
+      focusOn([document.querySelector('#learn-home .lh-go'), $('area-learn')]);
+    },
   };
   const firstSteps = walkthroughCard($('walkthrough'), FIRST_STEPS, { applyTo, urlState, acts, notesUrl, list: false, onCompletion: () => closeIntro() });
-  // order according to the chapters of the notes (EXPERIMENTS in src/help-data.ts, the same on the help page), grouped
-  // by CHAPTERS
-  const experiments = walkthroughCard($('experiments'), EXPERIMENTS, { applyTo, urlState, acts, notesUrl, storage: 'plane-groups-experiments', chapter: CHAPTERS });
-  firstSteps.mode(z.mode); experiments.mode(z.mode);
+  firstSteps.mode(z.mode);
   syncIntro = () => {
-    if (z.mode === introMode) return;
-    introMode = z.mode;
-    firstSteps.mode(z.mode); experiments.mode(z.mode);
-    intro(hasIntro() && !seen.has(z.mode) && !viaLink.has(z.mode));
+    const now = inExplore() ? z.mode : '';
+    if (now === introMode) return;
+    introMode = now;
+    if (!now) { intro(false); return; }
+    firstSteps.mode(z.mode);
+    intro(hasIntro() && !seen.has(z.mode), !viaLink.has(z.mode));
   };
   $('intro-close').addEventListener('click', closeIntro);
-  // From the help page: “Try in the app” starts an experiment (index.html?experiment=<id>#…)
-  // (switch to the mode of the experiment and close the first steps, which would otherwise appear at the same time
-  // without a hash)
-  experimentFromUrl(experiments, EXPERIMENTS, {
-    selectMode: (m) => { if (m === 'group' || m === 'structure' || m === 'design') { z.mode = m; update(); } },
-    closeFirstSteps: () => intro(false),
-    open_: acts.experiments,
-  });
   let copyBack = 0;
   $('copy-link').addEventListener('click', async () => {
     const url = location.origin + location.pathname + searchWithoutLanguage(location.search) + hashOf(z);
@@ -962,6 +965,11 @@ function init() {
   });
   setUpFrame(update);
   unit = setUpUnit({ z, applyTo, urlState, acts, update: () => update() });
+  learn = setUpLearn({ z, openUnit: (n) => unit?.open(n), update: () => update() });
+  // From the help page: “Try in the app” starts an experiment (index.html?experiment=<id>#…) in its unit
+  experimentFromUrl({ startIt: (id) => unit?.openExperiment(id) }, EXPERIMENTS, {
+    selectMode: (m) => { if (m === 'group' || m === 'structure' || m === 'design') { z.mode = m; update(); } },
+  });
   initHelp({ tips: TIPS, sections: SECTIONS, labels: LABELS, helpMode: () => z.mode });
   for (const b of elements('.figswitch button')) { const t = FIG_TIPS[(b.dataset.fig as 'a' | 'b')]; if (t) setTip(b, t); }
   // draw at once, not only in the next frame: the print snapshot does not wait for it

@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Added
 
+- **Two areas, “Explore” and “Learn”,** chosen in the header. “Learn” opens a start page with the 18 units by chapter,
+  the progress per unit, “Continue”, and the ways to the whole notes and the quiz (link `learn=1`).
 - **Patterson symmetry** in the key data of the plane groups, explained in its ⓘ and in the notes.
 - **Short explanations on hover** for every menu button, header link and entry of the key data.
 - **English and German:** the app starts in English, the button in the header switches to German, under the same
@@ -21,6 +23,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 
+- **Units** are reached through “Learn” instead of a menu; their steps are numbered, “Overview” leads back to the start
+  page and “Open in Explore” (on the phone “Explore”) carries the drawing over. On the phone a unit shows its text or its drawing.
+- **The menus “Practise” and “Units” and the header links to notes and quiz are gone.** Experiments are in the units
+  and on the help page. The first steps still open by themselves at the first visit; a button “First steps” opens them
+  until the card is closed or its last step is used, also after a link or reload.
 - **One ⓘ per area** (each drawing, the key data, operations, positions, basis, lattice), none in the menus any more. It
   explains the area and its controls, including those in menus and toolbars. The collapsible “Explanations” in the key
   data are gone; their texts are with the areas they describe.

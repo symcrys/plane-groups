@@ -392,7 +392,6 @@ try {
   /** Short name of the element with the focus. */
   const where_ = () => page.evaluate(() => {
     const a = document.activeElement;
-    if (a?.matches('#sec-experiments > summary')) return 'Experimente';
     if (a?.matches('summary')) return a.parentElement?.id ?? 'summary';
     return a?.id || [...(a?.attributes ?? [])].map((x) => x.name).find((n) => n.startsWith('data-') && n !== 'data-tip') || a?.tagName || '';
   });
@@ -405,7 +404,7 @@ try {
     await page.keyboard.up('Enter'); await page.waitForTimeout(300);
     check_(await where_() === expected_, `focus: ${label}, on to ${expected_} (${await where_()})`);
   };
-  await focusLost('', '#intro-close', 'Experimente', '“First steps” closed', async () => {
+  await focusLost('', '#intro-close', 'help-open', '“First steps” closed', async () => {
     await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await open_('');
   });
   await focusLost('#m=structure', '#s-next', 'tab-design', '“continue editing in the design mode”');
@@ -415,8 +414,69 @@ try {
   await focusLost('#m=group&g=p4mm&derivation=1', '#info [data-explain]', 'data-explain-close', 'list element chosen');
   await focusLost('#m=group&g=p4mm&derivation=1', '#info [data-explain-close]', 'm-explanation', 'explanation closed', async () => { await page.locator('#info [data-explain]').first().click(); await page.waitForTimeout(400); });
   await focusLost('#m=group&g=p4mm', '#explain-step', 'm-explanation', 'explanation chosen in the menu', async () => { await page.locator('#m-explanation > summary').click(); });
-  await focusLost('', '#m-units [data-unit="2"]', 'm-units', 'unit chosen', async () => { await page.locator('#m-units > summary').click(); });
-  await focusLost('#m=group&g=p4&u=2', '#e-free', 'm-units', 'unit left');
+  await focusLost('#m=group&learn=1', '.lh-unit[data-unit="2"]', 'data-r', 'unit chosen');
+  await focusLost('#m=group&g=p4&u=2', '#e-overview', 'data-unit', '“Overview” in a unit');
+  await focusLost('#m=group&g=p4&u=2', '#e-explore', 'area-explore', '“Open in Explore”');
+
+  // the two areas: start page of “Learn”, a unit and the way back
+  await page.goto('about:blank'); await open_('#m=group&g=p4mm');
+  const pressed = async () => [await page.locator('#area-explore').getAttribute('aria-pressed'), await page.locator('#area-learn').getAttribute('aria-pressed')].join();
+  check_(await pressed() === 'true,false' && await page.locator('#learn-home').isHidden(), 'areas: a link to a group opens “Explore”');
+  await page.locator('#area-learn').click(); await page.waitForTimeout(500);
+  check_(await pressed() === 'false,true' && await page.locator('#content').isHidden() && await page.locator('#learn-home .lh-unit').count() === 18, 'areas: “Learn” shows the start page with the 18 units');
+  check_((await urlState()).includes('learn=1'), 'areas: the link names the start page');
+  await page.locator('#learn-home .lh-unit[data-unit="3"]').click(); await page.waitForTimeout(500);
+  check_((await urlState()).includes('u=3') && !(await urlState()).includes('learn=1') && await page.locator('#content').isVisible(), 'areas: a unit opens from the start page');
+  await page.locator('#e-overview').click(); await page.waitForTimeout(300);
+  check_((await text('#learn-home .lh-go')).includes('Weiterlernen') && (await text('#learn-home .lh-go')).includes('Einheit 3'), 'areas: “Continue” leads to the last unit');
+  await page.locator('#area-explore').click(); await page.waitForTimeout(300);
+  check_(await pressed() === 'true,false' && !(await urlState()).includes('learn=1') && await page.locator('#picker').count() === 1, 'areas: back to “Explore”');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('about:blank'); await open_('');
+  await page.locator('#menu-button').click(); await page.locator('#m-steps > summary').click(); await page.waitForTimeout(300);
+  check_(await page.locator('#intro').isVisible(), 'phone: the first steps open through “Menu”');
+  await page.locator('#intro-close').click(); await page.waitForTimeout(300);
+  check_(await page.locator('#m-steps').isHidden(), 'phone: a closed card leaves no button');
+  // narrow window: “Show in the drawing” brings the drawing into view
+  await page.setViewportSize({ width: 800, height: 700 });
+  await page.goto('about:blank'); await open_('#m=group&g=p4&u=3');
+  const link = page.frameLocator('.e-notes iframe').locator('a[href*="#m="]').first();
+  await link.waitFor({ state: 'attached' }); await page.waitForTimeout(500); await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await link.evaluate((a: HTMLElement) => a.click()); await page.waitForTimeout(900);
+  const top = await page.locator('#image-a').evaluate((e) => e.getBoundingClientRect().top);
+  check_(top >= 0 && top < 700, `narrow window: a link into the drawing scrolls to it (top ${Math.round(top)})`);
+  // the last of the first steps closes the card and goes to the start page, with the focus
+  await page.evaluate(() => localStorage.clear()); await page.goto('about:blank');
+  await page.setViewportSize({ width: 1280, height: 900 }); await open_('');
+  for (let i = 0; i < 3; i++) await page.locator('#walkthrough button', { hasText: /^Weiter$/ }).click();
+  await page.locator('#walkthrough button', { hasText: '„Lernen“ öffnen' }).focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  check_(await page.evaluate(() => document.activeElement?.className) === 'lh-go', 'first steps: the last step leads to the start page, with the focus');
+  await page.locator('#area-explore').click(); await page.waitForTimeout(300);
+  check_(await page.locator('#m-steps').isHidden(), 'first steps: used to the end, they are not offered again');
+  await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await open_('#m=group&g=p4');
+  check_(await page.locator('#m-steps > summary').isVisible() && !(await page.locator('#intro').isVisible()), 'first steps: a link offers them without opening the sheet');
+  // no “Reset” on the start page, also not in “Menu” of the phone
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('about:blank'); await open_('#m=group&learn=1');
+  await page.locator('#menu-button').click(); await page.waitForTimeout(300);
+  check_(await page.locator('#reset-all').isHidden(), 'phone: no “Reset” on the start page');
+  await page.goto('about:blank'); await open_('#m=group&g=p4&u=3');
+  const shown = async () => [await page.locator('.e-panel').isVisible(), await page.locator('#image-a').isVisible()].join();
+  check_(await shown() === 'true,false', 'phone: a unit opens with its text');
+  await page.locator('#e-switch [data-show="drawing"]').click(); await page.waitForTimeout(300);
+  check_(await shown() === 'false,true', 'phone: the switch shows the drawing instead');
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  // unit on a wide screen: the two drawings and the reading column a third each
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('about:blank'); await open_('#m=group&g=p4&u=2');
+  const widths = await page.evaluate(() => ['.p-a', '.p-b', '.e-panel'].map((s) => document.querySelector(s)!.getBoundingClientRect().width));
+  check_(Math.max(...widths) - Math.min(...widths) < 2, `unit: drawings and reading column a third each (${widths.map(Math.round).join(', ')})`);
+  await page.locator('#fullscreen-on').click(); await page.waitForTimeout(400);
+  const free = await page.evaluate(() => document.querySelector('.workspace')!.getBoundingClientRect().right - document.querySelector('.p-b')!.getBoundingClientRect().right);
+  check_(free < 2, `unit: full screen leaves no empty column (${Math.round(free)} px free)`);
+  await page.setViewportSize({ width: 1280, height: 900 });
 
   // quiz: the chosen number of questions counts
   await page.goto(`${basis}quiz.html`); await page.waitForTimeout(500);
