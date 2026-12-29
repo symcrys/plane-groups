@@ -5,6 +5,6 @@
 @import './family.css';
 /* Cards, selected controls and buttons in the colours of the family */
 .card, a.linkcopy, button.linkcopy { background: var(--card); }
-/* a phone only asks and answers: no progress (GUIDE.md, “Phone”) */
-html[data-phone] #tally-card, html[data-phone] .level .done { display: none; }
+/* a phone only asks and answers: no progress shown; it can still be deleted (GUIDE.md, “Phone”) */
+html[data-phone] :is(#tally-card h3, #tally, #tally-card .hint > span, .level .done) { display: none; }
 .seg input:checked + span, .tabs button[aria-selected="true"] { background: var(--ctl); color: var(--ctl-ink); }

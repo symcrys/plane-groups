@@ -4,7 +4,7 @@
 import { initLanguage, searchWithoutLanguage, t } from 'crystallography-shared/js/language.ts';
 import { initTheme, onThemeChange } from 'crystallography-shared/js/theme.ts';
 import { initPhone } from 'crystallography-shared/js/phone.ts';
-import { phoneRedirect } from './phone-scope.ts';
+import { phoneRedirect, phoneSteps } from './phone-scope.ts';
 import sans400 from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import sans600 from 'crystallography-shared/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
@@ -951,7 +951,7 @@ function init() {
     },
   };
   // on a phone without the step that leads to “Learn”
-  const steps = phone ? FIRST_STEPS.map((a) => ({ ...a, steps: a.steps.filter((s) => s.action?.act !== 'learn') })) : FIRST_STEPS;
+  const steps = phone ? phoneSteps(FIRST_STEPS) : FIRST_STEPS;
   const firstSteps = walkthroughCard($('walkthrough'), steps, { applyTo, urlState, acts, notesUrl, list: false, onCompletion: () => closeIntro() });
   firstSteps.mode(z.mode);
   syncIntro = () => {

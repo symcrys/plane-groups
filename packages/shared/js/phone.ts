@@ -10,32 +10,38 @@ const LIMIT = 600;
 
 export const isPhone = () => window.matchMedia('(pointer: coarse)').matches && Math.min(window.screen.width, window.screen.height) < LIMIT;
 
-/** Mark the page on a phone and ask to hold it upright. Returns whether it is a phone. */
+/**
+ * Mark the page on a phone and ask to hold it upright. Returns whether it is a phone. The mark is set once: a foldable
+ * keeps what it was loaded as, so that page and app do not differ.
+ */
 export function initPhone(): boolean {
-  const sideways = window.matchMedia('(orientation: landscape)');
+  const phone = isPhone();
+  document.documentElement.toggleAttribute('data-phone', phone);
+  const wide = window.matchMedia('(orientation: landscape)');
+  // the device as well as the window: a window shared with another app may be wider than high on a phone held upright
+  const device = window.screen.orientation as ScreenOrientation | undefined;
   let notice: HTMLDialogElement | null = null;
   const reconcile = () => {
-    const phone = isPhone();
-    document.documentElement.toggleAttribute('data-phone', phone);
-    const wanted = phone && sideways.matches;
+    const wanted = phone && isPhone() && wide.matches && (device?.type.startsWith('landscape') ?? true);
     if (wanted && !notice) {
-      notice = document.createElement('dialog');
-      notice.className = 'upright';
-      notice.setAttribute('aria-label', t('Bitte hochkant halten', 'Please hold upright'));
-      notice.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><p>${t('Bitte das Handy hochkant halten.', 'Please hold your phone upright.')}</p>`;
+      const own = document.createElement('dialog');
+      own.className = 'upright';
+      own.setAttribute('aria-label', t('Bitte hochkant halten', 'Please hold upright'));
+      own.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><p>${t('Bitte das Handy hochkant halten.', 'Please hold your phone upright.')}</p>`;
       // Escape or the back gesture may close a dialog although it says no: open it again while it is wanted
-      const own = notice;
       own.addEventListener('cancel', (e) => e.preventDefault());
       own.addEventListener('close', () => { if (own.isConnected) own.showModal(); });
       document.body.append(own);
       own.showModal();
+      notice = own;
     } else if (!wanted && notice) {
       notice.remove();
       notice = null;
     }
   };
-  sideways.addEventListener('change', reconcile);
-  window.addEventListener('resize', reconcile); // a foldable opened or closed
+  wide.addEventListener('change', reconcile);
+  device?.addEventListener('change', reconcile);
+  window.addEventListener('resize', reconcile);
   reconcile();
-  return isPhone();
+  return phone;
 }

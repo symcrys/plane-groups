@@ -8,11 +8,12 @@ import { helpPage } from 'crystallography-shared/js/help-page.ts';
 import { toc } from 'crystallography-shared/js/notes-core.ts';
 import { insertVersion, $ } from 'crystallography-shared/js/page.ts';
 import { HELP } from './help-data.ts';
+import { phoneHelp } from './phone-scope.ts';
 import { VERSION } from './version.ts';
 
 initLanguage();
 initTheme();
-initPhone();
+const phone = initPhone();
 insertVersion(VERSION);
-helpPage($('help'), HELP, $('help-content'));
+helpPage($('help'), phone ? phoneHelp(HELP) : HELP, $('help-content'));
 toc();

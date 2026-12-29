@@ -27,7 +27,9 @@ function image(spec: string, alt: string | undefined, opt: import('crystallograp
 
 initLanguage();
 initTheme();
-initPhone();
+const phone = initPhone();
 insertVersion(VERSION);
 initQuiz({ bank: BANK, generatorList: GENERATORS, chapter: CHAPTERS, storage: STORAGE, image: image });
+// without the card of progress the button has to say what it does
+if (phone) document.getElementById('reset')!.textContent = t('Gespeicherten Stand löschen', 'Delete saved progress');
 offline();

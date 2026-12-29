@@ -574,9 +574,9 @@ try {
   await phone.goto(`${basis}index.html?experiment=pos#m=group`); await phone.waitForURL(/notes\.de\.html#/);
   check_(true, 'phone: the link of an experiment leads to the text');
   await phone.goto(`${basis}quiz.html`); await phone.locator('#go').waitFor();
-  check_(await visible('#levels') && !(await visible('#tally-card')), 'phone: the quiz asks without the card of progress');
-  await phone.goto(`${basis}help.html`); await phone.locator('.help-experiments').first().waitFor({ state: 'attached' });
-  check_(!(await visible('.help-experiments')), 'phone: no experiments on the help page');
+  check_(await visible('#levels') && !(await visible('#tally')) && await visible('#reset'), 'phone: the quiz shows no progress, but it can be deleted');
+  await phone.goto(`${basis}help.html`); await phone.locator('.help-mode').first().waitFor({ state: 'attached' });
+  check_(await phone.locator('.help-experiments').count() === 0, 'phone: no experiments on the help page');
   // a tablet held upright and a narrow window with a mouse are no phones
   const uctx = await browser.newContext({ viewport: { width: 744, height: 1133 }, screen: { width: 744, height: 1133 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   for (const [c, name] of [[uctx, 'tablet upright'], [ctx, 'narrow window with a mouse']] as const) {

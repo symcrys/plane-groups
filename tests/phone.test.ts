@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { phoneRedirect } from '../src/phone-scope.ts';
+import { phoneRedirect, phoneHelp } from '../src/phone-scope.ts';
+import { HELP } from '../src/help-data.ts';
+import { helpHTML } from 'crystallography-shared/js/help-page.ts';
 import { UNITS, unitOfExperiment } from '../src/units.ts';
 import { EXPERIMENTS } from '../src/help-data.ts';
 import { startState, hashOf } from '../src/state.ts';
@@ -40,4 +42,13 @@ test('phone: the device decides, not the width of the window', () => {
     assert.equal(device(true, 744, 1133), false, 'smallest tablet, upright');
     assert.equal(device(false, 390, 844), false, 'narrow screen with a mouse');
   } finally { g.window = before; }
+});
+
+test('phone: the help offers neither “Learn” nor experiments', () => {
+  const desktop = helpHTML(HELP);
+  const html = helpHTML(phoneHelp(HELP));
+  for (const gone of ['class="help-experiments"', '„Lernen“ öffnen', 'Erkunden und Lernen', '18 Einheiten', 'Das Experiment „']) {
+    assert.ok(desktop.includes(gone), `still in the whole help: ${gone}`);
+    assert.ok(!html.includes(gone), gone);
+  }
 });

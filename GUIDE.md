@@ -157,14 +157,15 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **Start page** (`src/learn.ts`): the units by chapter, “Continue” with the unit last shown (only in storage,
   `lastUnit`), the whole notes and the quiz. Progress counts the questions of levels 1 and 2 last answered correctly,
   for a unit with only level 3 those (marked “In depth”).
-- **Unit:** the steps are numbered (Read, Try, Test; Try only with experiments). On the phone a switch shows either
+- **Unit:** the steps are numbered (Read, Try, Test; Try only with experiments). Below 720 px width a switch shows either
   the text or the drawing; a link to a figure or “Show in the drawing” switches to the drawing, an action of an
   experiment does not, so that its observation stays in view. From 1000 px width the reading column takes a third,
   like each of the two drawings, and at least 400 px.
 
 ## Phone
 
-A phone has less room, so it gets less, not a squeezed copy.
+A phone has less room, so it gets less, not a squeezed copy. Elsewhere in this file a layout rule “on the phone” means
+a window below 720 px; this section is about the phone as a device.
 
 - **What a phone is:** the device, not the width of the window: touch is the primary pointer and the shorter side of
   the screen is below 600 px (`packages/shared/js/phone.ts`; pages carry `<html data-phone>`). A tablet held upright
@@ -172,9 +173,10 @@ A phone has less room, so it gets less, not a squeezed copy.
 - **Upright only,** on every page: held sideways, a notice covers the page. Browsers on the iPhone cannot lock the
   orientation; the notice is used on all phones, and the web manifest sets none, as it would bind tablets too.
 - **No units, no experiments:** “Learn” gives way to the notes and the quiz in the header; the first steps lose the
-  step to “Learn”; the help page hides its experiments. A link to a unit or an experiment leads to the unit’s first
+  step to “Learn”; the help page leaves both out (`phoneHelp`). A link to a unit or an experiment leads to the unit’s first
   section of the notes (`src/phone-scope.ts`).
-- **Quiz:** questions and results; no card of progress and no counts on the levels (answers are still stored).
+- **Quiz:** questions and results; no progress per chapter and no counts on the levels. Answers are still stored, and
+  the button to delete them stays.
 
 ## Toolbar, drawings and key data (family guide, section 5.1)
 

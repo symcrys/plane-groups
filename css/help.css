@@ -6,6 +6,4 @@
 @import './family.css';
 /* Cards, selected controls and buttons in the colours of the family */
 .toc .card, .fig-card, a.linkcopy, button.linkcopy { background: var(--card); }
-/* a phone has no experiments (GUIDE.md, “Phone”) */
-html[data-phone] .help-experiments, html[data-phone] a[href^="#experiments-"] { display: none; }
 .tabs button[aria-selected="true"] { background: var(--ctl); color: var(--ctl-ink); }
