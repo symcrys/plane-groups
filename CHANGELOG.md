@@ -83,6 +83,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Fixed
 
+- **Narrow window and phone:** choosing an explanation, one of its elements or “Play” while the pattern is shown now
+  brings back the diagram it is drawn in.
 - **Phone:** the text of an explanation follows the drawings; the group menu has a “Close” button in landscape, where
   “Share” is hidden as in portrait; the help page no longer scrolls sideways at 320 px.
 - **Copy link** says whether the link was copied.

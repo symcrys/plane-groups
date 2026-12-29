@@ -876,8 +876,8 @@ function init() {
     }
     if (nextEntry('[data-au-part-clear]')) { z.aeParts = []; update(); }
     const ph = nextEntry('[data-phase]');
-    if (ph) { clearTimeout(walkthrough); phase = Number(ph.dataset.phase); update(); }
-    if (nextEntry('[data-play]')) play();
+    if (ph) { clearTimeout(walkthrough); phase = Number(ph.dataset.phase); showPanel('a'); update(); }
+    if (nextEntry('[data-play]')) { showPanel('a'); play(); }
     if (nextEntry('[data-explain-close]')) { clearTimeout(walkthrough); z.explain = null; phase = 3; update(); }
     const choice = nextEntry('[data-explain]');
     if (choice) { z.explain = (choice.dataset.explain as string); stopSteps(); showPanel('a'); play(); }
