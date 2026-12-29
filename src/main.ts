@@ -416,10 +416,10 @@ function aeConditions(g: Group) {
   const choice = z.aeParts ?? [];
   const buttons = parts.map((part, i) => t(`<button type="button" class="auPart" data-au-part="${i}" aria-pressed="${choice.includes(i)}" data-tip="Zeigen, wo diese Bedingung erfüllt ist.">${aeHTML(part)}</button>`, `<button type="button" class="auPart" data-au-part="${i}" aria-pressed="${choice.includes(i)}" data-tip="Show where this condition is fulfilled.">${aeHTML(part)}</button>`)).join('<span class="sep">;</span> ');
   const note_ = !choice.length
-    ? t('Bedingung antippen: Das Symmetriegerüst zeigt, wo sie erfüllt ist.', 'Tap a condition: the symmetry diagram shows where it is fulfilled.')
+    ? t('<span class="only-fine">Bedingung anklicken</span><span class="only-coarse">Bedingung antippen</span>: Das Symmetriegerüst zeigt, wo sie erfüllt ist.', '<span class="only-fine">Click a condition</span><span class="only-coarse">Tap a condition</span>: the symmetry diagram shows where it is fulfilled.')
     : choice.length === parts.length
       ? t('Alle Bedingungen zusammen: Das ist die asymmetrische Einheit.', 'All conditions together: that is the asymmetric unit.')
-      : t(`Schattiert: wo ${choice.length === 1 ? 'diese Bedingung' : 'diese Bedingungen zusammen'} erfüllt ${choice.length === 1 ? 'ist' : 'sind'}. Weitere antippen, bis alle gewählt sind.`, `Shaded: where ${choice.length === 1 ? 'this condition is' : 'these conditions together are'} fulfilled${choice.length === 1 ? '' : ''}. Tap further ones until all are selected.`);
+      : t(`Schattiert: wo ${choice.length === 1 ? 'diese Bedingung' : 'diese Bedingungen zusammen'} erfüllt ${choice.length === 1 ? 'ist' : 'sind'}. Weitere <span class="only-fine">anklicken</span><span class="only-coarse">antippen</span>, bis alle gewählt sind.`, `Shaded: where ${choice.length === 1 ? 'this condition is' : 'these conditions together are'} fulfilled. <span class="only-fine">Click</span><span class="only-coarse">Tap</span> further ones until all are selected.`);
   return `<span class="auParts">${buttons}</span><span class="note auNote">${note_}${choice.length ? t(' <button type="button" class="linkbtn" data-au-part-clear data-tip="Auswahl der Bedingungen aufheben.">keine</button>', ' <button type="button" class="linkbtn" data-au-part-clear data-tip="Clear the selected conditions.">none</button>') : ''}</span>`;
 }
 

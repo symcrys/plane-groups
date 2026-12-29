@@ -140,12 +140,15 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     frame = document.createElement('iframe');
     frame.title = t('Skript', 'Notes');
     frame.src = t('notes.de.html', 'notes.html');
+    // until the style below is in, the frame holds the whole page with header and contents
+    frame.style.visibility = 'hidden';
     frame.addEventListener('load', () => {
       const d = frame?.contentDocument;
       if (!d) return;
       const style_ = d.createElement('style');
       style_.textContent = EMBEDDING;
       d.head.append(style_);
+      if (frame) frame.style.visibility = '';
       // boxes of the notes that name switches or menus a unit leaves out (data-explore)
       for (const box of d.querySelectorAll('.box.app[data-explore]')) {
         const p = d.createElement('p');
@@ -389,13 +392,15 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
       <div class="e-text">${q.question}</div>
       ${q.image ? `<div class="e-image">${image(q.image, q.imageAlt, q.imageOpt ?? {})}</div>` : ''}
       <div class="e-answers${images ? ' images' : ''}">${q.answers.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : image(a.app, a.alt, { ...q.imageOpt, small: true })}</button>`).join('')}</div>
-      <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Prüfen</button><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Nächste Frage' : 'Von vorn'}</button></div>
-      <div class="e-back" role="status" hidden></div>`, `<p class="e-counter">Question ${r.i + 1} of ${r.sequence.length}${mehr ? ' · several answers possible' : ''}</p>
+      <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Prüfen</button></div>
+      <div class="e-after"><div class="e-back" role="status" hidden></div>
+      <div class="e-buttons"><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Nächste Frage' : 'Von vorn'}</button></div></div>`, `<p class="e-counter">Question ${r.i + 1} of ${r.sequence.length}${mehr ? ' · several answers possible' : ''}</p>
       <div class="e-text">${q.question}</div>
       ${q.image ? `<div class="e-image">${image(q.image, q.imageAlt, q.imageOpt ?? {})}</div>` : ''}
       <div class="e-answers${images ? ' images' : ''}">${q.answers.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : image(a.app, a.alt, { ...q.imageOpt, small: true })}</button>`).join('')}</div>
-      <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Check</button><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Next question' : 'Start over'}</button></div>
-      <div class="e-back" role="status" hidden></div>`);
+      <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Check</button></div>
+      <div class="e-after"><div class="e-back" role="status" hidden></div>
+      <div class="e-buttons"><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Next question' : 'Start over'}</button></div></div>`);
     const choice: Set<number> = new Set();
     let done = false;
     const buttons = ([...box.querySelectorAll('.e-answers button')] as HTMLButtonElement[]);
@@ -420,13 +425,19 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         else if (choice.has(i)) b.classList.add('wrong');
       });
       const why = [...choice].sort().filter((i) => !q.correct.includes(i) && q.answerNotes?.[i]).map((i) => `<p><b>${BU[i]}:</b> ${q.answerNotes?.[i]}</p>`).join('');
-      const correct = ok ? '' : t(`<p>Richtig ${q.correct.length === 1 ? 'ist' : 'sind'} ${q.correct.map((i) => BU[i]).join(' und ')}.</p>`, `<p>${q.correct.length === 1 ? 'The correct answer is' : 'The correct answers are'} ${q.correct.map((i) => BU[i]).join(' and ')}.</p>`);
+      const part = !ok && q.correct.some((i) => choice.has(i));
+      const missed = q.correct.filter((i) => !choice.has(i));
+      const also = q.correct.length > missed.length;
+      const correct = ok || !missed.length ? '' : t(`<p>Richtig ${missed.length === 1 ? 'ist' : 'sind'} ${missed.map((i) => BU[i]).join(' und ')}${also ? ' ebenfalls' : ''}.</p>`, `<p>${missed.map((i) => BU[i]).join(' and ')} ${missed.length === 1 ? 'is' : 'are'}${also ? ' also' : ''} correct.</p>`);
       const back_ = (box.querySelector('.e-back') as HTMLElement);
-      back_.innerHTML = `<p><b>${ok ? t('Richtig.', 'Correct.') : t('Nicht richtig.', 'Not correct.')}</b></p>${why}${correct}<p>${q.explanation}</p>
+      back_.innerHTML = `<p><b>${ok ? t('Richtig.', 'Right.') : part ? t('Teilweise richtig.', 'Partly right.') : t('Nicht richtig.', 'Not right.')}</b></p>${why}${correct}<p>${q.explanation}</p>
         <p class="e-links">${q.notes && unitOfSection(q.notes) ? t(`<button type="button" data-read="${q.notes}">Im Skript nachlesen</button>`, `<button type="button" data-read="${q.notes}">Read it up in the notes</button>`) : ''}${q.app ? t(`<button type="button" data-app="${q.app.replace(/&/g, '&amp;')}">In der Zeichnung zeigen</button>`, `<button type="button" data-app="${q.app.replace(/&/g, '&amp;')}">Show in the drawing</button>`) : ''}</p>
         ${q.source ? t(`<p class="e-source">Quelle: ${q.source}</p>`, `<p class="e-source">Source: ${q.source}</p>`) : ''}`;
       back_.hidden = false;
       (box.querySelector('[data-do="check"]') as HTMLElement).hidden = true;
+      // as on the quiz page: on to “Next question”, which follows the feedback, and the feedback in view
+      (box.querySelector('[data-do="next"]') as HTMLElement).focus({ preventScroll: true });
+      (box.querySelector('.e-after') as HTMLElement).scrollIntoView({ block: 'nearest' }); // too tall: from its top
     };
     box.addEventListener('click', (e) => {
       const b = (e.target as Element).closest('button');
