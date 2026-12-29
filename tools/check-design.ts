@@ -489,6 +489,12 @@ try {
   const levelLink = page.frameLocator('.e-notes iframe').locator('a[href^="quiz.html"][href*="level=3"]').first();
   await levelLink.waitFor({ state: 'attached' }); await levelLink.evaluate((a: HTMLElement) => a.click()); await page.waitForTimeout(500);
   check_(await levelChosen() === '3', 'levels: “level 3” in the notes opens that level');
+  // unit 6 closes chapter 3 but has no question of level 3: the link leads to the quiz of the chapter
+  await page.goto('about:blank'); await open_('#m=group&u=6');
+  const elsewhere = page.frameLocator('.e-notes iframe').locator('a[href="quiz.html?ch=3&level=3"]');
+  await elsewhere.waitFor({ state: 'attached' });
+  await Promise.all([page.waitForURL(/quiz\.html\?.*level=3/), elsewhere.evaluate((a: HTMLElement) => a.click())]);
+  check_(page.url().includes('ch=3'), 'levels: a level the unit lacks opens the quiz of the chapter');
 
   // quiz: the chosen number of questions counts
   await page.goto(`${basis}quiz.html`); await page.waitForTimeout(500);

@@ -140,7 +140,21 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     if (window.matchMedia('(max-width: 999px)').matches) graphic('image-a').scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
-  /** Links in the embedded notes stay in the unit. */
+  /** A quiz link of the notes: “Test” of the unit, at the level it names; a level the unit has no question of is
+   *  in the quiz of the chapter, so the link leads there. */
+  async function quizLink(href: string) {
+    const n = z.unit;
+    const level = Number(new URLSearchParams(href.slice(href.indexOf('?'))).get('level'));
+    if (level === 1 || level === 2 || level === 3) {
+      const { questions } = await loadQuiz();
+      if (z.unit !== n) return;
+      if (!(questions.get(n) ?? []).some((k) => k.level === level)) { location.href = href; return; }
+      levelOf.set(n, level);
+    }
+    tabList = 'check'; right_();
+  }
+
+  /** Links in the embedded notes stay in the unit, except a level the unit does not have. */
   function notesClick(e: MouseEvent) {
     const a = (e.target as Element).closest?.('a[href]');
     if (!a) return;
@@ -150,10 +164,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
       showInDrawing(href.slice('index.html'.length));
     } else if (href.startsWith('quiz.html')) {
       e.preventDefault();
-      // “level 2” in the notes opens that level of the unit
-      const level = Number(new URLSearchParams(href.slice(href.indexOf('?'))).get('level'));
-      if (level === 1 || level === 2 || level === 3) levelOf.set(z.unit, level);
-      tabList = 'check'; right_();
+      quizLink(href);
     } else if (href.startsWith('#')) {
       const anchor = href.slice(1);
       const d = (frame?.contentDocument as Document);

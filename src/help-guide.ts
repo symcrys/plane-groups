@@ -81,7 +81,7 @@ export const CONCEPTS: HelpText[] = [
       Skript und das Quiz über mehrere Kapitel. In einer Einheit bleibt die Zeichnung wie gewohnt bedienbar; Kenndaten,
       Operationen, Lagen oder Basis stehen als Reiter darunter. Daneben (im Hochformat darunter) hat jede Einheit ihre
       Schritte: <b>Lesen</b> (die Abschnitte des Skripts), <b>Ausprobieren</b> (ihre Experimente, sofern es welche gibt)
-      und <b>Prüfen</b> (ihre Quizfragen je Stufe: Grundlagen, Anwendung, Vertiefung, mit demselben Lernstand wie im Quiz; vorgewählt ist das erste, das noch nicht vollständig ist). „‹ Übersicht“ führt zurück, „In Erkunden
+      und <b>Prüfen</b> (ihre Quizfragen je Stufe: Grundlagen, Anwendung, Vertiefung, mit demselben Lernstand wie im Quiz; vorgewählt ist die erste, die noch nicht vollständig ist). „‹ Übersicht“ führt zurück, „In Erkunden
       öffnen“ (auf dem Handy der Knopf „Erkunden“) zeigt dieselbe Zeichnung in „Erkunden“. Auf dem Handy schaltet man in einer Einheit zwischen „Lernen“ und
       „Zeichnung“.</p>`, `<p>The app has two areas, chosen in the header. <b>Explore</b> is the drawings with the three modes.
       <b>Learn</b> starts with an overview: “Continue”, the material in 18 units with their progress, the whole notes and
