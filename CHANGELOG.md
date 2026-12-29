@@ -8,12 +8,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Added
 
-- **Phone:** held sideways, the drawing stays on the left and everything else scrolls on the right. In place of “Learn”
-  the header leads to the notes and the quiz; units and experiments are left to tablet and computer, and links to them open the text
+- **Phone:** in place of “Learn” the header leads
+  to the notes and the quiz; units and experiments are left to tablet and computer, and links to them open the text
   in the notes. The quiz shows no progress there. “Lattice and basis” only shows the presets, “Design a pattern” and
   full screen are left out (a design opened by a link is still shown), and one line above the drawing holds the mode, the
   choice of group and the menu “View” with all switches and options. While an explanation runs, the drawing stays at the
-  top and its text scrolls under it.
+  top and its text scrolls under it. Held sideways, the drawing stays on the left and everything else scrolls on the
+  right.
 
 - **Levels in sight:** “Test” in a unit has a switch for basics, application and in depth with the progress of each;
   the quiz page shows the progress per level. Both start with the first level not yet complete.

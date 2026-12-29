@@ -649,7 +649,34 @@ try {
     }
     await phone.locator('.figswitch [data-fig="b"]').click(); await phone.waitForTimeout(300);
     check_(await visible('.figs > .p-b') && !(await visible('.figs > .p-a')), `phone ${width}×${height}: the pattern takes the place of the diagram`);
+    // an explanation chosen from the pattern: its drawing and buttons come back, the row of the switch stays one row
+    await phone.locator('#m-explanation > summary').click();
+    await phone.locator('#explain-step').click(); await phone.waitForTimeout(400);
+    const explaining = await phone.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      return { row: Math.abs(box('.figswitch').top + box('.figswitch').height / 2 - box('#m-explanation').top - box('#m-explanation').height / 2) < 8,
+        buttons: box('#explain-bar').height > 0 && box('#explain-bar').right <= box('.figs > .p-a').right + 1 };
+    });
+    check_(explaining.row && explaining.buttons, `phone ${width}×${height}: explaining, the drawing has its buttons and “Explanation” stays beside the switch (${JSON.stringify(explaining)})`);
+    await phone.goto('about:blank');
+    await phone.goto(`${basis}index.html#m=structure&p=triangle1`); await phone.waitForSelector('#image-a *', { state: 'attached' });
+    await phone.locator('#m-mode > summary').click();
+    const tabs = await phone.locator('#tab-group, #tab-structure').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    await phone.evaluate(() => { (document.getElementById('m-mode') as HTMLDetailsElement).open = false; });
+    const preset = await phone.evaluate(() => document.getElementById('s-preset')!.getBoundingClientRect().width / document.querySelector('.bars')!.getBoundingClientRect().width);
+    check_(new Set(tabs).size === 2 && preset > 0.6, `phone ${width}×${height}: modes under each other, preset over the line (${preset.toFixed(2)})`);
   }
+  // notch and home bar: a sheet keeps its content clear of them
+  await phone.setViewportSize({ width: 844, height: 390 });
+  const insets = await pctx.newCDPSession(phone);
+  await insets.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { left: 47, right: 47, bottom: 21 } } as never);
+  await phone.goto('about:blank');
+  await phone.goto(`${basis}index.html#m=group&g=p4gm`); await phone.waitForSelector('#image-a *', { state: 'attached' });
+  await phone.locator('#m-view > summary').click(); await phone.waitForTimeout(300);
+  const clear = await phone.locator('[data-close="m-view"]').evaluate((e) => innerWidth - e.getBoundingClientRect().right);
+  check_(clear >= 47, `phone sideways with a notch: “Close” stands clear of it (${Math.round(clear)})`);
+  await insets.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: {} } as never);
+  await insets.detach();
   await phone.setViewportSize({ width: 390, height: 664 }); await phone.waitForTimeout(300);
   check_(await phone.evaluate(() => !document.documentElement.hasAttribute('data-sideways') && document.getElementById('m-explanation')!.parentElement!.classList.contains('headerButtons')
     && document.getElementById('v-wallpaper')!.closest('label')!.parentElement!.classList.contains('headerButtons')), 'phone upright again: one column, the menus back in their place');

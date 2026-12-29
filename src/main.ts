@@ -880,15 +880,15 @@ function init() {
     if (nextEntry('[data-play]')) play();
     if (nextEntry('[data-explain-close]')) { clearTimeout(walkthrough); z.explain = null; phase = 3; update(); }
     const choice = nextEntry('[data-explain]');
-    if (choice) { z.explain = (choice.dataset.explain as string); stopSteps(); play(); }
+    if (choice) { z.explain = (choice.dataset.explain as string); stopSteps(); showPanel('a'); play(); }
   });
   $('opt-fill').addEventListener('change', () => { z.aeFill = input_('opt-fill').checked; update(); });
   // explanations in panel A (#162): at most one, a second click deselects
   /** All explanations off, also the chosen element and running sequences. */
   const explanationsOff = () => { stopSteps(); clearTimeout(walkthrough); phase = 3; z.step = 0; z.buildUp = 0; z.derivation = false; z.explain = null; };
-  $('explain-step').addEventListener('click', () => { const an = z.step === 0; explanationsOff(); if (an) z.step = 1; update(); });
-  $('explain-buildUp').addEventListener('click', () => { const an = z.buildUp === 0; explanationsOff(); if (an) z.buildUp = 1; update(); });
-  $('explain-derivation').addEventListener('click', () => { const an = !z.derivation; explanationsOff(); z.derivation = an; update(); });
+  $('explain-step').addEventListener('click', () => { const an = z.step === 0; explanationsOff(); if (an) { z.step = 1; showPanel('a'); } update(); });
+  $('explain-buildUp').addEventListener('click', () => { const an = z.buildUp === 0; explanationsOff(); if (an) { z.buildUp = 1; showPanel('a'); } update(); });
+  $('explain-derivation').addEventListener('click', () => { const an = !z.derivation; explanationsOff(); z.derivation = an; if (an) showPanel('a'); update(); });
   /** @param d change the step of the chosen explanation by d */
   const explainStep = (d: number) => {
     stopSteps();

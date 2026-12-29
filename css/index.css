@@ -148,11 +148,11 @@ html[data-phone] #view-list > .sect { border-top: 1px solid var(--line); padding
 .modes .chip.check, .modes .button { white-space: nowrap; }
 /* phones: while an explanation runs, its text and buttons come right after the drawings, before the lists */
 @media (max-width: 719px), (max-height: 500px) {
-  body.explaining:not(.fullscreen) .workspace { display: flex; flex-direction: column; }
-  body.explaining:not(.fullscreen) .links { display: contents; }
+  html:not([data-sideways]) body.explaining:not(.fullscreen) .workspace { display: flex; flex-direction: column; }
+  html:not([data-sideways]) body.explaining:not(.fullscreen) .links { display: contents; }
   /* not pinned: the pinned drawing would cover the text */
-  body.explaining:not(.fullscreen) .figs { order: -2; position: static; box-shadow: none; }
-  body.explaining:not(.fullscreen) .info { order: -1; }
+  html:not([data-sideways]) body.explaining:not(.fullscreen) .figs { order: -2; position: static; box-shadow: none; }
+  html:not([data-sideways]) body.explaining:not(.fullscreen) .info { order: -1; }
 }
 /* a phone as a device is different: its drawing stays at the top while the text of the explanation scrolls under it,
    smaller so that there is room for the text; the switch and the legend scroll away */
@@ -699,7 +699,11 @@ html[data-sideways] .figs > .panel > .panel-head > .t { display: none; }
 html[data-sideways] .figs > .panel > .panel-head > .infobtn { position: static; margin: 0; }
 html[data-sideways] .figs > .panel > .panel-head > .helpbox.overlay { position: fixed; top: 52px; left: calc(env(safe-area-inset-left, 0px) + 4px); right: auto; width: calc(var(--col) - 8px); max-height: calc(100dvh - 60px); }
 /* sheets cover the right column only, so that the drawing stays in sight */
-html[data-sideways] :is(.menu, .groupChoice > .menu, #m-steps > .menu, #m-explanation > .menu) { position: fixed; top: 0; bottom: 0; left: auto; right: 0; width: min(340px, calc(100% - var(--side))); max-height: none; border-radius: 0; border-width: 0 0 0 1px; }
+html[data-sideways] :is(.menu, .groupChoice > .menu, #m-steps > .menu, #m-explanation > .menu) { position: fixed; top: 0; bottom: 0; left: auto; right: 0; width: min(calc(340px + env(safe-area-inset-right, 0px)), calc(100% - var(--side))); max-height: none; border-radius: 0; border-width: 0 0 0 1px;
+  padding-right: calc(12px + env(safe-area-inset-right, 0px)); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+/* wider than 719 px, but still a phone: the modes under each other and the preset over the whole line, as upright */
+html[data-sideways] .modeSlot .tabs { display: grid; gap: 4px; width: auto; }
+html[data-sideways] #s-preset { flex: 1; width: auto; }
 /* a narrow column: the step number takes a line of its own above the buttons */
 @media (max-width: 699px) {
   html[data-sideways] .explainBar { flex-wrap: wrap; justify-content: center; row-gap: 2px; margin-bottom: 4px; }
