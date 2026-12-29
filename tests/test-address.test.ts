@@ -32,7 +32,10 @@ test('the removal script deletes the caches of the root only and unregisters its
   const self = {
     addEventListener: (kind: string, f: typeof activate) => { if (kind === 'activate') activate = f; },
     registration: { unregister: async () => { done.push('unregister'); } },
-    clients: { matchAll: async () => [{ url: 'u', navigate: async () => { done.push('reload'); } }] },
+    clients: {
+      matchAll: async () => ['/plane-groups/notes.html#sec', '/?lang=de#m=group'].map((p) => (
+        { url: `https://test.symcrys.org${p}`, navigate: async (to: string) => { done.push(to); } })),
+    },
   };
   const caches = {
     keys: async () => Object.keys(stored),
@@ -42,7 +45,8 @@ test('the removal script deletes the caches of the root only and unregisters its
   new Function('self', 'caches', await get('/sw.js').text())(self, caches);
   activate({ waitUntil: (p) => { work = p; } });
   await work;
-  assert.deepEqual(done, ['plane-groups-1.8.2-old', 'ebenengruppen-1.0.0', 'unregister', 'reload']);
+  assert.deepEqual(done, ['plane-groups-1.8.2-old', 'ebenengruppen-1.0.0', 'unregister',
+    '/plane-groups/notes.html#sec', '/plane-groups/?lang=de#m=group']);
 });
 
 test('only the upload to the test address takes the code along', () => {

@@ -17,8 +17,12 @@ self.addEventListener('activate', (event) => event.waitUntil((async () => {
     if (files.length && files.every((f) => !new URL(f.url).pathname.startsWith(APP))) await caches.delete(name);
   }
   await self.registration.unregister();
-  // open pages still show the old state: load them again
-  for (const page of await self.clients.matchAll({ type: 'window' })) page.navigate(page.url).catch(() => {});
+  // open pages still show the old state: load them again, those of the root under APP
+  for (const page of await self.clients.matchAll({ type: 'window' })) {
+    const { pathname, search, hash } = new URL(page.url);
+    const path = pathname.startsWith(APP) ? pathname : APP + pathname.slice(1);
+    page.navigate(path + search + hash).catch(() => {});
+  }
 })()));
 `;
 
