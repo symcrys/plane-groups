@@ -72,6 +72,7 @@ test('phone: the help says what is missing', () => {
     assert.ok(!html.includes(gone), gone);
   }
   assert.ok(html.includes('Am Handy nicht vorhanden.'));
+  for (const gone of ['▾ neben jedem', '▾ neben „Elemente“ und', 'selbst gebauten Struktur', 'ist das Gitter frei', 'mit den drei Modi', 'Zu jedem Modus']) assert.ok(!html.includes(gone), gone);
   // the pictures carry numbered markers: a list keeps every entry that has one
   const marks = (d: typeof HELP) => (d.areas ?? []).filter((a) => a.id !== 'tools' && a.id !== 'construction').map((a) => a.entryList.filter((e) => e.showIt).length);
   assert.deepEqual(marks(phoneHelp(HELP)), marks(HELP));

@@ -610,6 +610,12 @@ try {
     const tops = await phone.locator('#m-mode > summary, #m-group > summary, #m-view > summary').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     check_(new Set(tops).size === 1, `phone ${width}: mode, group and “View” in one line`);
   }
+  // a foldable opened after loading stays a phone: nothing leaves the page
+  await phone.goto('about:blank');
+  await phone.goto(`${basis}index.html#m=structure&p=triangle1`); await phone.waitForSelector('#image-a *', { state: 'attached' });
+  await phone.setViewportSize({ width: 840, height: 1000 }); await phone.waitForTimeout(400);
+  check_(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && await visible('#s-preset'), 'phone unfolded: the line of controls wraps');
+  await phone.setViewportSize({ width: 390, height: 664 });
   // a tablet held upright and a narrow window with a mouse are no phones
   const uctx = await browser.newContext({ viewport: { width: 744, height: 1133 }, screen: { width: 744, height: 1133 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   for (const [c, name] of [[uctx, 'tablet upright'], [ctx, 'narrow window with a mouse']] as const) {

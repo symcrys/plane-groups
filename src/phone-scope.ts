@@ -33,7 +33,7 @@ export function phoneSections(list: readonly Section[]): Section[] {
     } else if (sec.heading.startsWith('#info') && sec.mode === 'structure') {
       text = [t('Die aus Gitter und Basis bestimmte Ebenengruppe.', 'The plane group determined from lattice and basis.')];
     }
-    const gone = drawing ? [...NOT_ON_PHONE, 'tool-snap'] : NOT_ON_PHONE;
+    const gone = drawing ? [...NOT_ON_PHONE, 'tool-snap', 'e-picker'] : NOT_ON_PHONE;
     return { ...sec, intro: text, ids: sec.ids.filter((id) => !gone.includes(id)) };
   });
 }
@@ -44,15 +44,30 @@ export function phoneSections(list: readonly Section[]): Section[] {
  */
 export function phoneHelp(help: HelpData): HelpData {
   const name = t('Erkunden, Skript und Quiz', 'Explore, notes and quiz');
-  const text = t('<p>Die Kopfzeile führt zu „Erkunden“ (die Zeichnungen mit den drei Modi), zum Skript und zum Quiz.</p>', '<p>The header leads to “Explore” (the drawings with the three modes), to the notes and to the quiz.</p>');
-  const missing = ' ' + t('Am Handy nicht vorhanden.', 'Not available on a phone.');
-  const entry = (e: HelpEntry): HelpEntry => {
-    if (e.showIt === '#areas') return { ...e, name, text: t('Die Zeichnungen, das Skript zum Lesen und das Quiz.', 'The drawings, the notes to read and the quiz.') };
-    if (e.showIt === '#content .chips') return { ...e, text: e.text + ' ' + t('Am Handy im Menü „Ansicht“, zusammen mit den Optionen und dem Gitter.', 'On a phone in the menu “View”, together with the options and the lattice.') };
-    if (e.showIt === '#fullscreen-on' || e.showIt === '#info #s-next') return { ...e, text: e.text + missing };
-    return e;
+  const text = t('<p>Die Kopfzeile führt zu „Erkunden“ (die Zeichnungen), zum Skript und zum Quiz.</p>', '<p>The header leads to “Explore” (the drawings), to the notes and to the quiz.</p>');
+  const missing = t('Am Handy nicht vorhanden.', 'Not available on a phone.');
+  const inView = t('Am Handy im Menü „Ansicht“.', 'On a phone in the menu “View”.');
+  const add = (e: HelpEntry, sentence: string): HelpEntry => ({ ...e, text: `${e.text} ${sentence}` });
+  const entry = (e: HelpEntry, mode: string | undefined): HelpEntry => {
+    switch (e.showIt) {
+      case '#areas': return { ...e, name, text: t('Die Zeichnungen, das Skript zum Lesen und das Quiz.', 'The drawings, the notes to read and the quiz.') };
+      // the texts of the larger screens name ▾ beside the switches, which a phone does not have
+      case '#content .chips': return { ...e, text: mode === 'group'
+        ? t('Die Schalter und ihre Optionen, dazu das Gitter und „Einrasten“: am Handy alle im Menü „Ansicht“.', 'The switches and their options, also the lattice and “Snap”: on a phone all in the menu “View”.')
+        : t('Die Schalter und ihre Optionen: am Handy im Menü „Ansicht“.', 'The switches and their options: on a phone in the menu “View”.') };
+      case '.header .tabs': return add(e, t('Am Handy in der Zeile über der Zeichnung, ohne „Muster entwerfen“.', 'On a phone in the line above the drawing, without “Design a pattern”.'));
+      case '#m-lattice > summary': return add(e, inView);
+      case '#tool-snap': return add(e, mode === 'group' ? inView : missing);
+      case '#fullscreen-on': case '#info #s-next': case '#m-design-group > summary': case '#m-share > summary':
+      case '.p-a [data-large]': case '.p-b [data-large]': return add(e, missing);
+      default: return e;
+    }
   };
-  const area = (a: HelpArea): HelpArea => ({ ...a, entryList: a.entryList.map(entry) });
+  const area = (a: HelpArea): HelpArea => ({
+    ...a,
+    ...(a.id.startsWith('menu-') ? { text: `<p>${inView}</p>` } : a.id === 'share' ? { text: `<p>${missing}</p>` } : {}),
+    entryList: a.entryList.map((e) => entry(e, a.mode)),
+  });
   // concepts in place of those that describe building and designing
   const concept: Record<string, { title?: string, text: string }> = {
     areas: { title: name, text },
@@ -62,6 +77,7 @@ export function phoneHelp(help: HelpData): HelpData {
   };
   return {
     ...help,
+    purpose: t('<p>Die App zeigt, wie sich ein ebenes Muster aus Gitter und Motiv aufbaut und welche Symmetrie es hat. Am Handy kann man damit die 17 Ebenengruppen erkunden und fertige Strukturen ansehen, deren Gruppe die App bestimmt.</p>', '<p>The app shows how a plane pattern is built from a lattice and a motif and which symmetry it has. On a phone you can explore the 17 plane groups and look at ready-made structures, whose group the app determines.</p>'),
     modes: help.modes.map((m) => (m.id === 'structure' ? { ...m, purpose: t('Ansehen: fertige Strukturen aus Gitter und Motiven laden; die App bestimmt ihre Ebenengruppe.', 'Look: load ready-made structures of a lattice and motifs; the app determines their plane group.') }
       : m.id === 'design' ? { ...m, purpose: t('Am Handy nur zum Ansehen: Entwürfe aus dem Skript und dem Quiz. Entworfen wird auf Tablet oder Computer.', 'On a phone to look at only: designs from the notes and the quiz. Patterns are designed on a tablet or computer.') } : m)),
     guides: help.guides?.filter((g) => g.id !== 'determine' && g.id !== 'draw'),
@@ -71,17 +87,22 @@ export function phoneHelp(help: HelpData): HelpData {
     // in place of the shared text on the first steps, which also explains the experiments
     concepts: [...(help.concepts ?? []).filter((c) => c.id !== 'orbit').map((c) => ({ ...c, ...concept[c.id] })), {
       id: 'firstSteps-phone', title: t('Erste Schritte', 'First steps'),
-      text: t('<p>Zu jedem Modus gibt es ein paar erste Schritte: im Menü „☰“ unter „Erste Schritte“, bis du die Karte schliesst. Nach „Zurücksetzen“ sind sie wieder da.</p>', '<p>Each mode has a few first steps: in the “☰” menu under “First steps”, until you close the card. After “Reset” they are there again.</p>'),
+      text: t('<p>„Ebenengruppen“ und „Gitter und Basis“ haben ein paar erste Schritte: im Menü „☰“ unter „Erste Schritte“, bis du die Karte schliesst. Nach „Zurücksetzen“ sind sie wieder da.</p>', '<p>“Plane groups” and “Lattice and basis” have a few first steps: in the “☰” menu under “First steps”, until you close the card. After “Reset” they are there again.</p>'),
     }],
     areas: help.areas?.filter((a) => a.id !== 'tools' && a.id !== 'construction').map(area),
     overview: help.overview && { ...help.overview, entryList: help.overview.entryList.map((e) => {
-      if (e.showIt === 'header.header') return { ...e, text: t('Erkunden, Skript und Quiz, die Modi, Hell oder Dunkel, die Sprache und die Hilfe („?“).', 'Explore, notes and quiz, the modes, light or dark, the language and help (“?”).') };
+      if (e.showIt === 'header.header') return { ...e, text: t('Erkunden, Skript und Quiz, Hell oder Dunkel, die Sprache und die Hilfe („?“).', 'Explore, notes and quiz, light or dark, the language and help (“?”).') };
       if (e.showIt === '.bars') return { ...e, text: t('Der Modus, die Wahl der Gruppe bzw. Vorgabe und „Ansicht“ mit den Schaltern und Optionen.', 'The mode, the choice of group or preset and “View” with the switches and options.') };
       if (e.showIt === '#content .cards') return { ...e, text: t('Unter den Zeichnungen.', 'Below the drawings.') };
       return e;
     }) },
     // the questions on building and designing, and the sentence that sends to an experiment
-    questions: help.questions?.filter((q) => !['group-switches', 'stacked', 'group-locked'].includes(q.id)).map((q) => ({ ...q, answer: q.answer.replace(/ (Das Experiment|The experiment) [^<]*/, '') })),
+    questions: help.questions?.filter((q) => !['group-switches', 'stacked', 'group-locked'].includes(q.id)).map((q) => ({
+      ...q,
+      answer: q.id === 'lattice-locked'
+        ? t('<p>Das Kristallsystem der Gruppe legt den Wert fest (z. B. γ = 90° im rechteckigen System); der Grund steht unter dem Regler.</p>', '<p>The crystal system of the group fixes the value (e.g. γ = 90° in the rectangular system); the reason is given below the slider.</p>')
+        : q.answer.replace(/ (Das Experiment|The experiment) [^<]*/, ''),
+    })),
   };
 }
 
