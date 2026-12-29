@@ -148,24 +148,24 @@ html[data-phone] #view-list > .sect { border-top: 1px solid var(--line); padding
 .modes .chip.check, .modes .button { white-space: nowrap; }
 /* phones: while an explanation runs, its text and buttons come right after the drawings, before the lists */
 @media (max-width: 719px), (max-height: 500px) {
-  body.explaining:not(.fullscreen) .workspace { display: flex; flex-direction: column; }
-  body.explaining:not(.fullscreen) .links { display: contents; }
+  html:not([data-sideways]) body.explaining:not(.fullscreen) .workspace { display: flex; flex-direction: column; }
+  html:not([data-sideways]) body.explaining:not(.fullscreen) .links { display: contents; }
   /* not pinned: the pinned drawing would cover the text */
-  body.explaining:not(.fullscreen) .figs { order: -2; position: static; box-shadow: none; }
-  body.explaining:not(.fullscreen) .info { order: -1; }
+  html:not([data-sideways]) body.explaining:not(.fullscreen) .figs { order: -2; position: static; box-shadow: none; }
+  html:not([data-sideways]) body.explaining:not(.fullscreen) .info { order: -1; }
 }
 /* a phone as a device is different: its drawing stays at the top while the text of the explanation scrolls under it,
    smaller so that there is room for the text; the switch and the legend scroll away */
 @media (max-width: 719px) {
-  html[data-phone] body.explaining:not(.fullscreen) .figs { display: contents; }
-  html[data-phone] body.explaining:not(.fullscreen) .figs > * { order: -2; }
-  html[data-phone] body.explaining:not(.fullscreen) .figs > .figswitch { margin-bottom: -6px; }
+  html[data-phone]:not([data-sideways]) body.explaining:not(.fullscreen) .figs { display: contents; }
+  html[data-phone]:not([data-sideways]) body.explaining:not(.fullscreen) .figs > * { order: -2; }
+  html[data-phone]:not([data-sideways]) body.explaining:not(.fullscreen) .figs > .figswitch { margin-bottom: -6px; }
   /* square at the top: nothing shows through the corners while the text passes under it */
-  html[data-phone] body.explaining:not(.fullscreen) .figs > .panel { position: sticky; top: 0; z-index: 5; border-radius: 0 0 12px 12px; box-shadow: 0 8px 10px -10px rgb(0 0 0 / 0.35); }
-  html[data-phone] body.explaining:not(.fullscreen) .figs > .legend { margin-top: -6px; }
-  html[data-phone] body.explaining:not(.fullscreen) .image { width: min(100%, 36svh); }
+  html[data-phone]:not([data-sideways]) body.explaining:not(.fullscreen) .figs > .panel { position: sticky; top: 0; z-index: 5; border-radius: 0 0 12px 12px; box-shadow: 0 8px 10px -10px rgb(0 0 0 / 0.35); }
+  html[data-phone]:not([data-sideways]) body.explaining:not(.fullscreen) .figs > .legend { margin-top: -6px; }
+  html[data-phone]:not([data-sideways]) body.explaining:not(.fullscreen) .image { width: min(100%, 36svh); }
   /* a control that gets the focus scrolls to below the drawing, not under it */
-  html[data-phone] body.explaining:not(.fullscreen) :is(.info, .cards) :is(button, a, input, select, summary, [tabindex]) { scroll-margin-top: calc(36svh + 80px); }
+  html[data-phone]:not([data-sideways]) body.explaining:not(.fullscreen) :is(.info, .cards) :is(button, a, input, select, summary, [tabindex]) { scroll-margin-top: calc(36svh + 80px); }
 }
 /* a phone lying flat: no export and “Copy link” either */
 @media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
@@ -408,7 +408,7 @@ body:not(.mode-structure):not(.mode-design) .only-construction { display: none !
   body:not(.in-unit) .cards, body:not(.in-unit) .construction { height: 200px; }
 }
 @media (min-width: 720px) and (max-width: 999px) {
-  body:not(.mode-structure):not(.mode-design):not(.in-unit):not(.fullscreen) .figs > .panel > .image { aspect-ratio: auto; height: calc((100vw - 36px) / 2 + 50px); }
+  html:not([data-sideways]) body:not(.mode-structure):not(.mode-design):not(.in-unit):not(.fullscreen) .figs > .panel > .image { aspect-ratio: auto; height: calc((100vw - 36px) / 2 + 50px); }
 }
 
 /* iPad landscape and laptop: everything on one screen; only the cards and the data panel scroll inside themselves */
@@ -716,6 +716,55 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel, body.fullscre
   .image { width: 100%; max-height: calc(100dvh - 20px); }
   /* the lists of the group scroll with the page instead of inside their card */
   body:not(.in-unit) .cards, body:not(.in-unit) .cards > .card { height: auto; }
+}
+
+/* A phone held sideways (phone.ts): two columns. The drawing stands still on the left, everything else scrolls on the
+   right (GUIDE.md, “Phone”). */
+html[data-sideways] { --col: min(100dvh, 46vw); --side: calc(var(--col) + env(safe-area-inset-left, 0px)); }
+html[data-sideways] body { padding: 0 env(safe-area-inset-right, 0px) 0 var(--side); }
+html[data-sideways] .header { display: flex; flex-wrap: wrap; row-gap: 4px; }
+html[data-sideways] .header .headerEnd { margin-left: auto; }
+html[data-sideways] .work { padding: 6px 8px; }
+html[data-sideways] .workspace { display: flex; flex-flow: row wrap; align-content: flex-start; gap: 6px 8px; }
+html[data-sideways] :is(.links, .figs) { display: contents; }
+html[data-sideways] .figs > * { order: -2; }
+html[data-sideways] .info { order: -1; }
+html[data-sideways] .figs > .figswitch { display: flex; width: max-content; margin: 0; }
+html[data-sideways] :is(.figs > .legend, .info, .cards) { flex: 1 0 100%; }
+html[data-sideways] .figs > .legend .lg.hint { display: none; }
+html[data-sideways] .cards { grid-template-columns: minmax(0, 1fr); }
+html[data-sideways] .modes .step { min-width: 30px; }
+html[data-sideways] .info .facts.pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* the drawing: a column of the height of the screen */
+html[data-sideways] .figs > .panel { position: fixed; z-index: 5; top: 0; bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px); width: var(--col); margin: 0; border-radius: 0; border-width: 0 1px 0 0; }
+html[data-sideways] body[data-fig="a"] .figs > .p-b, html[data-sideways] body[data-fig="b"] .figs > .p-a { display: none; }
+html[data-sideways] .figs > .panel.card > .image { flex: 1 1 0; width: 100%; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
+html[data-sideways] body[data-fig="a"] .figs > .headChip { display: none; } /* “Wallpaper” belongs to the pattern */
+html[data-sideways] .figs > .panel > .panel-head { position: absolute; top: 4px; right: 4px; bottom: auto; padding: 0; border: 0; z-index: 4; }
+html[data-sideways] .figs > .panel > .panel-head > .t { display: none; }
+html[data-sideways] .figs > .panel > .panel-head > .infobtn { position: static; margin: 0; }
+html[data-sideways] .figs > .panel > .panel-head > .helpbox.overlay { position: fixed; top: 52px; left: calc(env(safe-area-inset-left, 0px) + 4px); right: auto; width: calc(var(--col) - 8px); max-height: calc(100dvh - 60px); }
+/* sheets cover the right column only, so that the drawing stays in sight */
+html[data-sideways] :is(.menu, .groupChoice > .menu, #m-steps > .menu, #m-explanation > .menu) { position: fixed; top: 0; bottom: 0; left: auto; right: 0; width: min(calc(340px + env(safe-area-inset-right, 0px)), calc(100% - var(--side))); max-height: none; border-radius: 0; border-width: 0 0 0 1px;
+  padding-right: calc(12px + env(safe-area-inset-right, 0px)); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+/* wider than 719 px, but still a phone: the modes under each other and the preset over the whole line, as upright */
+html[data-sideways] .modeSlot .tabs { display: grid; gap: 4px; width: auto; }
+html[data-sideways] #s-preset { flex: 1; width: auto; }
+/* a narrow column: the step number takes a line of its own above the buttons */
+@media (max-width: 699px) {
+  html[data-sideways] .explainBar { flex-wrap: wrap; justify-content: center; row-gap: 2px; margin-bottom: 4px; }
+  html[data-sideways] .explain-snapshot { order: -1; flex: 1 0 100%; }
+  html[data-sideways] .explainBar:not([hidden]) ~ .zoomtools { bottom: 80px; }
+}
+/* the smallest phones: header and line of controls in one line each */
+@media (max-width: 599px) {
+  html[data-sideways] .appName img { display: none; }
+  html[data-sideways] .header { padding-inline: 6px; }
+  html[data-sideways] .work { padding-inline: 4px; }
+  html[data-sideways] .bars > .line.modes { column-gap: 2px; }
+  html[data-sideways] .modes :is(#m-mode, #m-view) > summary, html[data-sideways] .modes .groupChoice > summary { padding-inline: 5px; font-size: 12px; }
+  html[data-sideways] .modes .groupChoice > summary { min-width: 58px; }
+  html[data-sideways] .modes .step { min-width: 26px; padding-inline: 2px; }
 }
 
 /* Start page of “Learn” (learn.ts) */
