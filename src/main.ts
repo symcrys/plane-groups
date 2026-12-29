@@ -876,19 +876,19 @@ function init() {
     }
     if (nextEntry('[data-au-part-clear]')) { z.aeParts = []; update(); }
     const ph = nextEntry('[data-phase]');
-    if (ph) { clearTimeout(walkthrough); phase = Number(ph.dataset.phase); update(); }
-    if (nextEntry('[data-play]')) play();
+    if (ph) { clearTimeout(walkthrough); phase = Number(ph.dataset.phase); showPanel('a'); update(); }
+    if (nextEntry('[data-play]')) { showPanel('a'); play(); }
     if (nextEntry('[data-explain-close]')) { clearTimeout(walkthrough); z.explain = null; phase = 3; update(); }
     const choice = nextEntry('[data-explain]');
-    if (choice) { z.explain = (choice.dataset.explain as string); stopSteps(); play(); }
+    if (choice) { z.explain = (choice.dataset.explain as string); stopSteps(); showPanel('a'); play(); }
   });
   $('opt-fill').addEventListener('change', () => { z.aeFill = input_('opt-fill').checked; update(); });
   // explanations in panel A (#162): at most one, a second click deselects
   /** All explanations off, also the chosen element and running sequences. */
   const explanationsOff = () => { stopSteps(); clearTimeout(walkthrough); phase = 3; z.step = 0; z.buildUp = 0; z.derivation = false; z.explain = null; };
-  $('explain-step').addEventListener('click', () => { const an = z.step === 0; explanationsOff(); if (an) z.step = 1; update(); });
-  $('explain-buildUp').addEventListener('click', () => { const an = z.buildUp === 0; explanationsOff(); if (an) z.buildUp = 1; update(); });
-  $('explain-derivation').addEventListener('click', () => { const an = !z.derivation; explanationsOff(); z.derivation = an; update(); });
+  $('explain-step').addEventListener('click', () => { const an = z.step === 0; explanationsOff(); if (an) { z.step = 1; showPanel('a'); } update(); });
+  $('explain-buildUp').addEventListener('click', () => { const an = z.buildUp === 0; explanationsOff(); if (an) { z.buildUp = 1; showPanel('a'); } update(); });
+  $('explain-derivation').addEventListener('click', () => { const an = !z.derivation; explanationsOff(); z.derivation = an; if (an) showPanel('a'); update(); });
   /** @param d change the step of the chosen explanation by d */
   const explainStep = (d: number) => {
     stopSteps();
@@ -929,7 +929,7 @@ function init() {
     // the button of the sheet is there as long as the card is offered; on the phone the sheet opens only through it
     $('intro').hidden = section('m-steps').hidden = !show;
     if (!show) { firstSteps.list(); section('m-steps').open = false; return; }
-    if (byItself && window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-steps'));
+    if (byItself && !phone && window.matchMedia('(min-width: 720px)').matches) openUnasked(section('m-steps'));
   };
   const closeIntro = () => {
     const withFocusInside = $('intro').contains(document.activeElement);

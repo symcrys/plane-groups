@@ -19,6 +19,23 @@ export function setUpPhoneView() {
     s.open = false;
     list.append(s);
   }
+  besideTheSwitch(section('m-explanation'), element('#v-wallpaper', HTMLElement).closest('label') as HTMLElement);
   section('m-view').hidden = false;
   element('.bars > .line.modes', HTMLElement).prepend($('mode-slot'));
+}
+
+/**
+ * Held sideways, the drawing has a column of its own and no line for its menus: “Explanation” and “Wallpaper” stand
+ * beside the switch of the drawings, and go back into the heads of the drawings when the phone is upright again.
+ */
+function besideTheSwitch(...nodes: HTMLElement[]) {
+  const homes = nodes.map((node) => ({ node, parent: node.parentElement as HTMLElement, next: node.nextSibling }));
+  const figswitch = element('.figswitch', HTMLElement);
+  const root = document.documentElement;
+  const place = () => {
+    if (root.hasAttribute('data-sideways')) figswitch.after(...nodes);
+    else for (const { node, parent, next } of homes) parent.insertBefore(node, next);
+  };
+  new MutationObserver(place).observe(root, { attributeFilter: ['data-sideways'] });
+  place();
 }

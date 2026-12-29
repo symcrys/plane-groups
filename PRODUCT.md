@@ -22,7 +22,7 @@ Wyckoff positions and asymmetric unit:
 - Explains by showing, with few formulas; accompanies teaching and does not replace it.
 - English and German, starting in English.
 - Laptop and iPad first; on an iPad what matters is in view with little scrolling.
-- On a phone a reduced scope, held upright only: the drawings to look at, the notes and the quiz; no units or
+- On a phone a reduced scope: the drawings to look at, the notes and the quiz; no units or
   experiments, no building of structures and no designing.
 - Installable on the home screen as an app of its own, and usable offline.
 - Recognisable as one of the family of apps around crystallography and symmetry under `symcrys`.
