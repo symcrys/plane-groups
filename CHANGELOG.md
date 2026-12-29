@@ -17,6 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 - **Levels in sight:** “Test” in a unit has a switch for basics, application and in depth with the progress of each;
   the quiz page shows the progress per level. Both start with the first level not yet complete.
+- **⤢ in a unit:** text, experiments and questions over the whole width; a figure shown in the drawing or an
+  experiment brings the drawings back.
 - **Two areas, “Explore” and “Learn”,** chosen in the header. “Learn” opens a start page with the 18 units by chapter,
   the progress per unit, “Continue”, and the ways to the whole notes and the quiz (link `learn=1`).
 - **Patterson symmetry** in the key data of the plane groups, explained in its ⓘ and in the notes.
@@ -33,7 +35,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 ### Changed
 
 - **Units** are reached through “Learn” instead of a menu; their steps are numbered, “Overview” leads back to the start
-  page and “Open in Explore” (on the phone “Explore”) carries the drawing over. On the phone a unit shows its text or its drawing.
+  page and “Explore ↗” carries the drawing over. The unit is chosen like a group (‹, list by chapter, ›); the toolbar
+  of a unit is one line with group, “Elements” and “Object”, everything else is in “Explore”. In a narrow window a
+  unit shows its text or its drawing.
 - **The menus “Practise” and “Units” and the header links to notes and quiz are gone.** Experiments are in the units
   and on the help page. The first steps still open by themselves at the first visit; a button “First steps” opens them
   until the card is closed or its last step is used, also after a link or reload.

@@ -77,6 +77,30 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   $('e-back').addEventListener('click', () => open_(Math.max(1, z.unit - 1)));
   $('e-forward').addEventListener('click', () => open_(Math.min(UNITS.length, z.unit + 1)));
 
+  // ------------------------------------------------------------------ choice of the unit: a menu like that of the group
+  const unitMenu = $('m-unit') as HTMLDetailsElement;
+  const unitList = $('e-units');
+  unitList.innerHTML = CHAPTERS.map((k) => `<p class="e-ch">${k.no} ${k.short}</p>${UNITS.map((u, i) => (u.chapter === k.no ? `<button type="button" data-unit="${i + 1}" aria-pressed="false" data-tip="${t('Einheit öffnen.', 'Open the unit.')}"><span>${i + 1}</span>${u.title}</button>` : '')).join('')}`).join('');
+  unitList.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button[data-unit]');
+    if (!(b instanceof HTMLElement)) return;
+    const inside = unitMenu.contains(document.activeElement);
+    unitMenu.open = false;
+    if (Number(b.dataset.unit) !== z.unit) open_(Number(b.dataset.unit));
+    if (inside) unitMenu.querySelector('summary')?.focus();
+  });
+  unitMenu.addEventListener('toggle', () => { if (unitMenu.open) unitList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' }); });
+
+  // ------------------------------------------------------------------ ⤢: text and questions over the whole width
+  /** Without the drawings. Kept from unit to unit; neither in the link nor in storage. */
+  let enlarged = false;
+  function enlarge(on: boolean) {
+    if (enlarged === on) return;
+    enlarged = on;
+    update();
+  }
+  $('e-large').addEventListener('click', () => enlarge(!enlarged));
+
   // ------------------------------------------------------------------ key data and basis as tabs
   // The cards of the free app move into the field of the unit and back on leaving (the same elements, the same
   // operation).
@@ -132,6 +156,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
 
   /** “Show in the drawing”: the state of the link, and the drawing comes into view. */
   function showInDrawing(hash: string) {
+    enlarge(false);
     applyTo(hash);
     view('drawing');
     // on the phone the text with the button just used is gone: on to the switch that leads back to it
@@ -258,6 +283,10 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
       // without mode: all experiments of the unit are there; their first step sets the mode itself
       const w = walkthroughCard(el, owned.map((x) => ({ ...x, mode: undefined })), { applyTo, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS });
       w.mode(z.mode);
+      // whatever starts or acts in the drawing brings the drawings back first
+      el.addEventListener('click', (e) => {
+        if ((e.target as Element).closest('button[data-walkthrough], button[data-do]:not(:disabled), button[data-comparison]')) enlarge(false);
+      }, true);
       c = { el, startIt: (id) => w.startIt(id) };
       cards.set(z.unit, c);
     }
@@ -437,6 +466,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     openExperiment(id: string) {
       const x = EXPERIMENTS.find((e) => e.id === id);
       if (!x) return;
+      enlarge(false);
       open_(unitOfExperiment(x));
       startImage = false; // the experiment sets the drawing
       tabList = 'tryOut'; right_();
@@ -446,6 +476,8 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     reconcile() {
       const n = z.unit;
       body_.classList.toggle('in-unit', n > 0);
+      body_.classList.toggle('unit-large', n > 0 && enlarged);
+      $('e-large').setAttribute('aria-pressed', String(enlarged));
       if (!n) {
         if (shown) { pullOut(); shown = 0; }
         return;
@@ -461,6 +493,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         $('e-meta').textContent = t(`Einheit ${n} von ${UNITS.length} · Kapitel ${e.chapter}`, `Unit ${n} of ${UNITS.length} · chapter ${e.chapter}`);
         ($('e-back') as HTMLButtonElement).disabled = n === 1;
         ($('e-forward') as HTMLButtonElement).disabled = n === UNITS.length;
+        for (const b of unitList.querySelectorAll('button')) b.setAttribute('aria-pressed', String(Number(b.dataset.unit) === n));
         loadNotes();
         right_();
         firstFigure();

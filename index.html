@@ -122,10 +122,17 @@
     </div>
     <div class="e-header">
       <button type="button" class="button" id="e-overview" data-de="‹ Übersicht">‹ Overview</button>
-      <div class="e-name"><h2 id="e-title"></h2><span id="e-meta"></span></div>
-      <button type="button" class="button" id="e-back" aria-label="Previous unit" data-de-aria-label="Vorige Einheit">‹</button>
-      <button type="button" class="button" id="e-forward" aria-label="Next unit" data-de-aria-label="Nächste Einheit">›</button>
-      <button type="button" class="button" id="e-explore" data-de="In Erkunden öffnen ↗">Open in Explore ↗</button>
+      <div class="e-pick">
+        <button type="button" class="button step" id="e-back" aria-label="Previous unit" data-de-aria-label="Vorige Einheit">‹</button>
+        <details class="expand unitChoice" id="m-unit">
+          <summary data-tip="Choose a unit." data-de-data-tip="Einheit wählen."><span class="e-name"><h2 id="e-title"></h2><span id="e-meta"></span></span></summary>
+          <div class="menu card">
+            <div class="sheet-to"><button type="button" class="button" data-close="m-unit" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
+            <div id="e-units" role="group" aria-label="Choose unit" data-de-aria-label="Einheit wählen"></div>
+          </div>
+        </details>
+        <button type="button" class="button step" id="e-forward" aria-label="Next unit" data-de-aria-label="Nächste Einheit">›</button>
+      </div>
     </div>
     <div class="e-switch" id="e-switch" role="group" aria-label="View of the unit" data-de-aria-label="Ansicht der Einheit">
       <button type="button" data-show="text" aria-pressed="true" data-de="Lernen">Text</button><button type="button" data-show="drawing" aria-pressed="false" data-de="Zeichnung">Drawing</button>
@@ -241,6 +248,7 @@
       </details>
       <button type="button" class="button" id="fullscreen-on" aria-label="Full screen: drawings only" data-de-aria-label="Vollbild: nur die Zeichnungen"><span class="wide" data-de="Vollbild">Full screen</span><span class="narrow" aria-hidden="true">⛶</span></button>
       <button type="button" class="button back" id="fullscreen-off" aria-label="Back" data-de-aria-label="Zurück" data-de="‹ Zurück">‹ Back</button>
+      <button type="button" class="button" id="e-explore" data-de="Erkunden ↗">Explore ↗</button>
     </div>
   </div>
 
@@ -362,8 +370,11 @@
     <section class="info card" id="info" aria-live="polite"></section>
 
     <section class="card e-panel" aria-label="Read, try, test" data-de-aria-label="Lesen, ausprobieren, prüfen">
-      <div class="e-tabList" id="e-tabList" role="group" aria-label="Read, try, test" data-de-aria-label="Lesen, ausprobieren, prüfen">
-        <button type="button" data-r="read" data-de="Lesen">Read</button><button type="button" data-r="tryOut" data-de="Ausprobieren">Try</button><button type="button" data-r="check" data-de="Prüfen">Test</button>
+      <div class="e-top">
+        <div class="e-tabList" id="e-tabList" role="group" aria-label="Read, try, test" data-de-aria-label="Lesen, ausprobieren, prüfen">
+          <button type="button" data-r="read" data-de="Lesen">Read</button><button type="button" data-r="tryOut" data-de="Ausprobieren">Try</button><button type="button" data-r="check" data-de="Prüfen">Test</button>
+        </div>
+        <button type="button" class="button sym" id="e-large" aria-pressed="false" aria-label="Show text and questions only" data-de-aria-label="Nur Text und Fragen zeigen">⤢</button>
       </div>
       <div class="e-notes" id="e-notes">
         <div class="e-sections" id="e-sections"></div>

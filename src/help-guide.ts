@@ -81,15 +81,14 @@ export const CONCEPTS: HelpText[] = [
       Skript und das Quiz über mehrere Kapitel. In einer Einheit bleibt die Zeichnung wie gewohnt bedienbar; Kenndaten,
       Operationen, Lagen oder Basis stehen als Reiter darunter. Daneben (im Hochformat darunter) hat jede Einheit ihre
       Schritte: <b>Lesen</b> (die Abschnitte des Skripts), <b>Ausprobieren</b> (ihre Experimente, sofern es welche gibt)
-      und <b>Prüfen</b> (ihre Quizfragen je Stufe: Grundlagen, Anwendung, Vertiefung, mit demselben Lernstand wie im Quiz; vorgewählt ist die erste, die noch nicht vollständig ist). „‹ Übersicht“ führt zurück, „In Erkunden
-      öffnen“ (in einem schmalen Fenster der Knopf „Erkunden“) zeigt dieselbe Zeichnung in „Erkunden“. In einem schmalen Fenster schaltet man in einer Einheit zwischen „Lernen“ und
-      „Zeichnung“.</p>`, `<p>The app has two areas, chosen in the header. <b>Explore</b> is the drawings with the three modes.
+      und <b>Prüfen</b> (ihre Quizfragen je Stufe: Grundlagen, Anwendung, Vertiefung, mit demselben Lernstand wie im Quiz; vorgewählt ist die erste, die noch nicht vollständig ist). Die Zeile darüber hat „‹ Übersicht“, die Wahl der Einheit (‹ und ›, ▾ für die Liste nach Kapiteln), die Gruppe bzw. Vorgabe, „Elemente“ und „Objekt“; „Erkunden ↗“ zeigt dieselbe Zeichnung in „Erkunden“, dort sind auch alle weiteren Schalter. ⤢ neben den Schritten zeigt Text oder Fragen über die ganze Breite; „In der Zeichnung zeigen“ oder ein Experiment bringt die Zeichnungen zurück. In einem schmalen Fenster schaltet man in einer Einheit zwischen „Lernen“ und
+      „Zeichnung“; in „Erkunden“ führt dort der Bereich in der Kopfzeile.</p>`, `<p>The app has two areas, chosen in the header. <b>Explore</b> is the drawings with the three modes.
       <b>Learn</b> starts with an overview: “Continue”, the material in 18 units with their progress, the whole notes and
       the quiz across chapters. In a unit the drawing works as usual; key data, operations, positions or basis are tabs
       below it. Next to it (below it in portrait format) each unit has its steps: <b>Read</b> (the sections of the notes),
       <b>Try</b> (its experiments, if there are any) and <b>Test</b> (its quiz questions by level: basics, application, in depth, with the same
-      progress as in the quiz; the first level not yet complete is preselected). “‹ Overview” leads back, “Open in Explore” (in a narrow window the “Explore” button) shows the same drawing in “Explore”. In a narrow window a unit switches
-      between “Text” and “Drawing”.</p>`),
+      progress as in the quiz; the first level not yet complete is preselected). The line above has “‹ Overview”, the choice of the unit (‹ and ›, ▾ for the list by chapter), the group or preset, “Elements” and “Object”; “Explore ↗” shows the same drawing in “Explore”, where all further switches are. ⤢ next to the steps shows text or questions over the whole width; “Show in the drawing” or an experiment brings the drawings back. In a narrow window a unit switches
+      between “Text” and “Drawing”; the way to “Explore” there is the area in the header.</p>`),
   },
   {
     id: 'transitions',
