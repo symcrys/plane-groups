@@ -116,6 +116,8 @@ export function setUpLearn({ z, openUnit, update }: LearnContext) {
       $('area-explore').setAttribute('aria-pressed', String(!z.unit && !z.learn));
       $('area-learn').setAttribute('aria-pressed', String(z.unit > 0 || z.learn));
       home.hidden = !on;
+      // “?” from “Learn” leads to what the help says about it
+      $('help-open').setAttribute('href', z.unit || z.learn ? 'help.html#learn' : 'help.html');
       if (on && !visible) draw();
       visible = on;
     },

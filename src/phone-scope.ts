@@ -60,6 +60,9 @@ export function phoneHelp(help: HelpData): HelpData {
       case '#tool-snap': return add(e, mode === 'group' ? inView : missing);
       case '#fullscreen-on': case '#info #s-next': case '#m-design-group > summary': case '#m-share > summary':
       case '.p-a [data-large]': case '.p-b [data-large]': return add(e, missing);
+      // the quiz of a phone shows no progress
+      case '#levels': return add(e, t('Am Handy ohne die Zahl der richtig beantworteten.', 'On a phone without the number of correct answers.'));
+      case '#tally-card': return { ...e, text: t('Am Handy nicht vorhanden. „Gespeicherten Stand löschen“ gibt es auch dort.', 'Not available on a phone. “Delete saved progress” is there too.') };
       default: return e;
     }
   };
@@ -94,6 +97,13 @@ export function phoneHelp(help: HelpData): HelpData {
       text: t('<p>„Ebenengruppen“ und „Gitter und Basis“ haben ein paar erste Schritte: im Menü „☰“ unter „Erste Schritte“, bis du die Karte schliesst. Nach „Zurücksetzen“ sind sie wieder da.</p>', '<p>“Plane groups” and “Lattice and basis” have a few first steps: in the “☰” menu under “First steps”, until you close the card. After “Reset” they are there again.</p>'),
     }],
     areas: help.areas?.filter((a) => a.id !== 'tools' && a.id !== 'construction').map(area),
+    // of the learning area a phone has the notes and the quiz
+    parts: help.parts?.map((p) => ({
+      ...p,
+      title: t('Skript und Quiz', 'Notes and quiz'),
+      purpose: t('Das Skript zum Lesen und das Quiz zum Üben.', 'The notes to read and the quiz to practise.'),
+      areas: p.areas.filter((a) => a.id === 'notes' || a.id === 'quiz').map(area),
+    })),
     overview: help.overview && { ...help.overview, entryList: help.overview.entryList.map((e) => {
       if (e.showIt === 'header.header') return { ...e, text: t('Erkunden, Skript und Quiz, Hell oder Dunkel, die Sprache und die Hilfe („?“).', 'Explore, notes and quiz, light or dark, the language and help (“?”).') };
       if (e.showIt === '.bars') return { ...e, text: t('Der Modus, die Wahl der Gruppe bzw. Vorgabe und „Ansicht“ mit den Schaltern und Optionen.', 'The mode, the choice of group or preset and “View” with the switches and options.') };
@@ -101,9 +111,11 @@ export function phoneHelp(help: HelpData): HelpData {
       return e;
     }) },
     // the questions on building and designing, and the sentence that sends to an experiment
-    questions: help.questions?.filter((q) => !['group-switches', 'stacked', 'group-locked'].includes(q.id)).map((q) => ({
+    questions: help.questions?.filter((q) => !['group-switches', 'stacked', 'group-locked', 'unit-switches'].includes(q.id)).map((q) => ({
       ...q,
-      answer: q.id === 'lattice-locked'
+      answer: q.id === 'level'
+        ? t('<p>Im Quiz mit den drei Karten „Stufe“ vor dem Start: Eine höhere Stufe nimmt die darunter dazu.</p>', '<p>In the quiz with the three cards “Level” before the start: a higher level includes those below.</p>')
+        : q.id === 'lattice-locked'
         ? t('<p>Das Kristallsystem der Gruppe legt den Wert fest (z. B. γ = 90° im rechteckigen System); der Grund steht unter dem Regler.</p>', '<p>The crystal system of the group fixes the value (e.g. γ = 90° in the rectangular system); the reason is given below the slider.</p>')
         : q.answer.replace(/ (Das Experiment|The experiment) [^<]*/, ''),
     })),
