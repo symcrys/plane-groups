@@ -221,6 +221,13 @@
           </details>
         </div>
       </details>
+      <details class="expand" id="m-view" hidden>
+        <summary aria-label="View" data-de-aria-label="Ansicht" data-tip="Switches and options of the drawings." data-de-data-tip="Schalter und Optionen der Zeichnungen."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></summary>
+        <div class="menu card">
+          <div class="sheet-to"><button type="button" class="button" data-close="m-view" data-tip="Close the menu." data-de-data-tip="Menü schliessen." data-de="Schliessen">Close</button></div>
+          <div id="view-list" class="stack"></div>
+        </div>
+      </details>
       <span class="resetSlot" id="reset-slot"><button type="button" class="button" id="reset-all" data-de="Zurücksetzen">Reset</button></span>
       <button type="button" class="button only-construction" id="motif-button" aria-expanded="false" data-de="Motiv ▾">Motif ▾</button>
       <details class="expand" id="m-share">
@@ -254,7 +261,7 @@
                   <div class="seg seg-text"><button type="button" id="explain-step" aria-pressed="false" data-de="Schritt für Schritt">Step by step</button><button type="button" id="explain-buildUp" aria-pressed="false" data-de="Aufbau aus Erzeugenden">Build from generators</button><button type="button" id="explain-derivation" aria-pressed="false" data-de="Herkunft der Elemente">Origin of the elements</button></div>
                 </div>
               </details>
-              <button type="button" class="button sym" id="tool-snap" aria-pressed="true" aria-label="Snap" data-de-aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg></button>
+              <button type="button" class="button sym" id="tool-snap" aria-pressed="true" aria-label="Snap" data-de-aria-label="Einrasten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v7a2 2 0 0 0 4 0V4h4v7a6 6 0 0 1-12 0z"/><path d="M6 8h4M14 8h4"/></svg><span class="only-phone" data-de="Einrasten">Snap</span></button>
               <button type="button" class="button sym large" data-large="a" aria-pressed="false" aria-label="Show the left drawing only" data-de-aria-label="Linke Zeichnung allein zeigen" data-tip="Show this drawing only; again for both." data-de-data-tip="Nur diese Zeichnung zeigen; nochmals für beide.">⤢</button>
             </div>
           </div>

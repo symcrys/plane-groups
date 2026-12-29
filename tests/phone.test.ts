@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { phoneRedirect, phoneHelp } from '../src/phone-scope.ts';
+import { phoneRedirect, phoneHelp, phoneSections, phoneSteps } from '../src/phone-scope.ts';
+import { FIRST_STEPS, SECTIONS } from '../src/help-texts.ts';
 import { HELP } from '../src/help-data.ts';
 import { helpHTML } from 'crystallography-shared/js/help-page.ts';
 import { UNITS, unitOfExperiment } from '../src/units.ts';
@@ -52,4 +53,26 @@ test('phone: the help offers neither “Learn” nor experiments', () => {
     assert.ok(!html.includes(gone), gone);
   }
   assert.ok(html.includes('concept-firstSteps-phone'), 'the card of the first steps is still explained');
+});
+
+test('phone: the first steps and the ⓘ explanations name no tool and no design', () => {
+  const steps = phoneSteps(FIRST_STEPS);
+  assert.deepEqual(steps.map((a) => a.mode), ['group', 'structure']);
+  assert.ok(steps.every((a) => a.steps.length && a.steps.every((s) => s.action?.act === undefined)));
+  const sections = phoneSections(SECTIONS);
+  assert.ok(sections.every((s) => !s.ids.some((id) => id.startsWith('s-tool') || id === 'undo' || id.endsWith('remove'))));
+  const text = sections.map((s) => [s.intro].flat().join(' ')).join(' ');
+  assert.ok(!text.includes('Die Werkzeuge stehen') && !text.includes('weiterbearbeiten') && !text.includes('setzt Motive'), text);
+});
+
+test('phone: the help says what is missing', () => {
+  const html = helpHTML(phoneHelp(HELP));
+  for (const gone of ['Radieren', 'Eine Struktur aufbauen und ihre Gruppe bestimmen lassen', 'Ein Muster in einer Gruppe zeichnen', 'Warum ist im Entwurf eine Gruppe gesperrt?']) {
+    assert.ok(helpHTML(HELP).includes(gone), `still in the whole help: ${gone}`);
+    assert.ok(!html.includes(gone), gone);
+  }
+  assert.ok(html.includes('Am Handy nicht vorhanden.'));
+  // the pictures carry numbered markers: a list keeps every entry that has one
+  const marks = (d: typeof HELP) => (d.areas ?? []).filter((a) => a.id !== 'tools' && a.id !== 'construction').map((a) => a.entryList.filter((e) => e.showIt).length);
+  assert.deepEqual(marks(phoneHelp(HELP)), marks(HELP));
 });

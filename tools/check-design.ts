@@ -577,6 +577,39 @@ try {
   check_(await visible('#levels') && !(await visible('#tally')) && await visible('#reset'), 'phone: the quiz shows no progress, but it can be deleted');
   await phone.goto(`${basis}help.html`); await phone.locator('.help-mode').first().waitFor({ state: 'attached' });
   check_(await phone.locator('.help-experiments').count() === 0, 'phone: no experiments on the help page');
+  // “Explore” on a phone shows: no tools, no building, no designing; switches and options in the menu “View”
+  await phone.goto('about:blank');
+  await phone.goto(`${basis}index.html#m=structure&p=triangle1`); await phone.waitForSelector('#image-a *', { state: 'attached' });
+  check_(!(await visible('.toolbar')) && !(await visible('.construction')) && !(await visible('#fullscreen-on')) && await phone.locator('#s-next').count() === 0, 'phone: a structure has no tools, no basis and lattice, no full screen, no transition to the design');
+  check_(await visible('#s-preset') && await visible('#m-view > summary') && await visible('#m-mode > summary'), 'phone: mode, preset and “View” stand above the drawing');
+  const drawing = async () => phone.locator('#image-a').innerHTML();
+  const drawnBefore = await drawing();
+  const box = (await phone.locator('#image-a').boundingBox()) as { x: number, y: number, width: number, height: number };
+  // on the motif in the corner of the given cell, then away
+  const motif = await phone.locator('#image-a polygon, #image-a path[fill]').first().boundingBox();
+  await phone.mouse.move((motif?.x ?? box.x) + (motif?.width ?? 0) / 2, (motif?.y ?? box.y) + (motif?.height ?? 0) / 2);
+  await phone.mouse.down(); await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 3, { steps: 5 }); await phone.mouse.up();
+  await phone.waitForTimeout(300);
+  check_(await drawing() === drawnBefore, 'phone: dragging changes nothing in a structure');
+  await phone.locator('#m-view > summary').click();
+  check_(await visible('#view-list #s-elements + span') && await visible('#view-list #sec-elements') && !(await visible('#view-list #sec-object')), 'phone: “View” holds the switches and options of the mode');
+  await phone.locator('#view-list #s-cell + span').click(); await phone.waitForTimeout(300);
+  check_(await drawing() !== drawnBefore, 'phone: a switch in “View” works');
+  await phone.locator('[data-close="m-view"]').click();
+  await phone.locator('#m-mode > summary').click();
+  check_(await visible('#tab-group') && await visible('#tab-structure') && !(await visible('#tab-design')), 'phone: two modes to choose');
+  // a link from the notes or the quiz still shows its design
+  await phone.goto('about:blank');
+  await phone.goto(`${basis}index.html#m=design&g=p4gm&basis=leaf,0,0.2,0.25,0,0.19`); await phone.waitForSelector('#image-a *', { state: 'attached' });
+  check_((await phone.locator('#m-mode > summary').textContent()) === 'Muster entwerfen' && !(await visible('.toolbar')) && !(await visible('#ctl-design')), 'phone: the design of a link is shown, without tools');
+  // a stored design without a link: nothing to show
+  await phone.goto(`${basis}index.html`); await phone.waitForSelector('#image-a *', { state: 'attached' });
+  check_((await phone.locator('#m-mode > summary').textContent()) === 'Ebenengruppen', 'phone: a stored design does not open');
+  for (const width of [360, 390]) {
+    await phone.setViewportSize({ width, height: 664 });
+    const tops = await phone.locator('#m-mode > summary, #m-group > summary, #m-view > summary').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    check_(new Set(tops).size === 1, `phone ${width}: mode, group and “View” in one line`);
+  }
   // a tablet held upright and a narrow window with a mouse are no phones
   const uctx = await browser.newContext({ viewport: { width: 744, height: 1133 }, screen: { width: 744, height: 1133 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   for (const [c, name] of [[uctx, 'tablet upright'], [ctx, 'narrow window with a mouse']] as const) {

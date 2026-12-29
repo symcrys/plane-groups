@@ -441,7 +441,7 @@ export function designHTML(en: import('./state.ts').DesignState, colors: Colors,
       <div data-tip="${FACT_TIPS.operations}"><dt>Operations per cell</dt><dd class="num">${g.order}</dd></div>
     </dl>`));
   if (!en.basis.length) {
-    parts.push(t('<p>Der Entwurf ist leer: Mit „Hinzufügen“ ein Motiv in die Zelle setzen. Es erscheint mit allen Operationen der Gruppe.</p>', '<p>The design is empty: place a motif in the cell with “Add”. It appears with all operations of the group.</p>'));
+    parts.push(t('<p>Der Entwurf ist leer<span class="not-phone">: Mit „Hinzufügen“ ein Motiv in die Zelle setzen. Es erscheint mit allen Operationen der Gruppe</span><span class="only-phone">; entworfen wird auf Tablet oder Computer</span>.</p>', '<p>The design is empty<span class="not-phone">: place a motif in the cell with “Add”. It appears with all operations of the group</span><span class="only-phone">; patterns are designed on a tablet or computer</span>.</p>'));
     return parts.join('');
   }
   const rows = en.basis.map((e) => {
@@ -470,7 +470,7 @@ export function designHTML(en: import('./state.ts').DesignState, colors: Colors,
  * pattern’” with reason and consequence (HTML, structure-ui.ts), for the determined group (shared guide §5.1, #162).
  */
 export function structureHTML(st: Structure, r: Determination | null, previous: string | null, colors: Colors, next_: { button: string, note_: string } = { button: '', note_: '' }) {
-  if (!r) return t('<p>Die Basis ist leer: Mit „Hinzufügen“ ein Motiv in die Struktur setzen.</p>', '<p>The basis is empty: place a motif in the structure with “Add”.</p>');
+  if (!r) return t('<p>Die Basis ist leer<span class="not-phone">: Mit „Hinzufügen“ ein Motiv in die Struktur setzen</span><span class="only-phone">: eine Vorgabe wählen</span>.</p>', '<p>The basis is empty<span class="not-phone">: place a motif in the structure with “Add”</span><span class="only-phone">: choose a preset</span>.</p>');
   const d = r.group;
   const f = motifColors(colors);
   const positions = basisPositions(st, r);

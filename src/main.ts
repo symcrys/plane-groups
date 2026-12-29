@@ -4,7 +4,8 @@
 import { initLanguage, searchWithoutLanguage, t } from 'crystallography-shared/js/language.ts';
 import { initTheme, onThemeChange } from 'crystallography-shared/js/theme.ts';
 import { initPhone } from 'crystallography-shared/js/phone.ts';
-import { phoneRedirect, phoneSteps } from './phone-scope.ts';
+import { phoneRedirect, phoneSections, phoneSteps } from './phone-scope.ts';
+import { setUpPhoneView } from './phone-view.ts';
 import sans400 from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
 import sans400italic from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
 import sans600 from 'crystallography-shared/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
@@ -59,7 +60,11 @@ try { stored = JSON.parse(localStorage.getItem(STORAGE) || 'null'); } catch { /*
 // Storage and link through the same checks (state.ts, shared guide §5.2)
 const z = fromStorage(stored);
 if (location.hash.length > 1) applyHash(z, location.hash); // the link takes precedence
-if (phone) { z.unit = 0; z.learn = false; }
+if (phone) {
+  z.unit = 0; z.learn = false;
+  // the design is not offered: only a link shows one (notes, quiz)
+  if (location.hash.length <= 1 && z.mode === 'design') z.mode = 'group';
+}
 
 let lastHash = '';
 let hashActive = location.hash.length > 1;
@@ -309,7 +314,7 @@ function panelANow(f: Colors) {
 let zoom: ReturnType<typeof setUpZoom> | null = null;
 /** Width / height of the field of panel B: not square in full screen and enlarged, the pattern fills it. */
 let fieldB = 1;
-const sUI = structureUI({ z, colors: colors, update: () => update(), svgPoint: (e) => svgPoint(e), coarse, fieldB: () => fieldB });
+const sUI = structureUI({ z, colors: colors, update: () => update(), svgPoint: (e) => svgPoint(e), coarse, fieldB: () => fieldB, readOnly: phone });
 new ResizeObserver(([entry]) => {
   const { width, height } = entry.contentRect;
   if (!width || !height) return;
@@ -915,8 +920,10 @@ function init() {
   try { seen = introSeen(localStorage.getItem(INTRO)); } catch { /* go on without storage */ }
   const inExplore = () => !z.unit && !z.learn;
   const viaLink: Set<string> = new Set(location.hash.length > 1 && inExplore() ? [z.mode] : []);
+  // on a phone without what it does not offer (phone-scope.ts)
+  const steps = phone ? phoneSteps(FIRST_STEPS) : FIRST_STEPS;
   /** Are there first steps for the mode? (“Design a pattern” gets them with 4c.) */
-  const hasIntro = () => FIRST_STEPS.some((a) => a.mode === z.mode);
+  const hasIntro = () => steps.some((a) => a.mode === z.mode);
   const intro = (an: boolean, byItself = true) => {
     const show = an && inExplore(); // in “Learn” the units guide
     // the button of the sheet is there as long as the card is offered; on the phone the sheet opens only through it
@@ -950,8 +957,6 @@ function init() {
       focusOn([document.querySelector('#learn-home .lh-go'), $('area-learn')]);
     },
   };
-  // on a phone without the step that leads to “Learn”
-  const steps = phone ? phoneSteps(FIRST_STEPS) : FIRST_STEPS;
   const firstSteps = walkthroughCard($('walkthrough'), steps, { applyTo, urlState, acts, notesUrl, list: false, onCompletion: () => closeIntro() });
   firstSteps.mode(z.mode);
   syncIntro = () => {
@@ -972,6 +977,7 @@ function init() {
     window.clearTimeout(copyBack);
     copyBack = window.setTimeout(() => { $('copy-link').textContent = t('Link kopieren', 'Copy link'); $('copy-status').textContent = ''; }, 1600);
   });
+  if (phone) setUpPhoneView();
   setUpFrame(update);
   unit = setUpUnit({ z, applyTo, urlState, acts, update: () => update() });
   learn = setUpLearn({ z, openUnit: (n) => unit?.open(n), update: () => update() });
@@ -979,7 +985,7 @@ function init() {
   if (!phone) experimentFromUrl({ startIt: (id) => unit?.openExperiment(id) }, EXPERIMENTS, {
     selectMode: (m) => { if (m === 'group' || m === 'structure' || m === 'design') { z.mode = m; update(); } },
   });
-  initHelp({ tips: TIPS, sections: SECTIONS, labels: LABELS, helpMode: () => z.mode });
+  initHelp({ tips: TIPS, sections: phone ? phoneSections(SECTIONS) : SECTIONS, labels: LABELS, helpMode: () => z.mode });
   for (const b of elements('.figswitch button')) { const t = FIG_TIPS[(b.dataset.fig as 'a' | 'b')]; if (t) setTip(b, t); }
   // draw at once, not only in the next frame: the print snapshot does not wait for it
   onThemeChange(() => { update(); draw(); });

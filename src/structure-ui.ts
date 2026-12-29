@@ -38,8 +38,10 @@ const HISTORY_LIMIT = 50;
 /**
  * ctx: { z, colors(), update(), svgPoint(e), coarse, fieldB() }. Returns: functions that main.ts calls.
  */
-export function structureUI({ z, colors: colors, update, svgPoint, coarse, fieldB }: { z: AppState, colors: () => Colors, update: () => void,
-  svgPoint: (e: { clientX: number, clientY: number }) => Vec2, coarse: { matches: boolean }, fieldB: () => number }) {
+export function structureUI({ z, colors: colors, update, svgPoint, coarse, fieldB, readOnly = false }: { z: AppState, colors: () => Colors, update: () => void,
+  svgPoint: (e: { clientX: number, clientY: number }) => Vec2, coarse: { matches: boolean }, fieldB: () => number,
+  /** The drawing is only shown: no tools, no dragging, no transition into the design (phone). */
+  readOnly?: boolean }) {
   let tool = 'shift'; // or 'add', in the design also 'draw', 'erase'
   /** Stroke being drawn (part of z.design.strokes), and place of the eraser (image points) as long as pressed. */
   let stroke: import('./motifs.ts').Stroke | null = null;
@@ -169,6 +171,8 @@ export function structureUI({ z, colors: colors, update, svgPoint, coarse, field
     document.body.classList.toggle('mode-structure', z.mode === 'structure');
     document.body.classList.toggle('mode-design', isDesign());
     modes?.markIt(z.mode === 'structure' ? 'tab-structure' : isDesign() ? 'tab-design' : 'tab-group');
+    // the design is then reached by a link only; the hidden tab is left out by the arrow keys too
+    if (readOnly) button('tab-design').disabled = !isDesign();
     document.body.classList.toggle('draw', draws() && tool === 'draw');
     document.body.classList.toggle('erase', draws() && tool === 'erase');
     if (z.mode === 'group') return;
@@ -363,6 +367,7 @@ export function structureUI({ z, colors: colors, update, svgPoint, coarse, field
       if (group(r.symbol).all.some((o) => o.R[0][0] * o.R[1][1] - o.R[0][1] * o.R[1][0] < 0)) items.push(t(`<span class="lg"><i class="sw" style="background:${f.accent2}"></i>Spiegelbild</span>`, `<span class="lg"><i class="sw" style="background:${f.accent2}"></i>mirror image</span>`));
     }
     // what a tap on the drawing does, and the reason if it does nothing (shared guide §5.1, #130)
+    if (readOnly) { $('legend').innerHTML = items.join(''); return; }
     const full = isDesign() && pointsDrawn() >= STROKE_LIMIT - 50;
     items.push(draws() ? `<span class="lg hint">${tool === 'draw' ? t('Ziehen: Strich zeichnen', 'Drag: draw a stroke') : t('Über Striche ziehen: radieren', 'Drag over strokes: erase')}${full ? t('; die Zeichnung ist fast voll', '; the drawing is almost full') : ''}</span>`
       : tool === 'add'
@@ -386,9 +391,9 @@ export function structureUI({ z, colors: colors, update, svgPoint, coarse, field
     graphic('image-b').setAttribute('viewBox', b.viewBox);
     graphic('image-b').innerHTML = b.svg;
     legend(f, r);
-    $('info').innerHTML = isDesign() ? designHTML(en(), f, conversion) : structureHTML(gz, r, previous, f, nextHTML());
+    $('info').innerHTML = isDesign() ? designHTML(en(), f, conversion) : structureHTML(gz, r, previous, f, readOnly ? undefined : nextHTML());
     placeHelp(); // the ⓘ and open explanations back at once, so that the scroll position stays
-    if (!isDesign()) showNext();
+    if (!isDesign() && !readOnly) showNext();
   }
 
   // ---------------------------------------------------------------- pointer
@@ -435,12 +440,14 @@ export function structureUI({ z, colors: colors, update, svgPoint, coarse, field
   /** touch: prevent scrolling only if a motif is dragged or placed. */
   function touchstart(e: TouchEvent) {
     if (!view) return;
+    if (readOnly) { if (z.zoomA > 1) e.preventDefault(); return; }
     // with zoom one finger on an empty spot moves the section (zoom.ts) instead of scrolling the page
     if (tool === 'add' || draws() || z.zoomA > 1 || hit(svgPoint(e.touches[0]))) e.preventDefault();
   }
   /** @returns 'empty': tapped on an empty spot (tool “select and drag”) */
   function down(e: PointerEvent): 'empty' | undefined {
     if (!view) return;
+    if (readOnly) return 'empty';
     const q = svgPoint(e);
     const p = view.fromImage(q);
     if (draws()) {
