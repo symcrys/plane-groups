@@ -61,7 +61,9 @@ export function setUpFrame(redraw: () => void) {
   for (const m of elements('#m-steps, #m-elements, #m-object, #m-au, #m-lattice, #m-view')) {
     m.addEventListener('toggle', () => {
       const asked = !unasked.delete(m);
-      if (asked && (m as HTMLDetailsElement).open && matchMedia('(max-width: 719px), (max-height: 500px)').matches) document.querySelector('.figs')?.scrollIntoView({ block: 'start' });
+      if (!asked || !(m as HTMLDetailsElement).open || !matchMedia('(max-width: 719px), (max-height: 500px)').matches) return;
+      // while an explanation runs on a phone the container has no box of its own: the drawing shown takes its place
+      [...elements('.figs, .figs > .panel')].find((e) => e.getClientRects().length)?.scrollIntoView({ block: 'start' });
     });
   }
 

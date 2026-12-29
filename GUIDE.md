@@ -184,6 +184,8 @@ a window below 720 px; this section is about the phone as a device.
   or preset (on a line of its own), and “View” with the switches, their options, “Lattice” and “Snap”
   (`src/phone-view.ts`).
   This menu is the exception to “there is no display menu”.
+- **An explanation is read under its drawing:** while one runs, the drawing with its step buttons stays at the top and is
+  smaller; the switch, the legend and the text scroll (`css/index.css`).
 - **Texts follow:** first steps, ⓘ explanations and help leave out what is missing or say that it is
   (`src/phone-scope.ts`). The pictures of the help are those of the larger screens.
 - **Quiz:** questions and results; no progress per chapter and no counts on the levels. Answers are still stored, and
