@@ -154,6 +154,8 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **Two areas,** chosen in the header: “Explore” (German “Erkunden”: the three modes) and “Learn” (“Lernen”: start page
   and units). Which one is shown follows from the state: a unit or `learn` is “Learn”. The link of a unit opens the
   unit. The part “Explore” is not named after the International Tables.
+- **Header of the other pages** (notes, quiz, help): the app icon left of the name, as in the app; notes and quiz end
+  with the “?” to the help page.
 - **Start page** (`src/learn.ts`): the units by chapter, “Continue” with the unit last shown (only in storage,
   `lastUnit`), the whole notes and the quiz. Progress counts the questions of levels 1 and 2 last answered correctly,
   for a unit with only level 3 those (marked “In depth”).
