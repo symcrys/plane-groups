@@ -62,3 +62,14 @@ test('progress of a unit: levels 1 and 2, in a unit that has only level 3 those'
   assert.deepEqual(progressOfUnit([q('c', 3), q('d', 3)], (k) => k === 'd'), { total: 2, done: 1, inDepth: true });
   assert.deepEqual(progressOfUnit([], () => true), { total: 0, done: 0, inDepth: false });
 });
+
+test('units: the levels of a unit with their progress; a unit starts with the first that is not complete', async () => {
+  const { levelsOfUnit, startLevel } = await import('../src/units.ts');
+  const q = (key: string, level: 1 | 2 | 3) => ({ key, level, chapter: 1 });
+  const all = [q('a', 1), q('b', 1), q('c', 2), q('d', 3)];
+  assert.deepEqual(levelsOfUnit(all, (k) => k === 'a').map((l) => [l.level, l.done, l.list.length]), [[1, 1, 2], [2, 0, 1], [3, 0, 1]]);
+  assert.equal(startLevel(levelsOfUnit(all, () => false)), 1);
+  assert.equal(startLevel(levelsOfUnit(all, (k) => k === 'a' || k === 'b')), 2);
+  assert.equal(startLevel(levelsOfUnit(all, () => true)), 1);
+  assert.equal(startLevel(levelsOfUnit([q('d', 3)], () => false)), 3);
+});

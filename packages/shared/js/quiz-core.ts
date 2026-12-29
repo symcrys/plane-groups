@@ -352,6 +352,18 @@ export function record(progress: Progress, key: string, ok: boolean, t: number =
   return progress;
 }
 
+/** Questions of one level alone and how many of them were last answered correctly. */
+export function levelProgress(cands: readonly Candidate[], progress: Progress, level: Level) {
+  const list = cands.filter((k) => k.level === level);
+  return { total: list.length, correct: list.filter((k) => progress.questions[k.key]?.lastOne).length };
+}
+
+/** The first level with a question not yet answered correctly (in the given chapters, empty: all); else level 1. */
+export function openLevel(cands: readonly Candidate[], progress: Progress, chapter: readonly number[] = []): Level {
+  const list = chapter.length ? cands.filter((k) => chapter.includes(k.chapter)) : cands;
+  return ([1, 2, 3] as const).find((s) => { const p = levelProgress(list, progress, s); return p.correct < p.total; }) ?? 1;
+}
+
 /**
  * Per chapter: number of candidates and of those last answered correctly.
  */

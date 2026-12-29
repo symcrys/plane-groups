@@ -5,9 +5,9 @@
 import { t } from 'crystallography-shared/js/language.ts';
 import { onThemeChange } from 'crystallography-shared/js/theme.ts';
 import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
-import { candidates, pose, check, progressFrom, record, shuffle, priority } from 'crystallography-shared/js/quiz-core.ts';
+import { candidates, pose, check, progressFrom, record, shuffle, priority, LEVELS } from 'crystallography-shared/js/quiz-core.ts';
 import { $, element, graphic } from 'crystallography-shared/js/page.ts';
-import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit } from './units.ts';
+import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit, levelsOfUnit, startLevel } from './units.ts';
 import { EXPERIMENTS } from './help-data.ts';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
 
@@ -66,6 +66,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   /** Open a unit. Shows the first figure of the unit as soon as the notes are loaded. */
   function open_(n: number) {
     z.unit = n; z.learn = false;
+    levelOf.delete(n);
     part = 0; tabList = 'read'; dataTabs = 'keyData';
     startImage = true;
     view('text');
@@ -264,8 +265,35 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     return quiz;
   }
   const readSnapshot = () => { try { return progressFrom(localStorage.getItem(QUIZ_PROGRESS)); } catch { return progressFrom(null); } };
-  /** Order per unit: never answered, last wrong, then the rest. */
-  const roundIt: Map<number, { i: number, sequence: import('crystallography-shared/js/quiz-core.ts').Candidate[] }> = new Map();
+  /** Order per unit and level: never answered, last wrong, then the rest. */
+  const roundIt: Map<string, { i: number, sequence: import('crystallography-shared/js/quiz-core.ts').Candidate[] }> = new Map();
+  /** Level shown per unit; chosen anew (startLevel) when the unit is opened. */
+  const levelOf: Map<number, import('crystallography-shared/js/quiz-core.ts').Level> = new Map();
+
+  /** The switches of the levels with their progress, above the question. */
+  function levelSwitches(n: number, levels: ReturnType<typeof levelsOfUnit>) {
+    const group = document.createElement('div');
+    group.className = 'e-lv';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', t('Niveau', 'Level'));
+    group.innerHTML = levels.map((l) => `<button type="button" data-l="${l.level}" aria-pressed="${levelOf.get(n) === l.level}" data-tip="${LEVELS[l.level].text}">${LEVELS[l.level].name} <span></span></button>`).join('');
+    countLevels(group, levels);
+    group.addEventListener('click', async (e) => {
+      const b = (e.target as Element).closest('button[data-l]');
+      if (!(b instanceof HTMLElement) || Number(b.dataset.l) === levelOf.get(n)) return;
+      levelOf.set(n, Number(b.dataset.l) as import('crystallography-shared/js/quiz-core.ts').Level);
+      await question();
+      content.querySelector<HTMLElement>(`.e-lv button[data-l="${b.dataset.l}"]`)?.focus(); // the switches are built anew
+    });
+    return group;
+  }
+  /** “3/5” on each switch, ✓ when the level is complete. */
+  function countLevels(group: HTMLElement, levels: ReturnType<typeof levelsOfUnit>) {
+    for (const l of levels) {
+      const span = group.querySelector(`[data-l="${l.level}"] span`) as HTMLElement;
+      span.innerHTML = `<span aria-hidden="true">${l.done === l.list.length ? '✓' : `${l.done}/${l.list.length}`}</span><span class="sr">${t(`${l.done} von ${l.list.length} richtig`, `${l.done} of ${l.list.length} right`)}</span>`;
+    }
+  }
 
   /** Draws the pictures of the shown question again (light or dark changed); answers and marks stay. */
   let redrawQuestion = () => {};
@@ -278,11 +306,15 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     if (z.unit !== n || tabList !== 'check') return;
     const all = questions.get(n) ?? [];
     if (!all.length) { content.innerHTML = t('<p class="e-empty">Zu dieser Einheit gibt es keine Frage.</p>', '<p class="e-empty">There is no question for this unit.</p>'); return; }
-    let roundNo = roundIt.get(n);
+    const snapshot = readSnapshot();
+    const levels = levelsOfUnit(all, (key) => Boolean(snapshot.questions[key]?.lastOne));
+    if (!levels.some((l) => l.level === levelOf.get(n))) levelOf.set(n, startLevel(levels));
+    const level = levelOf.get(n)!;
+    let roundNo = roundIt.get(`${n}:${level}`);
     if (!roundNo) {
-      const snapshot = readSnapshot();
-      roundNo = { i: 0, sequence: shuffle(all, Math.random).sort((a, b) => priority(snapshot, a.key) - priority(snapshot, b.key)) };
-      roundIt.set(n, roundNo);
+      const list = levels.find((l) => l.level === level)!.list;
+      roundNo = { i: 0, sequence: shuffle(list, Math.random).sort((a, b) => priority(snapshot, a.key) - priority(snapshot, b.key)) };
+      roundIt.set(`${n}:${level}`, roundNo);
     }
     const r = roundNo;
     const cand = r.sequence[r.i];
@@ -291,12 +323,12 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     const images = q.type === 'text-image' || q.type === 'image-image';
     const box = document.createElement('div');
     box.className = 'e-question';
-    box.innerHTML = t(`<p class="e-counter">Frage ${r.i + 1} von ${r.sequence.length} · Stufe ${q.level}${mehr ? ' · mehrere Antworten möglich' : ''}</p>
+    box.innerHTML = t(`<p class="e-counter">Frage ${r.i + 1} von ${r.sequence.length}${mehr ? ' · mehrere Antworten möglich' : ''}</p>
       <div class="e-text">${q.question}</div>
       ${q.image ? `<div class="e-image">${image(q.image, q.imageAlt, q.imageOpt ?? {})}</div>` : ''}
       <div class="e-answers${images ? ' images' : ''}">${q.answers.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : image(a.app, a.alt, { ...q.imageOpt, small: true })}</button>`).join('')}</div>
       <div class="e-buttons"><button type="button" class="button" data-do="check"${mehr ? ' disabled' : ' hidden'}>Prüfen</button><button type="button" class="button" data-do="next">${r.i + 1 < r.sequence.length ? 'Nächste Frage' : 'Von vorn'}</button></div>
-      <div class="e-back" role="status" hidden></div>`, `<p class="e-counter">Question ${r.i + 1} of ${r.sequence.length} · level ${q.level}${mehr ? ' · several answers possible' : ''}</p>
+      <div class="e-back" role="status" hidden></div>`, `<p class="e-counter">Question ${r.i + 1} of ${r.sequence.length}${mehr ? ' · several answers possible' : ''}</p>
       <div class="e-text">${q.question}</div>
       ${q.image ? `<div class="e-image">${image(q.image, q.imageAlt, q.imageOpt ?? {})}</div>` : ''}
       <div class="e-answers${images ? ' images' : ''}">${q.answers.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="false"><b>${BU[i]}</b> ${typeof a === 'string' ? `<span>${a}</span>` : image(a.app, a.alt, { ...q.imageOpt, small: true })}</button>`).join('')}</div>
@@ -317,7 +349,9 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     const evaluate = () => {
       done = true;
       const ok = check(q, [...choice]);
-      try { localStorage.setItem(QUIZ_PROGRESS, JSON.stringify(record(readSnapshot(), cand.key, ok))); } catch { /* go on without storage */ }
+      const after = record(readSnapshot(), cand.key, ok);
+      try { localStorage.setItem(QUIZ_PROGRESS, JSON.stringify(after)); } catch { /* go on without storage */ }
+      countLevels(switches, levelsOfUnit(all, (key) => Boolean(after.questions[key]?.lastOne)));
       buttons.forEach((b, i) => {
         b.disabled = true;
         if (q.correct.includes(i)) b.classList.add('correct');
@@ -352,7 +386,8 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         update(); right_();
       }
     });
-    content.replaceChildren(box);
+    const switches = levelSwitches(n, levels);
+    content.replaceChildren(switches, box);
     content.scrollTop = 0;
   }
 

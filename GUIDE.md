@@ -5,6 +5,9 @@ reasons are in issues and pull requests (up to 24 December 2026: `docs/entscheid
 
 ## Quiz
 
+- **Levels in sight:** in a unit a switch per level with its progress, and the questions of that level alone; on the
+  quiz page the same progress per level, while a quiz of level 2 or 3 still mixes in the lower levels. Both start with
+  the first level not yet complete (a link with `level` or a choice by hand stays).
 - Review and feedback in the shared question list ([procedure](https://github.com/manganite/crystallography-common/blob/main/docs/quiz-vorschau.md));
   this app supplies its questions through `tools/quiz-source.ts`.
 - **Preview of the app** (not public): artifact https://claude.ai/artifact/KTA1WqaG68wj964pRJXP2i.

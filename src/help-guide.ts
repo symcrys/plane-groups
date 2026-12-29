@@ -81,14 +81,14 @@ export const CONCEPTS: HelpText[] = [
       Skript und das Quiz über mehrere Kapitel. In einer Einheit bleibt die Zeichnung wie gewohnt bedienbar; Kenndaten,
       Operationen, Lagen oder Basis stehen als Reiter darunter. Daneben (im Hochformat darunter) hat jede Einheit ihre
       Schritte: <b>Lesen</b> (die Abschnitte des Skripts), <b>Ausprobieren</b> (ihre Experimente, sofern es welche gibt)
-      und <b>Prüfen</b> (ihre Quizfragen, mit demselben Lernstand wie im Quiz). „‹ Übersicht“ führt zurück, „In Erkunden
+      und <b>Prüfen</b> (ihre Quizfragen je Niveau: Grundlagen, Anwendung, Vertiefung, mit demselben Lernstand wie im Quiz; vorgewählt ist das erste, das noch nicht vollständig ist). „‹ Übersicht“ führt zurück, „In Erkunden
       öffnen“ (auf dem Handy der Knopf „Erkunden“) zeigt dieselbe Zeichnung in „Erkunden“. Auf dem Handy schaltet man in einer Einheit zwischen „Lernen“ und
       „Zeichnung“.</p>`, `<p>The app has two areas, chosen in the header. <b>Explore</b> is the drawings with the three modes.
       <b>Learn</b> starts with an overview: “Continue”, the material in 18 units with their progress, the whole notes and
       the quiz across chapters. In a unit the drawing works as usual; key data, operations, positions or basis are tabs
       below it. Next to it (below it in portrait format) each unit has its steps: <b>Read</b> (the sections of the notes),
-      <b>Try</b> (its experiments, if there are any) and <b>Test</b> (its quiz questions, with the same progress as in the
-      quiz). “‹ Overview” leads back, “Open in Explore” (on a phone the “Explore” button) shows the same drawing in “Explore”. On the phone a unit switches
+      <b>Try</b> (its experiments, if there are any) and <b>Test</b> (its quiz questions by level: basics, application, in depth, with the same
+      progress as in the quiz; the first level not yet complete is preselected). “‹ Overview” leads back, “Open in Explore” (on a phone the “Explore” button) shows the same drawing in “Explore”. On the phone a unit switches
       between “Text” and “Drawing”.</p>`),
   },
   {

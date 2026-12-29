@@ -21,6 +21,8 @@ fieldset.card { margin-inline: 0; min-width: 0; }
 .level b { display: block; font-size: 1.02rem; margin: 4px 0 2px; }
 .level span.t { display: block; font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
 .level .n { display: block; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
+.level .done { display: block; margin-top: 2px; font-size: 0.78rem; color: var(--muted); }
+.level .done.complete { color: var(--ink); font-weight: 600; }
 .level:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .level:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .level:has(input:disabled) { opacity: 0.5; cursor: default; }
