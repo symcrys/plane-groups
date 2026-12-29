@@ -519,7 +519,8 @@ body.in-unit :is(#m-object, #m-au, #m-lattice, #m-share, #fullscreen-on),
 body.in-unit .modes .chips > :is(.split:has(#opt-au), label:has(#s-cell), label:has(#s-bonds), label:has(#e-bonds)) { display: none !important; }
 @media (min-width: 720px) { body.in-unit .modes .split > .chip { border-radius: 7px; border-right-width: 1px; } }
 body.in-unit .modes .split:has(#opt-object) > .chip { border-radius: 7px; border-right-width: 1px; }
-body.in-unit #s-preset { max-width: min(320px, 26vw); }
+body.in-unit #s-preset { max-width: 160px; }
+@media (min-width: 720px) { body.in-unit #s-preset { max-width: min(320px, 26vw); } }
 body:not(.in-unit) #e-explore { display: none; }
 @media (min-width: 720px) and (max-width: 1099px) {
   /* no room for the title of the left drawing next to its four buttons (kept for screen readers) */
