@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Added
 
+- **Help on “Learn”:** a part of its own with numbered pictures: overview page, unit, the steps Read, Try and Test,
+  the whole notes and the quiz. “?” leads there from “Learn”, the notes and the quiz.
 - **Phone:** in place of “Learn” the header leads
   to the notes and the quiz; units and experiments are left to tablet and computer, and links to them open the text
   in the notes. The quiz shows no progress there. “Lattice and basis” only shows the presets, “Design a pattern” and

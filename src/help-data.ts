@@ -5,7 +5,7 @@
 
 import { t } from 'crystallography-shared/js/language.ts';
 import { FIRST_STEPS, WALKTHROUGHS } from './help-texts.ts';
-import { PURPOSE, MODE_PURPOSE, CONCEPTS, AREAS, GUIDES, QUESTIONS, ADDENDA } from './help-guide.ts';
+import { PURPOSE, MODE_PURPOSE, CONCEPTS, AREAS, PARTS, GUIDES, QUESTIONS, ADDENDA } from './help-guide.ts';
 import { GENERATED } from './experiments.ts';
 import { CHAPTERS } from './quiz-chapters.ts';
 
@@ -40,6 +40,7 @@ export const HELP: HelpData = {
   },
   concepts: CONCEPTS,
   areas: AREAS,
+  parts: PARTS,
   firstStepsList: FIRST_STEPS,
   guides: GUIDES,
   experiments: EXPERIMENTS,

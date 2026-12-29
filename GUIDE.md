@@ -156,6 +156,9 @@ appears with all operations; the app does not determine the symmetry of the patt
   unit. The part “Explore” is not named after the International Tables.
 - **Header of the other pages** (notes, quiz, help): the app icon left of the name, as in the app; notes and quiz end
   with the “?” to the help page.
+- **Help:** “Learn”, the notes and the quiz have their own part of the help page after the modes (`PARTS` in
+  `src/help-guide.ts`); “?” leads there from each of them (`help.html#learn`, `#learn-notes`, `#learn-quiz`). A
+  change of their controls changes that part and its pictures.
 - **Start page** (`src/learn.ts`): the units by chapter, “Continue” with the unit last shown (only in storage,
   `lastUnit`), the whole notes and the quiz. Progress counts the questions of levels 1 and 2 last answered correctly,
   for a unit with only level 3 those (marked “In depth”).

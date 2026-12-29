@@ -270,3 +270,26 @@ test('checkHelp: before with #id, at least two points in [0, 1], only with show 
     assert.ok(f.some((m) => m.includes(part)), `${part} is missing in ${f.join(' | ')}`);
   }
 });
+
+test('a further part after the modes: its areas with anchors, images, links and checks', () => {
+  const d: HelpData = { ...DATA, parts: [{ id: 'learn', title: 'Lernen', urlState: '#u=1', areas: [
+    { id: 'unit', title: 'Einheit', entryList: [{ showIt: '#unit', name: 'Einheit', text: 'x' }] },
+    { id: 'quiz', title: 'Quiz', page: 'quiz.html', open: [{ click: '#go' }], entryList: [{ showIt: '#levels', name: 'Stufe', text: 'x' }] },
+  ] }] };
+  assert.deepEqual(helpImages(d).filter((b) => b.file.startsWith('learn-')), [
+    { file: 'learn-unit.png', urlState: '#u=1', showIt: ['#unit'], numbers: true, source: 'learn-unit' },
+    // another page: no state of the part, its clicks before the elements are looked for
+    { file: 'learn-quiz.png', urlState: '', showIt: ['#levels'], numbers: true, page: 'quiz.html', open: [{ click: '#go' }], source: 'learn-quiz' },
+  ]);
+  const h = helpHTML(d);
+  assert.match(h, /<section class="help-mode" id="learn">\n<h2>Lernen<\/h2>/);
+  assert.match(h, /id="learn-unit"[\s\S]*src="help\/learn-unit\.png"[\s\S]*id="learn-quiz"/);
+  assert.ok(helpAnchor(d).includes('learn-quiz'));
+  assert.match(helpContent(d), /href="#learn">Lernen<\/a><ol><li><a href="#learn-unit">Einheit/);
+  // selectors of another page are checked against that page
+  const files = helpImages(d).map((b) => b.file);
+  const html = '<div id="picker"></div><div id="sec-view"></div><div id="tab-b"></div><div id="tool"></div><div id="image"></div><div id="unit"></div>';
+  assert.deepEqual(checkHelp(d, { html, files, pages: { 'quiz.html': '<div id="levels"></div><button id="go"></button>' } }), []);
+  const f = checkHelp(d, { html, files, pages: { 'quiz.html': '<div></div>' } });
+  assert.ok(f.some((m) => m.includes('learn-quiz: element #levels')) && f.some((m) => m.includes('open: element #go')), f.join(' | '));
+});
