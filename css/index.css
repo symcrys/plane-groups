@@ -95,6 +95,9 @@ html[data-phone] #view-list > .sect { border-top: 1px solid var(--line); padding
 }
 .menu.free { overflow: visible; }
 .menu .stack { gap: 10px; }
+/* the sections of a menu have a plain heading (the menu is what opens and closes); only “View” on a phone folds them */
+html:not([data-phone]) .menu .sect > summary { pointer-events: none; }
+html:not([data-phone]) .menu .sect > summary::after { display: none; }
 .menu .sect + .sect, .menu .sect ~ .sect { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
 /* “First steps”: side sheet on the right below the toolbar, stays open while the drawing is being used */
 #m-steps > .menu { z-index: 29; position: fixed; top: calc(var(--header) + 60px); right: 0; bottom: 0; width: 360px; max-height: none; border-radius: 0; border-width: 0 0 0 1px; }

@@ -239,6 +239,9 @@ a window below 720 px; this section is about the phone as a device.
 - **One ⓘ per visible area** (each drawing, the key data, each card), none in menus and none on single elements.
   It explains the area; the controls in menus and toolbars are with the drawing they act on. No collapsible blocks
   of explanations in the cards (`SECTIONS` in `src/help-texts.ts`).
+- **Menus:** the options stand openly under a plain heading; only the menu “View” of a phone folds its sections.
+- **“Fill the asymmetric unit”** colours the unit and all its images alike; the unit itself is highlighted only by the
+  switch “Asym. unit”.
 - No hint “filling and zoom suspended” in the legend. “Images around the cell” without “(as ITA)”; the label
   and its tooltip name no standard.
 
