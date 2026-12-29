@@ -473,9 +473,81 @@ try {
   await page.goto('about:blank'); await open_('#m=group&g=p4&u=2');
   const widths = await page.evaluate(() => ['.p-a', '.p-b', '.e-panel'].map((s) => document.querySelector(s)!.getBoundingClientRect().width));
   check_(Math.max(...widths) - Math.min(...widths) < 2, `unit: drawings and reading column a third each (${widths.map(Math.round).join(', ')})`);
-  await page.locator('#fullscreen-on').click(); await page.waitForTimeout(400);
-  const free = await page.evaluate(() => document.querySelector('.workspace')!.getBoundingClientRect().right - document.querySelector('.p-b')!.getBoundingClientRect().right);
-  check_(free < 2, `unit: full screen leaves no empty column (${Math.round(free)} px free)`);
+
+  // a unit has a toolbar of one line: overview, unit, group, the two switches and “Explore”
+  for (const [width, height] of [[720, 900], [820, 1100], [1180, 750]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const unit of [2, 3, 18]) { // lattice and basis, plane groups, design
+      await page.goto('about:blank'); await open_(`#m=group&u=${unit}`);
+      const line = await page.evaluate(() => { const l = document.querySelector('.line.modes')!; return { h: l.getBoundingClientRect().height, over: l.scrollWidth - l.clientWidth }; });
+      check_(line.h <= 46 && line.over <= 0, `unit ${unit} at ${width} px: toolbar in one line (${Math.round(line.h)} px, ${line.over} px over)`);
+    }
+  }
+  await page.goto('about:blank'); await open_('#m=group&g=p4&u=3');
+  const visibleOf = async (ids: string[]) => (await Promise.all(ids.map(async (id) => ((await page.locator(`#${id}`).isVisible()) ? id : '')))).filter(Boolean).join();
+  check_(await visibleOf(['fullscreen-on', 'm-share', 'm-lattice', 'opt-au', 'm-elements', 'm-object', 'm-au']) === '', 'unit: the further switches and menus are left to “Explore”');
+  check_(await visibleOf(['m-group', 'opt-elements', 'opt-object', 'e-explore']) === 'm-group,opt-elements,opt-object,e-explore', 'unit: group, elements, object and “Explore”');
+
+  // the choice of the unit, like that of the group
+  await page.locator('#m-unit > summary').click();
+  check_(await page.locator('#e-units button').count() === 18 && await page.locator('#e-units [aria-pressed="true"]').getAttribute('data-unit') === '3', 'unit: the menu lists the 18 units and marks the one shown');
+  await page.locator('#e-units [data-unit="11"]').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  check_((await urlState()).includes('u=11') && !(await page.locator('#m-unit').evaluate((m: HTMLDetailsElement) => m.open)) && await where_() === 'm-unit', 'unit: a choice opens the unit, closes the menu and keeps the focus');
+
+  // ⤢: text and questions over the whole width; what acts in the drawing brings the drawings back
+  const enlarged = async () => [await page.locator('.p-a').isVisible(), (await page.locator('.e-panel').boundingBox())!.width > 1000, await page.locator('#e-large').getAttribute('aria-pressed')].join();
+  await page.locator('#e-large').click(); await page.waitForTimeout(400);
+  check_(await enlarged() === 'false,true,true' && !(await page.locator('#m-group').isVisible()), '⤢: the reading column alone, over the whole width');
+  await page.locator('#e-back').click(); await page.waitForTimeout(400);
+  check_(await enlarged() === 'false,true,true', '⤢: stays from unit to unit');
+  await page.locator('#e-forward').click(); await page.waitForTimeout(400);
+  await page.locator('#e-tabList [data-r="tryOut"]').click(); await page.waitForTimeout(300);
+  await page.locator('#e-content [data-walkthrough]').first().click(); await page.waitForTimeout(400);
+  check_(await enlarged() === 'true,false,false', '⤢: an experiment started brings the drawings back');
+  await page.locator('#e-large').click(); await page.waitForTimeout(300);
+  await page.locator('#e-content [data-answer="0"]').click(); // guess first, then the action
+  await page.locator('#e-content [data-do]').first().click(); await page.waitForTimeout(400);
+  check_(await enlarged() === 'true,false,false', '⤢: an action of an experiment brings the drawings back');
+  await page.goto('about:blank'); await open_('#m=group&g=p4&u=3');
+  const figure = page.frameLocator('.e-notes iframe').locator('a[href*="#m="]').first();
+  await figure.waitFor({ state: 'attached' });
+  await page.locator('#e-large').click(); await page.waitForTimeout(300);
+  await figure.evaluate((a: HTMLElement) => a.click()); await page.waitForTimeout(600);
+  check_(await enlarged() === 'true,false,false', '⤢: “Show in the drawing” of the notes brings the drawings back');
+  await page.locator('#e-large').click(); await page.waitForTimeout(300);
+  await page.locator('#e-explore').click(); await page.waitForTimeout(400);
+  check_(await page.locator('.p-a').isVisible() && await page.locator('#m-group').isVisible() && !(await page.locator('#e-explore').isVisible()), '⤢: “Explore” shows the drawings, whatever was enlarged');
+  await page.goto('about:blank'); await open_('#m=group&g=p4&u=11');
+  // stacked: an experiment started from the enlarged column stays in view below the returning drawings, and “Back”
+  // (which changes the drawing) brings them back as well
+  await page.setViewportSize({ width: 999, height: 700 });
+  await page.goto('about:blank'); await open_('#m=group&u=1');
+  await page.locator('#e-tabList [data-r="tryOut"]').click();
+  await page.locator('#e-large').click(); await page.waitForTimeout(300);
+  await page.locator('#e-content [data-walkthrough]').first().click(); await page.waitForTimeout(500);
+  const question = await page.locator('#e-content .walkthrough-question').boundingBox();
+  check_(await page.locator('.p-a').isVisible() && question!.y >= 0 && question!.y + question!.height <= 700, `⤢ stacked: the experiment stays in view (${Math.round(question!.y)} px)`);
+  for (let i = 0; i < 2; i++) {
+    await page.locator('#e-content [data-answer="0"]').click();
+    await page.locator('#e-content [data-do]').first().click(); await page.waitForTimeout(400);
+    if (!i) { await page.locator('#e-content [data-nav="next"]').click(); await page.waitForTimeout(300); }
+  }
+  await page.locator('#e-large').click(); await page.waitForTimeout(300);
+  await page.locator('#e-content [data-nav="back"]').click(); await page.waitForTimeout(400);
+  check_(await page.locator('.p-a').isVisible(), '⤢: “Back” in an experiment brings the drawings back');
+  // the list of units stays in the window, also as a sheet
+  for (const [width, height] of [[900, 480], [600, 800]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('about:blank'); await open_('#m=group&g=p4&u=3');
+    await page.locator('#m-unit > summary').click(); await page.waitForTimeout(300);
+    const menu = (await page.locator('#m-unit .menu').boundingBox())!;
+    check_(menu.x >= 0 && menu.x + menu.width <= width + 1 && menu.y >= 0 && menu.y + menu.height <= height + 1, `unit: the list of units lies in the window at ${width} × ${height}`);
+  }
+  await page.setViewportSize({ width: 1180, height: 750 });
+  await page.goto('about:blank'); await open_('#m=group&g=p4&u=11');
+  // the tabs and the section buttons: issue #54
+  const missing = await missingTooltips(page, { without: ['#e-tabList', '#e-data-tabList', '#e-sections'] });
+  check_(missing.length === 0, `unit: every control has a tooltip${missing.length ? ` (missing: ${missing.join(', ')})` : ''}`);
   await page.setViewportSize({ width: 1280, height: 900 });
 
   // the levels of a unit: the first one preselected, keyboard, and the “level” links of the notes

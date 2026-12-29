@@ -161,6 +161,12 @@ appears with all operations; the app does not determine the symmetry of the patt
   the text or the drawing; a link to a figure or “Show in the drawing” switches to the drawing, an action of an
   experiment does not, so that its observation stays in view. From 1000 px width the reading column takes a third,
   like each of the two drawings, and at least 400 px.
+- **Toolbar of a unit:** one line from 720 px: “‹ Overview”, the choice of the unit (built like that of the group: ‹,
+  list by chapter, ›), group or preset, “Elements”, “Object”, “Explore ↗”. No other switches, menus, “Share” or “Full
+  screen” in a unit: they are in “Explore”.
+- **⤢ in the reading column** (from 720 px): the column alone over the whole width. It stays from unit to unit, is
+  neither in the link nor in storage, and ends when something acts in the drawing: a figure link, “Show in the
+  drawing”, an experiment.
 
 ## Phone
 
