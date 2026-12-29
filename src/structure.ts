@@ -422,10 +422,10 @@ export function designHTML(en: import('./state.ts').DesignState, colors: Colors,
     </div>`)];
   if (conversion && (conversion.cell || conversion.origin)) {
     const cell = conversion.cell ? cellText(conversion.cell) : null;
-    parts.push(t(`<p class="note">Beim Übergang auf die konventionelle Zelle nach ITA umgestellt: ${[
+    parts.push(t(`<p class="note">Beim Übergang auf die konventionelle Zelle umgestellt: ${[
       cell ? `${cell} der vorherigen Zelle` : '',
       conversion.origin ? `neuer Ursprung bei ${coordText(conversion.origin)} der vorherigen Zelle` : '',
-    ].filter(Boolean).join(', ')}. ${cell ? 'Das Bild ist dabei gedreht, weil <i>b</i>′ waagrecht liegt.' : 'Das Bild ist dabei nur verschoben.'}</p>`, `<p class="note">Converted to the conventional cell of ITA: ${[
+    ].filter(Boolean).join(', ')}. ${cell ? 'Das Bild ist dabei gedreht, weil <i>b</i>′ waagrecht liegt.' : 'Das Bild ist dabei nur verschoben.'}</p>`, `<p class="note">Converted to the conventional cell: ${[
       cell ? `${cell} of the previous cell` : '',
       conversion.origin ? `new origin at ${coordText(conversion.origin)} of the previous cell` : '',
     ].filter(Boolean).join(', ')}. ${cell ? 'The picture is rotated in the process, because <i>b</i>′ lies horizontally.' : 'The picture is only shifted in the process.'}</p>`));
@@ -493,8 +493,8 @@ export function structureHTML(st: Structure, r: Determination | null, previous: 
       <div><dt>Bravais-Gitter</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Punktgruppe</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies-Symbol der Punktgruppe">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
       <div><dt>Operationen je Zelle</dt><dd class="num">${r.order}</dd></div>
-      <div class="wide"><dt>Konventionelle Zelle nach ITA</dt><dd>${cell ?? 'die gegebene Zelle (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; die gegebene Zelle enthält ${r.primitive} Gitterpunkte, die kleinste Zelle ist ${r.primitive}-mal kleiner` : ''}</dd></div>
-      <div class="wide"><dt>Ursprung nach ITA</dt><dd>bei ${coordText(r.origin)} der gegebenen Zelle</dd></div>
+      <div class="wide"><dt>Konventionelle Zelle</dt><dd>${cell ?? 'die gegebene Zelle (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; die gegebene Zelle enthält ${r.primitive} Gitterpunkte, die kleinste Zelle ist ${r.primitive}-mal kleiner` : ''}</dd></div>
+      <div class="wide"><dt>Ursprung</dt><dd>bei ${coordText(r.origin)} der gegebenen Zelle</dd></div>
     </dl>
     <h3>Basis</h3>
     <div class="tabwrap"><table class="itatab blocks"><thead><tr><th>Motiv</th><th>Eigene Symmetrie</th><th>Lage (<i>a</i>, <i>b</i>)</th><th>Lage (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff-Lage</th><th>Lagesymmetrie</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -509,8 +509,8 @@ export function structureHTML(st: Structure, r: Determination | null, previous: 
       <div><dt>Bravais lattice</dt><dd>${BRAVAIS[d.bravais]} (${d.bravais})</dd></div>
       <div><dt>Point group</dt><dd>${symbolHTML(d.pointGroup)} <span class="muted" title="Schoenflies symbol of the point group">(${schoenfliesHTML(d.pointGroup)})</span></dd></div>
       <div><dt>Operations per cell</dt><dd class="num">${r.order}</dd></div>
-      <div class="wide"><dt>Conventional cell of ITA</dt><dd>${cell ?? 'the given cell (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; the given cell contains ${r.primitive} lattice points, the smallest cell is ${r.primitive} times smaller` : ''}</dd></div>
-      <div class="wide"><dt>Origin of ITA</dt><dd>at ${coordText(r.origin)} of the given cell</dd></div>
+      <div class="wide"><dt>Conventional cell</dt><dd>${cell ?? 'the given cell (<i>a</i>, <i>b</i>)'}${r.primitive > 1 ? `; the given cell contains ${r.primitive} lattice points, the smallest cell is ${r.primitive} times smaller` : ''}</dd></div>
+      <div class="wide"><dt>Origin</dt><dd>at ${coordText(r.origin)} of the given cell</dd></div>
     </dl>
     <h3>Basis</h3>
     <div class="tabwrap"><table class="itatab blocks"><thead><tr><th>Motif</th><th>Own symmetry</th><th>Position (<i>a</i>, <i>b</i>)</th><th>Position (<i>a</i>′, <i>b</i>′)</th><th>Wyckoff position</th><th>Site symmetry</th></tr></thead><tbody>${rows}</tbody></table></div>

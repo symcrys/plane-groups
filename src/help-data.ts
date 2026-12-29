@@ -35,7 +35,7 @@ export const HELP: HelpData = {
       { showIt: '#content .p-a', name: t('Linke Zeichnung', 'Left drawing'), text: t('Eine Elementarzelle; hier bedient man.', 'One unit cell; this is where you work.') },
       { showIt: '#content .p-b', name: t('Muster', 'Pattern'), text: t('Ausschnitt des Musters, das daraus entsteht.', 'Part of the pattern that results from it.') },
       { showIt: '#content .cards', name: t('Operationen und Lagen', 'Operations and positions'), text: t('Unter den Zeichnungen; in den anderen Modi stehen dort Werkzeuge, Basis und Gitter.', 'Below the drawings; in the other modes, tools, basis and lattice are there.') },
-      { showIt: '#info', name: t('Kenndaten', 'Key data'), text: t('Was die Darstellung zeigt, wie eine Seite der International Tables.', 'What the view shows, like a page of the International Tables.') },
+      { showIt: '#info', name: t('Kenndaten', 'Key data'), text: t('Was die Darstellung zeigt.', 'What the view shows.') },
     ],
   },
   concepts: CONCEPTS,

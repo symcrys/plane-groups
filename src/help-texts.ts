@@ -12,7 +12,7 @@ export const TIPS = {
   's-preset': t('Fertige Struktur laden.', 'Load a ready-made structure.'),
   's-reset': t('Gitter und Basis wie in der gewählten Vorgabe.', 'Lattice and basis as in the chosen preset.'),
   's-elements': t('Symmetrieelemente der bestimmten Ebenengruppe.', 'Symmetry elements of the determined plane group.'),
-  's-cell': t('Konventionelle Zelle a′, b′ nach ITA; sie kann von der gegebenen abweichen.', 'Conventional cell a′, b′ as in ITA; it may differ from the given one.'),
+  's-cell': t('Konventionelle Zelle a′, b′; sie kann von der gegebenen abweichen.', 'Conventional cell a′, b′; it may differ from the given one.'),
   's-au': t('Asymmetrische Einheit der bestimmten Ebenengruppe.', 'Asymmetric unit of the determined plane group.'),
   's-bonds': t('Linien zwischen Atomen im kleinsten Atomabstand (bis 5 % mehr).', 'Lines between atoms at the smallest atomic distance (up to 5 % more).'),
   's-tool-shift': t('Wählen und ziehen: wählt ein Motiv auf der Zeichnung und verschiebt es.', 'Select and drag: selects a motif on the drawing and moves it.'),

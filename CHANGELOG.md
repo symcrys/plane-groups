@@ -20,6 +20,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 
+- “Lattice and basis” no longer adds “of ITA” to the conventional cell and the origin, in the key data, the help
+  and the tooltip; the same for the note after the transfer to “Design a pattern”. The app names the International
+  Tables as its convention in the footer.
 - The key data no longer name the page of the International Tables. Texts on special positions, on “Step by step”
   and on the origin of the elements name the chosen symbol, flag or circle with comma.
 - **Coordinates of equivalent points:** the column of the Wyckoff positions has this title, and the pairs of the

@@ -236,7 +236,7 @@ export const AREAS: HelpArea[] = [
     entryList: [
       { showIt: '#info .info-head', name: t('Bestimmte Gruppe', 'Determined group'), text: t('Symbol, Nummer und Kristallsystem der Gruppe, die die App aus Gitter und Basis bestimmt; „im Modus „Ebenengruppen“ ansehen“.', 'Symbol, number and crystal system of the group that the app determines from lattice and basis; “view in the mode “Plane groups””.') },
       { showIt: '#info #s-next', name: t('In „Muster entwerfen“ weiterbearbeiten', 'Continue in “Design a pattern”'), text: t('Übernimmt die Struktur mit ihrer Gruppe in den Entwurf und ersetzt ihn; darunter, was dabei geschieht oder warum es nicht geht.', 'Takes the structure with its group into the design and replaces it; below, what happens in doing so or why it is not possible.') },
-      { showIt: '#info .facts', name: t('Eckdaten', 'Basic data'), text: t('Bravais-Gitter, Punktgruppe, Operationen je Zelle, konventionelle Zelle und Ursprung nach den International Tables.', 'Bravais lattice, point group, operations per cell, conventional cell and origin as in the International Tables.') },
+      { showIt: '#info .facts', name: t('Eckdaten', 'Basic data'), text: t('Bravais-Gitter, Punktgruppe, Operationen je Zelle, konventionelle Zelle und Ursprung.', 'Bravais lattice, point group, operations per cell, conventional cell and origin.') },
       { showIt: '#info > .tabwrap', name: t('Basis', 'Basis'), text: t('Je Motiv seine Lage in beiden Zellen, Wyckoff-Lage und Lagesymmetrie; nach einer Änderung auch, wie sich die Gruppe geändert hat.', 'For each motif its position in both cells, Wyckoff position and site symmetry; after a change also how the group has changed.') },
     ],
   },
