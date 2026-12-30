@@ -234,8 +234,8 @@ In the mode “Design a pattern” (`m=design`; without a valid group `g` the em
 | `packages/shared/` | shared basis of the app family as a package of its own (`crystallography-shared`, npm workspace): styles, fonts, help, quiz, building blocks of the notes, formatting, tools, tests |
 | `tests/` | automatic tests (Node, without a test library); shared helpers in `tests/helpers.ts` |
 | `vite.config.ts`, `tsconfig.json`, `eslint.config.mjs` | build, type check (TypeScript, strict), ESLint |
-| `docs/` | concepts of the app (`konzept-2d-app.md`, `konzept-muster-entwerfen.md`), pictures for README and GitHub, test address via Cloudflare (`cloudflare.md`) |
-| `wrangler.jsonc` | delivery of `dist/` via Cloudflare; uploaded by GitHub (`.github/workflows/ci.yml`) |
+| `docs/` | concepts of the app (`konzept-2d-app.md`, `konzept-muster-entwerfen.md`), pictures for README and GitHub, delivery via Cloudflare (`cloudflare.md`) |
+| `wrangler.jsonc` | delivery of `dist/` via Cloudflare; uploaded by GitHub (`ci.yml`: test address, `deploy.yml`: live site) |
 
 ### Shared basis
 
@@ -281,15 +281,7 @@ The app follows [Semantic Versioning](https://semver.org/); changes are listed i
 
    The noreply address is needed because GitHub otherwise rejects a tag with a private e-mail address (GH007).
 
-The tag starts two workflows: `release.yml` creates the GitHub release with the notes from the changelog and the notes of the app as PDF, `deploy.yml` checks the state and publishes it on GitHub Pages. Serving the app at symcrys.org/plane-groups/ is not set up yet ([#10](https://github.com/symcrys/plane-groups/issues/10)): until it is, do not tag a release.
-
-If `deploy.yml` fails in the step “Deploy to GitHub Pages” with “Fetching artifact metadata failed” although “Upload artifact” succeeded, “Re-run” does not help: the repeated job (in the same run) uploads the artifact once more and then fails with “Multiple artifacts named "github-pages"”. Instead, start a new run on the tag: under Actions choose the workflow “Deploy to GitHub Pages”, “Run workflow”, under “Use workflow from” the tag under “Tags”, or with
-
-```bash
-gh api -X POST repos/symcrys/plane-groups/actions/workflows/deploy.yml/dispatches -f ref=vX.Y.Z   # answer 204 without content
-```
-
-(happened with the release of 12 November 2026, crystallography-common#142).
+The tag starts two workflows: `release.yml` creates the GitHub release with the notes from the changelog and the notes of the app as PDF, `deploy.yml` checks the state and publishes it at symcrys.org/plane-groups/ on Cloudflare ([`docs/cloudflare.md`](docs/cloudflare.md), “Live site”). Until the one-time set-up described there is done, do not tag a release.
 
 ## Basis and sources
 
