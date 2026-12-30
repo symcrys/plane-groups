@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
+First release of the app in this repository, at [symcrys.org/plane-groups](https://symcrys.org/plane-groups/). The
+entries below compare with plane-groups 1.8.2. Links, saved settings and learning progress of the 1.x app do not carry
+over.
+
 ### Added
 
 - **Help on “Learn”:** a part of its own with numbered pictures: overview page, unit, the steps Read, Try and Test,
@@ -59,7 +65,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
   general position are numbered like the symmetry operations, as in the International Tables. The notes
   (section 6.2) explain the rows: the operations of the site symmetry leave the first point in place, the others
   give the other points. The German notes say “äquivalent” for equivalent points.
-- **Address:** the app will be published at `https://symcrys.org/plane-groups/`. Saved settings and learning
+- **Address:** the app is published at `https://symcrys.org/plane-groups/`. Saved settings and learning
   progress do not move from the old address. The preview picture of shared links is in English and shows this address.
 - **Main language English:** the notes (`notes.html`, `notes.pdf`) are in English; the German ones are under
   `notes.de.html` and `notes.de.pdf`. The web manifest is in English, the installed app is called “Plane groups”.
@@ -412,7 +418,8 @@ First release: app with the modes “Plane groups” and “Lattice and basis”
 
 - Framework from the template of crystallography-common.
 
-[Unreleased]: https://github.com/manganite/plane-groups/compare/v1.8.2...HEAD
+[Unreleased]: https://github.com/symcrys/plane-groups/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/symcrys/plane-groups/releases/tag/v2.0.0
 [1.8.2]: https://github.com/manganite/plane-groups/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/manganite/plane-groups/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/manganite/plane-groups/compare/v1.7.0...v1.8.0

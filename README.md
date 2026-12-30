@@ -11,7 +11,7 @@ Part of a family of learning apps with a shared basis: [crystallography-common](
 
 ### [Open the app: symcrys.org/plane-groups](https://symcrys.org/plane-groups/)
 
-Not published yet: the links to symcrys.org in this file work once the app is served there. Until then the current state of `main` is at [test.symcrys.org/plane-groups/](https://test.symcrys.org/plane-groups/).
+The current state of `main`, which may be ahead of the released app, is at [test.symcrys.org/plane-groups/](https://test.symcrys.org/plane-groups/).
 
 ![Symmetry diagram and pattern of the plane group p4gm with flags in general position, next to them the choice of the 17 plane groups and the three explanations above the symmetry diagram](docs/screenshot.png)
 
@@ -281,7 +281,7 @@ The app follows [Semantic Versioning](https://semver.org/); changes are listed i
 
    The noreply address is needed because GitHub otherwise rejects a tag with a private e-mail address (GH007).
 
-The tag starts two workflows: `release.yml` creates the GitHub release with the notes from the changelog and the notes of the app as PDF, `deploy.yml` checks the state and publishes it at symcrys.org/plane-groups/ on Cloudflare ([`docs/cloudflare.md`](docs/cloudflare.md), “Live site”). Until the one-time set-up described there is done, do not tag a release.
+The tag starts two workflows: `release.yml` creates the GitHub release with the notes from the changelog and the notes of the app as PDF, `deploy.yml` checks the state and publishes it at symcrys.org/plane-groups/ on Cloudflare ([`docs/cloudflare.md`](docs/cloudflare.md), “Live site”).
 
 ## Basis and sources
 
