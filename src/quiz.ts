@@ -2,6 +2,7 @@
 // @symcrys/app-kit js/quiz-page (shared with the other apps of the family).
 
 import { initLanguage, t } from '@symcrys/app-kit/js/language.js';
+import { initPortalLink } from '@symcrys/app-kit/js/portal.js';
 import { initPhone } from '@symcrys/app-kit/js/phone.js';
 import { initTheme } from '@symcrys/app-kit/js/theme.js';
 import { initQuiz } from '@symcrys/app-kit/js/quiz-page.js';
@@ -26,6 +27,7 @@ function image(spec: string, alt: string | undefined, opt: import('@symcrys/app-
 }
 
 initLanguage();
+initPortalLink();
 initTheme();
 const phone = initPhone();
 insertVersion(VERSION);

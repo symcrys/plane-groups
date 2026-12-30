@@ -75,3 +75,13 @@ test('head of every page: title, description, canonical address, Open Graph, JSO
     assert.deepEqual(checkHead(read(page), { address: urlState, languages }), [], page);
   }
 });
+
+test('every page ends its header with the link to the portal, and its script sets it up', () => {
+  const link = '<a class="portal-link" data-portal-link href="https://symcrys.org/"></a>';
+  // in the app behind the tools (which fold into the menu on a phone), on the other pages inside them
+  assert.match(read('index.html'), new RegExp(`</div>\\s*${link}\\s*</div>\\s*</header>`));
+  for (const page of ['notes', 'notes.de', 'quiz', 'help']) {
+    assert.match(read(`${page}.html`), new RegExp(`${link}\\s*</div>\\s*</header>`), page);
+  }
+  for (const script of ['main', 'notes', 'quiz', 'help-main']) assert.match(read(`src/${script}.ts`), /^initPortalLink\(\);$/m, script);
+});

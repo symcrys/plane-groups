@@ -17,7 +17,7 @@ The current state of `main`, which may be ahead of the released app, is at [test
 
 ## Features
 
-Two areas, chosen in the header: **Explore** (the drawings and everything around them) and **Learn** (the material step by step).
+Two areas, chosen in the header: **Explore** (the drawings and everything around them) and **Learn** (the material step by step). The sign of symcrys at the right end of the header leads to [symcrys.org](https://symcrys.org/) with all apps.
 
 “Explore” has three modes with one question each: understand (“Plane groups”), analyse (“Lattice and basis”), create (“Design a pattern”). A toolbar above the drawings holds the choice of group or preset, the switches with their options and the menus. The symmetry diagram or the structure and the pattern are side by side, with the key data next to or below them.
 

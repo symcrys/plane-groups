@@ -5,6 +5,7 @@
 // @symcrys/app-kit js/notes-core.
 
 import { initLanguage, t } from '@symcrys/app-kit/js/language.js';
+import { initPortalLink } from '@symcrys/app-kit/js/portal.js';
 import { initPhone } from '@symcrys/app-kit/js/phone.js';
 import { initTheme, onThemeChange } from '@symcrys/app-kit/js/theme.js';
 import { appLink, toc, overbars, sections } from '@symcrys/app-kit/js/notes-core.js';
@@ -367,6 +368,7 @@ function trim(svg: SVGSVGElement) {
 }
 
 initLanguage();
+initPortalLink();
 initTheme();
 initPhone();
 insertVersion(VERSION);
