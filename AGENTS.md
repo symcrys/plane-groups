@@ -31,7 +31,8 @@ organisation: [symcrys/.github](https://github.com/symcrys/.github).
 - Static app: no data to third parties, no external fonts or scripts.
 - `symcrys` (npm package, pinned version) is used only through `src/core.ts`. What it can calculate is
   not calculated in the app; what it lacks becomes an issue there.
-- What the app family shares belongs in `packages/shared/`, not in `src/`.
+- What the app family shares belongs in [app-kit](https://github.com/symcrys/app-kit) (npm package
+  `@symcrys/app-kit`, pinned version), not in `src/`; what it lacks becomes an issue there.
 - Link addresses are an interface. Every entry in browser storage is named `plane-groups-…`.
 - Every new field of the state goes into `checkState` (`src/state.ts`) and
   `tests/roundtrip.test.ts`.
@@ -82,6 +83,6 @@ request; a follow-up starts at the last reviewed commit. No Claude review in Git
 | Tier | What | Check |
 |---|---|---|
 | Normal | everything not listed under thorough | review of the diff (`/code-review medium`) |
-| Thorough | calculations and their use of symcrys (`src/core.ts`, `src/symmetry.ts`, `src/determination.ts`, `src/orbits.ts`, `src/asymmetric-unit.ts`, `src/derivation.ts`), the data of the groups (`src/plane-groups.ts`), link, storage and quiz or experiment progress (`src/state.ts` and any other code that reads or writes them), interfaces of `packages/shared/`, statements about the subject in script, quiz and help, rule files, `sw.ts`, `vite.config.ts`, `public/_headers`, `wrangler.jsonc`, `tools/wrangler/`, workflows, releases, deleting or moving content | as normal, plus claims against their sources and the whole of `docs/verification.md` (`/code-review high`) |
+| Thorough | calculations and their use of symcrys (`src/core.ts`, `src/symmetry.ts`, `src/determination.ts`, `src/orbits.ts`, `src/asymmetric-unit.ts`, `src/derivation.ts`), the data of the groups (`src/plane-groups.ts`), link, storage and quiz or experiment progress (`src/state.ts` and any other code that reads or writes them), a new version of `@symcrys/app-kit`, statements about the subject in script, quiz and help, rule files, `sw.ts`, `vite.config.ts`, `public/_headers`, `wrangler.jsonc`, `tools/wrangler/`, workflows, releases, deleting or moving content | as normal, plus claims against their sources and the whole of `docs/verification.md` (`/code-review high`) |
 
 When in doubt, thorough.

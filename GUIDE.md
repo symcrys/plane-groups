@@ -34,7 +34,7 @@ reasons are in issues and pull requests (up to 24 December 2026: `docs/entscheid
 
 - **Languages:** the app starts in English, the button in the header (or `?lang=de`) chooses German; the address
   stays the same. Every visible text exists in both languages and is changed with both: in the code `t(de, en)`
-  (`packages/shared/js/language.ts`), in the pages English with `data-de`. The notes have one file per language
+  (`@symcrys/app-kit`, `js/language`), in the pages English with `data-de`. The notes have one file per language
   (`notes.html` English, `notes.de.html` German) with the same anchors. Web manifest in English only.
 - Page titles: “Symmetry in the Plane – the 17 plane groups, interactive”; notes, quiz and help with “– the
   17 plane groups”, German accordingly with “Symmetrie in der Ebene”. The name of the app (header, Moodle,
@@ -179,7 +179,7 @@ A phone has less room, so it gets less, not a squeezed copy. Elsewhere in this f
 a window below 720 px; this section is about the phone as a device.
 
 - **What a phone is:** the device, not the width of the window: touch is the primary pointer and the shorter side of
-  the screen is below 600 px (`packages/shared/js/phone.ts`; pages carry `<html data-phone>`). A tablet held upright
+  the screen is below 600 px (`@symcrys/app-kit`, `js/phone`; pages carry `<html data-phone>`). A tablet held upright
   and a narrow window on a laptop keep everything. Layout by width stays with media queries.
 - **Held sideways: two columns** in “Explore” (`<html data-sideways>`, also checked against the orientation of the
   device, so a narrow split screen of a phone held upright stays upright). The drawing with its step buttons is fixed on

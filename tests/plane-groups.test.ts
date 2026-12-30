@@ -84,7 +84,7 @@ for (const id of ALL) {
       assert.equal(w.coord.length * g.centr.length, w.n, `${id} ${w.b}: number of coordinates`);
       for (let attempt = 0; attempt < 5; attempt++) {
         const q = [0.05 + 0.4 * rnd(), 0.05 + 0.4 * rnd()]; // free parameters, not special
-        const points = w.coord.map((k) => { const o = readOp(k); return ([o.R[0][0] * q[0] + o.R[0][1] * q[1] + o.t[0], o.R[1][0] * q[0] + o.R[1][1] * q[1] + o.t[1]] as import('crystallography-shared/js/types.ts').Vec2); });
+        const points = w.coord.map((k) => { const o = readOp(k); return ([o.R[0][0] * q[0] + o.R[0][1] * q[1] + o.t[0], o.R[1][0] * q[0] + o.R[1][1] * q[1] + o.t[1]] as import('@symcrys/app-kit/js/types.js').Vec2); });
         const p = points[0];
         const stab = stabilizer(g, p);
         assert.equal(g.order / stab.length, w.n, `${id} ${w.b}: multiplicity`);
@@ -105,7 +105,7 @@ for (const id of ALL) {
     // a grid with step 1/24 hits all special positions (denominators 2, 3, 4, 6, 8, 12)
     const g = group(id);
     for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) {
-      const p: import('crystallography-shared/js/types.ts').Vec2 = [i / 24, j / 24];
+      const p: import('@symcrys/app-kit/js/types.js').Vec2 = [i / 24, j / 24];
       const l = pos(g, p);
       assert.equal(l.multiplicity, l.wyckoff.n, `${id} (${p}): multiplicity`);
       assert.equal(l.symbol, l.wyckoff.sym, `${id} (${p}): site symmetry`);
@@ -186,7 +186,7 @@ test('position: near a special position it snaps, the statements fit together (r
 test('pointOnPosition: every position reachable from every starting point (review PR #2)', () => {
   for (const id of ALL) {
     const g = group(id);
-    const starts: import('crystallography-shared/js/types.ts').Vec2[] = [[0.12, 0.31], ...g.wyckoff.map((w) => pointOnPosition(g, w.b, [0.12, 0.31]))];
+    const starts: import('@symcrys/app-kit/js/types.js').Vec2[] = [[0.12, 0.31], ...g.wyckoff.map((w) => pointOnPosition(g, w.b, [0.12, 0.31]))];
     for (const p of starts) for (const w of g.wyckoff) {
       assert.equal(pos(g, pointOnPosition(g, w.b, p)).letter, w.b, `${id}: ${w.b} from (${p})`);
     }

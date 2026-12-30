@@ -18,7 +18,7 @@ a { color: var(--link); }
 .brandText { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
 @media (min-width: 40em) { .brandText h1 { white-space: nowrap; } }
 @media (max-width: 39.99em) { .top .brand { flex-basis: 100%; min-width: 0; } }
-/* sizes with touch as in the app (crystallography-shared/css/app.css, not used by these pages) */
+/* sizes with touch as in the app (@symcrys/app-kit/css/app.css, not used by these pages) */
 @media (pointer: coarse) { .top { --target: 40px; } }
 .top .headtools a.helpbtn { display: inline-grid; place-items: center; align-self: center; width: var(--target, 28px); height: var(--target, 28px);
   border: 1.5px solid var(--line); border-radius: 50%; background: var(--card); color: var(--accent); font: 600 0.9rem/1 var(--font-ui); text-decoration: none; }

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkSectionLinks } from 'crystallography-shared/js/notes-core.ts';
+import { checkSectionLinks } from '@symcrys/app-kit/js/notes-core.js';
 
 const html = readFileSync(new URL('../notes.de.html', import.meta.url), 'utf8');
 

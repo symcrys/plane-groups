@@ -2,15 +2,15 @@
 // pattern. A link to a unit or experiment leads to the reading text of the unit in the notes; the texts of the app and
 // the help leave out what is missing. Without DOM; tested in tests/phone.test.ts.
 
-import { t } from 'crystallography-shared/js/language.ts';
-import { EXPERIMENT_PARAM } from 'crystallography-shared/js/help-page.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
+import { EXPERIMENT_PARAM } from '@symcrys/app-kit/js/help-page.js';
 import { UNITS, unitOfExperiment } from './units.ts';
 import { EXPERIMENTS } from './help-data.ts';
 import { DRAW_HELP } from './help-texts.ts';
 
-import type { HelpData, HelpArea, HelpEntry } from 'crystallography-shared/js/help-page.ts';
-import type { Section } from 'crystallography-shared/js/help.ts';
-import type { Walkthrough } from 'crystallography-shared/js/walkthrough.ts';
+import type { HelpData, HelpArea, HelpEntry } from '@symcrys/app-kit/js/help-page.js';
+import type { Section } from '@symcrys/app-kit/js/help.js';
+import type { Walkthrough } from '@symcrys/app-kit/js/walkthrough.js';
 
 /** The first steps without those that lead to “Learn” or place motifs, and without the ones of the design. */
 export const phoneSteps = (list: readonly Walkthrough[]): Walkthrough[] => list.filter((a) => a.mode !== 'design')

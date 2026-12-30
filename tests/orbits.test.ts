@@ -12,7 +12,7 @@ import { structureSymmetry, isGiven, designHTML, fixedDetermination } from '../s
 import { orientation, fromOrientation, motifOrbit, writeOut, representative, sameMotif, convert, representable, imagesWithOperation, imageUnder, representativeOf, notFittingPosition, visibleOp, switchGroup, overlay, adoptionFrom } from '../src/orbits.ts';
 import { basisText, readBasis } from '../src/state.ts';
 
-import type { Mat2, Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Mat2, Vec2 } from '@symcrys/app-kit/js/types.js';
 
 import type { BasisEntry, Structure } from '../src/motifs.ts';
 import type { Determination } from '../src/determination.ts';
@@ -135,7 +135,7 @@ test('conversion from the primitive to the centred cell: the representatives sup
   // rectangular lattice b/a = 1.35 with atoms in (0, 0) and (½, ½) (c2mm), described in the primitive cell a_p = (a +
   // b)/2, b_p = (b − a)/2: |a_p| = |b_p|, cos γ = (1.35² − 1)/(1.35² + 1); one atom per cell (by hand)
   const gamma = degrees((Math.acos((1.35 ** 2 - 1) / (1.35 ** 2 + 1)) * 180) / Math.PI);
-  const st = { ba: 1, gamma, basis: [{ motif: 'atom', color: 0, p: ([0, 0] as import('crystallography-shared/js/types.ts').Vec2), angle: degrees(0) }] };
+  const st = { ba: 1, gamma, basis: [{ motif: 'atom', color: 0, p: ([0, 0] as import('@symcrys/app-kit/js/types.js').Vec2), angle: degrees(0) }] };
   const r = symmetry(st);
   assert.equal(r.symbol, 'c2mm');
   assert.equal(isGiven(r), false);

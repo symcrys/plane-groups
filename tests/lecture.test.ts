@@ -9,7 +9,6 @@ const root = new URL('../', import.meta.url);
 const files = [
   'index.html', 'notes.html', 'notes.de.html', 'quiz.html', 'help.html', 'README.md',
   ...readdirSync(new URL('src/', root)).filter((f) => f.endsWith('.ts')).map((f) => `src/${f}`),
-  ...readdirSync(new URL('packages/shared/js/', root)).filter((f) => f.endsWith('.ts')).map((f) => `packages/shared/js/${f}`),
 ];
 const DERIVATION = /Vorlesung Kristallographie an der ETH Zürich/g;
 // the same statement in English

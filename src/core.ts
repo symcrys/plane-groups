@@ -4,10 +4,10 @@
 // there against the print; the transcription of the app (ITA 2006, tests/ita2006.ts) and its earlier calculation
 // (tests/previous.ts) stay in the tests as an independent cross-check.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { PlaneGroup, Rational, SymOp } from 'symcrys';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { AffineOp, AffineOperationDescription, Coordinates, Setting } from 'symcrys';
 import type { Op, Kind } from './symmetry.ts';
 import type { Condition } from './asymmetric-unit.ts';

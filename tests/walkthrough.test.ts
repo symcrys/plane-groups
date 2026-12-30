@@ -1,17 +1,17 @@
-// Learning experiments of the card “Getting started” (src/help-texts.ts, packages/shared/js/walkthrough.ts): data
+// Learning experiments of the card “Getting started” (src/help-texts.ts, @symcrys/app-kit js/walkthrough): data
 // complete, every address passes the check of the app unchanged, and the statements of the observations agree with the
 // app.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkWalkthroughs } from 'crystallography-shared/js/walkthrough.ts';
+import { checkWalkthroughs } from '@symcrys/app-kit/js/walkthrough.js';
 import { WALKTHROUGHS, FIRST_STEPS } from '../src/help-texts.ts';
 import { CHAPTERS } from '../src/quiz-chapters.ts';
 import { EXPERIMENTS } from '../src/help-data.ts';
 import { GUIDES, AREAS, QUESTIONS, PURPOSE, CONCEPTS, ADDENDA } from '../src/help-guide.ts';
 import { startState, applyHash, hashOf } from '../src/state.ts';
 import { GENERATED, FOLDNESS, FOLDNESS_PARAMS, foldnessData, posParts, placeText, pointInside, possibleInside, TIGHT } from '../src/experiments.ts';
-import { variant } from 'crystallography-shared/js/walkthrough.ts';
+import { variant } from '@symcrys/app-kit/js/walkthrough.js';
 import { PLANE_GROUPS } from '../src/plane-groups.ts';
 
 const ANCHORS = [...readFileSync(new URL('../notes.html', import.meta.url), 'utf8').matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
@@ -279,7 +279,7 @@ test('learning experiment “counting in part”: images on the boundary, shares
   assert.equal(Number(z(2).lattice.hexagonal.gamma), 120);
   assert.deepEqual(count_(2), [4, 1, 1]);
   // the guesses: right is the sum of the shares, not the number of places in the image
-  const s = (WALKTHROUGHS.find((a) => a.id === 'proportional') as import('crystallography-shared/js/walkthrough.ts').Walkthrough).steps;
+  const s = (WALKTHROUGHS.find((a) => a.id === 'proportional') as import('@symcrys/app-kit/js/walkthrough.js').Walkthrough).steps;
   for (const i of [0, 1]) {
     const [spots, share] = count_(i);
     assert.equal(Number(s[i].guess?.[(s[i].correct as number)]), share, `step ${i + 1}`);
@@ -313,7 +313,7 @@ test('learning experiments in “Design a pattern”: images, positions and grou
   const st = startState().structure;
   Object.assign(st, { ba: e1.ba, gamma: e1.gamma, basis: e1.basis });
   assert.equal(structureSymmetry(st)?.symbol, 'p2');
-  const sg = (WALKTHROUGHS.find((a) => a.id === 'design-lattice') as import('crystallography-shared/js/walkthrough.ts').Walkthrough).steps[1];
+  const sg = (WALKTHROUGHS.find((a) => a.id === 'design-lattice') as import('@symcrys/app-kit/js/walkthrough.js').Walkthrough).steps[1];
   assert.match(String(sg.guess?.[(sg.correct as number)]), /2-zählige Drehpunkte/);
   // pm: atom on the mirror line once (1b); pg: on the glide line twice (2a, site symmetry 1), both at x = ½
   assert.deepEqual([design('design-glideLine', 0).images, design('design-glideLine', 0).pos], [1, '1b']);
@@ -331,7 +331,7 @@ test('learning experiments in “Design a pattern”: images, positions and grou
   assert.deepEqual([design('design-alignment', 1).images, design('design-alignment', 1).spots], [1, 1]);
   assert.equal(design('design-alignment', 0).symbol, '.m.');
   // the guesses marked as right name these numbers
-  const correct = (id: string, i: number) => { const sch = (WALKTHROUGHS.find((a) => a.id === id) as import('crystallography-shared/js/walkthrough.ts').Walkthrough).steps[i]; return String(sch.guess?.[(sch.correct as number)]); };
+  const correct = (id: string, i: number) => { const sch = (WALKTHROUGHS.find((a) => a.id === id) as import('@symcrys/app-kit/js/walkthrough.js').Walkthrough).steps[i]; return String(sch.guess?.[(sch.correct as number)]); };
   assert.equal(Number(correct('design-glideLine', 0)), design('design-glideLine', 0).images);
   assert.equal(Number(correct('design-glideLine', 1)), pg.images);
   assert.equal(Number(correct('design-centred', 0)), cm.images);

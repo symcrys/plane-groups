@@ -11,7 +11,7 @@ import { metric, cart, view, fractionOf } from '../src/drawing.ts';
 import { determine } from '../src/determination.ts';
 import { degrees } from '../src/drawing.ts';
 
-import type { Vec2, Cartesian } from 'crystallography-shared/js/types.ts';
+import type { Vec2, Cartesian } from '@symcrys/app-kit/js/types.js';
 import type { Determination } from '../src/determination.ts';
 import type { BasisEntry, Structure } from '../src/motifs.ts';
 import type { Preset } from '../src/presets.ts';

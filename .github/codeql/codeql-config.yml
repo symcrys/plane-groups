@@ -2,4 +2,3 @@
 # tests and third-party code.
 paths-ignore:
   - tests
-  - packages/shared/tests

@@ -1,4 +1,4 @@
-// Export of the quiz questions as Moodle XML; the work is done by packages/shared/tools/moodle.ts.
+// Export of the quiz questions as Moodle XML; the work is done by @symcrys/app-kit tools/moodle.
 //
 //   node tools/moodle-export.ts [output file] [--lang de] [--draft]
 
@@ -11,21 +11,21 @@ const li = args.indexOf('--lang');
 // language of the questions (default English); before every import of texts, since these are fixed on loading
 if (CALL && li >= 0 && args[li + 1] === 'de') (globalThis as { LANGUAGE_OVERRIDE?: string }).LANGUAGE_OVERRIDE = 'de';
 
-const { t } = await import('crystallography-shared/js/language.ts');
+const { t } = await import('@symcrys/app-kit/js/language.js');
 const { BANK } = await import('../src/quiz-bank.ts');
 const { CHAPTERS } = await import('../src/quiz-chapters.ts');
 const { GENERATORS } = await import('../src/quiz-gen.ts');
 const { imageContent, colorsOff } = await import('../src/quiz-image.ts');
-const { lightPalette, withFont, moodleXML: moodleXMLCommon } = await import('crystallography-shared/tools/moodle.ts');
+const { lightPalette, withFont, moodleXML: moodleXMLCommon } = await import('@symcrys/app-kit/tools/moodle.js');
 
-const FONTS = fileURLToPath(new URL('../packages/shared/fonts/', import.meta.url));
-const col = colorsOff(lightPalette(fileURLToPath(new URL('../packages/shared/css/base.css', import.meta.url))));
+const FONTS = fileURLToPath(new URL('./', import.meta.resolve('@symcrys/app-kit/fonts/fonts.css')));
+const col = colorsOff(lightPalette(fileURLToPath(new URL(import.meta.resolve('@symcrys/app-kit/css/base.css')))));
 
 /**
  * Self-contained SVG file for an image specification (without browser, colours of the light mode); opt.small for
  * answer images.
  */
-function imageSVG(spec: string, opt: import('crystallography-shared/js/quiz-core.ts').ImageOptions = {}) {
+function imageSVG(spec: string, opt: import('@symcrys/app-kit/js/quiz-core.js').ImageOptions = {}) {
   return withFont(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 520">${imageContent(spec, col, opt) ?? ''}</svg>`, FONTS);
 }
 

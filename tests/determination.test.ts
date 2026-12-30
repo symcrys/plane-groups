@@ -9,7 +9,7 @@ import { determine } from '../src/determination.ts';
 import { LATTICE_START } from '../src/state.ts';
 import { metric } from '../src/drawing.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { Determination, StructureData } from '../src/determination.ts';
 import type { PlaneGroup } from '../src/plane-groups.ts';
 /** Structure as the tests write it down (lattice vectors and positions as pairs of numbers). */

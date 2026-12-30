@@ -2,10 +2,10 @@
 // export). Colours in the form of the panels (colorsFrom in quiz-image.ts).
 
 import { f2, pt, rotSymbol } from './drawing.ts';
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { OPERATIONS } from './point-operations.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { Colors } from './drawing.ts';
 import type { PointOperation } from './point-operations.ts';
 

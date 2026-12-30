@@ -2,13 +2,13 @@
 // according to Borchardt-Ott & Sowa (2018), section 10.2, and Hoffmann (2016), ch. 4: rotation + translation,
 // reflection + translation (perpendicular or oblique), two reflections at the angle α = rotation by 2α.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { kind, describe, lineText, fraction } from './symmetry.ts';
 import { elementOfOp, elementKey } from './derivation.ts';
 import { cart } from './drawing.ts';
 import { opHTML, coordHTML, fractionChar } from './text.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { Op, Kind, Group } from './symmetry.ts';
 /**
  * What elementName() and theElement() need of an element (element from derivation.ts or a specification from the drawn

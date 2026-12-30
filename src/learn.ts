@@ -2,9 +2,9 @@
 // units by chapter with their progress, “Continue”, and the ways to the whole notes and the quiz. The unit itself is in
 // unit.ts.
 
-import { t } from 'crystallography-shared/js/language.ts';
-import { candidates, progressFrom } from 'crystallography-shared/js/quiz-core.ts';
-import { $ } from 'crystallography-shared/js/page.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
+import { candidates, progressFrom } from '@symcrys/app-kit/js/quiz-core.js';
+import { $ } from '@symcrys/app-kit/js/page.js';
 import { UNITS, unitOfExperiment, questionsPerUnit, progressOfUnit } from './units.ts';
 import { EXPERIMENTS } from './help-data.ts';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';

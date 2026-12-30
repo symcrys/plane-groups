@@ -3,7 +3,7 @@
 // determined with determine() (determination.ts); panel A shows the structure with conventional cell, symmetry elements
 // and asymmetric unit of the found group, panel B a larger section.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { metric, cart, fractionOf, view, elementsInRange, elementsSVG, aeFilling, copies, zoomViewport, ornamentSVG, ornamentCentre, ORNAMENT_UNIT, f2, pt, fieldFrame } from './drawing.ts';
 import { group, pos, mod1 } from './symmetry.ts';
 import { determine } from './determination.ts';
@@ -15,7 +15,7 @@ import { schoenfliesHTML } from './symbols.ts';
 import { FACT_TIPS } from './help-texts.ts';
 import { SYSTEMS, BRAVAIS } from './plane-groups.ts';
 
-import type { Vec2, Mat2, Cartesian, Degrees } from 'crystallography-shared/js/types.ts';
+import type { Vec2, Mat2, Cartesian, Degrees } from '@symcrys/app-kit/js/types.js';
 import type { Metric, View, Colors } from './drawing.ts';
 import type { BasisEntry, Structure } from './motifs.ts';
 import type { Determination } from './determination.ts';

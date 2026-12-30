@@ -4,7 +4,7 @@
 // later in the guided determination (#38). tests/determine.test.ts checks the diagram against the symmetry elements
 // that src/symmetry.ts calculates for all 17 groups.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 
 /** Key of a key question. */
 export type KeyQuestion = 'n' | 'm' | 'g' | 'notOn' | 'on';

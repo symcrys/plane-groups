@@ -4,8 +4,8 @@
 // app for them is in tests/ita2006.ts as an independent cross-check. The “Reflection conditions” of ITA are missing:
 // they belong to diffraction (crystallography-common#73).
 
-import { t } from 'crystallography-shared/js/language.ts';
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 export type System = 'oblique' | 'rectangular' | 'square' | 'hexagonal';
 /** Wyckoff position (from symcrys): letter, multiplicity, oriented site symmetry, coordinates. */
 export type Wyckoff = { b: string, n: number, sym: string, coord: string[] };

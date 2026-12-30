@@ -2,12 +2,12 @@
 // the object is mapped with every operation of the ITA list, then with the lattice translations. On a special position
 // images coincide; what remains is the multiplicity of the Wyckoff position.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { opName } from './derivation-text.ts';
 import { coordHTML, coordText } from './text.ts';
 import { opNumber } from './drawing.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { Group, Position } from './symmetry.ts';
 import type { stepData } from './drawing.ts';
 

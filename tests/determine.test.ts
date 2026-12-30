@@ -63,7 +63,7 @@ test('no glide line lies on a mirror line (notes section 8.2), from the operatio
       const a = kind({ R: op.R, t: [op.t[0] + i, op.t[1] + j] });
       if (a.kind !== 'mirror' && a.kind !== 'glide') continue;
       // direction with fixed sign, line by its distance n·p
-      const r: import('crystallography-shared/js/types.ts').Vec2 = a.direction[0] < -1e-9 || (Math.abs(a.direction[0]) < 1e-9 && a.direction[1] < 0) ? [-a.direction[0], -a.direction[1]] : a.direction;
+      const r: import('@symcrys/app-kit/js/types.js').Vec2 = a.direction[0] < -1e-9 || (Math.abs(a.direction[0]) < 1e-9 && a.direction[1] < 0) ? [-a.direction[0], -a.direction[1]] : a.direction;
       const c = -r[1] * a.point[0] + r[0] * a.point[1];
       const mu = (Math.abs(r[0]) > Math.abs(r[1]) ? a.glide[0] / a.direction[0] : a.glide[1] / a.direction[1]) / latticePeriod(g, r);
       const glides = Math.abs(mu - Math.round(mu)) > 1e-6;

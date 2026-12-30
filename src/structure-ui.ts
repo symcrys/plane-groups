@@ -7,7 +7,7 @@
 // representative k and operation op (number in g.all); sliders show the image, changes and dragging go via the inverse
 // operation to the representative (GUIDE.md, “Design a pattern”).
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { PRESETS, GROUP_NAMES } from './presets.ts';
 import { MOTIFS, MOTIF_ROWS, chiral, hasJoint } from './motifs.ts';
 import { metric, rotSymbol, elementsInRange, degrees, erase, simplify, STROKE_LIMIT } from './drawing.ts';
@@ -17,11 +17,11 @@ import { imagesWithOperation, imageUnder, representativeOf, visibleOp, switchGro
 import { structurePanelA, structurePanelB, structureHTML, designHTML, fixedDetermination, motifColors, structureSymmetry, isGiven, motifSymbol } from './structure.ts';
 import { PLANE_GROUPS, SYSTEMS, planeGroup } from './plane-groups.ts';
 import { symbolHTML, decimal, directionsLegend } from './text.ts';
-import { $, input_, selection, button, graphic, element, elements, modeTabs } from 'crystallography-shared/js/page.ts';
-import { placeHelp, setTip } from 'crystallography-shared/js/help.ts';
+import { $, input_, selection, button, graphic, element, elements, modeTabs } from '@symcrys/app-kit/js/page.js';
+import { placeHelp, setTip } from '@symcrys/app-kit/js/help.js';
 import { TIPS, LATTICE_FIXED } from './help-texts.ts';
 
-import type { Vec2, Degrees } from 'crystallography-shared/js/types.ts';
+import type { Vec2, Degrees } from '@symcrys/app-kit/js/types.js';
 import type { AppState } from './state.ts';
 /** Lattice and basis, shared by both modes. */
 export type Construction = { ba: number, gamma: Degrees, basis: BasisEntry[] };
@@ -60,7 +60,7 @@ export function structureUI({ z, colors: colors, update, svgPoint, coarse, field
   let selected: number | null = null; // index of the chosen motif in the basis (in the design: of the representative)
   let selectedOp = 0; // in the design: number of the operation of the chosen image in g.all
   let modeOld: AppState['mode'] = 'group'; // mode last synchronised: a change (also the first synchronisation after opening a link) cancels the selection
-  let conversion: { cell: import('crystallography-shared/js/types.ts').Mat2 | null, origin: Vec2 | null } | null = null; // after the transition with another cell or another origin, for the key data of the design (until the next choice of a group)
+  let conversion: { cell: import('@symcrys/app-kit/js/types.js').Mat2 | null, origin: Vec2 | null } | null = null; // after the transition with another cell or another origin, for the key data of the design (until the next choice of a group)
   let view: View | null = null; // view of panel A (last drawn)
   let fixed: View | null = null; // frozen view while dragging
   let move_: { k: number, op: number, offset: Vec2, moved?: boolean } | null = null; // { k, op, offset }; moved: dragged or newly placed

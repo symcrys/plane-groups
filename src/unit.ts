@@ -2,11 +2,11 @@
 // basis as tabs; on the right Read (the notes, restricted to the sections of the unit), Try (the experiments for it)
 // and Check (the questions for it, with the same learning progress as in the quiz).
 
-import { t } from 'crystallography-shared/js/language.ts';
-import { onThemeChange } from 'crystallography-shared/js/theme.ts';
-import { chapterTitle, walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
-import { candidates, pose, check, progressFrom, record, shuffle, priority, LEVELS } from 'crystallography-shared/js/quiz-core.ts';
-import { $, element, graphic } from 'crystallography-shared/js/page.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
+import { onThemeChange } from '@symcrys/app-kit/js/theme.js';
+import { chapterTitle, walkthroughCard } from '@symcrys/app-kit/js/walkthrough.js';
+import { candidates, pose, check, progressFrom, record, shuffle, priority, LEVELS } from '@symcrys/app-kit/js/quiz-core.js';
+import { $, element, graphic } from '@symcrys/app-kit/js/page.js';
 import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit, levelsOfUnit, startLevel } from './units.ts';
 import { EXPERIMENTS } from './help-data.ts';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
@@ -314,7 +314,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   const tryOut = () => content.replaceChildren(card().el);
 
   // ------------------------------------------------------------------ Check: questions
-  let quiz: Promise<{ questions: ReturnType<typeof questionsPerUnit>, image: (spec: string, alt: string | undefined, opt: import('crystallography-shared/js/quiz-core.ts').ImageOptions) => string }> | null = null;
+  let quiz: Promise<{ questions: ReturnType<typeof questionsPerUnit>, image: (spec: string, alt: string | undefined, opt: import('@symcrys/app-kit/js/quiz-core.js').ImageOptions) => string }> | null = null;
   function loadQuiz() {
     quiz ??= Promise.all([import('./quiz-bank.ts'), import('./quiz-gen.ts'), import('./quiz-image.ts')]).then(([bank, gen, image]) => ({
       questions: questionsPerUnit(candidates(bank.BANK, gen.GENERATORS)),
@@ -328,9 +328,9 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
   }
   const readSnapshot = () => { try { return progressFrom(localStorage.getItem(QUIZ_PROGRESS)); } catch { return progressFrom(null); } };
   /** Order per unit and level: never answered, last wrong, then the rest. */
-  const roundIt: Map<string, { i: number, sequence: import('crystallography-shared/js/quiz-core.ts').Candidate[] }> = new Map();
+  const roundIt: Map<string, { i: number, sequence: import('@symcrys/app-kit/js/quiz-core.js').Candidate[] }> = new Map();
   /** Level shown per unit; chosen anew (startLevel) when the unit is opened. */
-  const levelOf: Map<number, import('crystallography-shared/js/quiz-core.ts').Level> = new Map();
+  const levelOf: Map<number, import('@symcrys/app-kit/js/quiz-core.js').Level> = new Map();
 
   /** Tooltip of a switch: here level 3 asks the in-depth questions alone, without the “also” of a quiz. */
   const levelText = (s: 1 | 2 | 3) => (s === 3 ? t('Die Vertiefungen des Skripts.', 'The in-depth parts of the notes.') : LEVELS[s].text);
@@ -346,7 +346,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     group.addEventListener('click', async (e) => {
       const b = (e.target as Element).closest('button[data-l]');
       if (!(b instanceof HTMLElement) || Number(b.dataset.l) === levelOf.get(n)) return;
-      levelOf.set(n, Number(b.dataset.l) as import('crystallography-shared/js/quiz-core.ts').Level);
+      levelOf.set(n, Number(b.dataset.l) as import('@symcrys/app-kit/js/quiz-core.js').Level);
       await question();
       content.querySelector<HTMLElement>(`.e-lv button[data-l="${b.dataset.l}"]`)?.focus(); // the switches are built anew
     });

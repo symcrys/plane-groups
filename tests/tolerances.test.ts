@@ -17,7 +17,7 @@ import { metric, degrees } from '../src/drawing.ts';
 import { LATTICE_START } from '../src/state.ts';
 import { structureSymmetry, basisPositions, isGiven } from '../src/structure.ts';
 
-import type { Vec2, Mat2, Cartesian } from 'crystallography-shared/js/types.ts';
+import type { Vec2, Mat2, Cartesian } from '@symcrys/app-kit/js/types.js';
 import type { Determination, StructurePoint } from '../src/determination.ts';
 import type { BasisEntry, Structure } from '../src/motifs.ts';
 

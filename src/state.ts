@@ -10,7 +10,7 @@ import { MOTIFS, chiral, hasJoint } from './motifs.ts';
 import { degrees, STROKE_LIMIT } from './drawing.ts';
 import { group } from './symmetry.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { LatticeParams } from './drawing.ts';
 import type { BasisEntry, Stroke } from './motifs.ts';
 import type { System } from './plane-groups.ts';

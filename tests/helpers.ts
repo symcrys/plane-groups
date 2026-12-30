@@ -41,7 +41,7 @@ export function readOp(text: string): Op {
 }
 
 /** Shortest lattice translation (with centring) along the integral direction d. */
-export function latticePeriod(g: import('../src/symmetry.ts').Group, d: import('crystallography-shared/js/types.ts').Vec2) {
+export function latticePeriod(g: import('../src/symmetry.ts').Group, d: import('@symcrys/app-kit/js/types.js').Vec2) {
   let best = 1;
   for (const z of g.centr) {
     for (const lam of [z[0] / (d[0] || Infinity), z[1] / (d[1] || Infinity)]) {

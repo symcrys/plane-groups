@@ -1,5 +1,5 @@
 // Texts of the help: tooltips (laptop) and ⓘ explanations per section (all devices). The mechanics are in
-// packages/shared/js/help.ts. Terms as in the notes.
+// @symcrys/app-kit js/help. Terms as in the notes.
 
 /**
  * Tooltip texts per element ID. For input fields the tooltip appears on the whole row. Short: they name the function
@@ -222,14 +222,14 @@ export const LABELS = {
   's-gamma': 'γ',
 };
 
-import { t } from 'crystallography-shared/js/language.ts';
-import type { Walkthrough } from 'crystallography-shared/js/walkthrough.ts';
-import type { Section } from 'crystallography-shared/js/help.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
+import type { Walkthrough } from '@symcrys/app-kit/js/walkthrough.js';
+import type { Section } from '@symcrys/app-kit/js/help.js';
 /**
- * First steps (packages/shared/js/walkthrough.ts with list: false, shared guide §5.3): per mode a few short steps on
+ * First steps (@symcrys/app-kit js/walkthrough with list: false, shared guide §5.3): per mode a few short steps on
  * the operation, without a guess; the last one opens the experiments. Panels by name, not “left/right” (on the phone
  * they can be switched). At the same time the guides of the help page (src/help-data.ts): showIt = control that their
- * image marks (packages/shared/tools/help-images.ts).
+ * image marks (@symcrys/app-kit tools/help-images).
  */
 export const FIRST_STEPS: Walkthrough[] = [
   {
@@ -270,7 +270,7 @@ export const FIRST_STEPS: Walkthrough[] = [
 ];
 
 /**
- * Learning experiments in the section “Experiments” (packages/shared/js/walkthrough.ts, shared guide §5.3): first
+ * Learning experiments in the section “Experiments” (@symcrys/app-kit js/walkthrough, shared guide §5.3): first
  * guess, then the action (link address), then observation and explanation. Per mode 8 to 12 entries together with the
  * generated ones (src/experiments.ts), in “Design a pattern” about 6; each addresses a misconception that appears in
  * the course material (#109, #108). chapter: chapter of the notes in which the experiment mainly gives practice; per

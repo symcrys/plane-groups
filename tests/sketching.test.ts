@@ -10,7 +10,7 @@ import { degrees } from '../src/drawing.ts';
 import { writtenOut } from '../src/orbits.ts';
 import { there } from './helpers.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { Colors } from '../src/drawing.ts';
 import type { AppState } from '../src/state.ts';
 

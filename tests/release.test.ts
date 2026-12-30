@@ -37,6 +37,14 @@ test('service worker: the offline list covers every kind of file in public/', ()
   }
 });
 
+// The fonts come with @symcrys/app-kit; the app delivers their licence texts from public/licenses/.
+test('licences: the texts of the fonts are those of the package in use', () => {
+  const fonts = new URL('./', import.meta.resolve('@symcrys/app-kit/fonts/fonts.css'));
+  const names = readdirSync(fonts).filter((f) => f.startsWith('LICENSE'));
+  assert.ok(names.length >= 3, `${names.length} licence texts in the package`);
+  for (const f of names) assert.equal(read(`public/licenses/${f}`), readFileSync(new URL(f, fonts), 'utf8'), f);
+});
+
 test('every page is built and served from its own cache entry on page requests', () => {
   const pages = JSON.parse((sw.match(/const PAGES = (\[[^\]]*\]);/) as RegExpMatchArray)[1].replace(/'/g, '"'));
   const built = read('vite.config.ts');
@@ -47,8 +55,7 @@ test('every page is built and served from its own cache entry on page requests',
 });
 
 test('notes as PDF: tool, link in the notes, produced on deploy and release', () => {
-  assert.match(read('packages/shared/tools/notes-pdf.ts'), /outline: true/);
-  assert.match(read('tools/notes-pdf.ts'), /from 'crystallography-shared\/tools\/notes-pdf\.ts'/);
+  assert.match(read('tools/notes-pdf.ts'), /from '@symcrys\/app-kit\/tools\/notes-pdf\.js'/);
   assert.match(read('notes.html'), /<a class="linkcopy" href="notes\.pdf"/);
   assert.match(read('notes.de.html'), /<a class="linkcopy" href="notes\.de\.pdf"/);
   assert.match(read('.github/workflows/deploy.yml'), /npm run build[\s\S]*npm run pdf/);

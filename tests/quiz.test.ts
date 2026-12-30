@@ -13,7 +13,7 @@ import { imageContent, decompose, colorsOff, isSketch } from '../src/quiz-image.
 import { CHAPTERS, STORAGE } from '../src/quiz-chapters.ts';
 import {
   candidates, count_, draw, pose, check, rng, GEN_SHARE, GEN_TOTAL,
-} from 'crystallography-shared/js/quiz-core.ts';
+} from '@symcrys/app-kit/js/quiz-core.js';
 import { PLANE_GROUPS, SYSTEMS } from '../src/plane-groups.ts';
 import { group, elements, pos } from '../src/symmetry.ts';
 import { startState, applyHash } from '../src/state.ts';
@@ -22,8 +22,8 @@ import { structureSymmetry } from '../src/structure.ts';
 import { moodleXML } from '../tools/moodle-export.ts';
 import { there } from './helpers.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
-import type { Question, Generator, Chapter, Level } from 'crystallography-shared/js/quiz-core.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
+import type { Question, Generator, Chapter, Level } from '@symcrys/app-kit/js/quiz-core.js';
 import type { Line } from '../src/symmetry.ts';
 import type { Determination } from '../src/determination.ts';
 import type { Preset } from '../src/presets.ts';
@@ -395,19 +395,10 @@ test('questions: recalculated answers (multiplicity, degrees of freedom, group o
   assert.ok(n >= 10);
 });
 
-test('page: links from the quiz into the notes and into the app open a new tab', () => {
-  const js = readFileSync(new URL('../packages/shared/js/quiz-page.ts', import.meta.url), 'utf8');
-  const links = [...js.matchAll(/<a href="\$\{(?:skript|app)\}[^>]*>/g)].map((m) => m[0]);
-  assert.ok(links.length >= 2);
-  for (const a of links) assert.match(a, /target="_blank" rel="noopener"/, a);
-});
-
 test('page: switch “Also show unreviewed questions”, ?draft turns it on; without the switch only reviewed questions', () => {
   const html = readFileSync(new URL('../quiz.html', import.meta.url), 'utf8');
-  const js = readFileSync(new URL('../packages/shared/js/quiz-page.ts', import.meta.url), 'utf8');
   assert.match(html, /<input type="checkbox" id="draft-switch">/);
   assert.ok(html.indexOf('id="draft-switch"') > html.indexOf('</form>'));
-  assert.match(js, /let showDrafts = START\.has\('draft'\);/);
   // one reviewed and one unreviewed question each, so that the test does not depend on the state of the bank
   const bank: Question[] = [...BANK, { ...BANK[0], id: 'test-reviewed', status: 'reviewed' }, { ...BANK[0], id: 'test-draft', status: 'draft' }];
   const without = candidates(bank, GENERATORS, {}), with_ = candidates(bank, GENERATORS, { drafts: true });
@@ -446,7 +437,7 @@ test('questions: in English too the length does not give away the right answer',
 
 test('question texts: no block elements (they must not stand in a paragraph, checklist and Moodle put <p>)', () => {
   const block = /<(table|tbody|tr|td|div|p|ul|ol|li|h\d|figure)[\s>]/i;
-  const check_ = (q: Question | import('crystallography-shared/js/quiz-core.ts').QuestionContent & { id: string }) => {
+  const check_ = (q: Question | import('@symcrys/app-kit/js/quiz-core.js').QuestionContent & { id: string }) => {
     for (const t of ([q.question, q.explanation, ...(q.answerNotes || []), ...q.answers.map((a) => (typeof a === 'string' ? a : ''))].filter(Boolean) as string[])) {
       assert.ok(!block.test(t), `${q.id}: block element in “${t.slice(0, 60)}…”`);
     }

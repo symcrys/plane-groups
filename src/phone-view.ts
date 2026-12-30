@@ -2,7 +2,7 @@
 // the modes stands in the same line. The nodes are moved once at load, as a device does not change; they keep their
 // listeners.
 
-import { $, button, element, section } from 'crystallography-shared/js/page.ts';
+import { $, button, element, section } from '@symcrys/app-kit/js/page.js';
 
 export function setUpPhoneView() {
   const list = $('view-list');
