@@ -141,7 +141,7 @@ The state is readable in the address, e.g. `#m=group&g=p4gm&x=0.12&y=0.31`. Only
 |---|---|---|
 | `m` | mode | **`group`** (plane groups), `structure` (lattice and basis) or `design` (design a pattern), keys below |
 | `u` | unit (area “Learn”) | `1`–`18`; **none** |
-| `learn` | start page of “Learn” (only without `u`); `#learn=1` alone, without `m`, keeps the stored state and opens this page | **`0`**, `1` |
+| `learn` | start page of “Learn” (only without `u`); `#learn=1` alone, without `m`, keeps the stored state and opens this page (on a phone: the notes) | **`0`**, `1` |
 | `g` | plane group | symbol as in ITA, e.g. `p4gm`, `p31m`; **`p2mg`** |
 | `x`, `y` | position of the object in fractional coordinates | number or fraction (e.g. `1/3`; special positions are written as fractions), **`0.12`**, **`0.31`** |
 | `el` | symmetry elements | `0`, **`1`** |

@@ -67,7 +67,8 @@ if (phone) {
 }
 
 let lastHash = '';
-let hashActive = location.hash.length > 1;
+// only a link with a state: “#learn=1” stays as it is until something changes, so that a reload keeps the stored state
+let hashActive = new URLSearchParams(location.hash.slice(1)).has('m');
 let basisHash: string | null = null;
 function store_() {
   try { localStorage.setItem(STORAGE, JSON.stringify(storageState(z))); } catch { /* ignore */ }

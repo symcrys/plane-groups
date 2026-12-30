@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 ### Added
 
 - A link with `#learn=1` alone opens the start page of “Learn” and leaves the group, object and
-  switches of “Explore” as they are.
+  switches of “Explore” as they are. On a phone it opens the notes.
 
 ## [2.0.0] - 2026-12-30
 
