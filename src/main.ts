@@ -2,6 +2,7 @@
 
 // Fonts for the image export: the build inserts the address of the built file
 import { initLanguage, searchWithoutLanguage, t } from '@symcrys/app-kit/js/language.js';
+import { initPortalLink } from '@symcrys/app-kit/js/portal.js';
 import { initTheme, onThemeChange } from '@symcrys/app-kit/js/theme.js';
 import { initPhone } from '@symcrys/app-kit/js/phone.js';
 import { phoneRedirect, phoneSections, phoneSteps } from './phone-scope.ts';
@@ -40,6 +41,7 @@ import type { ToggleField } from './state.ts';
 import type { ElementSpec } from './derivation-text.ts';
 
 initLanguage(); // before everything that reads or sets texts of the page
+initPortalLink();
 initTheme();
 // A phone has neither units nor experiments (GUIDE.md, “Phone”): their links lead to the reading text
 const phone = initPhone();
