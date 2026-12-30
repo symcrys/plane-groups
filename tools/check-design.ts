@@ -368,10 +368,35 @@ try {
       const drag = await swipe('#image-a circle.initial');
       const after = await sp.evaluate(() => location.hash);
       check_(drag === 0 && after !== before, `${device}: a swipe on the object drags it instead (scrolled ${drag} px)`);
+      // in the derivation the object is not dragged
+      await openTouch('#m=group&g=p4&derivation=1');
+      const derived = await swipe('#image-a circle.initial');
+      check_(derived > 20, `${device}: in the derivation a swipe on the object scrolls (${derived} px)`);
+      const explained = () => sp.evaluate(() => location.hash.includes('explain='));
+      await swipe('#image-a');
+      const swiped = await explained();
+      await sp.evaluate(() => scrollTo(0, 0));
+      await sp.locator('#image-a').tap(); await sp.waitForTimeout(300);
+      check_(!swiped && await explained(), `${device}: in the derivation a tap chooses an element, a swipe over it does not`);
+      // “Add” places a motif, then “Select and drag” drags it; a swipe beside it scrolls and keeps the selection
       await openTouch('#m=design');
+      const placed = await swipe('#image-a', 0.4, 0.7);
+      const first = await sp.evaluate(() => location.hash);
+      check_(placed === 0 && first.includes('basis='), `${device}: with “Add” a swipe places a motif instead (scrolled ${placed} px)`);
+      await sp.locator('#s-tool-shift').click();
+      const box = (await sp.locator('#image-a').boundingBox()) as { height: number };
+      const dragged = await swipe('#image-a', 0.4, 0.7 - 160 / box.height);
+      check_(dragged === 0 && await sp.evaluate(() => location.hash) !== first, `${device}: a swipe on a motif drags it instead (scrolled ${dragged} px)`);
+      const beside = await swipe('#image-a', 0.06, 0.9);
+      check_(beside > 20 && await sp.locator('#s-remove').isEnabled(), `${device}: a swipe beside the motif scrolls and keeps the selection (${beside} px)`);
+      await sp.locator('#image-a').tap({ position: { x: 10, y: 10 } }); await sp.waitForTimeout(200);
+      check_(await sp.locator('#s-remove').isDisabled(), `${device}: a tap on an empty spot cancels the selection`);
       await sp.locator('#s-tool-draw').click();
       const drawn = await swipe('#image-a', 0.3, 0.6);
       check_(drawn === 0 && await sp.locator('#strokes-remove').isEnabled(), `${device}: with the pen a swipe draws instead (scrolled ${drawn} px)`);
+      await sp.locator('#s-tool-erase').click();
+      const erased = await swipe('#image-a', 0.3, 0.6);
+      check_(erased === 0, `${device}: with the eraser a swipe erases instead (scrolled ${erased} px)`);
     }
     await openTouch('#m=structure&p=triangle1&zoomA=3');
     const section = await sp.locator('#image-a').innerHTML();
