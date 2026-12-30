@@ -63,7 +63,7 @@ if (location.hash.length > 1) applyHash(z, location.hash); // the link takes pre
 if (phone) {
   z.unit = 0; z.learn = false;
   // the design is not offered: only a link shows one (notes, quiz)
-  if (location.hash.length <= 1 && z.mode === 'design') z.mode = 'group';
+  if (z.mode === 'design' && !new URLSearchParams(location.hash.slice(1)).has('m')) z.mode = 'group';
 }
 
 let lastHash = '';

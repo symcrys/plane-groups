@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ## [Unreleased]
 
+### Added
+
+- A link with `#learn=1` alone opens the start page of “Learn” and leaves the group, object and
+  switches of “Explore” as they are.
+
 ## [2.0.0] - 2026-12-30
 
 First release of the app in this repository, at [symcrys.org/plane-groups](https://symcrys.org/plane-groups/). The

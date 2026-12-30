@@ -568,7 +568,12 @@ export function hashOf(z: AppState) {
 /** Reads the link address into z (without the shared check). */
 function readHash(z: AppState, hash: string): boolean {
   const q = new URLSearchParams(String(hash).replace(/^#/, ''));
-  if (!q.has('m')) return false;
+  if (!q.has('m')) {
+    // “#learn=1” without a mode names the area and no state: the stored state stays
+    if (!isOn(q.get('learn'))) return false;
+    z.unit = 0; z.learn = true;
+    return true;
+  }
   const s = startState();
   // Structure and design are kept when a link is opened (the link of the other mode does not change them); the strokes
   // of the design are not in the link and are also kept in the design (below)
@@ -649,7 +654,7 @@ function readHash(z: AppState, hash: string): boolean {
 
 /**
  * Apply a link address to a state. Unknown or invalid values are ignored (the start value stays). Returns false if the
- * hash contains no mode.
+ * hash contains neither a mode nor “learn=1”.
  */
 export function applyHash(z: AppState, hash: string) {
   if (!readHash(z, hash)) return false;

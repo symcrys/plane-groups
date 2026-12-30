@@ -153,7 +153,8 @@ appears with all operations; the app does not determine the symmetry of the patt
 
 - **Two areas,** chosen in the header: “Explore” (German “Erkunden”: the three modes) and “Learn” (“Lernen”: start page
   and units). Which one is shown follows from the state: a unit or `learn` is “Learn”. The link of a unit opens the
-  unit. The part “Explore” is not named after the International Tables.
+  unit. A way into “Learn” from outside is `#learn=1`, which leaves the state of “Explore” as it is (a link with `m`
+  gives the whole state). The part “Explore” is not named after the International Tables.
 - **Header of the other pages** (notes, quiz, help): the app icon left of the name, as in the app; notes and quiz end
   with the “?” to the help page.
 - **Help:** “Learn”, the notes and the quiz have their own part of the help page after the modes (`PARTS` in
