@@ -24,6 +24,10 @@ test('phone: an experiment link from the help page leads to the text of its unit
   }
 });
 
+test('phone: “#learn=1” leads to the notes', () => {
+  assert.equal(phoneRedirect('#learn=1', ''), 'notes.de.html');
+});
+
 test('phone: every other link stays in the app', () => {
   for (const [hash, search] of [['', ''], ['#m=group&g=p4gm', ''], ['#m=group&learn=1', ''], ['#m=group&u=0', ''], ['#m=group&u=19', ''], ['#m=group&u=2.5', ''], ['#u=3', ''], ['#m=group', '?experiment=nothing']]) {
     assert.equal(phoneRedirect(hash, search), null, `${search}${hash}`);

@@ -63,11 +63,12 @@ if (location.hash.length > 1) applyHash(z, location.hash); // the link takes pre
 if (phone) {
   z.unit = 0; z.learn = false;
   // the design is not offered: only a link shows one (notes, quiz)
-  if (location.hash.length <= 1 && z.mode === 'design') z.mode = 'group';
+  if (z.mode === 'design' && !new URLSearchParams(location.hash.slice(1)).has('m')) z.mode = 'group';
 }
 
 let lastHash = '';
-let hashActive = location.hash.length > 1;
+// only a link with a state: “#learn=1” stays as it is until something changes, so that a reload keeps the stored state
+let hashActive = new URLSearchParams(location.hash.slice(1)).has('m');
 let basisHash: string | null = null;
 function store_() {
   try { localStorage.setItem(STORAGE, JSON.stringify(storageState(z))); } catch { /* ignore */ }

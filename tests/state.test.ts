@@ -37,6 +37,17 @@ test('lattice: only the free parameters of the system are in the address', () =>
   assert.equal(z2.lattice.rectangular.gamma, 90);
 });
 
+test('“#learn=1” alone opens the start page of “Learn” and keeps the state', () => {
+  const z: AppState = { ...startState(), group: 'p4gm', point: [0.1, 0.2], au: true, mode: 'structure', unit: 3, lastUnit: 3 };
+  const kept = { ...z, unit: 0, learn: true };
+  assert.equal(applyHash(z, '#learn=1'), true);
+  assert.deepEqual(z, kept);
+  assert.equal(applyHash(z, '#learn=0'), false);
+  // with a mode the link gives the whole state, as before
+  applyHash(z, '#m=group&learn=1');
+  assert.equal(z.group, 'p2mg');
+});
+
 test('invalid values are ignored, without mode no link', () => {
   const z = startState();
   assert.equal(applyHash(z, '#g=p6'), false);

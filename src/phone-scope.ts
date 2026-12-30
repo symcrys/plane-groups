@@ -133,14 +133,17 @@ export function phoneHelp(help: HelpData): HelpData {
 }
 
 /**
- * Page of the notes that stands in for the unit or experiment of a link (`hash`, `search` of the app), or null if the
- * link names neither.
+ * Page of the notes that stands in for the unit or experiment of a link (`hash`, `search` of the app) or for “Learn” as a
+ * whole, or null if the link names none of them.
  */
 export function phoneRedirect(hash: string, search: string): string | null {
   const id = new URLSearchParams(search).get(EXPERIMENT_PARAM);
   const experiment = id === null ? undefined : EXPERIMENTS.find((x) => x.id === id);
   const link = new URLSearchParams(hash.replace(/^#/, ''));
+  const notes = t('notes.de.html', 'notes.html');
+  // “#learn=1”, the way into “Learn” from outside: the whole notes
+  if (!link.has('m') && link.get('learn') === '1') return notes;
   const n = experiment ? unitOfExperiment(experiment) : link.has('m') ? Number(link.get('u')) : 0;
   const unit = UNITS[n - 1];
-  return unit ? `${t('notes.de.html', 'notes.html')}#${unit.sections[0]}` : null;
+  return unit ? `${notes}#${unit.sections[0]}` : null;
 }
