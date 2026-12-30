@@ -768,7 +768,8 @@ html[data-sideways] .areas { margin-left: 0; }
 html[data-sideways] .areas :is(button, a) { padding-inline: 8px; }
 html[data-sideways] #menu-button { padding-inline: 8px; }
 html[data-sideways] .headerEnd { gap: 4px; }
-html[data-sideways] .portal-link { min-width: 30px; margin-left: 0; }
+/* 40 px to tap, reaching into the side padding of the header */
+html[data-sideways] .portal-link { min-width: 40px; margin: 0 -6px 0 -2px; justify-content: center; }
 /* the smallest phones: header and line of controls in one line each */
 @media (max-width: 599px) {
   html[data-sideways] .appName img { display: none; }

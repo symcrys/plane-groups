@@ -747,7 +747,12 @@ try {
     await sideInsets.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: inset ? { left: inset, right: inset, bottom: 21 } : {} } as never);
     await phone.goto(`${basis}index.html?lang=de#m=group&g=p4gm`); await phone.waitForSelector('#image-a *', { state: 'attached' });
     const header = await phone.evaluate(() => Math.round(document.querySelector('header')!.getBoundingClientRect().height));
-    check_(header <= 60 && await phone.locator('a[data-portal-link]').isVisible(), `phone ${width}×${height}${inset ? ' with a notch' : ''}, German: header in one line with the sign (${header})`);
+    const sign = await phone.locator('a[data-portal-link]').evaluate((e) => {
+      const a = e.getBoundingClientRect();
+      const menu = document.getElementById('menu-button')!.getBoundingClientRect();
+      return { width: Math.round(a.width), free: a.left >= menu.right && a.right <= innerWidth };
+    });
+    check_(header <= 60 && sign.width >= 40 && sign.free, `phone ${width}×${height}${inset ? ' with a notch' : ''}, German: header in one line with the sign (${header}, ${JSON.stringify(sign)})`);
   }
   await sideInsets.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: {} } as never);
   await sideInsets.detach();
