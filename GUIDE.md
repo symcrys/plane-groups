@@ -160,8 +160,8 @@ appears with all operations; the app does not determine the symmetry of the patt
 - **Link to the portal:** every page ends its header at the right with the sign of symcrys, a link to symcrys.org in
   the chosen language (`.portal-link` and `initPortalLink` of `@symcrys/app-kit`), away from the app icon. In the app it
   stands behind `.headtools`, not in the menu; on notes, quiz and help it is the last element of `.headtools` and on
-  narrow screens stands in the line of the title. It is hidden offline, and in the header of the app below 360 px width and on a phone held sideways, where the header
-  is only the right column.
+  narrow screens stands in the line of the title. It is hidden offline, and below 360 px width in the header of the app. On a phone held sideways the header is only
+  the right column (from about 300 px) and stays one line with the sign: closer spacing, not leaving it out.
 - **Help:** “Learn”, the notes and the quiz have their own part of the help page after the modes (`PARTS` in
   `src/help-guide.ts`); “?” leads there from each of them (`help.html#learn`, `#learn-notes`, `#learn-quiz`). A
   change of their controls changes that part and its pictures.

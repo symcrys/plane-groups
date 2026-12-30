@@ -760,8 +760,16 @@ html[data-sideways] #s-preset { flex: 1; width: auto; }
   html[data-sideways] .explain-snapshot { order: -1; flex: 1 0 100%; }
   html[data-sideways] .explainBar:not([hidden]) ~ .zoomtools { bottom: 80px; }
 }
-/* the header is only the right column here: no room for the sign of the portal (@symcrys/app-kit) */
-html[data-sideways] .headtools ~ .portal-link { display: none; }
+/* the header is only the right column here (from about 300 px): closer spacing, so that it stays in one line with the
+   app icon and the sign of the portal (@symcrys/app-kit) */
+html[data-sideways] .header { padding-inline: 6px; column-gap: 4px; }
+html[data-sideways] .appName { gap: 6px; }
+html[data-sideways] .areas { margin-left: 0; }
+html[data-sideways] .areas :is(button, a) { padding-inline: 8px; }
+html[data-sideways] #menu-button { padding-inline: 8px; }
+html[data-sideways] .headerEnd { gap: 4px; }
+/* 40 px to tap, reaching into the side padding of the header */
+html[data-sideways] .portal-link { min-width: 40px; margin: 0 -6px 0 -2px; justify-content: center; }
 /* the smallest phones: header and line of controls in one line each */
 @media (max-width: 599px) {
   html[data-sideways] .appName img { display: none; }
