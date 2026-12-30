@@ -1,6 +1,6 @@
 // Data of the help page (shared guide §5.3): purpose, modes, operating concepts, areas for reference, guides (first
 // steps and others), experiments, typical questions. Texts in src/help-guide.ts and src/help-texts.ts, generated
-// experiments in src/experiments.ts, shared texts and mechanics in @symcrys/app-kit js/help-shared and help-page.ts.
+// experiments in src/experiments.ts, shared texts and mechanics in @symcrys/app-kit js/help-shared and js/help-page.
 // Images: npm run help-images (writes public/help/, German public/help/de/), checked in tests/common.test.ts.
 
 import { t } from '@symcrys/app-kit/js/language.js';
