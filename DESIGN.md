@@ -12,5 +12,6 @@ here. This file holds only what is specific to this app.
   for the mirror image.
 - Diagrams follow International Tables for Crystallography, Vol. A: *a* points down, *b* to the
   right, origin top left.
-- The layout of this app is not final: it is to be optimised, and is no pattern for other apps yet. Where the controls
-  are is described in [`GUIDE.md`](GUIDE.md).
+- The layout of this app is at present the pattern for the learning apps. It may still change, for
+  example through what building the Stereographic projection app shows. Where the controls are is
+  described in [`GUIDE.md`](GUIDE.md).
