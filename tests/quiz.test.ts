@@ -460,3 +460,8 @@ test('every question can be rebuilt from its key: a running quiz stores no texts
   const again = candidates(BANK, GENERATORS, { drafts: true });
   cands.forEach((c, i) => assert.deepEqual(pose(c, rng(i)), pose(again[i], rng(i)), c.key));
 });
+
+test('page: “Start quiz” is locked until the script has set up the page', () => {
+  const html = readFileSync(new URL('../quiz.html', import.meta.url), 'utf8');
+  assert.match(html, /<button [^>]*id="go"[^>]* disabled autocomplete="off">/);
+});

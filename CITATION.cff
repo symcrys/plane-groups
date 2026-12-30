@@ -1,25 +1,24 @@
 cff-version: 1.2.0
-message: "Wenn Sie die App in Lehre oder Publikationen nennen, zitieren Sie sie bitte mit diesen Angaben."
-title: "Symmetrie in der Ebene"
+message: "If you mention the app in teaching or publications, please cite it with these details."
+title: "Symmetry in the Plane"
 type: software
 authors:
   - family-names: Lottermoser
     given-names: Thomas
     affiliation: "ETH Zürich"
-version: 1.8.2
-date-released: 2026-12-24
+version: 2.0.0
+date-released: 2026-12-30
 license: MIT
 repository-code: "https://github.com/symcrys/plane-groups"
 url: "https://symcrys.org/plane-groups/"
 abstract: >-
-  Interaktive Lern-App für eine Einführung in die Kristallographie: Symmetrie
-  periodischer Muster in der Ebene, von Gitter und Elementarzelle bis zu den 17
-  Ebenengruppen mit Wyckoff-Lagen und asymmetrischer Einheit, dazu die Modi
-  „Gitter und Basis“, der die Ebenengruppe einer Struktur bestimmt, und „Muster
-  entwerfen“, in dem man eigene Muster in einer gegebenen Gruppe gestaltet. Mit
-  Skript und
-  Übungsquiz; läuft im Browser, als Web-App und offline. Entstanden aus der
-  Vorlesung Kristallographie an der ETH Zürich.
+  Interactive learning app for an introduction to crystallography: the symmetry
+  of periodic patterns in the plane, from lattice and unit cell to the 17 plane
+  groups with Wyckoff positions and asymmetric unit, with the modes "Lattice and
+  basis", which determines the plane group of a structure, and "Design a
+  pattern", in which you design your own patterns in a given group. With notes
+  and a practice quiz; runs in the browser, as a web app and offline, in English
+  and German. It grew out of the crystallography lecture at ETH Zurich.
 keywords:
   - Kristallographie
   - crystallography
