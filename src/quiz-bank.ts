@@ -779,7 +779,7 @@ export const BANK: Question[] = [
   },
   {
     id: 'gl-2-01', level: 2, chapter: 4, type: 'simple', learningGoal: LZ.ita,
-    question: t(`Welche Operation beschreiben die Koordinaten ${ov('x')} + ½, <i>y</i> in einer rechteckigen Zelle? (${ov('x')} steht für −<i>x</i>.)`, `Which operation do the coordinates ${ov('x')} + ½, <i>y</i> describe in a rectangular cell? (${ov('x')} stands for −<i>x</i>.)`),
+    question: t(`In einer rechteckigen Zelle bringt eine Operation jeden Punkt <i>x</i>, <i>y</i> nach ${ov('x')} + ½, <i>y</i>. Welche Operation ist es? (${ov('x')} steht für −<i>x</i>.)`, `In a rectangular cell an operation takes each point <i>x</i>, <i>y</i> to ${ov('x')} + ½, <i>y</i>. Which operation is it? (${ov('x')} stands for −<i>x</i>.)`),
     answers: [
       t('eine Spiegelung an der Linie <i>x</i> = ¼', 'a reflection in the line <i>x</i> = ¼'),
       t('eine Spiegelung an der Linie <i>x</i> = ½', 'a reflection in the line <i>x</i> = ½'),
@@ -935,7 +935,7 @@ export const BANK: Question[] = [
   },
   {
     id: 'gl-2-06', level: 2, chapter: 4, type: 'simple', learningGoal: LZ.ita,
-    question: t(`Welche Operation beschreiben die Koordinaten <i>x</i> + ½, ${ov('y')} + ½ in einer rechteckigen Zelle?`, `Which operation do the coordinates <i>x</i> + ½, ${ov('y')} + ½ describe in a rectangular cell?`),
+    question: t(`In einer rechteckigen Zelle bringt eine Operation jeden Punkt <i>x</i>, <i>y</i> nach <i>x</i> + ½, ${ov('y')} + ½. Welche Operation ist es?`, `In a rectangular cell an operation takes each point <i>x</i>, <i>y</i> to <i>x</i> + ½, ${ov('y')} + ½. Which operation is it?`),
     answers: [
       t('eine Gleitspiegelung an der Linie <i>y</i> = ¼ mit der Gleitkomponente <i>a</i>/2', 'a glide reflection in the line <i>y</i> = ¼ with the glide component <i>a</i>/2'),
       t('eine Spiegelung an der Linie <i>y</i> = ¼, ohne Verschiebung', 'a reflection in the line <i>y</i> = ¼, without a shift'),

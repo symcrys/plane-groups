@@ -127,12 +127,15 @@ to this release. Links, saved settings and learning progress of the 1.x app do n
   do not fit side by side; step by step scrolls to the current row. The column heads of the operations and of the
   Wyckoff positions stay at the top while their card scrolls.
 
-Taken over from plane-groups 1.8.3:
+Taken over from plane-groups 1.8.3 and 1.8.4:
 
 - **Origin of the elements:** negative parts of translations, glide components and rotation points stand in parentheses with minus and fraction signs, *t*(½, −½) instead of *t*(½, -1/2).
 - **Keyboard and screen reader:** if a button locks itself with its own action or disappears, the focus moves to a suitable free button instead of being lost.
 - **Quiz:** holding the Enter key while answering skipped the feedback.
 - **First steps:** after an action the focus moves to “Next” or “Done”.
+- **Quiz:** “Start quiz” stays locked until the quiz is loaded; an early click reloaded the page.
+- **Quiz questions** on the operation behind x̄ + ½, y and x + ½, ȳ + ½ ask what an operation does with each point x, y
+  instead of what “the coordinates” describe.
 
 In this repository:
 
