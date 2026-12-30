@@ -1,7 +1,7 @@
 // Asymmetric unit from its conditions (e.g. “0 ≤ x ≤ 1/2; 0 ≤ y ≤ 1/2; x ≤ y”, from symcrys): the region in the cell in
 // which one condition or several together are fulfilled. Without DOM, so that it can be tested.
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 /** Half-plane [cx, cy, c0]: cx·x + cy·y + c0 (≥ 0). */
 export type Linear = [number, number, number];
 

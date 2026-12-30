@@ -1,11 +1,11 @@
 // Notation of the key data as in ITA: coordinates with overbar and fractions, operations, site symmetry. Without DOM
 // (tests in Node).
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { viewDirection } from './drawing.ts';
 import { SYMMETRY_DIRECTIONS } from './plane-groups.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { Colors } from './drawing.ts';
 import type { System } from './plane-groups.ts';
 

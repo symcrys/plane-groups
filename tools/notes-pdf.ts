@@ -1,5 +1,5 @@
 // PDF versions of the notes (A4), English from notes.html and German from notes.de.html; the work is done by
-// packages/shared/tools/notes-pdf.ts.
+// @symcrys/app-kit tools/notes-pdf.
 //
 //   node tools/notes-pdf.ts [output file] [--base https://…/]     (after npm run build: reads the built page)
 //
@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { notesPDF } from 'crystallography-shared/tools/notes-pdf.ts';
+import { notesPDF } from '@symcrys/app-kit/tools/notes-pdf.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);

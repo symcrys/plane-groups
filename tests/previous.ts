@@ -10,7 +10,7 @@ import { SYMMETRY_DIRECTIONS } from '../src/plane-groups.ts';
 import { applyTo, fraction, clipLine, lineText, mod1 } from '../src/symmetry.ts';
 import { latticePeriod, readOp } from './helpers.ts';
 
-import type { Vec2, Mat2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2, Mat2 } from '@symcrys/app-kit/js/types.js';
 import type { Group, Op, Kind, RotationPoint, Line } from '../src/symmetry.ts';
 import type { Transcript } from './ita2006.ts';
 import type { Condition, Linear } from '../src/asymmetric-unit.ts';

@@ -13,7 +13,7 @@
 //   corners     corners of the polygon of the asymmetric unit, anticlockwise from the lowest
 //   wyckoff     letter, multiplicity, oriented site symmetry, coordinates (only the (0,0)+ set)
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { Wyckoff } from '../src/plane-groups.ts';
 export type Transcript = {
   symbol: string;

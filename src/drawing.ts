@@ -6,13 +6,13 @@
 // elements as in ITA: rotation points as lens (2), triangle (3), square (4), hexagon (6); mirror lines solid, glide
 // lines dashed.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { group as groupOf, elements, applyTo, mod1, clipLine, compose, inverse, translation } from './symmetry.ts';
 import { SYMMETRY_DIRECTIONS } from './plane-groups.ts';
 import { derivation, reasoning, classKeys, stepOf, elementOfOp, model_ } from './derivation.ts';
 import { range } from './asymmetric-unit.ts';
 
-import type { Vec2, Mat2, Degrees, Cartesian } from 'crystallography-shared/js/types.ts';
+import type { Vec2, Mat2, Degrees, Cartesian } from '@symcrys/app-kit/js/types.js';
 import type { Group, Op, RotationPoint, Line } from './symmetry.ts';
 import type { System } from './plane-groups.ts';
 import type { Element as OpElement } from './derivation.ts';

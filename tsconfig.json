@@ -15,5 +15,5 @@
     "erasableSyntaxOnly": true,
     "allowJs": true
   },
-  "include": ["src", "sw.ts", "vite.config.ts", "tools", "tests", "packages/shared/js", "packages/shared/tools", "packages/shared/tests"]
+  "include": ["src", "sw.ts", "vite.config.ts", "tools", "tests"]
 }

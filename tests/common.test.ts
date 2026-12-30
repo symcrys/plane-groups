@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { checkHead } from 'crystallography-shared/tools/check-header.ts';
+import { checkHead } from '@symcrys/app-kit/tools/check-header.js';
 import { STORAGE } from '../src/quiz-chapters.ts';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -15,7 +15,7 @@ test('every page includes exactly its stylesheet; it starts with fonts, base.css
     assert.deepEqual(links, [`css/${page}.css`], page);
     assert.ok(!html.includes('<style>'), `${page}: own styles belong in css/ (a <style> in the page would stand before the shared ones in the build)`);
     const imports = [...read(`css/${page}.css`).matchAll(/^@import '([^']+)';$/gm)].map((m) => m[1]);
-    const expected_ = ['fonts/fonts', 'css/base', ...types.map((t) => `css/${t}`)].map((d) => `crystallography-shared/${d}.css`);
+    const expected_ = ['fonts/fonts', 'css/base', ...types.map((t) => `css/${t}`)].map((d) => `@symcrys/app-kit/${d}.css`);
     assert.deepEqual(imports, [...expected_, './family.css'], page);
   }
 });
@@ -34,7 +34,7 @@ test('no copies of shared modules in js/ any more', () => {
 });
 
 test('help page: modes, shown controls and images fit the app (checkHelp)', async () => {
-  const { checkHelp } = await import('crystallography-shared/js/help-page.ts');
+  const { checkHelp } = await import('@symcrys/app-kit/js/help-page.js');
   const { HELP } = await import('../src/help-data.ts');
   const { SECTIONS } = await import('../src/help-texts.ts');
   const files = readdirSync(new URL('../public/help/de/', import.meta.url));
@@ -49,7 +49,7 @@ test('help page: modes, shown controls and images fit the app (checkHelp)', asyn
 });
 
 test('tooltips: every control with an id has one, short (checkTooltips, shared guide §5.3)', async () => {
-  const { checkTooltips } = await import('crystallography-shared/js/help.ts');
+  const { checkTooltips } = await import('@symcrys/app-kit/js/help.js');
   const { TIPS } = await import('../src/help-texts.ts');
   // exceptions: self-explanatory links and close “×” (shared guide §5.3)
   const without = ['help-open', 'intro-close', 'explain-close'];

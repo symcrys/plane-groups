@@ -3,7 +3,7 @@
 // structure as in quiz-bank.ts (without id, level, chapter, status; quiz-core.ts sets them). Image specs: link address
 // of the app (panel A) or “B#…” (panel B, the pattern); see quiz-image.ts.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { PLANE_GROUPS, SYSTEMS as SYSTEM_NAMES, planeGroup } from './plane-groups.ts';
 import { group, pointOnPosition, pos, elements, kind, equalModLattice } from './symmetry.ts';
 import { coordText } from './state.ts';
@@ -12,8 +12,8 @@ import { PRESETS, preset } from './presets.ts';
 import { OPERATIONS, composeWith, isGroup, notFinished, subsets, subgroups, symbolOf } from './point-operations.ts';
 import { FLOWCHART } from './determine.ts';
 
-import type { Vec2, Mat2 } from 'crystallography-shared/js/types.ts';
-import type { Generator, Level, Status } from 'crystallography-shared/js/quiz-core.ts';
+import type { Vec2, Mat2 } from '@symcrys/app-kit/js/types.js';
+import type { Generator, Level, Status } from '@symcrys/app-kit/js/quiz-core.js';
 import type { Op } from './symmetry.ts';
 import type { System, Wyckoff } from './plane-groups.ts';
 import type { Preset } from './presets.ts';

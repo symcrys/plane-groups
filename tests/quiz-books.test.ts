@@ -8,8 +8,8 @@ import { PLANE_GROUPS } from '../src/plane-groups.ts';
 import { startState, applyHash } from '../src/state.ts';
 import { readOp } from './helpers.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
-import type { Generator } from 'crystallography-shared/js/quiz-core.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
+import type { Generator } from '@symcrys/app-kit/js/quiz-core.js';
 import type { PG } from '../src/point-operations.ts';
 
 const text = (h: string) => h.replace(/<span class="ov">(\w)<\/span>/g, '-$1').replace(/<sub>(?:<i>)?(\w)(?:<\/i>)?<\/sub>/g, '$1')

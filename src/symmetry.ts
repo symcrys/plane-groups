@@ -5,14 +5,14 @@
 // = R·x + t. Composition “a ∘ b” means: first b, then a. Terms and conventions according to ITA Vol. A (2006): symmetry
 // directions Tab. 2.2.4.1, description of the operations section 11.1.2, oriented site symmetry section 2.2.12.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { planeGroup } from './plane-groups.ts';
 import {
   coreKind, coreAsymmetricUnit, coreOrbit, coreConditions, coreElements, coreGenerators, corePosition, coreSiteSymmetry,
   coreOperations, corePointOnPosition, coreSymbol, coreWyckoffPositions,
 } from './core.ts';
 
-import type { Vec2, Mat2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2, Mat2 } from '@symcrys/app-kit/js/types.js';
 import type { PlaneGroup, Wyckoff } from './plane-groups.ts';
 import type { Condition } from './asymmetric-unit.ts';
 /** Operation x' = R·x + t (fractional coordinates). */

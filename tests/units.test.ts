@@ -7,7 +7,7 @@ import { EXPERIMENTS } from '../src/help-data.ts';
 import { CHAPTERS } from '../src/quiz-chapters.ts';
 import { BANK } from '../src/quiz-bank.ts';
 import { GENERATORS } from '../src/quiz-gen.ts';
-import { candidates } from 'crystallography-shared/js/quiz-core.ts';
+import { candidates } from '@symcrys/app-kit/js/quiz-core.js';
 
 const notes = readFileSync(new URL('../notes.de.html', import.meta.url), 'utf8');
 
@@ -56,7 +56,7 @@ test('units: anchors', () => {
 
 test('progress of a unit: levels 1 and 2, in a unit that has only level 3 those', async () => {
   const { progressOfUnit } = await import('../src/units.ts');
-  const q = (key: string, level: number) => ({ key, level }) as import('crystallography-shared/js/quiz-core.ts').Candidate;
+  const q = (key: string, level: number) => ({ key, level }) as import('@symcrys/app-kit/js/quiz-core.js').Candidate;
   const mixed = [q('a', 1), q('b', 2), q('c', 3)];
   assert.deepEqual(progressOfUnit(mixed, (k) => k !== 'b'), { total: 2, done: 1, inDepth: false });
   assert.deepEqual(progressOfUnit([q('c', 3), q('d', 3)], (k) => k === 'd'), { total: 2, done: 1, inDepth: true });

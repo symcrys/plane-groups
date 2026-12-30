@@ -6,7 +6,7 @@
 // rotation D (clockwise, y downwards, as in motifCart) and the reflection S in its own y axis (x → −x). The image under
 // an operation with the Cartesian rotation part C has the orientation C · O.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { applyTo, mod1, pos, group } from './symmetry.ts';
 import { planeGroup } from './plane-groups.ts';
 import { TOL as TOL_DETERMINATION } from './determination.ts';
@@ -14,7 +14,7 @@ import { metric, cart, cartMatrix, degrees } from './drawing.ts';
 import { MOTIFS, motifCart, chiral } from './motifs.ts';
 import { LATTICE_START, latticeForGroup } from './state.ts';
 
-import type { Vec2, Mat2, Degrees } from 'crystallography-shared/js/types.ts';
+import type { Vec2, Mat2, Degrees } from '@symcrys/app-kit/js/types.js';
 import type { Group, Op } from './symmetry.ts';
 import type { Metric } from './drawing.ts';
 import type { BasisEntry } from './motifs.ts';

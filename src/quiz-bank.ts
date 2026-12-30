@@ -1,11 +1,11 @@
-// Questions of the quiz (handwritten). Structure see packages/shared/js/quiz-core.ts. Only questions with status
+// Questions of the quiz (handwritten). Structure see @symcrys/app-kit js/quiz-core. Only questions with status
 // 'reviewed' appear; drafts are shown by quiz.html?draft. id as in the stereo quiz: abbreviation of the chapter, level,
 // running number per abbreviation and level (e.g. gl-2-03). If a question changes its level it gets the next free
 // number of the new level; the other IDs stay. learningGoal is literally in the learning goals or the summary of the
 // chapter (test). Image specs: link address of the app (panel A) or “B#…” (panel B, the pattern); see quiz-image.ts.
 
-import { t } from 'crystallography-shared/js/language.ts';
-import type { Question } from 'crystallography-shared/js/quiz-core.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
+import type { Question } from '@symcrys/app-kit/js/quiz-core.js';
 
 const ov = (s: string) => `<i><span class="ov">${s}</span></i>`;
 const sym = (s: string) => s.replace(/([a-z])/g, '<i>$1</i>');

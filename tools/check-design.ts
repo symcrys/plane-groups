@@ -14,8 +14,8 @@ import { structurePanelA, fixedDetermination } from '../src/structure.ts';
 import { writtenOut } from '../src/orbits.ts';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { server } from 'crystallography-shared/tools/server.ts';
-import { missingTooltips } from 'crystallography-shared/tools/check-tooltips.ts';
+import { server } from '@symcrys/app-kit/tools/server.js';
+import { missingTooltips } from '@symcrys/app-kit/tools/check-tooltips.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(import.meta.url);

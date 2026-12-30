@@ -8,7 +8,7 @@ here. This file holds only what is specific to this app.
 - Ground, surfaces, control and link colour of the family: `css/family.css`, imported by the style
   sheets of app, script, quiz and help.
 - Subject colours (viewing directions, handedness, rotation axes) and type:
-  `packages/shared/css/base.css`. Images of the object are blue for the same handedness and orange
+  `@symcrys/app-kit`, `css/base.css`. Images of the object are blue for the same handedness and orange
   for the mirror image.
 - Diagrams follow International Tables for Crystallography, Vol. A: *a* points down, *b* to the
   right, origin top left.

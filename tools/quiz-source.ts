@@ -9,11 +9,11 @@ const { BANK } = await import('../src/quiz-bank.ts');
 const { GENERATORS } = await import('../src/quiz-gen.ts');
 const { CHAPTERS } = await import('../src/quiz-chapters.ts');
 const { imageContent, colorsOff, appUrl } = await import('../src/quiz-image.ts');
-const { lightPalette } = await import('crystallography-shared/tools/moodle.ts');
+const { lightPalette } = await import('@symcrys/app-kit/tools/moodle.js');
 
 export function quizSource() {
-  const col = colorsOff(lightPalette(fileURLToPath(new URL('../packages/shared/css/base.css', import.meta.url))));
-  const image = (spec: string, opt: import('crystallography-shared/js/quiz-core.ts').ImageOptions = {}) => {
+  const col = colorsOff(lightPalette(fileURLToPath(new URL(import.meta.resolve('@symcrys/app-kit/css/base.css')))));
+  const image = (spec: string, opt: import('@symcrys/app-kit/js/quiz-core.js').ImageOptions = {}) => {
     if (!spec) return null;
     const content = imageContent(spec, col, opt);
     return content ? `<svg viewBox="0 0 520 520">${content}</svg>` : null;

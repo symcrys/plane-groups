@@ -47,8 +47,7 @@ test('every page is built and served from its own cache entry on page requests',
 });
 
 test('notes as PDF: tool, link in the notes, produced on deploy and release', () => {
-  assert.match(read('packages/shared/tools/notes-pdf.ts'), /outline: true/);
-  assert.match(read('tools/notes-pdf.ts'), /from 'crystallography-shared\/tools\/notes-pdf\.ts'/);
+  assert.match(read('tools/notes-pdf.ts'), /from '@symcrys\/app-kit\/tools\/notes-pdf\.js'/);
   assert.match(read('notes.html'), /<a class="linkcopy" href="notes\.pdf"/);
   assert.match(read('notes.de.html'), /<a class="linkcopy" href="notes\.de\.pdf"/);
   assert.match(read('.github/workflows/deploy.yml'), /npm run build[\s\S]*npm run pdf/);

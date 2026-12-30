@@ -5,10 +5,10 @@
 // Lattice as in the mode “plane groups”: a downwards, b to the right (metric() in drawing.ts). Angles of the motifs in
 // the image, clockwise from the direction of b.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { metric, cart, fractionOf, degrees, lattice } from './drawing.ts';
 
-import type { Vec2, Cartesian } from 'crystallography-shared/js/types.ts';
+import type { Vec2, Cartesian } from '@symcrys/app-kit/js/types.js';
 import type { LatticeParams } from './drawing.ts';
 import type { BasisEntry } from './motifs.ts';
 /**

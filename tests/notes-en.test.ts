@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const { BANK } = await import('../src/quiz-bank.ts');
 const { GENERATORS } = await import('../src/quiz-gen.ts');
 const { CHAPTERS } = await import('../src/quiz-chapters.ts');
-const { checkSectionLinks, notesOutline } = await import('crystallography-shared/js/notes-core.ts');
+const { checkSectionLinks, notesOutline } = await import('@symcrys/app-kit/js/notes-core.js');
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const en = read('notes.html');

@@ -10,7 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { server } from 'crystallography-shared/tools/server.ts';
+import { server } from '@symcrys/app-kit/tools/server.js';
 
 /**
  * file: path below the folder of the app; page: HTML page (default index.html); urlState: hash, or query and hash;

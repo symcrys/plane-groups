@@ -1,15 +1,15 @@
 // Generated experiments (crystallography-common#92): per kind many tasks from the data of the app, like the generators
 // in the quiz. The app calculates the statements with the same functions as the display; a test checks them for every
 // parameter (tests/walkthrough.test.ts). The fixed experiments are in src/help-texts.ts.
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { PLANE_GROUPS } from './plane-groups.ts';
 import { corePointOnPosition } from './core.ts';
 import { group, pos, orbit, mod1, elements } from './symmetry.ts';
 import { coordText } from './state.ts';
 import { symbolHTML, posHTML } from './text.ts';
 
-import type { Generated, Step } from 'crystallography-shared/js/walkthrough.ts';
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Generated, Step } from '@symcrys/app-kit/js/walkthrough.js';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 
 /**
  * Calculate the result on the first call and keep it (the parameters only when needed, not on loading).

@@ -4,9 +4,9 @@
 // (link and storage), z.viewport[mode] (centre of panel A, only in storage).
 
 import { ZOOM_A_RANGE, ZOOM_RANGE } from './state.ts';
-import { $, button, graphic } from 'crystallography-shared/js/page.ts';
+import { $, button, graphic } from '@symcrys/app-kit/js/page.js';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { View } from './drawing.ts';
 import type { AppState } from './state.ts';
 

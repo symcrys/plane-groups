@@ -1,15 +1,15 @@
 // Texts of the help page (shared guide §5.3, crystallography-common#114): purpose, modes, operating concepts of the
 // app, areas for reference, further guides, typical questions and additions to the shared texts. Data file (shared
-// guide §9). Put together in src/help-data.ts; shared texts in packages/shared/js/help-shared.ts. The help page
+// guide §9). Put together in src/help-data.ts; shared texts in @symcrys/app-kit js/help-shared. The help page
 // explains the operation; for the technical terms it refers to the notes.
 //
 // Areas: the entries with `showIt` get a number in the image (order of the list); `id` is the anchor `<mode>-<id>`,
 // target of the references from the ⓘ (`help` in SECTIONS, src/help-texts.ts). What is the same in several modes is
 // written once as a constant and as an area per mode (order of the page).
 
-import { t } from 'crystallography-shared/js/language.ts';
-import type { HelpArea, HelpEntry, HelpPart, HelpQuestion, HelpText } from 'crystallography-shared/js/help-page.ts';
-import type { Walkthrough, ImageAction } from 'crystallography-shared/js/walkthrough.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
+import type { HelpArea, HelpEntry, HelpPart, HelpQuestion, HelpText } from '@symcrys/app-kit/js/help-page.js';
+import type { Walkthrough, ImageAction } from '@symcrys/app-kit/js/walkthrough.js';
 
 /** Purpose of the app (overview). */
 export const PURPOSE = t(`<p>Die App zeigt, wie sich ein ebenes Muster aus Gitter und Motiv aufbaut und welche Symmetrie es hat. Man kann

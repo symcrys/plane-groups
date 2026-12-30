@@ -14,10 +14,9 @@ npm run build
 node tools/check-build.ts     # the offline list covers the built app
 npm run pdf                   # script as PDF, both languages; needs the build
 npm run check:browser       # operates the app in Chromium; needs the build
-npm run test:browser          # browser tests of the shared package
 ```
 
-The last three need Chromium for Playwright: `npx playwright install chromium`, or set
+The last two need Chromium for Playwright: `npx playwright install chromium`, or set
 `CHROMIUM_PATH` to an existing one (cloud sessions: `/opt/pw-browsers/chromium`).
 
 When the look of the interface changes, also renew the pictures of the help page, both languages:
@@ -27,7 +26,7 @@ When the look of the interface changes, also renew the pictures of the help page
 
 ```bash
 npm run build
-node packages/shared/tools/server.ts dist 4173
+npx app-kit-server dist 4173
 ```
 
 Open `http://127.0.0.1:4173/?sw` (`?sw` switches the service worker on locally). Use what the change

@@ -11,7 +11,7 @@ import { startState, LATTICE_START } from '../src/state.ts';
 import { there } from './helpers.ts';
 import { ita2006 } from './ita2006.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { Colors } from '../src/drawing.ts';
 import type { AppState } from '../src/state.ts';
 

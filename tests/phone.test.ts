@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { phoneRedirect, phoneHelp, phoneSections, phoneSteps } from '../src/phone-scope.ts';
 import { FIRST_STEPS, SECTIONS } from '../src/help-texts.ts';
 import { HELP } from '../src/help-data.ts';
-import { helpHTML } from 'crystallography-shared/js/help-page.ts';
+import { helpHTML } from '@symcrys/app-kit/js/help-page.js';
 import { UNITS, unitOfExperiment } from '../src/units.ts';
 import { EXPERIMENTS } from '../src/help-data.ts';
 import { startState, hashOf } from '../src/state.ts';
-import { isPhone } from 'crystallography-shared/js/phone.ts';
+import { isPhone } from '@symcrys/app-kit/js/phone.js';
 
 // the tests run in German (tests/german.ts)
 test('phone: a link to a unit leads to its first section in the notes', () => {

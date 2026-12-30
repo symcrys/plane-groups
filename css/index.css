@@ -1,7 +1,7 @@
 /* Styles of index.html: first the shared ones, then its own (they override). */
-@import 'crystallography-shared/fonts/fonts.css';
-@import 'crystallography-shared/css/base.css';
-@import 'crystallography-shared/css/app.css';
+@import '@symcrys/app-kit/fonts/fonts.css';
+@import '@symcrys/app-kit/css/base.css';
+@import '@symcrys/app-kit/css/app.css';
 @import './family.css';
 :root { --header: 53px; }
 body { margin: 0; padding: 0; font-size: 14px; }

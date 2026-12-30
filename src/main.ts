@@ -1,22 +1,22 @@
 // Control of the app: state, controls, drawing of the panels, key data.
 
 // Fonts for the image export: the build inserts the address of the built file
-import { initLanguage, searchWithoutLanguage, t } from 'crystallography-shared/js/language.ts';
-import { initTheme, onThemeChange } from 'crystallography-shared/js/theme.ts';
-import { initPhone } from 'crystallography-shared/js/phone.ts';
+import { initLanguage, searchWithoutLanguage, t } from '@symcrys/app-kit/js/language.js';
+import { initTheme, onThemeChange } from '@symcrys/app-kit/js/theme.js';
+import { initPhone } from '@symcrys/app-kit/js/phone.js';
 import { phoneRedirect, phoneSections, phoneSteps } from './phone-scope.ts';
 import { setUpPhoneView } from './phone-view.ts';
-import sans400 from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
-import sans400italic from 'crystallography-shared/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
-import sans600 from 'crystallography-shared/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
-import serif500 from 'crystallography-shared/fonts/source-serif-4-latin-500-normal.woff2?url';
-import { initHelp, placeHelp, setTip } from 'crystallography-shared/js/help.ts';
+import sans400 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-normal.woff2?url';
+import sans400italic from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-400-italic.woff2?url';
+import sans600 from '@symcrys/app-kit/fonts/ibm-plex-sans-latin-600-normal.woff2?url';
+import serif500 from '@symcrys/app-kit/fonts/source-serif-4-latin-500-normal.woff2?url';
+import { initHelp, placeHelp, setTip } from '@symcrys/app-kit/js/help.js';
 import { setUpZoom } from './zoom.ts';
-import { walkthroughCard } from 'crystallography-shared/js/walkthrough.ts';
-import { offline, limitEnterKey, resetAllSettings, $, input_, button, section, element, elements, graphic, exportMenu, download, toClipboard } from 'crystallography-shared/js/page.ts';
+import { walkthroughCard } from '@symcrys/app-kit/js/walkthrough.js';
+import { offline, limitEnterKey, resetAllSettings, $, input_, button, section, element, elements, graphic, exportMenu, download, toClipboard } from '@symcrys/app-kit/js/page.js';
 import { TIPS, FACT_TIPS, SECTIONS, LABELS, FIRST_STEPS, LATTICE_FIXED, FIG_TIPS } from './help-texts.ts';
 import { EXPERIMENTS } from './help-data.ts';
-import { experimentFromUrl } from 'crystallography-shared/js/help-page.ts';
+import { experimentFromUrl } from '@symcrys/app-kit/js/help-page.js';
 import { VERSION } from './version.ts';
 import { PLANE_GROUPS, planeGroup, SYSTEMS, BRAVAIS, ORIGIN } from './plane-groups.ts';
 import { group as groupOf, pos, mod1, pointGroup, pointOnPosition } from './symmetry.ts';
@@ -33,7 +33,7 @@ import { stepHTML } from './steps.ts';
 import { corePatterson } from './core.ts';
 import { schoenfliesHTML, CONWAY } from './symbols.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { Colors, View, Explanation, VisibleRotationPoint, VisibleLine } from './drawing.ts';
 import type { Group } from './symmetry.ts';
 import type { ToggleField } from './state.ts';
@@ -46,7 +46,7 @@ const phone = initPhone();
 const away = phone ? phoneRedirect(location.hash, location.search) : null;
 if (away) location.replace(away);
 
-// Elements of the page (index.html) through the checked helpers from packages/shared/js/page.ts ($, input_, button,
+// Elements of the page (index.html) through the checked helpers from @symcrys/app-kit js/page ($, input_, button,
 // element, elements, graphic)
 const REPO = 'https://github.com/symcrys/plane-groups';
 // Touch by the device used last (`data-pointer` from help.ts, guide 5.2), before the first input by the media query
@@ -154,7 +154,7 @@ async function imagePNG(svgText: string): Promise<Blob> {
   (cv.getContext('2d') as CanvasRenderingContext2D).drawImage(img, 0, 0, px, px);
   return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error(t('PNG fehlgeschlagen', 'PNG failed')))), 'image/png'));
 }
-/** Export per panel as one button with a menu (packages/shared/js/page.ts, shared guide §4). The image is made on the
+/** Export per panel as one button with a menu (@symcrys/app-kit js/page, shared guide §4). The image is made on the
  * click, so that it shows the view at that moment. */
 function exportButtons() {
   for (const panel of ['a', 'b']) {
@@ -942,7 +942,7 @@ function init() {
   /** Mode whose first steps were looked at last; '' in “Learn”. */
   let introMode: string | null = null;
   // First steps (short, on the operation) and experiments (in the units) with the same mechanics
-  // (packages/shared/js/walkthrough.ts): actions set the state via the link address; on the phone the app then shows
+  // (@symcrys/app-kit js/walkthrough): actions set the state via the link address; on the phone the app then shows
   // the panel with the symmetry framework or the structure
   // Actions from experiments, notes and questions: the shown unit stays.
   const applyTo = (h: string) => { const e = z.unit; applyHash(z, h); z.unit = e; showPanel('a'); update(); };

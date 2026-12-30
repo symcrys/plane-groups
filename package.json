@@ -11,16 +11,15 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --import ./tests/german.ts --test tests/*.test.ts packages/shared/tests/*.test.ts",
+    "test": "node --import ./tests/german.ts --test tests/*.test.ts",
     "typecheck": "tsc -p .",
     "lint": "eslint .",
     "pdf": "node tools/notes-pdf.ts",
-    "help-images": "vite build && node packages/shared/tools/help-images.ts && node packages/shared/tools/help-images.ts --lang de",
-    "check:browser": "node tools/check-design.ts",
-    "test:browser": "node --test packages/shared/tests/browser/*.test.ts"
+    "help-images": "vite build && app-kit-help-images && app-kit-help-images --lang de",
+    "check:browser": "node tools/check-design.ts"
   },
   "dependencies": {
-    "crystallography-shared": "*",
+    "@symcrys/app-kit": "0.1.0",
     "symcrys": "0.20.0"
   },
   "devDependencies": {
@@ -40,8 +39,5 @@
     "workbox-build": {
       "glob": "^14.0.2"
     }
-  },
-  "workspaces": [
-    "packages/shared"
-  ]
+  }
 }

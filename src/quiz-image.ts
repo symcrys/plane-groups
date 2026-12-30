@@ -10,7 +10,7 @@ import { writtenOut } from './orbits.ts';
 import { triangle3m, pointGroup, tile } from './sketches.ts';
 
 import type { Colors } from './drawing.ts';
-import type { ImageOptions } from 'crystallography-shared/js/quiz-core.ts';
+import type { ImageOptions } from '@symcrys/app-kit/js/quiz-core.js';
 
 /** Sketches from the notes (viewBox 520 × 400, tile 520 × 520): drawing, height of its centre and magnification
  * (default K_SKETCH); centred in the quiz image. */

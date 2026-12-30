@@ -1,16 +1,16 @@
 // Data of the help page (shared guide §5.3): purpose, modes, operating concepts, areas for reference, guides (first
 // steps and others), experiments, typical questions. Texts in src/help-guide.ts and src/help-texts.ts, generated
-// experiments in src/experiments.ts, shared texts and mechanics in packages/shared/js/help-shared.ts and help-page.ts.
+// experiments in src/experiments.ts, shared texts and mechanics in @symcrys/app-kit js/help-shared and help-page.ts.
 // Images: npm run help-images (writes public/help/, German public/help/de/), checked in tests/common.test.ts.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { FIRST_STEPS, WALKTHROUGHS } from './help-texts.ts';
 import { PURPOSE, MODE_PURPOSE, CONCEPTS, AREAS, PARTS, GUIDES, QUESTIONS, ADDENDA } from './help-guide.ts';
 import { GENERATED } from './experiments.ts';
 import { CHAPTERS } from './quiz-chapters.ts';
 
-import type { HelpData } from 'crystallography-shared/js/help-page.ts';
-import type { Experiment } from 'crystallography-shared/js/walkthrough.ts';
+import type { HelpData } from '@symcrys/app-kit/js/help-page.js';
+import type { Experiment } from '@symcrys/app-kit/js/walkthrough.js';
 
 /** Position of the generated tasks on the order of rotation: directly after “general and special position” (order of
  * the notes). */

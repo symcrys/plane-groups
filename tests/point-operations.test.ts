@@ -9,10 +9,10 @@ import { metric, cart } from '../src/drawing.ts';
 import { group, elements } from '../src/symmetry.ts';
 import { there } from './helpers.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { PG, PointOperation } from '../src/point-operations.ts';
 import type { System } from '../src/plane-groups.ts';
-import type { Generator } from 'crystallography-shared/js/quiz-core.ts';
+import type { Generator } from '@symcrys/app-kit/js/quiz-core.js';
 
 const mod180 = (x: number) => ((x % 180) + 180) % 180;
 

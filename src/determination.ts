@@ -17,7 +17,7 @@
 import { PLANE_GROUPS } from './plane-groups.ts';
 import { group, mod1 } from './symmetry.ts';
 
-import type { Vec2, Mat2, Cartesian } from 'crystallography-shared/js/types.ts';
+import type { Vec2, Mat2, Cartesian } from '@symcrys/app-kit/js/types.js';
 import type { PlaneGroup, System } from './plane-groups.ts';
 import type { Op } from './symmetry.ts';
 /** Point of the structure: position p in fractional coordinates, kind any key. */

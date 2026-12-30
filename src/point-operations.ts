@@ -9,8 +9,8 @@
 // angle of the line, in degrees anticlockwise from the horizontal in the image. For reflections additionally index
 // (text in the index, letters italic) and sign ('⊥', '∥' or '').
 
-import { t } from 'crystallography-shared/js/language.ts';
-import type { Degrees } from 'crystallography-shared/js/types.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
+import type { Degrees } from '@symcrys/app-kit/js/types.js';
 /**
  * Operation of a point group (see above).
  */

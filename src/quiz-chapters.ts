@@ -1,7 +1,7 @@
 // Chapters of the notes for the quiz (selection, state, links into the notes) and name of the storage in the browser.
-// The logic of the quiz is in packages/shared/js/quiz-core.ts, the page in packages/shared/js/quiz-page.ts.
+// The logic of the quiz is in @symcrys/app-kit js/quiz-core, the page in @symcrys/app-kit js/quiz-page.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 
 /** Chapters of the notes with anchor (notes.html#…); short: name on the selection buttons of the quiz. */
 export const CHAPTERS = [

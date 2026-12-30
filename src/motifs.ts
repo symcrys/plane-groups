@@ -5,10 +5,10 @@
 //
 // Local coordinates: x to the right, y downwards (as the image); rotation clockwise.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 import { metric, fractionOf, ORNAMENT_UNIT, ornamentCentre } from './drawing.ts';
 
-import type { Vec2, Degrees, Cartesian } from 'crystallography-shared/js/types.ts';
+import type { Vec2, Degrees, Cartesian } from '@symcrys/app-kit/js/types.js';
 /**
  * Motif (see MOTIFS).
  */

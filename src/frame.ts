@@ -1,7 +1,7 @@
 // Frame of the user interface: menus (details.ausklapp), show one drawing alone, full screen. Without domain logic.
 
-import { $, element, elements, button } from 'crystallography-shared/js/page.ts';
-import { t } from 'crystallography-shared/js/language.ts';
+import { $, element, elements, button } from '@symcrys/app-kit/js/page.js';
+import { t } from '@symcrys/app-kit/js/language.js';
 
 const menus = (): HTMLDetailsElement[] => (elements('details.expand') as HTMLDetailsElement[]);
 

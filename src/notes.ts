@@ -2,13 +2,13 @@
 // described by its link address (data-app="#m=…"); from it state.ts and drawing.ts or structure.ts create exactly the
 // panel that the app shows for this address (data-panel="a" or "b"). In addition there are some sketches that do not
 // exist in the app (data-kind “lattice”, “cells”, “coord”). Table of contents, app links and overbars come from
-// packages/shared/js/notes-core.ts.
+// @symcrys/app-kit js/notes-core.
 
-import { initLanguage, t } from 'crystallography-shared/js/language.ts';
-import { initPhone } from 'crystallography-shared/js/phone.ts';
-import { initTheme, onThemeChange } from 'crystallography-shared/js/theme.ts';
-import { appLink, toc, overbars, sections } from 'crystallography-shared/js/notes-core.ts';
-import { insertVersion, offline, elements } from 'crystallography-shared/js/page.ts';
+import { initLanguage, t } from '@symcrys/app-kit/js/language.js';
+import { initPhone } from '@symcrys/app-kit/js/phone.js';
+import { initTheme, onThemeChange } from '@symcrys/app-kit/js/theme.js';
+import { appLink, toc, overbars, sections } from '@symcrys/app-kit/js/notes-core.js';
+import { insertVersion, offline, elements } from '@symcrys/app-kit/js/page.js';
 import { VERSION } from './version.ts';
 import { startState, applyHash } from './state.ts';
 import { panelA, panelB, metric, cart, view, f2, pt, degrees } from './drawing.ts';
@@ -19,7 +19,7 @@ import { arrowHead, line, text, SERIF, SANS, triangle3m, pointGroup, tile, flowc
 import { FLOWCHART, KEY_QUESTIONS } from './determine.ts';
 import { group, applyTo, kind, elements as symmetryElements } from './symmetry.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { View, Colors, Box } from './drawing.ts';
 /** Colours of the panels with the form colours --fc0 … --fc5. */
 export type NotesColors = Colors & { fc: string[] };
@@ -281,7 +281,7 @@ function conwaySketch(fig: HTMLElement, f: NotesColors) {
   const representative = en.basis[0].p; // position of the motif whose images form the pattern
                                         // one mark colour, clearly different from the blue of the motifs
   const color = f.accent2;
-  type Vec2 = import('crystallography-shared/js/types.ts').Vec2;
+  type Vec2 = import('@symcrys/app-kit/js/types.js').Vec2;
   const image = (p: Vec2) => A.toImage(p);
   /** Label with a halo in the paper colour. @param b image point */
   const font = (b: Vec2, t: string) => `<text x="${f2(b[0])}" y="${f2(b[1])}" font-family="IBM Plex Sans, sans-serif" font-size="38" font-weight="700" fill="${color}" stroke="${f.paper}" stroke-width="7" paint-order="stroke" text-anchor="middle" dominant-baseline="middle">${t}</text>`;

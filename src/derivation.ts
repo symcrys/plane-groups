@@ -16,7 +16,7 @@ import {
 } from './symmetry.ts';
 import { coreLine } from './core.ts';
 
-import type { Vec2 } from 'crystallography-shared/js/types.ts';
+import type { Vec2 } from '@symcrys/app-kit/js/types.js';
 import type { Op, Group, RotationPoint, Line } from './symmetry.ts';
 /** Rotation point as element of an operation. */
 export type RotationElement = { type: 'rot', n: number, point: Vec2, sense: '+' | '-' | '' };

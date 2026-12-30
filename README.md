@@ -224,14 +224,13 @@ In the mode “Design a pattern” (`m=design`; without a valid group `g` the em
 | `help.html`, `src/help-main.ts`, `src/help-data.ts`, `public/help/` | help page: first steps as instructions with pictures, experiments as a list (order of `EXPERIMENTS` also for the app); pictures with `npm run help-images` |
 | `tools/readme-images.ts`, `docs/screenshot.png`, `docs/readme/` | pictures of this README: screenshot and pictures of the features, each a view of the app (`IMAGES`); renewed with `node tools/readme-images.ts` |
 | `notes.html` (English), `notes.de.html` (German), `src/notes.ts`, `src/sketches.ts` | notes; figures from link addresses of the app, sketches for notes and quiz |
-| `quiz.html`, `src/quiz.ts`, `src/quiz-chapters.ts` | quiz: procedure from `packages/shared/`, chapters and storage of this app |
+| `quiz.html`, `src/quiz.ts`, `src/quiz-chapters.ts` | quiz: procedure from `@symcrys/app-kit`, chapters and storage of this app |
 | `src/quiz-bank.ts`, `src/quiz-gen.ts`, `src/quiz-image.ts` | hand-written questions (with source and review status), generators for generated questions, pictures from the app |
 | `tools/moodle-export.ts`, `tools/notes-pdf.ts` | Moodle export and PDF of the notes |
 | `tools/check-design.ts` | browser run for “Design a pattern” (operation with the mouse) |
 | `tools/quiz-source.ts` | questions and pictures for the shared question list of the app family (crystallography-common, `fragenliste/`) |
 | `src/version.ts`, `sw.ts` | version number, service worker for offline use (the list of files is written by the build) |
 | `public/` | files delivered unchanged: web manifest, icons and preview picture of shared links (`preview.png`, Open Graph), pictures of the help page, licence texts, headers for Cloudflare |
-| `packages/shared/` | shared basis of the app family as a package of its own (`crystallography-shared`, npm workspace): styles, fonts, help, quiz, building blocks of the notes, formatting, tools, tests |
 | `tests/` | automatic tests (Node, without a test library); shared helpers in `tests/helpers.ts` |
 | `vite.config.ts`, `tsconfig.json`, `eslint.config.mjs` | build, type check (TypeScript, strict), ESLint |
 | `docs/` | concepts of the app (`konzept-2d-app.md`, `konzept-muster-entwerfen.md`), pictures for README and GitHub, delivery via Cloudflare (`cloudflare.md`) |
@@ -239,7 +238,7 @@ In the mode “Design a pattern” (`m=design`; without a valid group `g` the em
 
 ### Shared basis
 
-The app belongs to a family of learning apps with the same look, the same operation and notes and quiz built the same way; the [family guide](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md) is in [crystallography-common](https://github.com/manganite/crystallography-common). What can be shared lies here in the package `packages/shared/`, taken over from crystallography-common v0.26.0 (commit 8b0f1ee) and rewritten in TypeScript since. The app includes it as `crystallography-shared/…`.
+The app belongs to a family of learning apps with the same look, the same operation and notes and quiz built the same way; the [family guide](https://github.com/manganite/crystallography-common/blob/main/LEITFADEN.md) is in [crystallography-common](https://github.com/manganite/crystallography-common). What the apps share comes from [app-kit](https://github.com/symcrys/app-kit) as the npm package `@symcrys/app-kit` in a fixed version: styles, fonts, help, quiz, building blocks of the notes, formatting and tools; a new version: `npm install @symcrys/app-kit@X.Y.Z --save-exact`.
 
 The calculation core [symcrys](https://github.com/manganite/symcrys) comes as an npm package in a fixed version; a new version: `npm install symcrys@X.Y.Z --save-exact`. Changes to calculations belong in symcrys.
 
@@ -249,20 +248,19 @@ The calculation core [symcrys](https://github.com/manganite/symcrys) comes as an
 npm test
 ```
 
-Checked are the data of all 17 plane groups against the calculation (ITA Part 6), the drawings (metric, assignment of the lines to the viewing directions), Schoenflies symbols and signatures, “Step by step”, the origin of the elements from the generators, “Draw” in the mode “Design a pattern”, the mode “Lattice and basis” (structures of all 17 groups are recognised, also with a shifted origin and another scale; tolerances just next to special metrics and positions), the link addresses (there and back), the quiz questions (structure, relation to the notes, pictures, answers recalculated after books, Moodle export) as well as release consistency (version, changelog, pages of the build), the shared package, the plane groups from symcrys against the transcription of ITA (2006, `tests/ita2006.ts`) and the earlier calculation of the app (`tests/previous.ts`), and that app, notes and README contain no references to courses. The same tests run on every pull request in GitHub Actions, together with type check, ESLint, build, check of the offline list, of the PDF version of the notes and of the operation in the browser.
+Checked are the data of all 17 plane groups against the calculation (ITA Part 6), the drawings (metric, assignment of the lines to the viewing directions), Schoenflies symbols and signatures, “Step by step”, the origin of the elements from the generators, “Draw” in the mode “Design a pattern”, the mode “Lattice and basis” (structures of all 17 groups are recognised, also with a shifted origin and another scale; tolerances just next to special metrics and positions), the link addresses (there and back), the quiz questions (structure, relation to the notes, pictures, answers recalculated after books, Moodle export) as well as release consistency (version, changelog, pages of the build), the plane groups from symcrys against the transcription of ITA (2006, `tests/ita2006.ts`) and the earlier calculation of the app (`tests/previous.ts`), and that app, notes and README contain no references to courses. The same tests run on every pull request in GitHub Actions, together with type check, ESLint, build, check of the offline list, of the PDF version of the notes and of the operation in the browser.
 
 Further commands (versions of the tools in `package.json`):
 
 ```bash
 npm run typecheck            # type check (tsc)
-npm run lint             # ESLint, rules in packages/shared/tools/eslint-base.mjs
+npm run lint             # ESLint, rules from @symcrys/app-kit
 npm run build            # builds into dist/
 node tools/check-build.ts   # offline list covers the built app
 ```
 
 - Notes as PDF: `npm run pdf` (after the build; needs Playwright with Chromium)
 - Pictures of the help page: `npm run help-images`
-- Browser tests of the shared building blocks: `npm run test:browser`
 - Quiz for Moodle: `node tools/moodle-export.ts quiz.xml` (English; German with `--lang de`; with `--draft` also the unreviewed questions)
 - Checking the operation in the browser: `npm run build`, then `npm run check:browser` (clicking and dragging with the mouse, link, key data, console; needs Playwright with Chromium). Also runs in CI.
 - Review and feedback on the quiz: in the shared question list of the app family (crystallography-common, `fragenliste/`). A question only becomes “reviewed” once its subject matter has been approved there.
@@ -306,4 +304,4 @@ Whoever mentions the app in teaching or publications finds the details in [`CITA
 
 ## Licence
 
-The app is under the MIT licence ([`LICENSE`](LICENSE)). The fonts in `packages/shared/fonts/` are under the SIL Open Font License 1.1 (licence texts included).
+The app is under the MIT licence ([`LICENSE`](LICENSE)). The fonts, which come with `@symcrys/app-kit`, are under the SIL Open Font License 1.1 (licence texts included).

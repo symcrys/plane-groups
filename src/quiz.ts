@@ -1,11 +1,11 @@
 // Quiz of the symmetry in the plane: questions, chapters and images. Procedure, feedback and progress come from
-// packages/shared/js/quiz-page.ts (shared with the other apps of the family).
+// @symcrys/app-kit js/quiz-page (shared with the other apps of the family).
 
-import { initLanguage, t } from 'crystallography-shared/js/language.ts';
-import { initPhone } from 'crystallography-shared/js/phone.ts';
-import { initTheme } from 'crystallography-shared/js/theme.ts';
-import { initQuiz } from 'crystallography-shared/js/quiz-page.ts';
-import { insertVersion, offline } from 'crystallography-shared/js/page.ts';
+import { initLanguage, t } from '@symcrys/app-kit/js/language.js';
+import { initPhone } from '@symcrys/app-kit/js/phone.js';
+import { initTheme } from '@symcrys/app-kit/js/theme.js';
+import { initQuiz } from '@symcrys/app-kit/js/quiz-page.js';
+import { insertVersion, offline } from '@symcrys/app-kit/js/page.js';
 import { VERSION } from './version.ts';
 import { BANK } from './quiz-bank.ts';
 import { GENERATORS } from './quiz-gen.ts';
@@ -21,7 +21,7 @@ const colors = () => {
 /**
  * Image for an image spec (link address of the app, “B#…” for the pattern) as SVG; opt.small for answer images.
  */
-function image(spec: string, alt: string | undefined, opt: import('crystallography-shared/js/quiz-core.ts').ImageOptions = {}) {
+function image(spec: string, alt: string | undefined, opt: import('@symcrys/app-kit/js/quiz-core.js').ImageOptions = {}) {
   return `<svg viewBox="0 0 520 520" role="img" aria-label="${alt || t('Abbildung', 'Figure')}">${imageContent(spec, colors(), opt) ?? ''}</svg>`;
 }
 

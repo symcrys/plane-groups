@@ -1,7 +1,7 @@
 // The 18 units: one to six sections of the notes with the experiments and questions for them. Only data and assignment
 // (without DOM); the view is in unit.ts, the check in tests/units.test.ts.
 
-import { t } from 'crystallography-shared/js/language.ts';
+import { t } from '@symcrys/app-kit/js/language.js';
 
 export type Unit = { chapter: number, title: string, sections: string[] };
 
@@ -35,7 +35,7 @@ const firstOfChapter = (chapter: number) => UNITS.findIndex((e) => e.chapter ===
 /**
  * Unit of an experiment: by the first section that its steps refer to, otherwise by the chapter.
  */
-export function unitOfExperiment(x: import('crystallography-shared/js/walkthrough.ts').Experiment) {
+export function unitOfExperiment(x: import('@symcrys/app-kit/js/walkthrough.js').Experiment) {
   const steps = 'steps' in x ? x.steps : x.make(x.params()[0]);
   for (const s of steps) {
     const n = unitOfSection(s.notes);
@@ -48,8 +48,8 @@ export function unitOfExperiment(x: import('crystallography-shared/js/walkthroug
  * Questions per unit (keys as in the quiz): handwritten ones by their section, generated ones by the section of the
  * generator.
  */
-export function questionsPerUnit(candidates: readonly import('crystallography-shared/js/quiz-core.ts').Candidate[]): Map<number, import('crystallography-shared/js/quiz-core.ts').Candidate[]> {
-  const from_: Map<number, import('crystallography-shared/js/quiz-core.ts').Candidate[]> = new Map(UNITS.map((_, i) => [i + 1, []]));
+export function questionsPerUnit(candidates: readonly import('@symcrys/app-kit/js/quiz-core.js').Candidate[]): Map<number, import('@symcrys/app-kit/js/quiz-core.js').Candidate[]> {
+  const from_: Map<number, import('@symcrys/app-kit/js/quiz-core.js').Candidate[]> = new Map(UNITS.map((_, i) => [i + 1, []]));
   const generator: Map<string, string | undefined> = new Map();
   for (const k of candidates) {
     let anchor = k.question?.notes;
@@ -63,7 +63,7 @@ export function questionsPerUnit(candidates: readonly import('crystallography-sh
 }
 
 /** The questions of a unit by level, with the number last answered correctly; only levels that have questions. */
-export function levelsOfUnit(all: readonly import('crystallography-shared/js/quiz-core.ts').Candidate[], correct: (key: string) => boolean) {
+export function levelsOfUnit(all: readonly import('@symcrys/app-kit/js/quiz-core.js').Candidate[], correct: (key: string) => boolean) {
   return ([1, 2, 3] as const).map((level) => {
     const list = all.filter((k) => k.level === level);
     return { level, list, done: list.filter((k) => correct(k.key)).length };
@@ -79,7 +79,7 @@ export function startLevel(levels: ReturnType<typeof levelsOfUnit>) {
  * What counts as the progress of a unit (start page of “Learn”): the questions of levels 1 and 2, in a unit that has
  * only level 3 (in depth) those.
  */
-export function progressOfUnit(all: readonly import('crystallography-shared/js/quiz-core.ts').Candidate[], correct: (key: string) => boolean) {
+export function progressOfUnit(all: readonly import('@symcrys/app-kit/js/quiz-core.js').Candidate[], correct: (key: string) => boolean) {
   const core = all.filter((k) => k.level < 3);
   const list = core.length ? core : all;
   return { total: list.length, done: list.filter((k) => correct(k.key)).length, inDepth: all.length > 0 && !core.length };
