@@ -113,7 +113,7 @@ export function phoneHelp(help: HelpData): HelpData {
       areas: p.areas.filter((a) => a.id === 'notes' || a.id === 'quiz').map(area),
     })),
     overview: help.overview && { ...help.overview, entryList: help.overview.entryList.map((e) => {
-      if (e.showIt === 'header.header') return { ...e, text: t('Erkunden, Skript und Quiz, Hell oder Dunkel, die Sprache, die Hilfe („?“) und ganz rechts der Link zu symcrys.org (nicht quer und nicht auf sehr schmalen Geräten).', 'Explore, notes and quiz, light or dark, the language, help (“?”) and, at the far right, the link to symcrys.org (not held sideways and not on very narrow phones).') };
+      if (e.showIt === 'header.header') return { ...e, text: t('Erkunden, Skript und Quiz, Hell oder Dunkel, die Sprache, die Hilfe („?“) und ganz rechts der Link zu symcrys.org (nicht auf sehr schmalen Geräten).', 'Explore, notes and quiz, light or dark, the language, help (“?”) and, at the far right, the link to symcrys.org (not on very narrow phones).') };
       if (e.showIt === '.bars') return { ...e, text: t('Der Modus, die Wahl der Gruppe bzw. Vorgabe und „Ansicht“ mit den Schaltern und Optionen.', 'The mode, the choice of group or preset and “View” with the switches and options.') };
       if (e.showIt === '#content .cards') return { ...e, text: t('Unter den Zeichnungen.', 'Below the drawings.') };
       return e;

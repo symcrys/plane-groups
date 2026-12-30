@@ -11,8 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 - A link with `#learn=1` alone opens the start page of “Learn” and leaves the group, object and
   switches of “Explore” as they are. On a phone it opens the notes.
 - A link to the portal: the sign of symcrys at the right end of the header of the app, notes, quiz and help leads to
-  symcrys.org in the chosen language. It is hidden while the device is offline. The app itself does not show it on
-  very narrow phones and on a phone held sideways.
+  symcrys.org in the chosen language. It is hidden while the device is offline, and very narrow phones do not show it
+  in the app itself.
 
 ## [2.0.0] - 2026-12-30
 
