@@ -9,8 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 ## [2.0.0] - 2026-12-30
 
 First release of the app in this repository, at [symcrys.org/plane-groups](https://symcrys.org/plane-groups/). The
-entries below compare with plane-groups 1.8.2. Links, saved settings and learning progress of the 1.x app do not carry
-over.
+entries below compare with plane-groups 1.8.2, from which this repository started, and include changes made on the way
+to this release. Links, saved settings and learning progress of the 1.x app do not carry over.
 
 ### Added
 
