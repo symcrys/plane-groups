@@ -738,6 +738,14 @@ try {
     const preset = await phone.evaluate(() => document.getElementById('s-preset')!.getBoundingClientRect().width / document.querySelector('.bars')!.getBoundingClientRect().width);
     check_(new Set(tabs).size === 2 && preset > 0.6, `phone ${width}×${height}: modes under each other, preset over the line (${preset.toFixed(2)})`);
   }
+  // sideways the header is the right column only: it stays one line, the sign of the portal gives way
+  for (const [width, height] of [[844, 390], [667, 375], [568, 320]] as const) {
+    await phone.goto('about:blank');
+    await phone.setViewportSize({ width, height });
+    await phone.goto(`${basis}index.html?lang=de#m=group&g=p4gm`); await phone.waitForSelector('#image-a *', { state: 'attached' });
+    const header = await phone.evaluate(() => Math.round(document.querySelector('header')!.getBoundingClientRect().height));
+    check_(header <= 60 && !await phone.locator('a[data-portal-link]').isVisible(), `phone ${width}×${height}, German: header in one line, without the sign (${header})`);
+  }
   // notch and home bar: a sheet keeps its content clear of them
   await phone.setViewportSize({ width: 844, height: 390 });
   const insets = await pctx.newCDPSession(phone);
