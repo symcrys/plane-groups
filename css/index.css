@@ -2,39 +2,13 @@
 @import '@symcrys/app-kit/fonts/fonts.css';
 @import '@symcrys/app-kit/css/base.css';
 @import '@symcrys/app-kit/css/app.css';
+@import '@symcrys/app-kit/css/header.css';
 @import './family.css';
-:root { --header: 53px; }
 body { margin: 0; padding: 0; font-size: 14px; }
 h1, h2, h3 { text-wrap: balance; }
 
-/* Header, one line: name | modes, centred in the space in between | ways to notes and quiz, menus */
-.header { display: grid; grid-template-columns: max-content 1fr max-content; align-items: center; column-gap: 14px; min-height: var(--header);
-  padding: 4px 14px; background: var(--card); border-bottom: 1px solid var(--line); }
-.appName { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.appName img { display: block; width: 32px; height: 32px; }
-.appName h1 { font: 600 18px/1.1 var(--font-ui); margin: 0; white-space: nowrap; }
-.modeSlot { justify-self: center; min-width: 0; }
-.modeSlot .tabs button { white-space: nowrap; padding-inline: 10px; }
-.headerEnd { display: flex; justify-content: flex-end; align-items: center; gap: 6px; min-width: 0; }
-.header .headtools { display: flex; align-items: center; gap: 6px; }
-@media (min-width: 1000px) and (max-width: 1279px) {
-  .header { column-gap: 8px; }
-  .header .headtools { gap: 4px; }
-  .appName h1 { font-size: 16px; }
-}
-@media (min-width: 1000px) and (max-width: 1099px) {
-  .header .headtools :is(.linkcopy, .expand > summary) { padding-inline: 7px; }
-}
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* The two areas “Explore” and “Learn”, next to the name */
-.areas { display: inline-flex; flex: none; border: 1.5px solid var(--ctl); border-radius: 999px; padding: 2px; margin-left: 2px; }
-.areas button { border: 0; background: none; color: var(--ink); border-radius: 999px; min-height: var(--target, 30px); padding: 3px 14px; font: 600 13px var(--font-ui); cursor: pointer; }
-.areas button[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); }
-/* A phone (the device, phone.ts) has the notes and the quiz in place of “Learn” */
-.areas a { display: none; align-items: center; border-radius: 999px; min-height: var(--target, 30px); padding: 3px 9px; font: 600 13px var(--font-ui); color: var(--ink); text-decoration: none; }
-html[data-phone] .areas a { display: inline-flex; }
-html[data-phone] #area-learn { display: none; }
 /* A phone shows drawings; it does not build or design them (GUIDE.md, “Phone”). Switches and options are one menu
    “View” (phone-view.ts). */
 html:not([data-phone]) .only-phone, html[data-phone] .not-phone { display: none; }
@@ -60,20 +34,7 @@ html[data-phone] #view-list > .sect { border-top: 1px solid var(--line); padding
 @media (max-width: 719px) and (orientation: portrait) {
   html[data-phone] body:has(#m-view[open]) .image { width: min(100%, 36svh); }
 }
-/* narrow lines: the name stays for screen readers only */
-@media (max-width: 1099px) {
-  .appName h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
-@media (max-width: 719px) {
-  .appName { gap: 6px; }
-  .areas { margin-left: 0; }
-  .areas button { padding-inline: 9px; }
-}
-/* narrow phones: name, areas and “Menu” in one line, the mode below them */
 @media (max-width: 479px) {
-  .header { display: flex; flex-wrap: wrap; row-gap: 4px; }
-  .header .headerEnd { margin-left: auto; }
-  .header .modeSlot { order: 1; flex: 1 0 100%; display: flex; justify-content: center; }
   body.in-unit .header .modeSlot, body.learn-home .header .modeSlot { display: none; }
 }
 
@@ -630,35 +591,9 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel, body.fullscre
   body.unit-large #e-next { grid-column: 2; grid-row: 2; }
 }
 
-/* Phone (narrow portrait, low landscape): header in one line with “Menu”, menus as sheets, choice of the group as a
-   strip to swipe. iPad and laptop stay as they are. */
-#menu-button { display: none; }
-/* too narrow for all of the header: its menus fold into “Menu” */
-@media (max-width: 999px), (max-height: 500px) {
-  .header { position: relative; }
-  #menu-button { display: inline-flex; flex: none; }
-  #menu-button[aria-expanded="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
-  /* closed: only an open sheet stays visible, its button does not */
-  .header .headtools { display: contents; }
-  .header:not(.opened) .headtools > :not(details[open]) { display: none; }
-  .header:not(.opened) .headtools > details > summary { display: none; }
-  .header.opened .headtools { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; position: absolute; z-index: 30;
-    top: calc(100% + 4px); right: 8px; width: 220px; padding: 8px; background: var(--card); border: 1px solid var(--line);
-    border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
-  .header.opened .headtools a.linkcopy, .header.opened .headtools .expand > summary, .header.opened .headtools #reset-all { display: flex; width: 100%;
-    box-sizing: border-box; justify-content: flex-start; min-height: var(--target, 40px); }
-  .header.opened .headtools .helpbtn { display: flex; align-items: center; width: 100%; height: auto; min-height: var(--target, 40px); border-radius: 7px; justify-content: flex-start;
-    padding: 0 11px; box-sizing: border-box; }
-  .header.opened .headtools .helpbtn::after { content: ' · Help'; margin-left: 2px; font: 500 13px var(--font-ui); }
-  html[lang="de"] .header.opened .headtools .helpbtn::after { content: ' · Hilfe'; }
-  .header.opened .headtools button.linkcopy { display: flex; width: 100%; box-sizing: border-box; justify-content: flex-start; min-height: var(--target, 40px); }
-  .header.opened .headtools .themeName { display: inline; }
-}
+/* Phone (narrow portrait, low landscape): menus as sheets, choice of the group as a strip to swipe. iPad and laptop
+   stay as they are. The header itself and its “☰ Menu”: css/header.css of @symcrys/app-kit. */
 @media (max-width: 719px), (max-height: 500px) {
-  :root { --header: 49px; }
-  .header { padding: 4px 10px; column-gap: 8px; }
-  .appName img { width: 28px; height: 28px; }
-  .appName h1 { font-size: 16px; }
   .menu { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 60dvh; z-index: 40;
     border-radius: 14px 14px 0 0; border-width: 1px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .menu.free { overflow: auto; }
@@ -669,8 +604,7 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel, body.fullscre
 }
 @media (max-width: 719px) {
   .work { padding-inline: 10px; }
-  /* name only for screen readers; the modes are a menu (frame.ts) */
-  .appName h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* the modes are a menu (frame.ts) */
   #m-mode > summary { font-weight: 600; }
   .modeSlot .tabs { display: grid; gap: 4px; width: auto; }
   /* toolbar: choice and menus in the first line, the switches in the second */
@@ -728,8 +662,6 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel, body.fullscre
    right (GUIDE.md, “Phone”). */
 html[data-sideways] { --col: min(100dvh, 46vw); --side: calc(var(--col) + env(safe-area-inset-left, 0px)); }
 html[data-sideways] body { padding: 0 env(safe-area-inset-right, 0px) 0 var(--side); }
-html[data-sideways] .header { display: flex; flex-wrap: wrap; row-gap: 4px; }
-html[data-sideways] .header .headerEnd { margin-left: auto; }
 html[data-sideways] .work { padding: 6px 8px; }
 html[data-sideways] .workspace { display: flex; flex-flow: row wrap; align-content: flex-start; gap: 6px 8px; }
 html[data-sideways] :is(.links, .figs) { display: contents; }
@@ -762,20 +694,8 @@ html[data-sideways] #s-preset { flex: 1; width: auto; }
   html[data-sideways] .explain-snapshot { order: -1; flex: 1 0 100%; }
   html[data-sideways] .explainBar:not([hidden]) ~ .zoomtools { bottom: 80px; }
 }
-/* the header is only the right column here (from about 300 px): closer spacing, so that it stays in one line with the
-   app icon and the sign of the portal (@symcrys/app-kit) */
-html[data-sideways] .header { padding-inline: 6px; column-gap: 4px; }
-html[data-sideways] .appName { gap: 6px; }
-html[data-sideways] .areas { margin-left: 0; }
-html[data-sideways] .areas :is(button, a) { padding-inline: 8px; }
-html[data-sideways] #menu-button { padding-inline: 8px; }
-html[data-sideways] .headerEnd { gap: 4px; }
-/* 40 px to tap, reaching into the side padding of the header */
-html[data-sideways] .portal-link { min-width: 40px; margin: 0 -6px 0 -2px; justify-content: center; }
-/* the smallest phones: header and line of controls in one line each */
+/* the smallest phones: the line of controls in one line (the header: css/header.css of @symcrys/app-kit) */
 @media (max-width: 599px) {
-  html[data-sideways] .appName img { display: none; }
-  html[data-sideways] .header { padding-inline: 6px; }
   html[data-sideways] .work { padding-inline: 4px; }
   html[data-sideways] .bars > .line.modes { column-gap: 2px; }
   html[data-sideways] .modes :is(#m-mode, #m-view) > summary, html[data-sideways] .modes .groupChoice > summary { padding-inline: 5px; font-size: 12px; }
