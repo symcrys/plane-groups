@@ -238,8 +238,10 @@ body.explain-alone.large-a .cards { display: none; }
 .headerButtons .only-menu { display: none; }
 .headerButtons .headChip { flex: 0 0 auto; min-height: var(--target, 28px); box-sizing: border-box; padding: 2px 9px; font-size: 12px; white-space: nowrap; }
 .image { display: block; width: 100%; height: auto; aspect-ratio: 1; user-select: none; -webkit-user-select: none; border-radius: 0 0 12px 12px; }
-#image-a { touch-action: none; cursor: crosshair; }
-#image-b { touch-action: none; }
+/* A vertical swipe on a drawing scrolls the page; where one finger drags or draws, touchstart prevents it
+   (setUpPointer in main.ts, touchstart in structure-ui.ts). Pinching is the drawing's own (zoom.ts). */
+#image-a { touch-action: pan-y; cursor: crosshair; }
+#image-b { touch-action: pan-y; }
 #image-a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
 body.mode-structure #image-a, body.mode-design #image-a { cursor: grab; }
 body.mode-structure.add #image-a, body.mode-design.add #image-a { cursor: copy; }

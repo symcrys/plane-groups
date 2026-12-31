@@ -14,6 +14,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
   symcrys.org in the chosen language. It is hidden while the device is offline, and very narrow phones do not show it
   in the app itself.
 
+### Fixed
+
+- On a phone or tablet, a swipe that starts on a drawing scrolls the page. It still drags the object or a motif,
+  places a motif with “Add”, draws with the pen, and moves the section of an enlarged drawing of “Lattice and basis” or “Design a pattern”.
+
 ## [2.0.0] - 2026-12-30
 
 First release of the app in this repository, at [symcrys.org/plane-groups](https://symcrys.org/plane-groups/). The

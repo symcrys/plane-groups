@@ -698,17 +698,21 @@ let start: Vec2 | null = null;
 
 function setUpPointer() {
   const svg = graphic('image-a');
+  // a finger may be scrolling the page: in the derivation an element is chosen only when it is lifted again
+  let tap: PointerEvent | null = null;
   svg.addEventListener('touchstart', (e) => {
     if (z.mode !== 'group') { sUI.touchstart(e); return; }
-    if (nearObject(e)) e.preventDefault();
+    // in the derivation the object cannot be dragged
+    if (!derivationActive() && nearObject(e)) e.preventDefault();
   }, { passive: false });
   svg.addEventListener('pointerdown', (e) => {
     moved = false;
+    if (!e.isPrimary) tap = null; // a second finger: pinching, not tapping
     // second finger: zoom (zoom.ts); space + drag: pan
     if (!e.isPrimary || zoom?.gesture()) return;
     if (zoom?.spaceKey() && zoom.beginMove(e)) return;
     if (z.mode !== 'group') { if (sUI.down(e) === 'empty') zoom?.beginMove(e); return; }
-    if (derivationActive()) { selectElement(e); return; }
+    if (derivationActive()) { if (e.pointerType === 'touch') tap = e; else selectElement(e); return; }
     if (!z.object) return;
     start = [e.clientX, e.clientY];
     if (e.pointerType === 'mouse' || nearObject(e)) {
@@ -734,7 +738,8 @@ function setUpPointer() {
   // redraw after dragging: with zoom the section follows the released object (without own centre)
   const releaseAll = (e: PointerEvent) => {
     if (zoom?.endMove(e)) return;
-    const was = drag; drag = false; fixedA = null; sUI.up();
+    if (tap && e.pointerId === tap.pointerId) { if (e.type === 'pointerup') selectElement(tap); tap = null; }
+    const was = drag; drag = false; fixedA = null; sUI.up(e);
     if (was && z.zoomA > 1) update();
   };
   svg.addEventListener('pointerup', releaseAll);

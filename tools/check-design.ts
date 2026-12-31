@@ -328,6 +328,83 @@ try {
   check_(za > 1.8 && za < 2.2, `two fingers: doubled distance gives zoom 2 (${za})`);
   await tctx.close();
 
+  // one finger, swiped upwards on a drawing: the page scrolls, unless the finger drags, draws or pans a zoomed drawing
+  for (const [device, width, height] of [['phone', 390, 664], ['tablet', 820, 1100]] as const) {
+    const sctx = await browser.newContext({ viewport: { width, height }, screen: { width, height }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    const sp = await sctx.newPage();
+    sp.on('pageerror', (e) => console_.push(String(e)));
+    const touch = await sctx.newCDPSession(sp);
+    const openTouch = async (hash: string) => {
+      await sp.goto('about:blank'); await sp.goto(`${basis}index.html${hash}`);
+      await sp.waitForSelector('#image-a *', { state: 'attached' }); await sp.waitForTimeout(400);
+    };
+    /** Swipes 160 px upwards, starting at the share (x, y) of the element; returns how far the page scrolled. */
+    const swipe = async (selector: string, x = 0.5, y = 0.5) => {
+      const at = await sp.locator(selector).first().evaluate((e, [fx, fy]) => {
+        scrollTo(0, 0);
+        const r = e.getBoundingClientRect();
+        if (r.y + r.height * fy > innerHeight - 20) scrollBy(0, r.y + r.height * fy - innerHeight / 2);
+        const q = e.getBoundingClientRect();
+        return { x: q.x + q.width * fx, y: q.y + q.height * fy, scrolled: scrollY };
+      }, [x, y] as const);
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: at.x, y: at.y }] });
+      for (let i = 1; i <= 16; i++) { await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: at.x, y: at.y - 10 * i }] }); await sp.waitForTimeout(16); }
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await sp.waitForTimeout(500);
+      return await sp.evaluate(() => scrollY) - at.scrolled;
+    };
+    for (const hash of ['#m=group&g=p4', '#m=structure&p=triangle1', '#m=design']) {
+      await openTouch(hash);
+      // on an empty design the tool is “Add”, with which a finger places a motif
+      if (device === 'tablet' && hash === '#m=design') await sp.locator('#s-tool-shift').click();
+      const d = await swipe('#image-a', 0.06, 0.9);
+      check_(d > 20, `${device}: swiping on the drawing scrolls the page (${hash}, ${d} px)`);
+    }
+    await openTouch('#m=group&g=p4');
+    if (device === 'tablet') {
+      const d = await swipe('#image-b');
+      check_(d > 60, `${device}: swiping on the pattern scrolls the page (${d} px)`);
+      const before = await sp.evaluate(() => location.hash);
+      const drag = await swipe('#image-a circle.initial');
+      const after = await sp.evaluate(() => location.hash);
+      check_(drag === 0 && after !== before, `${device}: a swipe on the object drags it instead (scrolled ${drag} px)`);
+      // in the derivation the object is not dragged
+      await openTouch('#m=group&g=p4&derivation=1');
+      const derived = await swipe('#image-a circle.initial');
+      check_(derived > 20, `${device}: in the derivation a swipe on the object scrolls (${derived} px)`);
+      const explained = () => sp.evaluate(() => location.hash.includes('explain='));
+      await swipe('#image-a');
+      const swiped = await explained();
+      await sp.evaluate(() => scrollTo(0, 0));
+      await sp.locator('#image-a').tap(); await sp.waitForTimeout(300);
+      check_(!swiped && await explained(), `${device}: in the derivation a tap chooses an element, a swipe over it does not`);
+      // “Add” places a motif, then “Select and drag” drags it; a swipe beside it scrolls and keeps the selection
+      await openTouch('#m=design');
+      const placed = await swipe('#image-a', 0.4, 0.7);
+      const first = await sp.evaluate(() => location.hash);
+      check_(placed === 0 && first.includes('basis='), `${device}: with “Add” a swipe places a motif instead (scrolled ${placed} px)`);
+      await sp.locator('#s-tool-shift').click();
+      const box = (await sp.locator('#image-a').boundingBox()) as { height: number };
+      const dragged = await swipe('#image-a', 0.4, 0.7 - 160 / box.height);
+      check_(dragged === 0 && await sp.evaluate(() => location.hash) !== first, `${device}: a swipe on a motif drags it instead (scrolled ${dragged} px)`);
+      const beside = await swipe('#image-a', 0.06, 0.9);
+      check_(beside > 20 && await sp.locator('#s-remove').isEnabled(), `${device}: a swipe beside the motif scrolls and keeps the selection (${beside} px)`);
+      await sp.locator('#image-a').tap({ position: { x: 10, y: 10 } }); await sp.waitForTimeout(200);
+      check_(await sp.locator('#s-remove').isDisabled(), `${device}: a tap on an empty spot cancels the selection`);
+      await sp.locator('#s-tool-draw').click();
+      const drawn = await swipe('#image-a', 0.3, 0.6);
+      check_(drawn === 0 && await sp.locator('#strokes-remove').isEnabled(), `${device}: with the pen a swipe draws instead (scrolled ${drawn} px)`);
+      await sp.locator('#s-tool-erase').click();
+      const erased = await swipe('#image-a', 0.3, 0.6);
+      check_(erased === 0, `${device}: with the eraser a swipe erases instead (scrolled ${erased} px)`);
+    }
+    await openTouch('#m=structure&p=triangle1&zoomA=3');
+    const section = await sp.locator('#image-a').innerHTML();
+    const pan = await swipe('#image-a', 0.06, 0.9);
+    check_(pan === 0 && await sp.locator('#image-a').innerHTML() !== section, `${device}: a swipe on the enlarged drawing moves the section instead (scrolled ${pan} px)`);
+    await sctx.close();
+  }
+
   // 12. 12. explanations in panel A (#162): “Step by step”, build-up and “derivation of the elements” exclude each
   //     other (Thomas, 13.11.2026); for the derivation the bar shows a note or the element, play and ×
   await open_('#m=group&g=p4mm&build=2');

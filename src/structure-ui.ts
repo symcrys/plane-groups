@@ -479,7 +479,11 @@ export function structureUI({ z, colors: colors, update, svgPoint, coarse, field
     } else {
       const t = hit(q);
       // on an empty spot: cancel the selection; dragging then moves the section (zoom.ts, #162)
-      if (!t) { clearSelection(); update(); return 'empty'; }
+      if (!t) {
+        // on a drawing that is not enlarged a finger may be scrolling the page: cancel only when it is lifted (up)
+        if (e.pointerType === 'touch' && z.zoomA <= 1) tap = e.pointerId; else { clearSelection(); update(); }
+        return 'empty';
+      }
       selected = t.k; selectedOp = t.op;
       begin();
       move_ = { k: t.k, op: t.op, offset: [t.image[0] - p[0], t.image[1] - p[1]] };
@@ -531,7 +535,13 @@ export function structureUI({ z, colors: colors, update, svgPoint, coarse, field
     follow();
     return true;
   }
-  function up() {
+  /** The finger on an empty spot (down) whose lifting cancels the selection; a scroll ends it with pointercancel. */
+  let tap: number | null = null;
+  function up(end: PointerEvent) {
+    if (tap === end.pointerId) {
+      tap = null;
+      if (end.type === 'pointerup') { clearSelection(); update(); }
+    }
     if (stroke || erasePlace) {
       if (stroke) {
         const i = en().strokes.indexOf(stroke);
