@@ -511,8 +511,8 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel, body.fullscre
   body.unit-large #e-next { grid-column: 2; grid-row: 2; }
 }
 
-/* Phone (narrow portrait, low landscape): menus as sheets, choice of the group as a strip to swipe. iPad and laptop
-   stay as they are. The header itself and its “☰ Menu”: css/header.css of @symcrys/app-kit. */
+/* Phone (narrow portrait, low landscape); iPad and laptop stay as they are. The header and its “☰ Menu”, the menus as
+   sheets and the toolbar line: css/header.css and css/menus.css of @symcrys/app-kit. */
 @media (max-width: 719px), (max-height: 500px) {
   #m-explanation > .menu { width: auto; }
   #m-steps > .menu { top: auto; left: 0; width: auto; max-height: 55dvh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
@@ -588,7 +588,7 @@ html[data-sideways] .figs > .panel > .panel-head > .helpbox.overlay { position: 
 /* sheets cover the right column only, so that the drawing stays in sight */
 html[data-sideways] :is(#m-steps > .menu, #m-explanation > .menu) { position: fixed; top: 0; bottom: 0; left: auto; right: 0; width: min(calc(340px + env(safe-area-inset-right, 0px)), calc(100% - var(--side))); max-height: none; border-radius: 0; border-width: 0 0 0 1px;
   padding-right: calc(12px + env(safe-area-inset-right, 0px)); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
-/* wider than 719 px, but still a phone: the modes under each other and the preset over the whole line, as upright */
+/* wider than 719 px, but still a phone: the preset over the whole line, as upright */
 html[data-sideways] #s-preset { flex: 1; width: auto; }
 /* a narrow column: the step number takes a line of its own above the buttons */
 @media (max-width: 699px) {
@@ -596,7 +596,7 @@ html[data-sideways] #s-preset { flex: 1; width: auto; }
   html[data-sideways] .explain-snapshot { order: -1; flex: 1 0 100%; }
   html[data-sideways] .explainBar:not([hidden]) ~ .zoomtools { bottom: 80px; }
 }
-/* the smallest phones: the line of controls in one line (the header: css/header.css of @symcrys/app-kit) */
+/* the smallest phones: more room for the line of controls */
 @media (max-width: 599px) {
   html[data-sideways] .work { padding-inline: 4px; }
 }
