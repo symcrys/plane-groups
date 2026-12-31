@@ -5,7 +5,7 @@
 
 import { t } from '@symcrys/app-kit/js/language.js';
 import { FIRST_STEPS, WALKTHROUGHS } from './help-texts.ts';
-import { PURPOSE, MODE_PURPOSE, CONCEPTS, AREAS, PARTS, GUIDES, QUESTIONS, ADDENDA } from './help-guide.ts';
+import { PURPOSE, MODE_PURPOSE, CONCEPTS, AREAS, PARTS, GUIDES, QUESTIONS, ADDENDA, REPLACED } from './help-guide.ts';
 import { GENERATED } from './experiments.ts';
 import { CHAPTERS } from './quiz-chapters.ts';
 
@@ -31,7 +31,7 @@ export const HELP: HelpData = {
     id: 'layout', title: t('Aufbau der App', 'Layout of the app'), viewport: 'body',
     entryList: [
       { showIt: 'header.header', name: t('Kopfzeile', 'Header'), text: t('Die Bereiche „Erkunden“ und „Lernen“, die Modi, Hell oder Dunkel, die Sprache, die Hilfe („?“) und ganz rechts der Link zu symcrys.org.', 'The areas “Explore” and “Learn”, the modes, light or dark, the language, help (“?”) and, at the far right, the link to symcrys.org.') },
-      { showIt: '.bars', name: t('Leisten oben', 'Bars at the top'), text: t('Die Wahl der Gruppe bzw. Vorgabe, die Schalter mit ihren Optionen, „Zurücksetzen“, „Teilen“ und „Vollbild“.', 'The choice of group or preset, the switches with their options, “Reset”, “Share” and “Full screen”.') },
+      { showIt: '.bars', name: t('Leisten oben', 'Bars at the top'), text: t('Die Wahl der Gruppe bzw. Vorgabe, die Schalter mit ihren Optionen, „Zurücksetzen“ (in schmalen Fenstern im Menü „☰“), „Teilen“ und „Vollbild“.', 'The choice of group or preset, the switches with their options, “Reset” (in narrow windows in the “☰” menu), “Share” and “Full screen”.') },
       { showIt: '#content .p-a', name: t('Linke Zeichnung', 'Left drawing'), text: t('Eine Elementarzelle; hier bedient man.', 'One unit cell; this is where you work.') },
       { showIt: '#content .p-b', name: t('Muster', 'Pattern'), text: t('Ausschnitt des Musters, das daraus entsteht.', 'Part of the pattern that results from it.') },
       { showIt: '#content .cards', name: t('Operationen und Lagen', 'Operations and positions'), text: t('Unter den Zeichnungen; in den anderen Modi stehen dort Werkzeuge, Basis und Gitter.', 'Below the drawings; in the other modes, tools, basis and lattice are there.') },
@@ -45,6 +45,7 @@ export const HELP: HelpData = {
   guides: GUIDES,
   experiments: EXPERIMENTS,
   questions: QUESTIONS,
+  replaced: REPLACED,
   addenda: ADDENDA,
   images: t('help/de/', 'help/'),
   repo: 'symcrys/plane-groups',

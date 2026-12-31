@@ -212,8 +212,9 @@ function setUpGroupMenus() {
 }
 
 /**
- * Phone: the modes are a menu in the header, “Reset” lies in the main menu and “2 × 2” in the options of the elements.
- * In a unit “Reset” lies in the header as well: the toolbar is full there.
+ * Phone: the modes are a menu in the header and “2 × 2” lies in the options of the elements.
+ * “Reset” lies in “☰ Menu” wherever the header has one. In a unit it lies in the header as well: the toolbar is full
+ * there.
  */
 function setUpPhonePlacement() {
   // a narrow window, and a phone however it is held
@@ -227,8 +228,10 @@ function setUpPhonePlacement() {
   const cells = (element('#opt-cells', HTMLInputElement).closest('label') as HTMLLabelElement);
   const cellsHome = (cells.parentElement as HTMLElement);
   const cellsNext = cells.nextSibling;
+  // the windows in which the header has “☰ Menu” (css: #menu-button)
+  const folded = matchMedia('(max-width: 999px), (max-height: 500px)');
   const placeReset = () => {
-    const target = compact() || document.body.classList.contains('in-unit') ? headtools : $('reset-slot');
+    const target = compact() || folded.matches || document.body.classList.contains('in-unit') ? headtools : $('reset-slot');
     if (reset.parentElement !== target) target.append(reset);
   };
   new MutationObserver(placeReset).observe(document.body, { attributeFilter: ['class'] });
@@ -256,6 +259,7 @@ function setUpPhonePlacement() {
     show();
   };
   narrow.addEventListener('change', place);
+  folded.addEventListener('change', placeReset);
   place();
 }
 

@@ -221,7 +221,7 @@ a window below 720 px; this section is about the phone as a device.
   the legend of the modes with a basis has room for every preset from 320 px width; with more entries (asymmetric unit
   filled) it takes a further line and never scrolls. A row that does not apply stays in its place, hidden.
 - **Toolbar** above the drawings: what is shown. The choice of group (menu, with ‹ and › for the previous and next
-  one) or preset (with restore), the switches, the “Lattice” menu (“Plane groups”), “Reset”, “Share” and “Full screen”.
+  one) or preset (with restore), the switches, the “Lattice” menu (“Plane groups”), “Reset” (in narrow windows in “☰ Menu”), “Share” and “Full screen”.
 - **Menus by subject:** ▾ next to a switch holds the options of its subject (“Elements”, “Object”, “Asym. unit”); there
   is no display menu. A reset of one subject sits in its menu.
 - **At the drawing:** what one does with it. In the header of the left drawing “2 × 2”, “Explanation” (“Plane groups”),
@@ -234,8 +234,8 @@ a window below 720 px; this section is about the phone as a device.
 - **First visit:** the sheet with the first steps of a mode opens by itself (only in “Explore”, not on the phone) and
   does not scroll the page. The button “First steps” stays until the card is closed with × or its last step is used; after a link, or a reload of a
   changed view, it offers the card without opening the sheet.
-- **Narrow windows:** below 1000 px width (or 500 px height) language, light or dark, help and the offered first steps are in “☰ Menu”; the
-  areas stay in the header. On the phone (below 720 px) the mode is a menu (below 480 px in a second line of the header; on a phone as a device in the line of controls, see “Phone”), “Reset” is in “☰ Menu”, one drawing is shown with a switch
+- **Narrow windows:** below 1000 px width (or 500 px height) “Reset”, language, light or dark, help and the offered first steps are in “☰
+  Menu”; the areas stay in the header. On the phone (below 720 px) the mode is a menu (below 480 px in a second line of the header; on a phone as a device in the line of controls, see “Phone”), one drawing is shown with a switch
   above it, and “Share” (export, copy link) is absent.
 - **Undo** for motifs and strokes, one history per mode, only for the session; group, lattice and display options
   are not part of it. A history belongs to one state object; preset, transfer and link start a new one.

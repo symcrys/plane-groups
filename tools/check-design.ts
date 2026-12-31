@@ -533,6 +533,18 @@ try {
   check_(await page.locator('#m-steps').isHidden(), 'first steps: used to the end, they are not offered again');
   await page.evaluate(() => localStorage.clear()); await page.goto('about:blank'); await open_('#m=group&g=p4');
   check_(await page.locator('#m-steps > summary').isVisible() && !(await page.locator('#intro').isVisible()), 'first steps: a link offers them without opening the sheet');
+  // “Reset” lies in “☰ Menu” wherever there is one, otherwise in the line of controls
+  const resetPlace = () => page.evaluate(() => document.getElementById('reset-all')!.parentElement!.className);
+  for (const [width, height, place] of [[1280, 900, 'resetSlot'], [999, 900, 'headtools'], [820, 1100, 'headtools'], [1280, 500, 'headtools'], [1000, 700, 'resetSlot']] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('about:blank'); await open_('#m=group&g=p4');
+    const menu = await page.locator('#menu-button').isVisible();
+    if (menu) { await page.locator('#menu-button').click(); await page.waitForTimeout(300); }
+    check_(menu === (place === 'headtools') && (await resetPlace()).includes(place) && await page.locator('#reset-all').isVisible(), `${width}×${height}: “Reset” ${menu ? 'in “☰ Menu”' : 'in the line of controls'}`);
+  }
+  await page.setViewportSize({ width: 820, height: 1100 }); await page.waitForTimeout(300);
+  await page.setViewportSize({ width: 1280, height: 900 }); await page.waitForTimeout(300);
+  check_((await resetPlace()).includes('resetSlot'), 'window made wide again: “Reset” back in the line of controls');
   // no “Reset” on the start page, also not in “Menu” of the phone
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('about:blank'); await open_('#m=group&learn=1');

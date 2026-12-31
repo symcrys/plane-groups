@@ -68,7 +68,7 @@ Design a pattern of your own in a given plane group. You choose the group (butto
 - **Pattern as wallpaper:** the pattern without cell and elements; free zoom. Ornaments (leaf, drop, tendril) exist as motifs in “Design a pattern” and “Lattice and basis”.
 - **Display options in all modes:** colour by viewing direction and symmetry elements in the pattern (▾ next to “Elements”), fill the asymmetric unit (▾ next to “Asym. unit”; in “Lattice and basis” that of the determined group, not possible without motifs), pattern as wallpaper (“Wallpaper” above the pattern; in “Plane groups” in one colour, in “Lattice and basis” in the colours of the motifs).
 - **Full screen:** the drawings with the toolbar; in the two modes with a basis, “Motif” opens basis and lattice over the drawings.
-- **Reset** in the toolbar (on the phone in “Menu”, in a unit in the header) deletes all settings after a second click; quiz and experiments stay.
+- **Reset** in the toolbar (in narrow windows and on the phone in “Menu”, in a unit in the header) deletes all settings after a second click; quiz and experiments stay.
 - **Zoom and pan** (#162, in all modes): both drawings with the mouse wheel or two fingers; “Show the whole drawing” (pattern: “Initial size”) appears while a drawing is zoomed, − and + are there for the keyboard. Panel A up to 8 times, centred on the object or the chosen motif unless the view has been moved; the view is moved with space + drag, two fingers, dragging on empty space with “Select and drag”, and the arrow keys (panel A in focus). During an explanation the zoom of panel A is suspended.
 - **Key data** with Schoenflies symbol and Conway signature.
 - **Copy and save** each drawing (“Share” menu): image to the clipboard, as SVG or PNG; not on the phone.
