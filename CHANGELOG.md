@@ -14,6 +14,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
   symcrys.org in the chosen language. It is hidden while the device is offline, and very narrow phones do not show it
   in the app itself.
 
+### Changed
+
+- In windows below 1000 px width or 500 px height, such as a tablet held upright, “Reset” is in “☰ Menu” with the
+  other tools of the header.
+
 ### Fixed
 
 - On a phone or tablet, a swipe that starts on a drawing scrolls the page. It still drags the object or a motif,
