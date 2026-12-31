@@ -47,7 +47,7 @@ export const TIPS = {
   'area-quiz': t('Fragen aus mehreren Kapiteln.', 'Questions across chapters.'),
   'e-overview': t('Zurück zur Übersicht der Einheiten.', 'Back to the overview of the units.'),
   'e-explore': t('Die Einheit verlassen; dieselbe Zeichnung im Bereich „Erkunden“.', 'Leave the unit; the same drawing in “Explore”.'),
-  'menu-button': t('Hell oder Dunkel, Sprache und Hilfe; auf dem Handy auch Zurücksetzen.', 'Light or dark, language and help; on the phone also Reset.'),
+  'menu-button': t('Zurücksetzen, Hell oder Dunkel, Sprache und Hilfe.', 'Reset, light or dark, language and help.'),
   'e-large': t('Nur Text oder Fragen, über die ganze Breite; nochmals für die Zeichnungen.', 'Text or questions only, over the whole width; again for the drawings.'),
   'e-next': t('Zum nächsten Teil der Einheit.', 'On to the next part of the unit.'),
   'fullscreen-on': t('Die Zeichnungen so gross wie möglich, mit der Werkzeugzeile.', 'The drawings as large as possible, with the toolbar.'),

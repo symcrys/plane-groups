@@ -221,7 +221,7 @@ a window below 720 px; this section is about the phone as a device.
   the legend of the modes with a basis has room for every preset from 320 px width; with more entries (asymmetric unit
   filled) it takes a further line and never scrolls. A row that does not apply stays in its place, hidden.
 - **Toolbar** above the drawings: what is shown. The choice of group (menu, with ‹ and › for the previous and next
-  one) or preset (with restore), the switches, the “Lattice” menu (“Plane groups”), “Reset”, “Share” and “Full screen”.
+  one) or preset (with restore), the switches, the “Lattice” menu (“Plane groups”), “Reset” (in narrow windows in “☰ Menu”), “Share” and “Full screen”.
 - **Menus by subject:** ▾ next to a switch holds the options of its subject (“Elements”, “Object”, “Asym. unit”); there
   is no display menu. A reset of one subject sits in its menu.
 - **At the drawing:** what one does with it. In the header of the left drawing “2 × 2”, “Explanation” (“Plane groups”),

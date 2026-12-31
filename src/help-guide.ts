@@ -456,9 +456,32 @@ export const QUESTIONS: HelpQuestion[] = [
   },
   {
     id: 'back', question: t('Wie komme ich zur Ausgangsansicht zurück?', 'How do I get back to the initial view?'),
-    answer: t('<p>„Ganze Zeichnung zeigen“ bzw. „Startgrösse“ unten rechts in einer Zeichnung setzt den Zoom zurück. „Objekt zurücksetzen“, „Gitter zurücksetzen“ und „Vorgabe wiederherstellen“ wirken auf ihren Abschnitt, „Zurücksetzen“ in der Werkzeugzeile (auf dem Handy und in einer Einheit in der Kopfzeile bzw. im ☰-Menü) auf die ganze App.</p>', '<p>“Show the whole drawing” or “Initial size” at the bottom right of a drawing resets the zoom. “Reset object”, “Reset lattice” and “Restore preset” act on their section, “Reset” in the toolbar (on the phone and in a unit in the header or the ☰ menu) on the whole app.</p>'),
+    answer: t('<p>„Ganze Zeichnung zeigen“ bzw. „Startgrösse“ unten rechts in einer Zeichnung setzt den Zoom zurück. „Objekt zurücksetzen“, „Gitter zurücksetzen“ und „Vorgabe wiederherstellen“ wirken auf ihren Abschnitt, „Zurücksetzen“ in der Werkzeugzeile (in schmalen Fenstern und am Handy im Menü „☰“, in einer Einheit auf breiten Fenstern in der Kopfzeile) auf die ganze App.</p>', '<p>“Show the whole drawing” or “Initial size” at the bottom right of a drawing resets the zoom. “Reset object”, “Reset lattice” and “Restore preset” act on their section, “Reset” in the toolbar (in narrow windows and on the phone in the “☰” menu, in a unit on wide windows in the header) on the whole app.</p>'),
   },
 ];
+
+/** Shared texts this app says differently (by id in js/help-shared): “Reset” lies in “☰” wherever there is one. */
+export const REPLACED = {
+  reset: t(`<p>Ein Zurücksetzen in einem Abschnitt („Objekt zurücksetzen“, „Gitter zurücksetzen“) stellt nur dessen Einstellungen
+    zurück. „Zurücksetzen“ in der Werkzeugzeile (in schmalen Fenstern und am Handy im Menü „☰“, in einer Einheit auf breiten
+    Fenstern in der Kopfzeile) löscht nach einem zweiten Klick alles, was die App gespeichert hat, ausser dem Stand von Quiz
+    und Experimenten, der Sprache und Hell oder Dunkel, und lädt sie im Startzustand neu; die ersten Schritte erscheinen wieder.</p>`,
+  `<p>A reset in a section (“Reset object”, “Reset lattice”) restores only the settings of that section. “Reset” in the toolbar
+    (in narrow windows and on the phone in the “☰” menu, in a unit on wide windows in the header) deletes, after a second
+    click, everything the app has saved, except the progress of quiz and experiments, the language and light or dark, and loads
+    it anew in its start state; the first steps appear again.</p>`),
+  devices: t(`<p>Gedacht sind die Apps für Laptop und iPad; auf dem Telefon lassen sie sich ebenfalls bedienen. Mit der Maus
+    erscheint der Tooltip nach kurzem Verweilen; mit Touch steht dieselbe Erklärung im ⓘ. Hinweise, die nur für Maus oder Touch
+    gelten, richten sich nach dem zuletzt benutzten Gerät. In schmaleren Fenstern (etwa Tablet im Hochformat) liegen
+    „Zurücksetzen“, Sprache, Hell/Dunkel, Hilfe und, solange angeboten, die ersten Schritte im Menü „☰“. Auf dem Telefon wählt
+    man den Modus in einem Menü in der Kopfzeile, und es ist eine Zeichnung zu sehen: Der Umschalter darüber wechselt zur
+    anderen. „Teilen“ (Export und „Link kopieren“) gibt es dort nicht.</p>`,
+  `<p>The apps are meant for laptop and iPad; they can also be used on a phone. With the mouse the tooltip appears after
+    resting briefly; with touch the same explanation is in the ⓘ. Hints that apply only to mouse or touch follow the device
+    used last. In narrower windows (such as a tablet in portrait format), “Reset”, language, light or dark, help and, while
+    offered, the first steps are in the “☰” menu. On a phone the mode is chosen in a menu in the header, and one drawing is
+    shown: the switch above it changes to the other. “Share” (export and “Copy link”) is not available there.</p>`),
+};
 
 /** Additions to the shared texts (by id in js/help-shared). */
 export const ADDENDA = {
