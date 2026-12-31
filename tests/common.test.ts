@@ -9,7 +9,7 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'u
 
 test('every page includes exactly its stylesheet; it starts with fonts, base.css, the page type and family.css', () => {
   // the help page looks like the notes and loads help.css after them
-  for (const [page, ...types] of [['index', 'app', 'header'], ['notes', 'notes'], ['quiz', 'quiz'], ['help', 'notes', 'help']]) {
+  for (const [page, ...types] of [['index', 'app', 'header', 'menus'], ['notes', 'notes'], ['quiz', 'quiz'], ['help', 'notes', 'help']]) {
     const html = read(`${page}.html`);
     const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
     assert.deepEqual(links, [`css/${page}.css`], page);

@@ -26,7 +26,8 @@ import { derivation, elementKey, classKeys } from './derivation.ts';
 import { explanationHTML, elementName } from './derivation-text.ts';
 import { startState, hashOf, applyHash, FREE, LATTICE_START, LATTICE_RANGE, likePreset, fromStorage, storageState, introSeen } from './state.ts';
 import { structureUI } from './structure-ui.ts';
-import { setUpFrame, confirmTwice, diagramAlone, openUnasked, plainSectionHeads } from './frame.ts';
+import { setUpFrame, diagramAlone } from './frame.ts';
+import { confirmTwice, openUnasked, plainSectionHeads } from '@symcrys/app-kit/js/menus.js';
 import { setUpUnit } from './unit.ts';
 import { setUpLearn } from './learn.ts';
 import { aeHTML, coordHTML, opHTML, posHTML, symbolHTML, numberText, coordText, decimal, directionsLegend } from './text.ts';
@@ -986,7 +987,7 @@ function init() {
     copyBack = window.setTimeout(() => { $('copy-link').textContent = t('Link kopieren', 'Copy link'); $('copy-status').textContent = ''; }, 1600);
   });
   if (phone) setUpPhoneView();
-  else plainSectionHeads();
+  else plainSectionHeads('.menu .sect > summary, .construction .sect > summary');
   setUpFrame(update);
   unit = setUpUnit({ z, applyTo, urlState, acts, update: () => update() });
   learn = setUpLearn({ z, openUnit: (n) => unit?.open(n), update: () => update() });

@@ -1,41 +1,13 @@
-// Frame of the user interface: menus (details.ausklapp), show one drawing alone, full screen. Without domain logic.
+// Frame of the user interface: show one drawing alone, full screen, the group menus. The menus themselves come from
+// @symcrys/app-kit/js/menus.js. Without domain logic.
 
 import { $, element, elements, button } from '@symcrys/app-kit/js/page.js';
 import { t } from '@symcrys/app-kit/js/language.js';
-
-const menus = (): HTMLDetailsElement[] => (elements('details.expand') as HTMLDetailsElement[]);
-
-/** Close all menus except those that contain `keep`; “First steps” (.stays) stays open, except with `alsoStaying`. */
-function close_(keep: Node | null = null, alsoStaying = false) {
-  for (const m of menus()) if (m.open && !(keep && m.contains(keep)) && (alsoStaying || !m.classList.contains('stays'))) m.open = false;
-}
-
-/**
- * The summaries of the sections in menus and cards are headings only: not in the tab order, and nothing folds. Not for a
- * phone, whose menu “View” opens the sections one by one (phone-view.ts).
- */
-export function plainSectionHeads() {
-  for (const s of document.querySelectorAll<HTMLElement>('.menu .sect > summary, .construction .sect > summary')) {
-    s.tabIndex = -1;
-    s.addEventListener('click', (e) => e.preventDefault());
-  }
-}
-
-/** Sheets that the app opens by itself: the page stays where it is, so that the header is seen on arrival. */
-const unasked = new Set<Element>();
-export function openUnasked(m: HTMLDetailsElement) {
-  if (m.open) return; // no toggle event would follow
-  unasked.add(m);
-  m.open = true;
-}
+import { closeMenus, keepDrawingInSight, setUpMenus, setUpPlacement } from '@symcrys/app-kit/js/menus.js';
 
 /** @param redraw after a change of the size of the drawings */
 export function setUpFrame(redraw: () => void) {
-  // Tapped outside: menus closed. pointerdown, so that dragging on the drawing closes them too.
-  document.addEventListener('pointerdown', (e) => close_((e.target as Node)));
-  for (const m of menus()) {
-    m.addEventListener('toggle', () => { if (m.open && !m.classList.contains('stays')) close_(m); });
-  }
+  const menus = setUpMenus();
   // explanation chosen: menu closed, the drawing is free again
   const explain = (document.getElementById('m-explanation') as HTMLDetailsElement);
   explain.querySelector('.menu')?.addEventListener('click', (e) => {
@@ -44,40 +16,8 @@ export function setUpFrame(redraw: () => void) {
     explain.open = false;
     if (inside) explain.querySelector('summary')?.focus(); // the button has disappeared with the menu
   });
-  for (const b of elements('[data-close]')) {
-    b.addEventListener('click', () => {
-      const m = (document.getElementById(b.dataset.close ?? '') as HTMLDetailsElement);
-      m.open = false;
-      (m.querySelector('summary') as HTMLElement | null)?.focus();
-    });
-  }
-
-  // Phone: “Menu” shows the modes and menus of the header; if one of them is opened or something is chosen, it folds up
-  const header_ = (document.querySelector('.header') as HTMLElement);
-  const mainMenu = (an: boolean) => {
-    header_.classList.toggle('opened', an);
-    button('menu-button').setAttribute('aria-expanded', String(an));
-  };
-  button('menu-button').addEventListener('click', () => {
-    const an = !header_.classList.contains('opened');
-    if (an) close_(null, true);
-    mainMenu(an);
-  });
-  document.addEventListener('pointerdown', (e) => { if (!header_.contains((e.target as Node))) mainMenu(false); });
-  for (const m of header_.querySelectorAll('details.expand')) {
-    m.addEventListener('toggle', () => { if ((m as HTMLDetailsElement).open) mainMenu(false); });
-  }
-
-  // Phone: for the sheets that act on the drawing, the drawing moves up and stays visible next to the sheet
-  for (const m of elements('#m-steps, #m-elements, #m-object, #m-au, #m-lattice, #m-view')) {
-    m.addEventListener('toggle', () => {
-      const asked = !unasked.delete(m);
-      if (!asked || !(m as HTMLDetailsElement).open || !matchMedia('(max-width: 719px), (max-height: 500px)').matches) return;
-      // while an explanation runs on a phone the container has no box of its own: the drawing shown takes its place
-      [...elements('.figs, .figs > .panel')].find((e) => e.getClientRects().length)?.scrollIntoView({ block: 'start' });
-    });
-  }
-
+  // while an explanation runs on a phone the container of the drawings has no box: the drawing shown takes its place
+  keepDrawingInSight('#m-steps, #m-elements, #m-object, #m-au, #m-lattice, #m-view');
   setUpGroupMenus();
   setUpPhonePlacement();
   roomy.addEventListener('change', () => { fitDiagramAlone(); redraw(); });
@@ -109,7 +49,7 @@ export function setUpFrame(redraw: () => void) {
   }
 
   const fullscreen = (an: boolean) => {
-    close_(null, true);
+    closeMenus(null, true);
     motifPanel(false);
     document.body.classList.toggle('fullscreen', an);
     redraw();
@@ -121,9 +61,7 @@ export function setUpFrame(redraw: () => void) {
   // Escape: first the open menu, then full screen
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (header_.classList.contains('opened')) { mainMenu(false); button('menu-button').focus(); return; }
-    const opened = menus().find((m) => m.open);
-    if (opened) { opened.open = false; (opened.querySelector('summary') as HTMLElement | null)?.focus(); return; }
+    if (menus.escape()) return;
     if (document.body.classList.contains('motif-open')) { motifPanel(false); button('motif-button').focus(); return; }
     if (document.body.classList.contains('fullscreen')) fullscreen(false);
   });
@@ -212,82 +150,20 @@ function setUpGroupMenus() {
 }
 
 /**
- * Phone: the modes are a menu in the header and “2 × 2” lies in the options of the elements.
- * “Reset” lies in “☰ Menu” wherever the header has one. In a unit it lies in the header as well: the toolbar is full
- * there.
+ * “Reset” lies in the header in a unit as well: the toolbar is full there. On a phone “2 × 2” lies in the options of
+ * the elements: next to the drawing there is no room for it.
  */
 function setUpPhonePlacement() {
-  // a narrow window, and a phone however it is held
-  const narrow = matchMedia('(max-width: 719px)');
-  const compact = () => narrow.matches || document.documentElement.hasAttribute('data-phone');
-  const slot = $('mode-slot');
-  const menu = element('#m-mode', HTMLDetailsElement);
-  const tabs = element('#mode-slot .tabs', HTMLElement);
-  const reset = button('reset-all');
-  const headtools = element('.headtools', HTMLElement);
   const cells = (element('#opt-cells', HTMLInputElement).closest('label') as HTMLLabelElement);
   const cellsHome = (cells.parentElement as HTMLElement);
   const cellsNext = cells.nextSibling;
-  // the windows in which the header has “☰ Menu” (css: #menu-button)
-  const folded = matchMedia('(max-width: 999px), (max-height: 500px)');
-  const placeReset = () => {
-    const target = compact() || folded.matches || document.body.classList.contains('in-unit') ? headtools : $('reset-slot');
-    if (reset.parentElement !== target) target.append(reset);
-  };
-  new MutationObserver(placeReset).observe(document.body, { attributeFilter: ['class'] });
-  const summary = (menu.querySelector('summary') as HTMLElement);
-  const show = () => { summary.textContent = tabs.querySelector('[aria-selected="true"]')?.textContent ?? ''; };
-  new MutationObserver(show).observe(tabs, { subtree: true, childList: true, attributeFilter: ['aria-selected'] });
-  // a tap or Enter closes the menu; the arrow keys (a scripted click, modeTabs) leave it open and keep the focus
-  tabs.addEventListener('click', (e) => {
-    if (!e.isTrusted || !menu.open) return;
-    const inside = menu.contains(document.activeElement);
-    menu.open = false;
-    if (inside) summary.focus();
+  setUpPlacement({
+    resetInHeader: () => document.body.classList.contains('in-unit'),
+    placed: (compact) => {
+      if (compact) element('#sec-elements .stack', HTMLElement).append(cells);
+      else cellsHome.insertBefore(cells, cellsNext);
+      cells.classList.toggle('chip', !compact);
+      cells.classList.toggle('headChip', !compact);
+    },
   });
-  const place = () => {
-    if (compact()) (menu.querySelector('.menu') as HTMLElement).append(tabs);
-    else slot.append(tabs);
-    menu.hidden = !compact();
-    menu.open = false;
-    placeReset();
-    // next to the drawing there is no room for it on the phone
-    if (compact()) element('#sec-elements .stack', HTMLElement).append(cells);
-    else cellsHome.insertBefore(cells, cellsNext);
-    cells.classList.toggle('chip', !compact());
-    cells.classList.toggle('headChip', !compact());
-    show();
-  };
-  narrow.addEventListener('change', place);
-  folded.addEventListener('change', placeReset);
-  place();
-}
-
-/** A button that acts only on the second tap: the first turns its label into the question. */
-export function confirmTwice(control: HTMLButtonElement, question: () => string, act: () => void) {
-  let label = '', timer = 0;
-  const disarm = () => {
-    if (!timer) return;
-    clearTimeout(timer); timer = 0;
-    control.classList.remove('armed'); control.textContent = label;
-  };
-  let armedAt = 0;
-  control.setAttribute('aria-live', 'polite');
-  control.addEventListener('click', (e) => {
-    if (timer) {
-      // the second click of a double click is no answer
-      if (e.detail > 1 || e.timeStamp - armedAt < 500) return;
-      disarm(); act(); return;
-    }
-    label = control.textContent ?? '';
-    armedAt = e.timeStamp;
-    control.classList.add('armed'); control.textContent = question();
-    timer = window.setTimeout(disarm, 4000);
-  });
-  control.addEventListener('keydown', (e) => {
-    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); // a held key is one press
-    if (e.key === 'Escape' && timer) { e.stopPropagation(); disarm(); }
-  });
-  document.addEventListener('pointerdown', (e) => { if (!control.contains((e.target as Node))) disarm(); });
-  control.addEventListener('blur', disarm);
 }
