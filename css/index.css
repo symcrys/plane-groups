@@ -133,7 +133,8 @@ body.shifts #image-a { cursor: grabbing; }
 .explainBar { margin: 0 8px 8px; display: flex; align-items: center; gap: 6px; padding: 4px 6px; font-size: 0.82rem;
   background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
 .explainBar[hidden] { display: none; }
-/* side by side: the bar takes height from the drawing, not from the cards below */
+/* side by side: the bar takes height from the drawing, not from the cards below. Not on a phone held sideways, where
+   the column of the drawing (app-kit css/frame.css) sets it; :where() keeps the specificity of the rule */
 @media (min-width: 720px) {
   :where(html:not([data-sideways])) body:not(.large-a) .p-a:has(> .explainBar:not([hidden])) > .image { aspect-ratio: auto; flex: 1 1 0; height: 0; min-height: 180px; }
 }
