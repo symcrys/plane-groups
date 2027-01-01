@@ -320,9 +320,10 @@ body.fullscreen.motif-open .construction.only-construction { display: grid !impo
   position: fixed; z-index: 28; top: calc(var(--bar-bottom, 52px) + 6px); right: 8px; width: min(500px, calc(100vw - 16px)); height: auto; max-height: calc(var(--tools-top, 100dvh) - var(--bar-bottom, 52px) - 12px);
   overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.25); }
 body.fullscreen .construction > .card { overflow: visible; }
-/* Phone in full screen: both drawings, one above the other */
+/* Phone in full screen, both drawings one above the other (app-kit css/frame.css): an open ⓘ lies above the other
+   panel’s buttons */
 @media (max-width: 719px) {
-  body.fullscreen .figs > .panel > .panel-head:has(> .helpbox) { z-index: 25; } /* above the other panel’s buttons */
+  body.fullscreen .figs > .panel > .panel-head:has(> .helpbox) { z-index: 25; }
 }
 
 /* Unit: the app on the left, its data as tabs below it; reading, trying and checking on the right */
