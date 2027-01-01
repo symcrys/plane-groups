@@ -27,6 +27,7 @@ import { explanationHTML, elementName } from './derivation-text.ts';
 import { startState, hashOf, applyHash, FREE, LATTICE_START, LATTICE_RANGE, likePreset, fromStorage, storageState, introSeen } from './state.ts';
 import { structureUI } from './structure-ui.ts';
 import { setUpFrame, diagramAlone } from './frame.ts';
+import { showPanel } from '@symcrys/app-kit/js/frame.js';
 import { confirmTwice, openUnasked, plainSectionHeads } from '@symcrys/app-kit/js/menus.js';
 import { setUpUnit } from './unit.ts';
 import { setUpLearn } from './learn.ts';
@@ -915,12 +916,6 @@ function init() {
   });
   setUpPointer();
   zoom = setUpZoom({ z, viewA: () => (z.mode === 'group' ? viewA : sUI.viewA()), paused: zoomIdle, update, svgPoint });
-  // phone: one panel at the top, switch
-  const showPanel = (fig: string) => {
-    document.body.dataset.fig = fig;
-    elements('.figswitch button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.fig === fig)));
-  };
-  elements('.figswitch button').forEach((b) => b.addEventListener('click', () => showPanel(b.dataset.fig ?? 'a')));
   // First steps per mode: offered in the area “Explore” until the card is clicked away; the sheet opens by itself,
   // except for the mode in which a link (or the reload of a changed view) opens the app (for the session, not stored). Stored: the modes
   // seen (introSeen in state.ts). “?” leads to the help page (help.html), where they are a guide.

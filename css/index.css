@@ -4,6 +4,7 @@
 @import '@symcrys/app-kit/css/app.css';
 @import '@symcrys/app-kit/css/header.css';
 @import '@symcrys/app-kit/css/menus.css';
+@import '@symcrys/app-kit/css/frame.css';
 @import './family.css';
 body { margin: 0; padding: 0; font-size: 14px; }
 h1, h2, h3 { text-wrap: balance; }
@@ -87,14 +88,6 @@ html[data-phone] #view-list > .sect { border-top: 1px solid var(--line); padding
   .figs .panel-head .button, .figs .panel-head .expand > summary, .figs .panel-head .headChip { padding-inline: 5px; }
 }
 
-.p-a, .p-b, .info { grid-area: auto; } /* app.css puts named areas of its own layout */
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.links { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
-.figs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; }
-.figs > .legend { grid-column: 1 / -1; border: 0; padding: 0 2px; gap: 2px 12px; font-size: 12px; color: var(--muted); }
-.figs > .figswitch { grid-column: 1 / -1; justify-self: center; }
-body.large-a .p-b, body.large-b .p-a { display: none; }
-body.large-a .figs > .panel, body.large-b .figs > .panel { grid-column: 1 / -1; }
 /* explanation on a tablet (frame.ts): in portrait the lists give way too, as they do in landscape with any single panel */
 body.explain-alone.large-a .cards { display: none; }
 /* portrait: the diagram stays in place while a long explanation scrolls under it */
@@ -104,26 +97,16 @@ body.explain-alone.large-a .cards { display: none; }
   body.explain-alone.large-a .links { display: contents; }
   body.explain-alone.large-a .figs { position: sticky; top: 0; z-index: 5; background: var(--bg); box-shadow: 0 8px 10px -10px rgb(0 0 0 / 0.35); }
 }
-.figs > .panel { position: relative; display: flex; flex-direction: column; background: var(--paper); border-radius: 12px; overflow: visible; }
-.panel-head { min-height: 0; padding: 4px 6px 4px 10px; gap: 6px; flex-wrap: nowrap; background: transparent; border-bottom: 1px solid var(--line); }
-.panel-head .t { font-size: 13px; line-height: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* two lines rather than cut off */
 /* the touch target of ⓘ is wider than its circle: it overlaps the gaps, so that the title keeps its room */
 @media (min-width: 720px) { .figs .panel-head > .infobtn { margin-inline: -5px; } }
-.panel-head .t small { font-size: 12px; }
-.panel-head .headerButtons { display: flex; gap: 4px; margin-left: auto; }
 /* The ⓘ of a drawing stands after its title; its explanations lie over the drawing */
-.panel-head { position: relative; }
 .panel-head > .helpbox.overlay { position: absolute; top: calc(100% + 2px); right: 0; z-index: 25; width: max(100%, min(360px, calc(100vw - 32px))); max-height: 60vh; overflow: auto; margin: 0; text-align: left; white-space: normal; background: var(--card); box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
 /* The ⓘ of the key data at the right of its head */
 .info-head { position: relative; padding-right: 40px; }
 .info-head > .infobtn { position: absolute; top: 0; right: 0; }
-.panel-head .button, .panel-head .expand > summary { min-height: var(--target, 28px); padding: 2px 9px; font-size: 12px; }
-.panel-head button.sym { min-width: var(--target, 30px); padding: 2px 4px; }
-.panel-head button.sym svg, .zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.panel-head [aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
+.zoomtools button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .headerButtons .only-menu { display: none; }
 .headerButtons .headChip { flex: 0 0 auto; min-height: var(--target, 28px); box-sizing: border-box; padding: 2px 9px; font-size: 12px; white-space: nowrap; }
-.image { display: block; width: 100%; height: auto; aspect-ratio: 1; user-select: none; -webkit-user-select: none; border-radius: 0 0 12px 12px; }
 /* A vertical swipe on a drawing scrolls the page; where one finger drags or draws, touchstart prevents it
    (setUpPointer in main.ts, touchstart in structure-ui.ts). Pinching is the drawing's own (zoom.ts). */
 #image-a { touch-action: pan-y; cursor: crosshair; }
@@ -150,9 +133,10 @@ body.shifts #image-a { cursor: grabbing; }
 .explainBar { margin: 0 8px 8px; display: flex; align-items: center; gap: 6px; padding: 4px 6px; font-size: 0.82rem;
   background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
 .explainBar[hidden] { display: none; }
-/* side by side: the bar takes height from the drawing, not from the cards below */
+/* side by side: the bar takes height from the drawing, not from the cards below. Not on a phone held sideways, where
+   the column of the drawing (app-kit css/frame.css) sets it; :where() keeps the specificity of the rule */
 @media (min-width: 720px) {
-  body:not(.large-a) .p-a:has(> .explainBar:not([hidden])) > .image { aspect-ratio: auto; flex: 1 1 0; height: 0; min-height: 180px; }
+  :where(html:not([data-sideways])) body:not(.large-a) .p-a:has(> .explainBar:not([hidden])) > .image { aspect-ratio: auto; flex: 1 1 0; height: 0; min-height: 180px; }
 }
 .explainBar button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; padding: 3px 9px; font: inherit; cursor: pointer; min-height: var(--target, 30px); min-width: var(--target, 34px); }
 .explainBar button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -281,7 +265,6 @@ body.shifts #image-a { cursor: grabbing; }
 .info .blocks tbody td[data-title]::before { display: block; content: attr(data-title); font-size: 10px; color: var(--muted); }
 
 footer { padding: 0 14px 10px; font-size: 12px; }
-.back { display: none; }
 /* Modes: “Plane groups” (only-group), “Lattice and basis” (only-structure), “Design a pattern” (only-design);
    only-construction: the two modes in which motifs are placed */
 body.mode-structure .only-group, body.mode-design .only-group { display: none !important; }
@@ -290,10 +273,8 @@ body:not(.mode-design) .only-design { display: none !important; }
 body:not(.mode-structure):not(.mode-design) .only-construction { display: none !important; }
 
 /* The legend has room for two lines and takes a further one if it needs it; the cards have a fixed height. While a
-   pointer is down the legend keeps its height (frame.ts), so nothing moves under the finger during a drag */
+   pointer is down the legend keeps its height (js/frame.js of app-kit), so nothing moves under the finger during a drag */
 @media (min-width: 720px) {
-  .figs > .legend { min-height: 33px; overflow: auto; align-content: flex-start; gap: 1px 7px; padding: 1px 2px; font-size: 10.5px; line-height: 1.3; }
-  .figs > .legend .lg { gap: 3px; }
   /* the symbols and the circle of the original object; the samples of lines keep their size */
   .figs > .legend .sym-icon, .figs > .legend svg[width="20"] { width: 13px; height: 13px; }
   body:not(.in-unit) .cards, body:not(.in-unit) .construction { height: 200px; }
@@ -307,7 +288,6 @@ body:not(.mode-structure):not(.mode-design) .only-construction { display: none !
   body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   body > main { flex: 1; min-height: 0; display: flex; }
   .work { height: 100%; }
-  .workspace { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); }
   .figs { flex: none; }
   /* the drawings take what the header, the toolbar and the cards leave */
   body:not(.in-unit) .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
@@ -317,13 +297,8 @@ body:not(.mode-structure):not(.mode-design) .only-construction { display: none !
   body.large-a .cards, body.large-b .cards, body.large-a .construction, body.large-b .construction { display: none; }
   footer { display: none; }
 }
-@media (min-width: 1180px) and (min-height: 620px) { .workspace { grid-template-columns: minmax(0, 1fr) 340px; } }
 @media (min-width: 1000px) and (min-height: 620px) and (max-width: 1100px) { .wz span { display: none; } }
 @media (max-width: 719px) {
-  .figs { display: block; position: sticky; top: 0; z-index: 5; background: var(--bg); box-shadow: 0 8px 10px -10px rgb(0 0 0 / 0.35); }
-  .figs > .figswitch { display: flex; justify-content: center; width: max-content; margin: 0 auto 4px; }
-  body[data-fig="a"] .figs > .p-b, body[data-fig="b"] .figs > .p-a { display: none; }
-  .image { width: min(100%, 46svh); margin-inline: auto; }
   .cards, .construction { grid-template-columns: minmax(0, 1fr); }
   .construction > .card { overflow: visible; }
   .construction .suffix { flex-wrap: wrap; }
@@ -332,45 +307,23 @@ body:not(.mode-structure):not(.mode-design) .only-construction { display: none !
   .large { display: none; }
   #m-steps > .menu { width: 100%; }
 }
-@media (min-width: 720px) { .figs > .figswitch { display: none; } }
 @media (min-width: 1000px) and (max-width: 1100px) { .panel-head .t small { display: none; } }
 
 /* Full screen: only the drawings, with the toolbar and, in the modes with a basis, the tools; basis and lattice open as
    a panel (“Motif”) */
 body.fullscreen > .header, body.fullscreen .cards, body.fullscreen .construction, body.fullscreen .info, body.fullscreen footer,
 body.fullscreen .e-header, body.fullscreen .resetSlot, body.fullscreen #fullscreen-on { display: none !important; }
-body.fullscreen .back { display: inline-flex; flex: none; }
-body.fullscreen { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
 body.fullscreen > main { flex: 1; min-height: 0; display: flex; }
-body.fullscreen .work { height: 100%; max-width: none; padding: 8px; }
 body.fullscreen #motif-button { display: inline-flex; }
 body.fullscreen #motif-button[aria-expanded="true"] { background: var(--ctl); color: var(--ctl-ink); border-color: var(--ctl); }
 body.fullscreen.motif-open .construction.only-construction { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 0;
   position: fixed; z-index: 28; top: calc(var(--bar-bottom, 52px) + 6px); right: 8px; width: min(500px, calc(100vw - 16px)); height: auto; max-height: calc(var(--tools-top, 100dvh) - var(--bar-bottom, 52px) - 12px);
   overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.25); }
 body.fullscreen .construction > .card { overflow: visible; }
-body.fullscreen .workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-body.fullscreen .links { min-height: 0; }
-body.fullscreen .figs { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
-body.fullscreen .figs > .panel { min-height: 0; grid-row: 1; }
-body.fullscreen .figs > .legend { height: auto; min-height: 0; max-height: 72px; overflow: auto; }
-body.fullscreen .image { flex: 1; min-height: 0; height: 0; max-height: none; aspect-ratio: auto; }
-@media (orientation: portrait) and (min-width: 720px) {
-  body.fullscreen:not(.large-a):not(.large-b) .figs { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto; }
-  body.fullscreen:not(.large-a):not(.large-b) .figs > .p-b { grid-row: 2; }
-}
-/* Phone in full screen: both drawings, one above the other */
+/* Phone in full screen, both drawings one above the other (app-kit css/frame.css): an open ⓘ lies above the other
+   panel’s buttons */
 @media (max-width: 719px) {
-  body.fullscreen .figs { position: static; box-shadow: none; }
-  body.fullscreen .figs > .figswitch, body.fullscreen .figs > .legend { display: none; }
-  body.fullscreen:not(.large-a):not(.large-b) .figs { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
-  body.fullscreen:not(.large-a):not(.large-b) .figs > .panel { display: flex !important; position: relative; }
-  body.fullscreen:not(.large-a):not(.large-b) .figs > .p-b { grid-row: 2; }
-  body.fullscreen .figs > .panel > .panel-head { top: 4px; right: 4px; bottom: auto; z-index: 3; }
-  body.fullscreen .figs > .panel > .panel-head:has(> .helpbox) { z-index: 25; } /* above the other panel’s buttons */
-  body.fullscreen .image { width: 100%; }
-  body.fullscreen .back { min-width: 30px; justify-content: center; padding-inline: 8px; font-size: 0; }
-  body.fullscreen .back::before { content: '✕'; font-size: 16px; line-height: 1; } /* not ‹: that steps through the groups */
+  body.fullscreen .figs > .panel > .panel-head:has(> .helpbox) { z-index: 25; }
 }
 
 /* Unit: the app on the left, its data as tabs below it; reading, trying and checking on the right */
@@ -524,7 +477,6 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel, body.fullscre
   body.mode-structure .figs > .legend .lg, body.mode-design .figs > .legend .lg { gap: 3px; }
   body.mode-structure .figs > .legend :is(.sym-icon, svg[width="20"]), body.mode-design .figs > .legend :is(.sym-icon, svg[width="20"]) { width: 14px; height: 14px; }
   #m-lattice { margin-left: auto; }
-  #fullscreen-on, #fullscreen-off { margin-left: auto; } /* “Back” stands where “Full screen” was */
   #m-lattice ~ #fullscreen-on, #m-lattice ~ #fullscreen-off { margin-left: 0; }
   body:not(.mode-structure):not(.mode-design) :is(#fullscreen-on, #fullscreen-off) { margin-left: 0; }
   body.mode-design #m-lattice ~ :is(#fullscreen-on, #fullscreen-off) { margin-left: auto; } /* “Lattice” is hidden here */
@@ -532,8 +484,6 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel, body.fullscre
   #ctl-structure { flex: 1 1 0; min-width: 0; }
   #s-preset { flex: 1; width: auto; }
   /* The buttons of the left panel sit next to the switch instead of in a row of their own */
-  .figs > .figswitch { margin: 0 0 6px; justify-self: start; }
-  .figs > .panel > .panel-head { position: absolute; right: 0; bottom: calc(100% + 6px); padding: 0; border: 0; }
   /* no room beside the switch: the ⓘ stands in the corner of the drawing, its explanations below it */
   body:not(.fullscreen) .figs > .panel > .panel-head > .infobtn { position: absolute; right: 0; top: calc(100% + 8px); margin: 0; z-index: 4; }
   body:not(.fullscreen) .figs > .panel > .panel-head > .helpbox.overlay { top: calc(100% + 54px); }
@@ -541,11 +491,7 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel, body.fullscre
 }
 /* narrow phones: switch and “Explanation” share the line */
 @media (max-width: 379px) {
-  .figs > .figswitch button { padding-inline: 6px; font-size: 12px; }
   #m-explanation > summary { padding-inline: 5px; font-size: 12px; }
-}
-@media (max-width: 339px) {
-  .figs > .figswitch button { padding-inline: 4px; }
 }
 @media (max-width: 719px) and (orientation: portrait) {
   body:has(#m-steps[open], #m-elements[open], #m-object[open], #m-au[open]) .image { width: min(100%, 36svh); }
@@ -555,34 +501,20 @@ body.fullscreen.in-unit .e-data, body.fullscreen.in-unit .e-panel, body.fullscre
 @media (max-height: 500px) and (orientation: landscape) {
   #m-steps > .menu { top: 0; left: auto; right: 0; bottom: 0; width: min(340px, 60%); max-height: none;
     border-radius: 0; border-width: 0 0 0 1px; }
-  .figs { position: static; }
   .unitChoice .sheet-to { display: flex; }
-  .image { width: 100%; max-height: calc(100dvh - 20px); }
   /* the lists of the group scroll with the page instead of inside their card */
   body:not(.in-unit) .cards, body:not(.in-unit) .cards > .card { height: auto; }
 }
 
 /* A phone held sideways (phone.ts): two columns. The drawing stands still on the left, everything else scrolls on the
    right (GUIDE.md, “Phone”). */
-html[data-sideways] { --col: min(100dvh, 46vw); --side: calc(var(--col) + env(safe-area-inset-left, 0px)); }
-html[data-sideways] body { padding: 0 env(safe-area-inset-right, 0px) 0 var(--side); }
 html[data-sideways] .work { padding: 6px 8px; }
-html[data-sideways] .workspace { display: flex; flex-flow: row wrap; align-content: flex-start; gap: 6px 8px; }
-html[data-sideways] :is(.links, .figs) { display: contents; }
-html[data-sideways] .figs > * { order: -2; }
 html[data-sideways] .info { order: -1; }
-html[data-sideways] .figs > .figswitch { display: flex; width: max-content; margin: 0; }
 html[data-sideways] :is(.figs > .legend, .info, .cards) { flex: 1 0 100%; }
 html[data-sideways] .figs > .legend .lg.hint { display: none; }
 html[data-sideways] .cards { grid-template-columns: minmax(0, 1fr); }
 html[data-sideways] .info .facts.pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-/* the drawing: a column of the height of the screen */
-html[data-sideways] .figs > .panel { position: fixed; z-index: 5; top: 0; bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px); width: var(--col); margin: 0; border-radius: 0; border-width: 0 1px 0 0; }
-html[data-sideways] body[data-fig="a"] .figs > .p-b, html[data-sideways] body[data-fig="b"] .figs > .p-a { display: none; }
-html[data-sideways] .figs > .panel.card > .image { flex: 1 1 0; width: 100%; height: 0; min-height: 0; max-height: none; aspect-ratio: auto; }
 html[data-sideways] body[data-fig="a"] .figs > .headChip { display: none; } /* “Wallpaper” belongs to the pattern */
-html[data-sideways] .figs > .panel > .panel-head { position: absolute; top: 4px; right: 4px; bottom: auto; padding: 0; border: 0; z-index: 4; }
-html[data-sideways] .figs > .panel > .panel-head > .t { display: none; }
 html[data-sideways] .figs > .panel > .panel-head > .infobtn { position: static; margin: 0; }
 html[data-sideways] .figs > .panel > .panel-head > .helpbox.overlay { position: fixed; top: 52px; left: calc(env(safe-area-inset-left, 0px) + 4px); right: auto; width: calc(var(--col) - 8px); max-height: calc(100dvh - 60px); }
 /* sheets cover the right column only, so that the drawing stays in sight */

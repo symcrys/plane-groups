@@ -1,9 +1,10 @@
-// Frame of the user interface: show one drawing alone, full screen, the group menus. The menus themselves come from
-// @symcrys/app-kit/js/menus.js. Without domain logic.
+// What the frame of this app adds to the shared one (@symcrys/app-kit: js/menus.js, js/frame.js): the basis and lattice
+// panel in full screen, the drawing alone during an explanation, the group menus. Without domain logic.
 
 import { $, element, elements, button } from '@symcrys/app-kit/js/page.js';
 import { t } from '@symcrys/app-kit/js/language.js';
-import { closeMenus, keepDrawingInSight, setUpMenus, setUpPlacement } from '@symcrys/app-kit/js/menus.js';
+import { largePanel, setLarge, setUpPanels } from '@symcrys/app-kit/js/frame.js';
+import { keepDrawingInSight, setUpMenus, setUpPlacement } from '@symcrys/app-kit/js/menus.js';
 
 /** @param redraw after a change of the size of the drawings */
 export function setUpFrame(redraw: () => void) {
@@ -21,7 +22,6 @@ export function setUpFrame(redraw: () => void) {
   setUpGroupMenus();
   setUpPhonePlacement();
   roomy.addEventListener('change', () => { fitDiagramAlone(); redraw(); });
-  holdLegend();
 
   // Full screen, modes with a basis: basis and lattice as a panel over the drawings
   // the panel lies between the toolbar and the tools below the drawings, both of which stay usable
@@ -39,40 +39,15 @@ export function setUpFrame(redraw: () => void) {
   window.addEventListener('resize', () => { if (document.body.classList.contains('motif-open')) placeMotifPanel(); });
   button('motif-button').addEventListener('click', () => motifPanel(!document.body.classList.contains('motif-open')));
 
-  const largeButtons = elements('[data-large]');
-  const large = (panel: string | null) => {
-    setLarge(panel);
-    redraw();
-  };
-  for (const b of largeButtons) {
-    b.addEventListener('click', () => large(b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.large ?? null));
-  }
-
-  const fullscreen = (an: boolean) => {
-    closeMenus(null, true);
-    motifPanel(false);
-    document.body.classList.toggle('fullscreen', an);
-    redraw();
-    button(an ? 'fullscreen-off' : 'fullscreen-on').focus();
-  };
-  button('fullscreen-on').addEventListener('click', () => fullscreen(true));
-  button('fullscreen-off').addEventListener('click', () => fullscreen(false));
+  const panels = setUpPanels({ redraw, beforeFullscreen: () => motifPanel(false) });
 
   // Escape: first the open menu, then full screen
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (menus.escape()) return;
     if (document.body.classList.contains('motif-open')) { motifPanel(false); button('motif-button').focus(); return; }
-    if (document.body.classList.contains('fullscreen')) fullscreen(false);
+    panels.escape();
   });
-}
-
-/** Panel shown alone (“a” or “b”), or both. */
-const largePanel = () => (document.body.classList.contains('large-a') ? 'a' : document.body.classList.contains('large-b') ? 'b' : null);
-
-function setLarge(panel: string | null) {
-  for (const t of ['a', 'b']) document.body.classList.toggle(`large-${t}`, t === panel);
-  for (const b of elements('[data-large]')) b.setAttribute('aria-pressed', String(b.dataset.large === panel));
 }
 
 /**
@@ -97,19 +72,6 @@ function fitDiagramAlone() {
   if (wanted === body.contains('explain-alone')) return; // also after the button: the choice stays
   body.toggle('explain-alone', wanted);
   if (wanted) { largeBefore = largePanel(); setLarge('a'); } else if (largePanel() === 'a') setLarge(largeBefore);
-}
-
-/**
- * A drag (slider, motif, object) can change the group and with it the number of lines of the legend. The legend keeps
- * its height as long as a pointer is down, so that drawing and controls do not move under the finger.
- */
-function holdLegend() {
-  const legend = element('#legend', HTMLElement);
-  // only the first finger counts: a second one lifting does not release the hold of a running drag
-  const release = (e: PointerEvent) => { if (e.isPrimary) legend.style.height = ''; };
-  window.addEventListener('pointerdown', (e) => { if (e.isPrimary) legend.style.height = `${legend.getBoundingClientRect().height}px`; }, true);
-  window.addEventListener('pointerup', release, true);
-  window.addEventListener('pointercancel', release, true);
 }
 
 /**
