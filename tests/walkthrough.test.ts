@@ -10,6 +10,7 @@ import { CHAPTERS } from '../src/quiz-chapters.ts';
 import { EXPERIMENTS } from '../src/help-data.ts';
 import { GUIDES, AREAS, QUESTIONS, PURPOSE, CONCEPTS, ADDENDA } from '../src/help-guide.ts';
 import { startState, applyHash, hashOf } from '../src/state.ts';
+import { group, pos } from '../src/symmetry.ts';
 import { GENERATED, FOLDNESS, FOLDNESS_PARAMS, foldnessData, posParts, placeText, pointInside, possibleInside, TIGHT } from '../src/experiments.ts';
 import { variant } from '@symcrys/app-kit/js/walkthrough.js';
 import { PLANE_GROUPS } from '../src/plane-groups.ts';
@@ -33,9 +34,9 @@ test('learning experiments: data complete, addresses valid, modes and anchors kn
     const no_ = EXPERIMENTS.filter((a) => a.mode === m).map((a) => CHAPTERS.findIndex((k) => k.no === a.chapter));
     assert.ok(no_.every((x, i) => x >= 0 && (i === 0 || x >= no_[i - 1])), `${m}: chapter ${no_}`);
   }
-  // every action stays in the mode of the experiment: a change of mode ends the running experiment (walkthroughCard)
-  for (const a of WALKTHROUGHS) for (const sch of a.steps) {
-    const h = sch.action?.hash;
+  // every start and action stays in the mode of the experiment: a change of mode ends the running experiment
+  // (walkthroughCard)
+  for (const a of WALKTHROUGHS) for (const sch of a.steps) for (const h of [sch.start, sch.action?.hash]) {
     if (h) assert.equal(new URLSearchParams(h.slice(1)).get('m') ?? 'group', a.mode, `${a.id}: ${h}`);
   }
   // Aim (Thomas, 7.11.2026, #109): 8 to 12 fixed experiments per mode; in the design mode about 6 (Thomas, 13.11.2026)
@@ -337,4 +338,31 @@ test('learning experiments in “Design a pattern”: images, positions and grou
   assert.equal(Number(correct('design-centred', 0)), cm.images);
   assert.equal(correct('design-alignment', 0), 'zwei übereinander');
   assert.equal(correct('design-alignment', 1), 'eines');
+});
+
+test('where a step switches between start and result, the two differ in the app', () => {
+  const state = (h: string) => {
+    const z = startState();
+    applyHash(z, h);
+    return hashOf(z);
+  };
+  let n = 0;
+  for (const a of WALKTHROUGHS) for (const s of a.steps) {
+    if (!s.compare) continue;
+    n++;
+    assert.notEqual(state(s.start!), state(s.action!.hash!), a.id);
+  }
+  assert.equal(n, 16);
+});
+
+test('“At how many sites?”: starts from the general position, no start where that is the answer', () => {
+  for (const param of FOLDNESS_PARAMS()) {
+    const d = foldnessData(param);
+    const [s] = FOLDNESS.make(param);
+    if (d.multiplicity === d.order) { assert.equal(s.start, undefined, param); continue; }
+    const z = startState();
+    assert.ok(applyHash(z, s.start!), param);
+    assert.ok(valid(s.start!), param);
+    assert.equal(posParts(pos(group(d.id), z.point).symbol).order, 1, param);
+  }
 });

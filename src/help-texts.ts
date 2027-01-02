@@ -293,6 +293,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Nun sitzt das Fähnchen auf dem 4-zähligen Drehpunkt in der Ecke der Zelle, bei (0, 0). Es liegt dann an allen vier Ecken. Wie viele Fähnchen gehören jetzt zur Zelle?', 'Now the flag sits on the 4-fold rotation point in the corner of the cell, at (0, 0). It then lies at all four corners. How many flags belong to the cell now?'),
         guess: ['4', '1'], correct: 1,
+        start: '#m=group&g=p4mm&x=1/5&y=0', compare: [t('auf der Kante', 'On the edge'), t('in der Ecke', 'In the corner')],
         action: { text: t('Fähnchen in die Ecke setzen', 'Put the flag in the corner'), hash: '#m=group&g=p4mm&x=0&y=0' },
         observation: t('Fähnchen liegen an den 4 Ecken. Die Kenndaten nennen die Lage 1<i>a</i>: eine Stelle je Zelle.', 'Flags lie at the 4 corners. The key data name the position 1<i>a</i>: one place per cell.'),
         explanation: t('An einer Ecke treffen sich vier Zellen. In einer quadratischen Zelle zählt jede Ecke ¼: 4 · ¼ = 1.', 'Four cells meet at a corner. In a square cell each corner counts ¼: 4 · ¼ = 1.'),
@@ -326,6 +327,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('In <i>pm</i> laufen parallele Spiegellinien bei <i>x</i> = 0 und <i>x</i> = ½. Was ergibt die Spiegelung an der einen, gefolgt von der Spiegelung an der anderen?', 'In <i>pm</i> parallel mirror lines run at <i>x</i> = 0 and <i>x</i> = ½. What is the result of reflecting in one and then in the other?'),
         guess: [t('die Identität: Zweimal spiegeln hebt sich auf', 'the identity: reflecting twice cancels out'), t('eine Translation um <i>a</i>, doppelt so weit wie der Abstand der Linien', 'a translation by <i>a</i>, twice the distance between the lines'), t('eine Drehung um 180°', 'a rotation by 180°')], correct: 1,
+        start: '#m=group&g=pm', compare: ['<i>pm</i>', t('mit Herkunft', 'With origin')],
         action: { text: t('Herkunft der Spiegellinie bei <i>x</i> = ½ zeigen', 'Show the origin of the mirror line at <i>x</i> = ½'), hash: '#m=group&g=pm&derivation=1&explain=m;1/2,0;0,1' },
         observation: t('Die App zeigt: Die Spiegelung an <i>x</i> = ½ ist die Spiegelung an <i>x</i> = 0, gefolgt von der Translation um <i>a</i>.', 'The app shows: the reflection at <i>x</i> = ½ is the reflection at <i>x</i> = 0, followed by the translation by <i>a</i>.'),
         explanation: t('Daraus folgt: Spiegelt man zuerst an <i>x</i> = 0 und dann an <i>x</i> = ½, heben sich die beiden Spiegelungen an <i>x</i> = 0 auf, und es bleibt die Translation um <i>a</i>, doppelt so weit wie der Abstand der Linien. Nur zweimal an derselben Linie gespiegelt ergibt die Identität. Parallele Spiegellinien folgen deshalb im Abstand der halben kürzesten Translation senkrecht zu ihnen aufeinander, nicht erst im Abstand der ganzen.', 'It follows: if you reflect first at <i>x</i> = 0 and then at <i>x</i> = ½, the two reflections at <i>x</i> = 0 cancel, and the translation by <i>a</i> remains, twice the distance between the lines. Only reflecting twice in the same line gives the identity. Parallel mirror lines therefore follow one another at half the shortest translation perpendicular to them, not only at the whole one.'),
@@ -389,6 +391,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Und in <i>p</i>3<i>m</i>1?', 'And in <i>p</i>3<i>m</i>1?'),
         guess: [t('Ja, alle', 'Yes, all of them'), t('Nein, nur ein Teil', 'No, only some')], correct: 0,
+        start: '#m=group&g=p31m', compare: ['<i>p</i>31<i>m</i>', '<i>p</i>3<i>m</i>1'],
         action: { text: t('<i>p</i>3<i>m</i>1 zeigen', 'Show <i>p</i>3<i>m</i>1'), hash: '#m=group&g=p3m1' },
         observation: t('Alle drei Sorten von 3-zähligen Drehpunkten liegen auf Schnittpunkten von Spiegellinien.', 'All three kinds of 3-fold rotation points lie on intersections of mirror lines.'),
         explanation: t('Daran unterscheidet man die beiden Gruppen, auch im Flussdiagramm zur Bestimmung der Ebenengruppe mit der Leitfrage „Gibt es einen Drehpunkt, der auf keiner Spiegellinie liegt?“ Im Symbol zeigt es die Stelle des <i>m</i>: Die Spiegellinien von <i>p</i>3<i>m</i>1 stehen senkrecht auf den Zellkanten, die von <i>p</i>31<i>m</i> laufen entlang.', 'This tells the two groups apart, also in the flow chart for determining the plane group, with the guiding question “Is there a rotation point that lies on no mirror line?” In the symbol it shows in the position of the <i>m</i>: the mirror lines of <i>p</i>3<i>m</i>1 are perpendicular to the cell edges, those of <i>p</i>31<i>m</i> run along them.'),
@@ -415,6 +418,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('In <i>p</i>4<i>mm</i> liegen die Bilder eines Objekts in allgemeiner Lage an 8 Stellen je Elementarzelle. An wie vielen Stellen liegen sie, wenn das Objekt auf einer Spiegellinie liegt?', 'In <i>p</i>4<i>mm</i> the images of an object at a general position lie at 8 places per unit cell. At how many places do they lie if the object is on a mirror line?'),
         guess: [t('an 8', 'at 8'), t('an 4', 'at 4'), t('an 2', 'at 2')], correct: 1,
+        start: '#m=group&g=p4mm&x=3/10&y=1/8', compare: [t('allgemeine Lage', 'General position'), t('auf der Spiegellinie', 'On the mirror line')],
         action: { text: t('Objekt auf eine Spiegellinie setzen', 'Put the object on a mirror line'), hash: '#m=group&g=p4mm&x=1/5&y=1/5' },
         observation: t('An 4 Stellen, alle auf den diagonalen Spiegellinien: An jeder liegen das Fähnchen und sein Spiegelbild übereinander.', 'At 4 places, all on the diagonal mirror lines: at each the flag and its mirror image lie on top of each other.'),
         explanation: t('Die Spiegelung hält das Objekt fest, seine Lagesymmetrie ist <i>m</i>. Zähligkeit mal Ordnung der Lagesymmetrie ergibt die 8 Operationen je Zelle: 4 · 2 = 8.', 'The reflection leaves the object in place, its site symmetry is <i>m</i>. Multiplicity times order of the site symmetry gives the 8 operations per cell: 4 · 2 = 8.'),
@@ -423,6 +427,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Und wenn das Objekt auf dem 4-zähligen Drehpunkt in der Mitte der Zelle liegt, durch den vier Spiegellinien gehen?', 'And if the object lies on the 4-fold rotation point in the middle of the cell, through which four mirror lines pass?'),
         guess: [t('an 4', 'at 4'), t('an 2', 'at 2'), t('an einer', 'at one')], correct: 2,
+        start: '#m=group&g=p4mm&x=3/10&y=1/8', compare: [t('allgemeine Lage', 'General position'), t('auf dem Drehpunkt', 'On the rotation point')],
         action: { text: t('Objekt auf den Drehpunkt setzen', 'Put the object on the rotation point'), hash: '#m=group&g=p4mm&x=1/2&y=1/2' },
         observation: t('An einer Stelle: Alle 8 Bilder liegen übereinander, denn alle 8 Operationen halten das Objekt fest.', 'At one place: all 8 images lie on top of each other, since all 8 operations leave the object in place.'),
         explanation: t('Lagesymmetrie 4<i>mm</i> mit 8 Operationen, also 8 / 8 = 1.', 'Site symmetry 4<i>mm</i> with 8 operations, so 8 / 8 = 1.'),
@@ -492,6 +497,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Das Dreieck in der Mitte bekommt die Farbe des Eckdreiecks. Was geschieht?', 'The triangle in the middle is given the colour of the corner triangle. What happens?'),
         guess: [t('Nichts, es bleibt <i>pm</i>', 'Nothing, it stays <i>pm</i>'), t('Die Zelle wird zentriert (<i>cm</i>)', 'The cell becomes centred (<i>cm</i>)'), t('Es entstehen Drehpunkte', 'Rotation points appear')], correct: 1,
+        start: '#m=structure&p=triangle1', compare: [t('zwei Farben', 'Two colours'), t('eine Farbe', 'One colour')],
         action: { text: t('Farbe angleichen', 'Match the colour'), hash: '#m=structure&p=triangle2' },
         observation: t('<i>cm</i>: Die konventionelle Zelle ist zentriert, zwischen den Spiegellinien liegen Gleitspiegellinien.', '<i>cm</i>: the conventional cell is centred, glide lines lie between the mirror lines.'),
         explanation: t('Das mittlere Dreieck ist jetzt eine verschobene Kopie des Eckdreiecks: eine zusätzliche Translation um (½, ½).', 'The middle triangle is now a shifted copy of the corner triangle: an additional translation by (½, ½).'),
@@ -513,6 +519,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Nun entfernt man die beiden Fähnchen, deren Stange waagrecht liegt. Was bleibt von der Symmetrie?', 'Now the two flags whose pole is horizontal are removed. What remains of the symmetry?'),
         guess: [t('<i>p</i>4 bleibt', '<i>p</i>4 remains'), t('2-zählige Drehpunkte (<i>p</i>2)', '2-fold rotation points (<i>p</i>2)'), t('nur Translationen (<i>p</i>1)', 'only translations (<i>p</i>1)')], correct: 1,
+        start: '#m=structure&p=square&ba=1&gamma=90&basis=flag,0,3/10,1/5,0;flag,0,4/5,3/10,270;flag,0,7/10,4/5,180;flag,0,1/5,7/10,90&sau=1', compare: [t('vier Fähnchen', 'Four flags'), t('zwei', 'Two')],
         action: { text: t('Zwei Fähnchen entfernen', 'Remove two flags'), hash: '#m=structure&p=square&ba=1&gamma=90&basis=flag,0,3/10,1/5,0;flag,0,7/10,4/5,180&sau=1' },
         observation: t('<i>p</i>2: Die 4-zähligen Drehpunkte sind nur noch 2-zählig. Die Zelle bleibt gleich gross, die asymmetrische Einheit wird doppelt so gross, die halbe Zelle.', '<i>p</i>2: the 4-fold rotation points are now only 2-fold. The cell stays the same size, the asymmetric unit becomes twice as large, half the cell.'),
         explanation: t('Die beiden verbleibenden Fähnchen gehen durch eine Drehung um 180° um die Zellmitte auseinander hervor; diese Drehung bleibt eine Symmetrieoperation, die um 90° nicht. Weniger Motive heisst also nicht keine Symmetrie: Es bleibt eine Untergruppe.', 'The two remaining flags are related by a rotation by 180° about the cell centre; this rotation stays a symmetry operation, the one by 90° does not. So fewer motifs do not mean no symmetry: a subgroup remains.'),
@@ -539,6 +546,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Zwei gleiche Dreiecke in einer rechteckigen Zelle, bei (0, 0) und (½, ½), beide mit der Spitze entlang <i>b</i>: <i>cm</i>. Nun wird das Dreieck in der Mitte um 180° gedreht. Was entsteht?', 'Two equal triangles in a rectangular cell, at (0, 0) and (½, ½), both with the tip along <i>b</i>: <i>cm</i>. Now the triangle in the middle is rotated by 180°. What arises?'),
         guess: [t('Drehpunkte und Gleitspiegellinien quer zu den Spiegellinien', 'Rotation points and glide lines across the mirror lines'), t('Keine Symmetrie mehr ausser Translationen', 'No symmetry except translations')], correct: 0,
+        start: '#m=structure&p=triangle2', compare: [t('vor der Drehung', 'Before rotation'), t('nach der Drehung', 'After rotation')],
         action: { text: t('Um 180° drehen', 'Rotate by 180°'), hash: '#m=structure&p=triangle3' },
         observation: t('<i>p</i>2<i>mg</i>: 2-zählige Drehpunkte und Gleitspiegellinien senkrecht zu den Spiegellinien.', '<i>p</i>2<i>mg</i>: 2-fold rotation points and glide lines perpendicular to the mirror lines.'),
         explanation: t('Hineingesteckt hat man sie nicht: Sie folgen aus Spiegelung und Translation. Der Ursprung der konventionellen Zelle wandert auf einen Drehpunkt.', 'They were not put in: they follow from reflection and translation. The origin of the conventional cell moves to a rotation point.'),
@@ -552,6 +560,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Ziegel ohne Versatz haben <i>p</i>2<i>mm</i>. Jede zweite Reihe wird um eine halbe Steinlänge versetzt. Bleiben die senkrechten Spiegellinien durch die Steinmitten?', 'Bricks without offset have <i>p</i>2<i>mm</i>. Every second row is offset by half a brick length. Do the vertical mirror lines through the brick centres remain?'),
         guess: [t('Ja, die Zelle wird zentriert (<i>c</i>2<i>mm</i>)', 'Yes, the cell becomes centred (<i>c</i>2<i>mm</i>)'), t('Nein, es bleiben nur Drehpunkte (<i>p</i>2)', 'No, only rotation points remain (<i>p</i>2)')], correct: 0,
+        start: '#m=structure&p=stack-bond', compare: [t('ohne Versatz', 'No offset'), t('halb versetzt', 'Offset by half')],
         action: { text: t('Läuferverband laden', 'Load the running bond'), hash: '#m=structure&p=running-bond' },
         observation: t('<i>c</i>2<i>mm</i>: Die Spiegellinien bleiben, dazu kommen Gleitspiegellinien entlang der waagrechten Fugen.', '<i>c</i>2<i>mm</i>: the mirror lines remain, and glide lines along the horizontal joints are added.'),
         explanation: t('Eine Steinmitte der versetzten Reihe liegt genau über einer Fuge der Reihe darunter; die Spiegelung an der senkrechten Linie durch sie passt zu beiden Reihen.', 'A brick centre of the offset row lies exactly above a joint of the row below; the reflection in the vertical line through it suits both rows.'),
@@ -560,6 +569,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Und wenn jede Reihe gegen die vorige um ein Drittel einer Steinlänge versetzt ist, immer in dieselbe Richtung?', 'And if every row is offset against the previous one by a third of a brick length, always in the same direction?'),
         guess: [t('Es bleibt <i>c</i>2<i>mm</i>', 'It stays <i>c</i>2<i>mm</i>'), t('Die Spiegellinien verschwinden (<i>p</i>2)', 'The mirror lines vanish (<i>p</i>2)')], correct: 1,
+        start: '#m=structure&p=running-bond', compare: [t('halb versetzt', 'Offset by half'), t('um ein Drittel', 'By a third')],
         action: { text: t('Um ein Drittel versetzen', 'Offset by one third'), hash: '#m=structure&p=third' },
         observation: t('<i>p</i>2: keine Spiegellinien mehr, nur 2-zählige Drehpunkte.', '<i>p</i>2: no more mirror lines, only 2-fold rotation points.'),
         explanation: t('Eine Spiegelung, senkrecht oder waagrecht, würde die Richtung des Versatzes umkehren; die Reihen sind aber alle in dieselbe Richtung versetzt. Es bleiben nur Drehungen um 180°, etwa um die Steinmitten.', 'A reflection, vertical or horizontal, would reverse the direction of the offset; but all rows are offset in the same direction. Only rotations by 180° remain, e.g. about the brick centres.'),
@@ -581,6 +591,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Und wenn beide Sorten gleich sind, wie bei Graphen?', 'And if both kinds are equal, as in graphene?'),
         guess: [t('Es bleibt <i>p</i>3<i>m</i>1', 'It stays <i>p</i>3<i>m</i>1'), t('Es wird <i>p</i>6<i>mm</i>', 'It becomes <i>p</i>6<i>mm</i>')], correct: 1,
+        start: '#m=structure&p=hbn', compare: ['h-BN', t('Graphen', 'Graphene')],
         action: { text: t('Graphen laden', 'Load graphene'), hash: '#m=structure&p=graphene' },
         observation: t('<i>p</i>6<i>mm</i>: Die Sechseckmitten sind jetzt 6-zählig.', '<i>p</i>6<i>mm</i>: the hexagon centres are now 6-fold.'),
         explanation: t('Wer beim Bestimmen die Farbe übersieht, kommt zu dieser höheren Symmetrie. Farben unterscheiden Motive; sie gehören zum Muster.', 'If you overlook the colour when determining, you arrive at this higher symmetry. Colours distinguish motifs; they belong to the pattern.'),
@@ -601,6 +612,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Hat dieses Muster ausser den Translationen weitere Symmetrie? Zum Prüfen wählt man <i>p</i>2 und lässt das Atom, wo es ist.', 'Does this pattern have further symmetry besides the translations? To check, choose <i>p</i>2 and leave the atom where it is.'),
         guess: [t('nein, nur Translationen', 'no, only translations'), t('ja, 2-zählige Drehpunkte', 'yes, 2-fold rotation points'), t('ja, Spiegellinien', 'yes, mirror lines')], correct: 1,
+        start: '#m=design&g=p1&basis=atom,0,1/2,1/2,0', compare: ['<i>p</i>1', '<i>p</i>2'],
         action: { text: t('<i>p</i>2 wählen', 'Choose <i>p</i>2'), hash: '#m=design&g=p2&basis=atom,0,1/2,1/2,0' },
         observation: t('Das Muster bleibt gleich: ein Atom je Zelle. Die App zeigt jetzt 2-zählige Drehpunkte, auf dem Atom, auf den Ecken und auf den Kantenmitten. Die Kenndaten nennen die Lage 1<i>d</i>.', 'The pattern stays the same: one atom per cell. The app now shows 2-fold rotation points, on the atom, at the corners and at the edge midpoints. The key data name the position 1<i>d</i>.'),
         explanation: t('Jedes Gitter hat 2-zählige Drehpunkte auf den Gitterpunkten, den Kantenmitten und den Zellmitten. Ein rundes Atom hat selbst jede Symmetrie und nimmt dem Gitter keine davon. Das Muster hatte also schon in <i>p</i>1 die Symmetrie <i>p</i>2; die App zeigt im Entwurf nur die gewählte Gruppe, sie bestimmt die Symmetrie nicht.', 'Every lattice has 2-fold rotation points at the lattice points, the edge midpoints and the cell centres. A round atom has every symmetry itself and takes none of them away from the lattice. So the pattern already had the symmetry <i>p</i>2 in <i>p</i>1; in the design the app shows only the chosen group, it does not determine the symmetry.'),
@@ -622,6 +634,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Und wenn statt des Fähnchens ein Windrad mit vier Flügeln auf dem Drehpunkt sitzt?', 'And if a pinwheel with four blades sits on the rotation point instead of the flag?'),
         guess: [t('Vier Windräder übereinander', 'Four pinwheels on top of each other'), t('Ein Windrad', 'One pinwheel'), t('Vier Windräder nebeneinander', 'Four pinwheels side by side')], correct: 1,
+        start: '#m=design&g=p4&basis=flag,0,1/2,1/2,0', compare: [t('Fähnchen', 'Flag'), t('Windrad', 'Pinwheel')],
         action: { text: t('Windrad auf den Drehpunkt setzen', 'Put the pinwheel on the rotation point'), hash: '#m=design&g=p4&basis=w4,0,1/2,1/2,0' },
         observation: t('Ein Windrad, keine überlagerten Bilder.', 'One pinwheel, no superimposed images.'),
         explanation: t('Das Windrad hat die Symmetrie 4, genau die Lagesymmetrie von 1<i>b</i>. Seine vier Bilder fallen zusammen.', 'The pinwheel has the symmetry 4, exactly the site symmetry of 1<i>b</i>. Its four images coincide.'),
@@ -643,6 +656,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Nun wählt man <i>p</i>4<i>mm</i>; das Fähnchen bleibt, wo es ist. Wie viele Fähnchen erscheinen jetzt je Zelle?', 'Now choose <i>p</i>4<i>mm</i>; the flag stays where it is. How many flags appear per cell now?'),
         guess: ['4', '8', '16'], correct: 1,
+        start: '#m=design&g=p4&basis=flag,0,2/5,1/10,0', compare: ['<i>p</i>4', '<i>p</i>4<i>mm</i>'],
         action: { text: t('<i>p</i>4<i>mm</i> wählen', 'Choose <i>p</i>4<i>mm</i>'), hash: '#m=design&g=p4mm&basis=flag,0,2/5,1/10,0' },
         observation: t('Acht Fähnchen: die vier Drehbilder und ihre Spiegelbilder.', 'Eight flags: the four rotated images and their mirror images.'),
         explanation: t('<i>p</i>4<i>mm</i> hat acht Operationen je Zelle, doppelt so viele wie <i>p</i>4. Dasselbe Motiv ergibt in einer anderen Gruppe ein anderes Muster.', '<i>p</i>4<i>mm</i> has eight operations per cell, twice as many as <i>p</i>4. The same motif gives a different pattern in another group.'),
@@ -664,6 +678,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('In <i>pg</i> liegt an dieser Stelle eine Gleitspiegellinie. Das Atom sitzt auf ihr, bei (½, ¼). Wie viele Atome gibt es je Zelle?', 'In <i>pg</i> there is a glide line at this place. The atom sits on it, at (½, ¼). How many atoms are there per cell?'),
         guess: ['1', '2'], correct: 1,
+        start: '#m=design&g=pm&basis=atom,0,1/2,1/3,0&bonds=0', compare: [t('Spiegellinie', 'Mirror line'), t('Gleitspiegellinie', 'Glide line')],
         action: { text: t('Atom auf die Gleitspiegellinie setzen', 'Put an atom on the glide line'), hash: '#m=design&g=pg&basis=atom,0,1/2,1/4,0&bonds=0' },
         observation: t('Zwei Atome, beide auf der Linie, um <i>b</i>/2 gegeneinander verschoben. Die Kenndaten nennen die Lage 2<i>a</i> mit der Lagesymmetrie 1.', 'Two atoms, both on the line, shifted by <i>b</i>/2 against each other. The key data name the position 2<i>a</i> with site symmetry 1.'),
         explanation: t('Die Gleitspiegelung bringt einen Punkt auf der Linie an eine andere Stelle, um die halbe Translation entlang der Linie verschoben; sie hält ihn nicht fest. Eine Gleitspiegellinie macht eine Lage deshalb nicht speziell. <i>pg</i> hat nur die allgemeine Lage.', 'The glide reflection takes a point on the line to another place, shifted by half the translation along the line; it does not leave it in place. So a glide line does not make a position special. <i>pg</i> has only the general position.'),
@@ -698,6 +713,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('Nun wird das Dreieck um 90° gedreht; die Spitze zeigt entlang der Linie. Wie viele Dreiecke liegen jetzt dort?', 'Now the triangle is rotated by 90°; the tip points along the line. How many triangles lie there now?'),
         guess: [t('eines', 'one'), t('zwei übereinander', 'two on top of each other')], correct: 0,
+        start: '#m=design&g=pm&basis=triangle,0,1/2,1/3,0', compare: [t('quer', 'Across'), t('entlang', 'Along')],
         action: { text: t('Dreieck um 90° drehen', 'Rotate the triangle by 90°'), hash: '#m=design&g=pm&basis=triangle,0,1/2,1/3,90' },
         observation: t('Ein Dreieck.', 'One triangle.'),
         explanation: t('Jetzt liegt die Spiegellinie des Dreiecks auf der Spiegellinie der Gruppe; sein Spiegelbild fällt auf es selbst. Ein Motiv auf einer speziellen Lage muss mindestens deren Lagesymmetrie haben und passend ausgerichtet sein.', 'Now the mirror line of the triangle lies on the mirror line of the group; its mirror image falls on itself. A motif on a special position must have at least its site symmetry and be oriented accordingly.'),

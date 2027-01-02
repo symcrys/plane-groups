@@ -285,14 +285,15 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
 
   // ------------------------------------------------------------------ try out: experiments
   const withExperiment = () => EXPERIMENTS.some((x) => unitOfExperiment(x) === z.unit);
-  const cards: Map<number, { el: HTMLElement, startIt: (id: string) => void }> = new Map();
+  const cards: Map<number, { el: HTMLElement, startIt: (id: string) => void, resume: () => void }> = new Map();
   function card() {
     let c = cards.get(z.unit);
     if (!c) {
       const el = document.createElement('div');
       const owned = EXPERIMENTS.filter((x) => unitOfExperiment(x) === z.unit);
       // without mode: all experiments of the unit are there; their first step sets the mode itself
-      const show = (hash: string) => { enlarge(false); applyTo(hash); };
+      // an experiment sets the drawing: the first figure of the unit, still to come with the notes, must not replace it
+      const show = (hash: string) => { startImage = false; enlarge(false); applyTo(hash); };
       const w = walkthroughCard(el, owned.map((x) => ({ ...x, mode: undefined })), { applyTo: show, urlState, acts, notesUrl: (a) => `notes.html#${a}`, storage: 'plane-groups-experiments', chapter: CHAPTERS });
       w.mode(z.mode);
       // starting an experiment does so as well; stacked, the drawings then stand above: the place that was read stays in view
@@ -306,12 +307,17 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         const at = el.contains(document.activeElement) ? document.activeElement as HTMLElement : el;
         requestAnimationFrame(() => at.scrollIntoView({ block: window.matchMedia('(max-width: 999px)').matches ? 'center' : 'nearest' }));
       });
-      c = { el, startIt: (id) => w.startIt(id) };
+      c = { el, startIt: (id) => w.startIt(id), resume: w.resume };
       cards.set(z.unit, c);
     }
     return c;
   }
-  const tryOut = () => content.replaceChildren(card().el);
+  const tryOut = () => {
+    const kept = cards.has(z.unit);
+    content.replaceChildren(card().el);
+    // back on a card left earlier: an open step takes its start again, the drawing may show something else by now
+    if (kept) card().resume();
+  };
 
   // ------------------------------------------------------------------ Check: questions
   let quiz: Promise<{ questions: ReturnType<typeof questionsPerUnit>, image: (spec: string, alt: string | undefined, opt: import('@symcrys/app-kit/js/quiz-core.js').ImageOptions) => string }> | null = null;

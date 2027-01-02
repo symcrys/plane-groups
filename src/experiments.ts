@@ -185,6 +185,11 @@ export const FOLDNESS: Generated = {
     const s: Step = {
       question: question(d.id, d.symbol),
       guess: nums.map(an), correct: nums.indexOf(d.multiplicity),
+      // special position: from the object in general position, with as many images as there are operations
+      ...(k > 1 && {
+        start: `#m=group&g=${d.id}&x=1/10&y=3/10`,
+        compare: [t('allgemeine Lage', 'General position'), t('spezielle Lage', 'Special position')] as [string, string],
+      }),
       action: { text: t('Objekt dorthin setzen', 'Put the object there'), hash: d.hash },
       observation: t(`${an(d.multiplicity).replace(/^an/, 'An')} Stelle${d.multiplicity === 1 ? '' : 'n'}.`, `${an(d.multiplicity).replace(/^at/, 'At')} site${d.multiplicity === 1 ? '' : 's'}.`),
       explanation: k === 1
