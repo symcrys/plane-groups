@@ -7,7 +7,7 @@ import { onThemeChange } from '@symcrys/app-kit/js/theme.js';
 import { chapterTitle, walkthroughCard } from '@symcrys/app-kit/js/walkthrough.js';
 import { candidates, pose, check, progressFrom, record, shuffle, priority, LEVELS } from '@symcrys/app-kit/js/quiz-core.js';
 import { $, element, graphic } from '@symcrys/app-kit/js/page.js';
-import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit, levelsOfUnit, startLevel } from './units.ts';
+import { UNITS, unitOfSection, unitOfExperiment, questionsPerUnit, levelsOfUnit, startLevel, roundOf } from './units.ts';
 import { EXPERIMENTS } from './help-data.ts';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
 
@@ -327,7 +327,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     return quiz;
   }
   const readSnapshot = () => { try { return progressFrom(localStorage.getItem(QUIZ_PROGRESS)); } catch { return progressFrom(null); } };
-  /** Order per unit and level: never answered, last wrong, then the rest. */
+  /** Running round per unit and level: never answered first, then last wrong, then the rest. */
   const roundIt: Map<string, { i: number, sequence: import('@symcrys/app-kit/js/quiz-core.js').Candidate[] }> = new Map();
   /** Level shown per unit; chosen anew (startLevel) when the unit is opened. */
   const levelOf: Map<number, import('@symcrys/app-kit/js/quiz-core.js').Level> = new Map();
@@ -352,11 +352,11 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     });
     return group;
   }
-  /** “3/5” on each switch, ✓ when the level is complete. */
+  /** “3/5” on each switch of a level, ✓ when it is complete. */
   function countLevels(group: HTMLElement, levels: ReturnType<typeof levelsOfUnit>) {
     for (const l of levels) {
       const span = group.querySelector(`[data-l="${l.level}"] span`) as HTMLElement;
-      span.innerHTML = `<span aria-hidden="true">${l.done === l.list.length ? '✓' : `${l.done}/${l.list.length}`}</span><span class="sr">${t(`${l.done} von ${l.list.length} richtig`, `${l.done} of ${l.list.length} right`)}</span>`;
+      span.innerHTML = `<span aria-hidden="true">${l.done === l.total ? '✓' : `${l.done}/${l.total}`}</span><span class="sr">${t(`${l.done} von ${l.total} richtig`, `${l.done} of ${l.total} right`)}</span>`;
     }
   }
 
@@ -378,7 +378,7 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
     let roundNo = roundIt.get(`${n}:${level}`);
     if (!roundNo) {
       const list = levels.find((l) => l.level === level)!.list;
-      roundNo = { i: 0, sequence: shuffle(list, Math.random).sort((a, b) => priority(snapshot, a.key) - priority(snapshot, b.key)) };
+      roundNo = { i: 0, sequence: roundOf(list, (key) => priority(snapshot, key), (l) => shuffle(l, Math.random)) };
       roundIt.set(`${n}:${level}`, roundNo);
     }
     const r = roundNo;
@@ -449,7 +449,12 @@ export function setUpUnit({ z, applyTo, urlState, acts, update }: Context) {
         b.setAttribute('aria-pressed', String(choice.has(i)));
         (box.querySelector('[data-do="check"]') as HTMLButtonElement).disabled = !choice.size;
       } else if (b.dataset.do === 'check') evaluate();
-      else if (b.dataset.do === 'next') { r.i = (r.i + 1) % r.sequence.length; question(); }
+      else if (b.dataset.do === 'next') {
+        r.i += 1;
+        // “Start over”: a new round, those not answered yet first
+        if (r.i === r.sequence.length) roundIt.delete(`${n}:${level}`);
+        question();
+      }
       else if (b.dataset.app) showInDrawing(b.dataset.app);
       else if (b.dataset.read) {
         const target_ = unitOfSection(b.dataset.read);

@@ -9,6 +9,10 @@ reasons are in issues and pull requests (up to 24 December 2026: `docs/entscheid
   quiz page the same progress per level, while a quiz of level 2 or 3 still mixes in the lower levels. Both start with
   the first level not yet complete (a link with `level` or a choice by hand stays). A “level” link of the notes in a
   unit opens that level, or the quiz of the chapter if the unit has no question of it.
+- **Round of a unit:** five questions per unit and level, fewer where the level has fewer; at least two of them
+  generated where there are any, the rest written by hand, filled up with generated ones where those are too few or
+  already correct. A new round brings new questions at random as long as there are any, those last wrong before the
+  correct ones. Five different questions answered correctly complete a level. The whole quiz has no such limit.
 - Review and feedback in the shared question list ([procedure](https://github.com/manganite/crystallography-common/blob/main/docs/quiz-vorschau.md));
   this app supplies its questions through `tools/quiz-source.ts`.
 - **Preview of the app** (not public): artifact https://claude.ai/artifact/KTA1WqaG68wj964pRJXP2i.
@@ -167,7 +171,7 @@ appears with all operations; the app does not determine the symmetry of the patt
   change of their controls changes that part and its pictures.
 - **Start page** (`src/learn.ts`): the units by chapter, “Continue” with the unit last shown (only in storage,
   `lastUnit`), the whole notes and the quiz. Progress counts the questions of levels 1 and 2 last answered correctly,
-  for a unit with only level 3 those (marked “In depth”).
+  for a unit with only level 3 those (marked “In depth”), at most five per level.
 - **Unit:** the steps are numbered (Read, Try, Test; Try only with experiments). Below 720 px width a switch shows either
   the text or the drawing; a link to a figure or “Show in the drawing” switches to the drawing, an action of an
   experiment does not, so that its observation stays in view. From 1000 px width the reading column takes a third,

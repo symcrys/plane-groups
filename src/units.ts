@@ -62,17 +62,41 @@ export function questionsPerUnit(candidates: readonly import('@symcrys/app-kit/j
   return from_;
 }
 
-/** The questions of a unit by level, with the number last answered correctly; only levels that have questions. */
+/**
+ * A round through a level of a unit has this many questions, fewer where the level has fewer; at least
+ * GENERATED_PER_ROUND of them are generated where there are any, and generated ones fill up where those written by hand
+ * are too few or already correct. Generators make dozens of one kind, far more than a unit needs; the others come in
+ * further rounds and in the whole quiz.
+ */
+export const QUESTIONS_PER_ROUND = 5, GENERATED_PER_ROUND = 2;
+
+/** The questions of a unit by level, with the number of a round and how many are answered correctly; that many
+ *  different ones complete the level. Levels without a question are left out. */
 export function levelsOfUnit(all: readonly import('@symcrys/app-kit/js/quiz-core.js').Candidate[], correct: (key: string) => boolean) {
   return ([1, 2, 3] as const).map((level) => {
-    const list = all.filter((k) => k.level === level);
-    return { level, list, done: list.filter((k) => correct(k.key)).length };
+    const list = all.filter((k) => k.level === level), total = Math.min(QUESTIONS_PER_ROUND, list.length);
+    return { level, list, total, done: Math.min(total, list.filter((k) => correct(k.key)).length) };
   }).filter((l) => l.list.length);
+}
+
+/**
+ * The questions of one round through a level, in the order of `rank` (the priority of the quiz: 0 never answered,
+ * 1 last wrong, 2 last correct), at random among equals. Beside the generated ones that are due, those written by hand
+ * that are not correct yet go first, then further generated ones not correct yet: a new round brings new questions as
+ * long as there are any.
+ */
+export function roundOf(list: readonly import('@symcrys/app-kit/js/quiz-core.js').Candidate[], rank: (key: string) => number, mixed: (l: import('@symcrys/app-kit/js/quiz-core.js').Candidate[]) => import('@symcrys/app-kit/js/quiz-core.js').Candidate[]) {
+  const sorted = mixed([...list]).sort((a, b) => rank(a.key) - rank(b.key));
+  const generated = sorted.filter((k) => k.gen), due = generated.slice(0, GENERATED_PER_ROUND);
+  const others = [...sorted.filter((k) => !k.gen), ...generated.slice(GENERATED_PER_ROUND)];
+  const correct = (k: import('@symcrys/app-kit/js/quiz-core.js').Candidate) => rank(k.key) === 2;
+  const round = new Set([...due, ...others.filter((k) => !correct(k)), ...others.filter(correct)].slice(0, QUESTIONS_PER_ROUND));
+  return sorted.filter((k) => round.has(k));
 }
 
 /** The level a unit starts with: the first that is not complete, else the first. */
 export function startLevel(levels: ReturnType<typeof levelsOfUnit>) {
-  return (levels.find((l) => l.done < l.list.length) ?? levels[0])?.level ?? 1;
+  return (levels.find((l) => l.done < l.total) ?? levels[0])?.level ?? 1;
 }
 
 /**
@@ -80,7 +104,7 @@ export function startLevel(levels: ReturnType<typeof levelsOfUnit>) {
  * only level 3 (in depth) those.
  */
 export function progressOfUnit(all: readonly import('@symcrys/app-kit/js/quiz-core.js').Candidate[], correct: (key: string) => boolean) {
-  const core = all.filter((k) => k.level < 3);
-  const list = core.length ? core : all;
-  return { total: list.length, done: list.filter((k) => correct(k.key)).length, inDepth: all.length > 0 && !core.length };
+  const levels = levelsOfUnit(all, correct), core = levels.filter((l) => l.level < 3);
+  const sum = (key: 'total' | 'done') => (core.length ? core : levels).reduce((n, l) => n + l[key], 0);
+  return { total: sum('total'), done: sum('done'), inDepth: all.length > 0 && !core.length };
 }
