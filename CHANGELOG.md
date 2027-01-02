@@ -16,6 +16,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 ### Changed
 
+- Experiments: where a question starts from a picture, the app now sets it when the step opens. After the button, a
+  switch with the names of both states changes between that picture and the result. It replaces “Show before” and
+  “Show after”, which showed whatever happened to be in the drawing.
 - In windows below 1000 px width or 500 px height, such as a tablet held upright, “Reset” is in “☰ Menu” with the
   other tools of the header.
 

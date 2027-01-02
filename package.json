@@ -19,7 +19,7 @@
     "check:browser": "node tools/check-design.ts"
   },
   "dependencies": {
-    "@symcrys/app-kit": "0.5.0",
+    "@symcrys/app-kit": "0.6.0",
     "symcrys": "0.20.0"
   },
   "devDependencies": {
