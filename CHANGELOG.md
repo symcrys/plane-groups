@@ -18,7 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the
 
 - The step “Test” of a unit asks at most five questions per level and round, two or more of them generated where
   there are any, and new ones in each further round as long as there are any. Five different questions answered
-  correctly complete a level; the start page of “Learn” counts accordingly. The quiz is unchanged.
+  correctly complete a level (all of them where it has fewer); the start page of “Learn” counts accordingly. The quiz
+  is unchanged.
 - In windows below 1000 px width or 500 px height, such as a tablet held upright, “Reset” is in “☰ Menu” with the
   other tools of the header.
 

@@ -6,13 +6,15 @@ reasons are in issues and pull requests (up to 24 December 2026: `docs/entscheid
 ## Quiz
 
 - **Levels in sight:** in a unit a switch per level with its progress, and the questions of that level alone; on the
-  quiz page the same progress per level, while a quiz of level 2 or 3 still mixes in the lower levels. Both start with
+  quiz page a progress per level that counts all its questions (a unit counts at most five), while a quiz of level 2 or
+  3 still mixes in the lower levels. Both start with
   the first level not yet complete (a link with `level` or a choice by hand stays). A “level” link of the notes in a
   unit opens that level, or the quiz of the chapter if the unit has no question of it.
 - **Round of a unit:** five questions per unit and level, fewer where the level has fewer; at least two of them
   generated where there are any, the rest written by hand, filled up with generated ones where those are too few or
   already correct. A new round brings new questions at random as long as there are any, those last wrong before the
-  correct ones. Five different questions answered correctly complete a level. The whole quiz has no such limit.
+  correct ones. Five different questions answered correctly complete a level, all of them where it has fewer. The whole quiz has no
+  such limit.
 - Review and feedback in the shared question list ([procedure](https://github.com/manganite/crystallography-common/blob/main/docs/quiz-vorschau.md));
   this app supplies its questions through `tools/quiz-source.ts`.
 - **Preview of the app** (not public): artifact https://claude.ai/artifact/KTA1WqaG68wj964pRJXP2i.
