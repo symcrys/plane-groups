@@ -5,7 +5,7 @@
 import { t } from '@symcrys/app-kit/js/language.js';
 import { candidates, progressFrom } from '@symcrys/app-kit/js/quiz-core.js';
 import { $ } from '@symcrys/app-kit/js/page.js';
-import { UNITS, unitOfExperiment, questionsPerUnit, progressOfUnit } from './units.ts';
+import { UNITS, unitOfExperiment, questionsPerUnit, progressOfUnit, levelsOfUnit } from './units.ts';
 import { EXPERIMENTS } from './help-data.ts';
 import { CHAPTERS, STORAGE } from './quiz-chapters.ts';
 
@@ -39,7 +39,8 @@ export function setUpLearn({ z, openUnit, update }: LearnContext) {
       const list = questions ? progressOfUnit(all, (key) => Boolean(snapshot.questions[key]?.lastOne)) : null;
       const parts = [t('Lesen', 'Read')];
       if (experiments) parts.push(experiments === 1 ? t('1 Experiment', '1 experiment') : t(`${experiments} Experimente`, `${experiments} experiments`));
-      if (all.length) parts.push(all.length === 1 ? t('1 Frage', '1 question') : t(`${all.length} Fragen`, `${all.length} questions`));
+      const count = levelsOfUnit(all, () => false).reduce((sum, l) => sum + l.total, 0);
+      if (count) parts.push(count === 1 ? t('1 Frage', '1 question') : t(`${count} Fragen`, `${count} questions`));
       (card.querySelector('.lh-meta') as HTMLElement).textContent = parts.join(' · ');
       (card.querySelector('.lh-depth') as HTMLElement).hidden = !list?.inDepth;
       const state = card.querySelector('.lh-state') as HTMLElement;
@@ -70,7 +71,7 @@ export function setUpLearn({ z, openUnit, update }: LearnContext) {
         <a href="quiz.html" data-tip="${t('Fragen aus mehreren Kapiteln.', 'Questions across chapters.')}"><b>${t('Quiz über mehrere Kapitel', 'Quiz across chapters')}</b><span>${t('Gemischte Fragen, etwa zur Prüfungsvorbereitung', 'Mixed questions, e.g. to prepare for an exam')}</span></a>
       </div>
       <div class="lh-chapters">${CHAPTERS.map((k) => `<section class="lh-chapter"><h3><span>${k.no}</span> ${k.short}</h3>${UNITS.map((u, i) => (u.chapter === k.no ? unitCard(i + 1) : '')).join('')}</section>`).join('')}</div>
-      <p class="lh-note">${t('Der Stand zählt die zuletzt richtig beantworteten Fragen der Stufen 1 und 2, bei Einheiten zur Vertiefung die der Stufe 3. Er bleibt auf diesem Gerät.', 'Progress counts the questions of levels 1 and 2 last answered correctly, for in-depth units those of level 3. It stays on this device.')}</p>`;
+      <p class="lh-note">${t('Der Stand zählt die zuletzt richtig beantworteten Fragen der Stufen 1 und 2, bei Einheiten zur Vertiefung die der Stufe 3, je Stufe höchstens fünf. Er bleibt auf diesem Gerät.', 'Progress counts the questions of levels 1 and 2 last answered correctly, for in-depth units those of level 3; at most five per level. It stays on this device.')}</p>`;
     fill();
     loadQuestions();
   }
