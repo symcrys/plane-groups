@@ -291,7 +291,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
         notes: 'unitCell',
       },
       {
-        question: t('Nun sitzt das Fähnchen auf dem 4-zähligen Drehpunkt in der Ecke der Zelle, bei (0, 0). Es liegt dann an allen vier Ecken. Wie viele Fähnchen gehören jetzt zur Zelle?', 'Now the flag sits on the 4-fold rotation point in the corner of the cell, at (0, 0). It then lies at all four corners. How many flags belong to the cell now?'),
+        question: t('Nun kommt das Fähnchen auf den 4-zähligen Drehpunkt in der Ecke der Zelle, bei (0, 0). Es liegt dann an allen vier Ecken. Wie viele Fähnchen gehören in diesem Fall zur Zelle?', 'Now the flag is put on the 4-fold rotation point in the corner of the cell, at (0, 0). It then lies at all four corners. How many flags belong to the cell in this case?'),
         guess: ['4', '1'], correct: 1,
         start: '#m=group&g=p4mm&x=1/5&y=0', compare: [t('auf der Kante', 'On the edge'), t('in der Ecke', 'In the corner')],
         action: { text: t('Fähnchen in die Ecke setzen', 'Put the flag in the corner'), hash: '#m=group&g=p4mm&x=0&y=0' },
@@ -327,7 +327,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
       {
         question: t('In <i>pm</i> laufen parallele Spiegellinien bei <i>x</i> = 0 und <i>x</i> = ½. Was ergibt die Spiegelung an der einen, gefolgt von der Spiegelung an der anderen?', 'In <i>pm</i> parallel mirror lines run at <i>x</i> = 0 and <i>x</i> = ½. What is the result of reflecting in one and then in the other?'),
         guess: [t('die Identität: Zweimal spiegeln hebt sich auf', 'the identity: reflecting twice cancels out'), t('eine Translation um <i>a</i>, doppelt so weit wie der Abstand der Linien', 'a translation by <i>a</i>, twice the distance between the lines'), t('eine Drehung um 180°', 'a rotation by 180°')], correct: 1,
-        start: '#m=group&g=pm', compare: ['<i>pm</i>', t('mit Herkunft', 'With origin')],
+        start: '#m=group&g=pm', compare: [t('ohne Herkunft', 'Without origin'), t('mit Herkunft', 'With origin')],
         action: { text: t('Herkunft der Spiegellinie bei <i>x</i> = ½ zeigen', 'Show the origin of the mirror line at <i>x</i> = ½'), hash: '#m=group&g=pm&derivation=1&explain=m;1/2,0;0,1' },
         observation: t('Die App zeigt: Die Spiegelung an <i>x</i> = ½ ist die Spiegelung an <i>x</i> = 0, gefolgt von der Translation um <i>a</i>.', 'The app shows: the reflection at <i>x</i> = ½ is the reflection at <i>x</i> = 0, followed by the translation by <i>a</i>.'),
         explanation: t('Daraus folgt: Spiegelt man zuerst an <i>x</i> = 0 und dann an <i>x</i> = ½, heben sich die beiden Spiegelungen an <i>x</i> = 0 auf, und es bleibt die Translation um <i>a</i>, doppelt so weit wie der Abstand der Linien. Nur zweimal an derselben Linie gespiegelt ergibt die Identität. Parallele Spiegellinien folgen deshalb im Abstand der halben kürzesten Translation senkrecht zu ihnen aufeinander, nicht erst im Abstand der ganzen.', 'It follows: if you reflect first at <i>x</i> = 0 and then at <i>x</i> = ½, the two reflections at <i>x</i> = 0 cancel, and the translation by <i>a</i> remains, twice the distance between the lines. Only reflecting twice in the same line gives the identity. Parallel mirror lines therefore follow one another at half the shortest translation perpendicular to them, not only at the whole one.'),
@@ -676,7 +676,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
         notes: 'general-special',
       },
       {
-        question: t('In <i>pg</i> liegt an dieser Stelle eine Gleitspiegellinie. Das Atom sitzt auf ihr, bei (½, ¼). Wie viele Atome gibt es je Zelle?', 'In <i>pg</i> there is a glide line at this place. The atom sits on it, at (½, ¼). How many atoms are there per cell?'),
+        question: t('In <i>pg</i> liegt an dieser Stelle eine Gleitspiegellinie. Nun kommt das Atom auf sie, bei (½, ¼). Wie viele Atome gibt es dann je Zelle?', 'In <i>pg</i> there is a glide line at this place. Now the atom is put on it, at (½, ¼). How many atoms are there then per cell?'),
         guess: ['1', '2'], correct: 1,
         start: '#m=design&g=pm&basis=atom,0,1/2,1/3,0&bonds=0', compare: [t('Spiegellinie', 'Mirror line'), t('Gleitspiegellinie', 'Glide line')],
         action: { text: t('Atom auf die Gleitspiegellinie setzen', 'Put an atom on the glide line'), hash: '#m=design&g=pg&basis=atom,0,1/2,1/4,0&bonds=0' },

@@ -147,7 +147,10 @@ export function foldnessData(param: string) {
 }
 
 /** Question on group and site symmetry. */
-const question = (id: string, symbol: string) => t(`In ${symbolHTML(id)} liegt das Objekt ${placeText(symbol)}. An wie vielen Stellen je Elementarzelle liegen seine Bilder?`, `In ${symbolHTML(id)} the object lies ${placeText(symbol)}. At how many sites per unit cell do its images lie?`);
+// at a special position the picture starts from the general one, so the question moves the object there
+const question = (id: string, symbol: string) => (posParts(symbol).order === 1
+  ? t(`In ${symbolHTML(id)} liegt das Objekt ${placeText(symbol)}. An wie vielen Stellen je Elementarzelle liegen seine Bilder?`, `In ${symbolHTML(id)} the object lies ${placeText(symbol)}. At how many sites per unit cell do its images lie?`)
+  : t(`Das Objekt in ${symbolHTML(id)} wird umgesetzt und liegt dann ${placeText(symbol)}. An wie vielen Stellen je Elementarzelle liegen dann seine Bilder?`, `The object in ${symbolHTML(id)} is moved and then lies ${placeText(symbol)}. At how many sites per unit cell do its images then lie?`));
 
 /**
  * Parameters: every Wyckoff position of every plane group except p1 whose images can lie inside the cell; positions
